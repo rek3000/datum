@@ -60,7 +60,7 @@ Done when: the crash test passes and unlock works with the wallet still open.
 ## M5. Panels and app theming
 
 - [ ] Network, Bluetooth, audio, display, night light panels
-- [ ] Power menu with `SWITCH TO PLASMA`
+- [x] Session menu (lock, suspend, log out, reboot, shut down)
 - [ ] Generators: qt6ct, gtk.css, ghostty, Hyprland colors
 - [ ] `datum mode light|dark` switches everything live
 - [ ] Decide how GTK dark/light preference is handled per session

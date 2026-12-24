@@ -145,14 +145,9 @@ Built in `shell/session/SessionMenu.qml`. Open it with Super+Escape, a click on
 the DATUM mark, or `datum session`.
 
 A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
-`SWITCH TO PLASMA`, `REBOOT`, `SHUT DOWN`. Every item that closes apps needs a
+`REBOOT`, `SHUT DOWN`. Every item that closes apps needs a
 second Enter (or click) within 3 s. The armed row turns `signal` red and shows
 `↵ AGAIN`. Moving the selection disarms it.
-
-`SWITCH TO PLASMA` writes `~/.local/state/datum/next-session` and logs out. At
-the next Ly login (still showing Hyprland), `hypr/session-env.sh` sees the flag
-and starts Plasma instead. The flag works once, only within 10 minutes, and
-only before a compositor runs.
 
 ## 11. Quick settings panels
 

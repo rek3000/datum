@@ -21,7 +21,6 @@ Scope {
     { label: "Suspend", act: "suspend" },
     "-",
     { label: "Log out", act: "logout", confirm: true },
-    { label: "Switch to Plasma", act: "plasma", confirm: true },
     "-",
     { label: "Reboot", act: "reboot", confirm: true },
     { label: "Shut down", act: "poweroff", confirm: true },
@@ -38,9 +37,6 @@ Scope {
     case "lock": run(["loginctl", "lock-session"]); break;
     case "suspend": run(["systemctl", "suspend"]); break;
     case "logout": run(["hyprctl", "dispatch", "hl.dsp.exit()"]); break;
-    // One-shot handoff: hypr/session-env.sh starts Plasma at the next
-    // login, then Ly's saved session (Hyprland) applies again.
-    case "plasma": run(["sh", "-c", "d=${XDG_STATE_HOME:-$HOME/.local/state}/datum; mkdir -p \"$d\" && echo plasma > \"$d/next-session\" && hyprctl dispatch 'hl.dsp.exit()'"]); break;
     case "reboot": run(["systemctl", "reboot"]); break;
     case "poweroff": run(["systemctl", "poweroff"]); break;
     }

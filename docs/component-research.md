@@ -104,7 +104,7 @@ shell (`mockups/screens/rest-*` vs `work-*`).
 ## 08. Panels and session menu
 
 All picked: network (real interfaces), audio (per-app PipeWire streams), session
-menu (with `SWITCH TO PLASMA`, double Enter for reboot and shut down), calendar.
+menu (double Enter for log out, reboot and shut down; `SWITCH TO PLASMA` dropped), calendar.
 
 ## Open questions for the prototype stage
 

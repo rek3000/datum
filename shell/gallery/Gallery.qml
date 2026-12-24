@@ -102,7 +102,7 @@ Rectangle {
           id: menu
           x: 10; y: 10; width: parent.width - 20
           currentIndex: 0
-          model: [{ label: "Lock" }, { label: "Suspend" }, { label: "Log out" }, { label: "Switch to Plasma" }, "-",
+          model: [{ label: "Lock" }, { label: "Suspend" }, { label: "Log out" }, "-",
                   { label: "Reboot", right: "↵↵" }, { label: "Shut down", right: "↵↵" }]
         }
         Rule { id: r; faint: true; x: 10; width: parent.width - 20; anchors.top: menu.bottom; anchors.topMargin: 6 }
