@@ -14,6 +14,7 @@ Scope {
     return list.sort((a, b) => a.id - b.id);
   }
 
-  function focusWorkspace(id) { Hyprland.dispatch("workspace " + id); }
-  function cycleWorkspace(delta) { Hyprland.dispatch("workspace " + (delta > 0 ? "e+1" : "e-1")); }
+  // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).
+  function focusWorkspace(id) { Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })"); }
+  function cycleWorkspace(delta) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "e+1" : "e-1") + '" })'); }
 }

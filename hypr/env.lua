@@ -9,3 +9,7 @@ hl.env("KDE_SESSION_VERSION", "6")
 -- Qt apps use Plasma's platform theme, so fonts, icons and colors match
 -- whatever is set in Plasma System Settings.
 hl.env("QT_QPA_PLATFORMTHEME", "kde")
+
+-- Qt services started by D-Bus (ksecretd's portal, kwalletd6) otherwise try
+-- xcb first and crash because libxcb-cursor is not installed.
+hl.env("QT_QPA_PLATFORM", "wayland;xcb")

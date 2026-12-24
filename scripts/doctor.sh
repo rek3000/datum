@@ -43,9 +43,13 @@ if grep -qs '^Exec=/usr/bin/ksecretd' "$data/dbus-1/services/org.freedesktop.sec
   pass "D-Bus activation for secrets points to ksecretd"
 else fail "missing $data/dbus-1/services/org.freedesktop.secrets.service (gnome-keyring would win)"; fi
 
-if out=$(busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet isOpen s kdewallet 2>/dev/null) \
-   && [ "$out" = "b true" ]; then pass "kdewallet is open"
-else warn "kdewallet is not open (apps will prompt or log out)"; fi
+# Ask ksecretd through the Secret Service API. Querying org.kde.kwalletd6
+# would D-Bus-activate a separate, empty kwalletd6 and always say "closed".
+locked=$(busctl --user get-property org.freedesktop.secrets /org/freedesktop/secrets/collection/kdewallet \
+  org.freedesktop.Secret.Collection Locked 2>/dev/null)
+if [ "$locked" = "b false" ]; then pass "kdewallet is unlocked"
+elif [ "$locked" = "b true" ]; then warn "kdewallet is locked (apps will prompt or log out)"
+else warn "kdewallet collection not found"; fi
 
 if grep -qs -- '--password-store=kwallet6' "$cfg/chrome-flags.conf"; then pass "Chrome forced to kwallet6"
 else warn "chrome-flags.conf has no --password-store=kwallet6"; fi

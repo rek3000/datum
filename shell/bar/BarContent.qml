@@ -6,6 +6,7 @@ import "../services"
 // Ruled full-width bar: mark and workspaces | window title | status and clock.
 Rectangle {
   id: root
+  property bool showTray: false
   implicitHeight: Theme.barHeight
   color: Theme.paper
 
@@ -46,6 +47,8 @@ Rectangle {
   Row {
     anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
     spacing: 14
+    Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
+    Sep { visible: root.showTray }
     Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent; anchors.verticalCenter: parent.verticalCenter }
     Sep { visible: Power.present }
     Readout { key: Time.day; value: Time.date; anchors.verticalCenter: parent.verticalCenter }

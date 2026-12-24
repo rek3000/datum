@@ -1,0 +1,26 @@
+import QtQuick
+import Quickshell
+import Quickshell.Wayland
+import "../theme"
+import "../services"
+
+// Notification stack, top right of the given screen, under the bar.
+PanelWindow {
+  required property var screenRef
+  screen: screenRef
+  anchors { top: true; right: true }
+  margins { top: Theme.barHeight + Theme.gapS; right: Theme.gapS }
+  exclusionMode: ExclusionMode.Ignore
+  WlrLayershell.layer: WlrLayer.Overlay
+  WlrLayershell.namespace: "datum-notifications"
+  visible: Notifs.list.values.length > 0
+  implicitWidth: 340
+  implicitHeight: Math.max(1, stack.implicitHeight)
+  color: "transparent"
+
+  Column {
+    id: stack
+    spacing: Theme.gapS
+    Repeater { model: Notifs.list; Ticket {} }
+  }
+}

@@ -4,6 +4,7 @@ import Quickshell
 import "theme"
 import "bar"
 import "gallery"
+import "notify"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -17,6 +18,12 @@ ShellRoot {
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
     Bar {}
+  }
+
+  // Notifications on the primary screen.
+  LazyLoader {
+    active: !root.galleryMode
+    Popups { screenRef: Quickshell.screens.find((s) => s.name === "HDMI-A-1") ?? Quickshell.screens[0] }
   }
 
   LazyLoader {
