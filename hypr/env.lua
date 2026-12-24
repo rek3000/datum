@@ -28,3 +28,10 @@ hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 hl.env("QT_IM_MODULES", "wayland;fcitx")
 hl.env("XMODIFIERS", "@im=fcitx")
 hl.env("SDL_IM_MODULE", "fcitx")
+
+-- Cursor, as in Plasma (kcminputrc [Mouse]: cursorTheme=Hackneyed,
+-- cursorSize=36). Hackneyed is an XCursor theme, so Hyprland and apps load it
+-- through the XCURSOR variables.
+hl.env("XCURSOR_THEME", "Hackneyed")
+hl.env("XCURSOR_SIZE", "36")
+hl.env("HYPRCURSOR_SIZE", "36")
