@@ -28,5 +28,8 @@ hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher quer
 -- Super+V stays the user's float toggle (hyprland.lua), so history is Super+Shift+V.
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("qs -c datum ipc call launcher query '#'"), { description = "Clipboard history" })
 
+-- Overview: every workspace as a numbered frame, windows in place.
+hl.bind("SUPER + Tab", hl.dsp.exec_cmd("qs -c datum ipc call overview toggle"), { description = "Overview" })
+
 -- DATUM Settings app (one window; a second press switches to it).
 hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"), { description = "DATUM Settings" })

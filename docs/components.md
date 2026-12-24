@@ -42,8 +42,14 @@ bottom edge. Laid out on a 12-column grid.
 - Shows only occupied workspaces plus the active one, so the bar stays short.
 - Hover a cell to see a tooltip `MetaBlock` listing its windows by class.
 - Wallpaper numeral mirrors the active workspace (see Widgets).
-- Later: an overview (Super + Tab) laid out like a contact sheet, each workspace a
-  numbered frame.
+- Overview (Super+Tab, `shell/overview/Overview.qml`), laid out like a
+  contact sheet: each workspace in use is a numbered frame (tile index = the
+  workspace number, the current one has the inverse head). Windows sit at
+  their real place and size as one screen capture each, with the class on a
+  tab like the window decoration. Titles are never shown. Click or Enter
+  focuses a window, a click on a frame goes to that workspace, dragging a
+  window onto another frame moves it there, arrows or Tab select, 1-9 jump,
+  Esc closes. The selected window has the red focus ring.
 
 ## 4. Launcher
 

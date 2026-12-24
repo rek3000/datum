@@ -13,6 +13,7 @@ import "osd"
 import "desktop"
 import "session"
 import "shot"
+import "overview"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -47,6 +48,7 @@ ShellRoot {
       Launcher {}
       Osd {}
       SessionMenu {}
+      Overview {}
     }
   }
 
