@@ -1,0 +1,9 @@
+module primitives
+Rule 1.0 Rule.qml
+Label 1.0 Label.qml
+Cell 1.0 Cell.qml
+Mark 1.0 Mark.qml
+MenuList 1.0 MenuList.qml
+KeyLegend 1.0 KeyLegend.qml
+MetaBlock 1.0 MetaBlock.qml
+TickScale 1.0 TickScale.qml

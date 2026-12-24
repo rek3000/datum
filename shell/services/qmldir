@@ -1,0 +1,4 @@
+module services
+singleton Time 1.0 Time.qml
+singleton Compositor 1.0 Compositor.qml
+singleton Power 1.0 Power.qml

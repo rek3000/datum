@@ -17,10 +17,10 @@ Done when: the switching checklist passes both ways.
 
 ## M1. Foundations
 
-- [ ] Install Quickshell, Geist Mono, Geist, Doto
-- [ ] Palettes in `shell/theme/palettes/`, `Theme.qml` reading them (draft exists)
-- [ ] Primitives: Rule, Label, Cell, MenuList, KeyLegend, MetaBlock, TickScale
-- [ ] A primitives gallery window to review every state in both themes
+- [x] Install Quickshell, Geist Mono, Geist, Doto
+- [x] Palettes in `shell/theme/palettes/`, `Theme.qml` reading them
+- [x] Primitives: Rule, Label, Cell, MenuList, KeyLegend, MetaBlock, TickScale
+- [x] A primitives gallery window to review every state in both themes
 - [ ] Hyprland Lua modules in `hypr/`, `install.sh` with backup
 
 Done when: the gallery renders all primitives in both themes with no hardcoded colors.

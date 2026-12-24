@@ -57,6 +57,15 @@ Run `mockups/render.sh` to render all pages to PNG (about 30 seconds).
 | ![](mockups/png/components/05-notify.png) | ![](mockups/png/components/06-lock.png) |
 | ![](mockups/png/components/07-widgets.png) | ![](mockups/png/components/08-panels.png) |
 
+### Shell (live Quickshell renders)
+
+Rendered by the real shell with `DATUM_SNAPSHOT=mockups/png/shell quickshell -p shell`.
+Values (time, battery, workspaces) are live.
+
+| Light | Dark |
+|---|---|
+| ![](mockups/png/shell/gallery-light.png) | ![](mockups/png/shell/gallery-dark.png) |
+
 ## Status
 
 Planning. Nothing here is installed yet except the coexistence fixes already
