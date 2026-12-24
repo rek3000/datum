@@ -86,6 +86,8 @@ FloatingWindow {
     return out;
   }
   function pageOf(id) { return pages.find((p) => p.id === id) ?? pages[0]; }
+  // Order of the page's group in the list: "01" for LOOK, and so on.
+  function groupNo(i) { let n = 0; for (let j = 0; j <= i; j++) if (pages[j].group) n++; return String(n).padStart(2, "0"); }
   function open(id, anchor) {
     const i = pages.findIndex((p) => p.id === id);
     if (i >= 0) current = i;
@@ -210,7 +212,7 @@ FloatingWindow {
             Item {
               visible: !!item.modelData.group
               width: parent.width; height: item.index === 0 ? 26 : 38
-              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ?? ""; size: Theme.sizeCaption; tone: "muted" }
+              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? root.groupNo(item.index) + " " + item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted" }
             }
             Rectangle {
               width: parent.width; height: 30
@@ -290,7 +292,15 @@ FloatingWindow {
         visible: !Status.draft && !Displays.pendingConfirm
         x: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 14
-        Rectangle { visible: !!Status.undoFn || Status.busy; anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
+        // Named state (busy, connecting, done, error) as a StateCell; a
+        // change with UNDO keeps the plain red square.
+        Item {
+          visible: !!Status.kind || !!Status.undoFn
+          anchors.verticalCenter: parent.verticalCenter
+          width: Status.kind ? 24 : 6; height: Status.kind ? 24 : 6
+          StateCell { visible: !!Status.kind; anchors.centerIn: parent; width: 24; height: 24; kind: Status.kind || "idle" }
+          Rectangle { visible: !Status.kind; anchors.fill: parent; color: Theme.signal }
+        }
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: Status.text

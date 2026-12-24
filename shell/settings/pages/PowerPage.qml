@@ -11,6 +11,12 @@ import ".."
 // (logind, read-only here: it needs root and is shared with Plasma).
 Page {
   id: root
+  stub: [
+    ["BATTERY", root.battery ? root.battery.split(" · ")[0] : "NONE"],
+    ["STATE", root.battery.split(" · ")[1] ?? "AC"],
+    ["PROFILE", root.profile === "power-saver" ? "SAVER" : root.profile.toUpperCase() || "…"],
+    ["LOCK", Settings.value("power.lock") ? Math.round(Settings.value("power.lock") / 60) + " MIN" : "NEVER"],
+  ]
 
   property string profile: ""
   property var profiles: []

@@ -8,6 +8,7 @@ import ".."
 // Output and input devices, their volume, and each app that plays.
 Page {
   id: root
+  stub: [["VOLUME", Audio.ready ? Audio.volume + " %" : "…"], ["OUTPUT", Audio.muted ? "MUTED" : "ON"]]
   // Same slider and read-out as the bar's Audio panel. The default output
   // is red there and here.
   component Vol: Row {

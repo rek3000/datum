@@ -11,6 +11,9 @@ Singleton {
   property string text: ""
   property var undoFn: null
   property bool busy: false
+  // Named state for the StateCell in front of the text (design-v3 board
+  // 12): "" (none), "busy", "connecting", "done", "error".
+  property string kind: ""
   property var row: null
   property var popup: null         // the open dropdown, if any
   property Item overlay: null      // window layer the dropdown list goes in
@@ -20,10 +23,12 @@ Singleton {
   property var first               // value before a run of writes to `key`
 
   function show(t, undo, k) {
-    text = t; undoFn = undo ?? null; busy = false; key = k ?? "";
+    text = t; undoFn = undo ?? null; busy = false; key = k ?? ""; kind = "";
     clear.restart();
   }
-  function progress(t) { text = t; undoFn = null; busy = true; key = ""; clear.stop(); }
+  function progress(t, k2) { text = t; undoFn = null; busy = true; key = ""; kind = k2 ?? "busy"; clear.stop(); }
+  function done(t) { show(t); kind = "done"; }
+  function fail(t) { show(t); kind = "error"; }
   function undo() {
     const f = undoFn; if (!f) return;
     undoFn = null; key = "";
@@ -31,5 +36,5 @@ Singleton {
     text = "Undone"; clear.restart();
   }
   property bool suppress: false
-  Timer { id: clear; interval: 6000; onTriggered: { root.undoFn = null; root.key = ""; if (!root.busy) root.text = ""; } }
+  Timer { id: clear; interval: 6000; onTriggered: { root.undoFn = null; root.key = ""; if (!root.busy) { root.text = ""; root.kind = ""; } } }
 }

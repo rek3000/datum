@@ -10,6 +10,7 @@ import ".."
 // never drives a screen itself.
 Page {
   id: root
+  stub: [["SCREEN", root.bri.laptop >= 0 ? root.bri.laptop + " %" : "EXT"], ["NIGHT", root.nightActive ? "ON" : "OFF"]]
   property var bri: ({ laptop: -1, external: {} })
   property var night: ({ enabled: false, scheduled: false, from: "19:00", to: "07:00", temperature: 4000 })
 

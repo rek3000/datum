@@ -11,6 +11,7 @@ import ".."
 // NetworkManager stores them. DATUM keeps no secrets.
 Page {
   id: root
+  stub: [["LINK", Network.summary], ["RADIO", Network.wifiEnabled ? "ON" : "OFF"], ["NEARBY", String(root.nets.length)]]
   property var nets: []          // [{ ssid, signal, security, inUse }]
   property var saved: []         // saved Wi-Fi connection names
   property var vpns: []          // [{ name, type, active }]
@@ -55,9 +56,9 @@ Page {
     id: act
     property string what: ""
     stderr: StdioCollector { id: actErr }
-    onExited: (code) => { Status.show(code === 0 ? act.what + " · done" : act.what + " · failed: " + actErr.text.trim().split("\n").pop()); root.refresh(); }
+    onExited: (code) => { if (code === 0) Status.done(act.what + " · done"); else Status.fail(act.what + " · failed: " + actErr.text.trim().split("\n").pop()); root.refresh(); }
   }
-  function run(what, cmd) { if (act.running) return; act.what = what; act.command = cmd; Status.progress(what + " …"); act.running = true; }
+  function run(what, cmd) { if (act.running) return; act.what = what; act.command = cmd; Status.progress(what + " …", what.startsWith("Connecting") ? "connecting" : "busy"); act.running = true; }
   // Join with a password: nmcli --ask reads it from stdin.
   Process {
     id: join
@@ -66,7 +67,7 @@ Page {
     stdinEnabled: true
     stderr: StdioCollector { id: joinErr }
     onStarted: { write(secret + "\n"); secret = ""; }
-    onExited: (code) => { Status.show(code === 0 ? "Joined " + ssid : "Could not join " + ssid + ": " + (joinErr.text.trim().split("\n").pop() || "wrong password?")); root.refresh(); }
+    onExited: (code) => { if (code === 0) Status.done("Joined " + ssid); else Status.fail("Could not join " + ssid + ": " + (joinErr.text.trim().split("\n").pop() || "wrong password?")); root.refresh(); }
   }
   function connect(n) {
     if (n.security && !saved.includes(n.ssid)) { joining = n.ssid; return; }
@@ -76,7 +77,7 @@ Page {
     if (!text || join.running) return;
     join.ssid = ssid; join.secret = text;
     join.command = ["nmcli", "--ask", "device", "wifi", "connect", ssid];
-    Status.progress("Joining " + ssid + " …"); joining = "";
+    Status.progress("Joining " + ssid + " …", "connecting"); joining = "";
     join.running = true;
   }
   function cap(t) { return t ? t[0].toUpperCase() + t.slice(1) : t; }

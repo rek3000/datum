@@ -11,6 +11,8 @@ Flickable {
   property int number: 1               // unused, kept for the window
   property int total: 13
   property var page: ({})
+  // Live values for the header's stub: [[key, value], ...].
+  property var stub: []
   default property alias rows: body.data
   property Item footer: null
   anchors.fill: parent
@@ -51,11 +53,43 @@ Flickable {
   }
   Timer { id: unhighlight; property var target; interval: 1600; onTriggered: if (target) target.highlight = false }
 
+  // Framed groups: each visible Section heads a frame that runs to the next
+  // Section or the end of the page. Rows before the first Section stay
+  // outside. Recomputed when the rows change height.
+  property var frames: []
+  function layoutFrames() {
+    const secs = [];
+    for (const c of body.children) if (c.visible && c.isSection === true) secs.push(c);
+    const out = [];
+    secs.forEach((s, i) => {
+      s.number = i + 1;
+      const top = s.y + 28;
+      const bottom = i + 1 < secs.length ? secs[i + 1].y + 4 : body.height + 4;
+      out.push({ y: body.y + top, h: bottom - top });
+    });
+    frames = out;
+  }
+  Timer { id: relayout; interval: 0; onTriggered: root.layoutFrames() }
+  Component.onCompleted: relayout.restart()
+
+  // Frames sit under the rows, in the column's coordinates.
+  Item {
+    x: col.x; y: col.y
+    Repeater {
+      model: root.frames
+      Rectangle {
+        required property var modelData
+        x: -16; y: modelData.y; width: col.width + 32; height: modelData.h
+        radius: 4; color: "transparent"
+        border.width: Theme.hairline; border.color: Theme.ink
+      }
+    }
+  }
   Column {
     id: col
     x: 64; y: 40
     width: Math.min(720, root.width - 128)
-    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? "" }
-    Column { id: body; width: parent.width }
+    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub }
+    Column { id: body; width: parent.width; onHeightChanged: relayout.restart() }
   }
 }
