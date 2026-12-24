@@ -61,7 +61,7 @@ Styled after the terminal menu reference. Centered, 560 px wide.
 ```
 
 - Modes by prefix: apps (default), `=` calculator, `>` shell command, `/`
-  files, `:` settings and actions. Super+R and Super+Space open it.
+  files, `:` settings and actions. Super+Space opens it.
 - Data: `DesktopEntries` for apps, `fd` for files.
 - Ranking: match plus launch count, stored in `~/.local/state/datum/`.
 - Built in the shell, not Vicinae, so the MenuList primitive is shared with tray
@@ -74,8 +74,10 @@ Styled after the terminal menu reference. Centered, 560 px wide.
   files skipped). Words match in order across the path: `/datum shell` finds
   `~/Projects/.../datum/shell`. Enter opens with `xdg-open`, Shift+Enter opens
   the containing folder. Super+/ opens the launcher in this mode.
-- `:` lists settings and actions: dark mode, Wi-Fi, mute, mic mute, the three
-  panels, lock, suspend, the session menu, reload Hyprland, restart the shell.
+- `:` lists settings and actions: dark mode, Wi-Fi, mute, mic mute, do not
+  disturb, night filter, the five panels, DATUM Settings, clear notification history, lock, suspend, the
+  session menu, restart the input method (fcitx5), reload Hyprland, restart
+  the shell.
   Toggles show their state (`ON` / `OFF`). Log out, reboot and shut down go
   through the session menu, which asks for a second Enter. Super+; opens it.
 - `qs -c datum ipc call launcher query <text>` opens the launcher prefilled.
@@ -193,7 +195,7 @@ iOS switches. Click outside or press Esc to close. IPC:
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
 | Clock | Month grid with ISO week, today inverse. Wheel or arrows change month. Notification history and do not disturb below it |
-| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Screens that ignore DDC writes (the IP2407SG) are dimmed in software through a colour matrix, as Plasma does. Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
+| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10). DDC writes stream while you drag, one at a time with the newest value (about 0.1 s each). Screens that answer DDC reads but ignore writes (the IP2407SG in its default OSD mode) are dimmed in software through a colour matrix, as Plasma does. This is found on the first write of each session. Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
 | Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶ or a full list, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
 The night filter and software brightness share one colour matrix (CTM) per
@@ -204,35 +206,47 @@ applies the matrix, so it costs no GPU time and does not show in screenshots.
 If the shell exits, the matrix resets. Settings:
 `~/.local/state/datum/night.json`. IPC: `qs -c datum ipc call night on|off|toggle|status`.
 
-Bluetooth is not built yet.
+There is no Bluetooth panel. Bluetooth is a page in the Settings app.
 
 ## Settings app
 
 `datum settings [page]` (Super+comma, the "DATUM Settings" launcher entry, or
 `: settings`) opens `shell/settings.qml` as its own Quickshell process. A
 second call switches the page of the open window over IPC. Hyprland floats
-and centers it at 1440×900 (rule `datum-settings` in `hypr/look.lua`).
+and centers it at 1200×860 (rule `datum-settings` in `hypr/look.lua`).
+The UX is described in [settings-ux.md](settings-ux.md) ("As built").
 
-- Left: page list (▲ ▼ or click; hover never switches pages) and search
-  (`/`). Search matches pages and single settings and jumps to the row.
-- Built: Appearance (mode, workspace numeral, desktop widgets), Displays,
-  Brightness and night, Sound, and About (versions, GPUs and which one
-  renders, shell memory and CPU, doctor.sh).
+- Left: page list in groups (LOOK, DEVICES, CONNECT, SYSTEM and more). ▲ ▼
+  or click to switch. Hover never switches pages. Search (`/`) matches pages
+  and single settings and jumps to the row.
+- Right: rows in two columns (label and hint, then the control). Controls
+  are `Segmented`, `Toggle`, `Stepper` (a dropdown when it has options) and
+  `Level` (a Fader with a dot-matrix value). They live in `shell/settings/`.
+- Status line: each write shows the row, the value and UNDO for 6 s
+  (Ctrl+Z also undoes).
+- Keyboard: Tab and ▲ ▼ move between rows, ← → change, Space or Enter
+  press, ESC steps back and then closes the window.
+- Pages: Appearance, Displays, Brightness and night, Sound, Network,
+  Bluetooth, Input, Notifications, Power, Shortcuts, Default apps, Startup,
+  About (versions, GPUs and which one renders, shell memory and CPU,
+  doctor.sh, where settings live).
 - Displays: a canvas at true logical sizes. Drag a screen and it snaps to
   the nearest edge of another (edges align when within 1/8 of its size).
-  Mode, scale, rotation, VRR, primary, mirror and on/off per screen. Every
-  change shows a bar with REVERT and KEEP and reverts after 15 s. Closing
-  the window also reverts a change that was not kept. Primary is
-  `displays.primary` in settings.json.
+  Mode, scale, rotation, VRR, primary, mirror and on/off per screen. Edits
+  wait in a draft with DISCARD and SAVE. SAVE applies them at once and
+  starts the 15 s KEEP / REVERT. Leaving the page drops the draft. Primary
+  is `displays.primary` in settings.json. The shell's display panel still
+  applies each change at once.
 - Brightness and night talks to the shell over IPC (`brightness set|status`,
   `night set <key> <value>`), because the shell owns the backlight, DDC/CI
-  and the colour matrix. A second owner would fight over them.
+  and the colour matrix. A second owner would fight over them. Sliders keep
+  the dragged value after release until the device reports it.
 - Network: Wi-Fi list with join, disconnect and forget (double confirm).
   Passwords go to `nmcli --ask` on stdin, never on the command line, and
   NetworkManager stores them. Also wired and tunnel devices, and VPNs.
 - Bluetooth: Quickshell's BlueZ module. Radio, scan (stops when the page
   closes), pair, connect, forget.
-- Notifications: do not disturb over shell IPC; the auto rules, a daily
+- Notifications: do not disturb over shell IPC. The auto rules, a daily
   schedule, history size and per-app popups live in settings.json.
 - Input: per-device speed and profile, touchpad, key repeat. Written to
   `~/.local/state/datum/hypr-input.lua` (loaded last by `hypr/init.lua`) and
@@ -241,12 +255,12 @@ and centers it at 1440×900 (rule `datum-settings` in `hypr/look.lua`).
 - Power: idle times (suspend is off by default), battery warnings,
   power profile, lid action (read-only, logind).
 - Shortcuts: every bind with a filter and a conflict check. DATUM binds
-  carry a description; Lua binds from hyprland.lua show their dispatcher.
+  carry a description. Lua binds from hyprland.lua show their dispatcher.
+  Editing binds is not built.
 - Default apps: xdg-mime, shared with Plasma on purpose. Startup: DATUM's
   own list, written to `hypr-startup.lua`, never Plasma's autostart.
 - Sound uses PipeWire directly: default output and input, their volume and
   mute, and each playing app by name only (tab titles can be private).
-- Other pages say which phase brings them and open the matching shell panel.
 - Look settings live in `~/.config/datum/settings.json` (`services/Settings.qml`).
   Both processes watch the file. It is written in place, because an atomic
   rename drops the other process's file watch.
