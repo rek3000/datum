@@ -28,7 +28,7 @@ Rectangle {
       spacing: 6
       PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted" }
-      Label { text: ro.value; tone: ro.valueTone }
+      Label { text: ro.value; tone: ro.valueTone; transform: Settle { value: ro.value } }
     }
     MouseArea {
       anchors.fill: parent; anchors.margins: -5

@@ -28,7 +28,7 @@ Tile {
       x: -px * 0.03
       y: area.height - height * 0.86
       renderType: Text.QtRendering
-      Behavior on opacity { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
+      Behavior on opacity { Ease { } }
     }
     Num { text: String(root.shownA).padStart(2, "0"); opacity: root.onA ? 1 : 0 }
     Num { text: String(root.shownB).padStart(2, "0"); opacity: root.onA ? 0 : 1 }

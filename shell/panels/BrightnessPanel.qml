@@ -28,6 +28,7 @@ Panel {
       Text {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.value < 0 ? "--" : strip.value; color: Theme.ink
+        transform: Settle { value: strip.value }
         font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
         renderType: Text.NativeRendering
       }

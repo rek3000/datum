@@ -38,6 +38,7 @@ Panel {
         id: pct
         anchors.verticalCenter: parent.verticalCenter
         text: Power.percent
+        transform: Settle { value: Power.percent; distance: 6 }
         color: Power.low ? Theme.signal : Theme.ink
         font.family: Theme.display; font.pixelSize: Theme.sizePage; font.weight: Font.Medium
         font.features: { "tnum": 1 }

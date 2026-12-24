@@ -4,6 +4,7 @@ import "../primitives"
 
 // OSD card: caption, Doto value, tick ruler (mockups/components/05-notify, ruler).
 Rectangle {
+  id: box
   property string label: "Volume"
   property int value: 0               // < 0 shows "--"
   property bool muted: false
@@ -18,6 +19,7 @@ Rectangle {
     Text {
       anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
       text: value < 0 ? "--" : value
+      transform: Settle { value: box.value; distance: 6 }
       color: muted ? Theme.inkMuted : Theme.ink
       font.family: Theme.dots; font.pixelSize: 26
       renderType: Text.NativeRendering

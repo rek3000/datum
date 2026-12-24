@@ -15,6 +15,16 @@ Rectangle {
   border.width: Theme.hairline
   border.color: Theme.ink
 
+  // Rise in under the bar: the panel motion (fade plus 8 px slide down).
+  opacity: 0
+  transform: Translate { id: rise; y: -Theme.slideOpen }
+  Component.onCompleted: { inAnim.start(); }
+  ParallelAnimation {
+    id: inAnim
+    Ease { target: root; property: "opacity"; to: 1 }
+    Ease { target: rise; property: "y"; to: 0 }
+  }
+
   Timer {   // critical stays until dismissed
     running: !root.critical
     interval: root.modelData.expireTimeout > 0 ? root.modelData.expireTimeout : 6000

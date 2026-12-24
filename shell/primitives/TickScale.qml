@@ -37,13 +37,13 @@ Item {
     height: 3
     width: root.width * Math.max(0, Math.min(100, root.shown)) / 100
     color: root.accent ? Theme.signal : Theme.ink
-    Behavior on width { enabled: !root.live; NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
+    Behavior on width { enabled: !root.live; Ease { } }
   }
   Rectangle {
     visible: root.mode === "marker"
     x: root.width * Math.max(0, Math.min(100, root.shown)) / 100 - 1
     width: 2; height: root.height
     color: root.accent ? Theme.signal : Theme.ink
-    Behavior on x { enabled: !root.live; NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
+    Behavior on x { enabled: !root.live; Ease { } }
   }
 }

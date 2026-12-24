@@ -81,8 +81,8 @@ Scope {
         Component.onCompleted: openAnim.start()
         ParallelAnimation {
           id: openAnim
-          NumberAnimation { target: box; property: "opacity"; to: 1; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
-          NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
+          Ease { target: box; property: "opacity"; to: 1 }
+          Ease { target: rise; property: "y"; to: 0 }
         }
 
         Column {

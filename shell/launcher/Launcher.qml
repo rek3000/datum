@@ -4,6 +4,7 @@ import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../theme"
+import "../primitives"
 import "../services"
 import "."
 
@@ -55,8 +56,8 @@ Scope {
         transform: Translate { id: rise; y: Theme.slideOpen }
         ParallelAnimation {
           id: openAnim
-          NumberAnimation { target: panel; property: "opacity"; to: 1; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
-          NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
+          Ease { target: panel; property: "opacity"; to: 1 }
+          Ease { target: rise; property: "y"; to: 0 }
         }
       }
     }

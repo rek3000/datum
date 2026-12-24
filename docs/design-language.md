@@ -101,9 +101,14 @@ Motion should feel precise, like a machine, and fast like Pond.
 | Text reveal | Optional type-on, 12 ms per character, max 240 ms total. Launcher header and lock screen only |
 | Hyprland windows | Springs, damping 1.0, stiffness 800 to 1000 (no overshoot) |
 | Workspace switch | Horizontal spring, wallpaper numeral cross-fades |
+| Settle tick | A changed number slides 4 px in from the side it moved toward (up when it rises) and lands, 220 ms. Bar readouts, panel and OSD values, the clock each minute. `primitives/Settle.qml` |
+| Notification | Rises in like a panel (fade plus 8 px slide down from the bar) |
+| Overview | Frames rise in one after another, 24 ms apart, at most 8 steps |
 
 All durations come from one `Motion` token set and scale with a single global
-speed factor.
+speed factor. In QML every animation is `Ease {}` (`primitives/Ease.qml`): the
+default duration on the emphasized curve. Closing motions pass
+`duration: Theme.durClose`.
 
 ## Signature details
 

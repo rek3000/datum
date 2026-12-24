@@ -60,8 +60,8 @@ PopupWindow {
     // Open: 220 ms fade plus an 8 px slide down from the bar. Close: fade only.
     opacity: root.shown ? 1 : 0
     y: root.shown ? 0 : -Theme.slideOpen
-    Behavior on opacity { NumberAnimation { duration: root.shown ? Theme.durDefault : Theme.durClose; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
-    Behavior on y { enabled: root.shown; NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
+    Behavior on opacity { Ease { duration: root.shown ? Theme.durDefault : Theme.durClose } }
+    Behavior on y { enabled: root.shown; Ease { } }
 
     Item {
       id: head

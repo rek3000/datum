@@ -49,7 +49,8 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
       color: Theme.paper
 
-      Component.onCompleted: { Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); Hyprland.refreshWorkspaces(); }
+      Component.onCompleted: { openedAt = Date.now(); Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); Hyprland.refreshWorkspaces(); }
+      property real openedAt: 0
 
       // ---- data ----
       // Monitor geometry in logical pixels, by Hyprland monitor id.
@@ -158,6 +159,20 @@ Scope {
             inverse: modelData.id === win.activeWs
             ink: hot ? Theme.signal : Theme.ink
 
+            // Frames rise in one after another when the overview opens
+            // (24 ms apart). Frames rebuilt later (a window moved) just appear.
+            readonly property bool intro: Date.now() - win.openedAt < 300
+            opacity: intro ? 0 : 1
+            transform: Translate { id: rise; y: frame.intro ? Theme.slideOpen : 0 }
+            Component.onCompleted: if (intro) introAnim.start()
+            SequentialAnimation {
+              id: introAnim
+              PauseAnimation { duration: Math.max(0, Math.min(8, win.sheets.findIndex((x) => x.id === frame.modelData.id))) * 24 }
+              ParallelAnimation {
+                Ease { target: frame; property: "opacity"; to: 1 }
+                Ease { target: rise; property: "y"; to: 0 }
+              }
+            }
             Item {
               width: win.frameW; height: win.frameH
               clip: true
