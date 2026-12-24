@@ -3,7 +3,9 @@
 -- hl.decoration.register (hyprtoolkit), so it moves with the window in the
 -- same frame. No Quickshell overlay, no IPC round trip.
 --
--- The label is "WS / CLASS". It never shows the window title, because
+-- The label is the app class. The workspace number is left out: the bar
+-- already shows it, and every visible window shares it. It never shows the
+-- window title, because
 -- titles can hold private content (browser tabs, file names).
 -- Focused window: ink fill, paper text. Other windows: paper fill, faint
 -- outline, muted text. Pressing the tab and dragging moves the window.
@@ -48,10 +50,9 @@ hl.timer(function()
 end, { timeout = 1000, type = "repeat" })
 
 local function label(w)
-  local ws = w.workspace and w.workspace.id or 0
   local cls = (w.class ~= "" and w.class) or w.initial_class or "?"
   cls = cls:gsub("^.*%.", "") -- org.kde.dolphin -> dolphin
-  return string.format("%02d / %s", math.max(ws, 0), cls:upper())
+  return (cls:upper())
 end
 
 local function width(text)
@@ -118,7 +119,6 @@ function M.register(name, match)
 
       deco:on("window.active", safe_paint)
       deco:on("window.class", function(x) if x == w then safe_paint() end end)
-      deco:on("window.move_to_workspace", function(x) if x == w then safe_paint() end end)
     end,
   })
   hl.window_rule({ name = name, match = match, decorations = name })

@@ -90,7 +90,8 @@ datum/
 
 - `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge, 18 px,
   `reserved = true`, so tiled windows leave room for it.
-- The label is `WS / CLASS`. It never shows the window title, which can hold
+- The label is the app class, for example `GHOSTTY`. No workspace number: the
+  bar shows it already. It never shows the window title, which can hold
   private content.
 - Focused window: ink fill, paper text. Others: paper fill, faint outline,
   muted text. Colours follow `~/.local/state/datum/mode`, read once a second.
