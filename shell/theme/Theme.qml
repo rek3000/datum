@@ -47,6 +47,18 @@ Singleton {
   readonly property string mono: "Geist Mono"
   readonly property string sans: "Geist"
   readonly property string dots: "Doto"
+  // Display face for big numerals only (clock, workspace, lock). Chosen on
+  // the Appearance page, read from settings.json here so Theme stays a leaf.
+  readonly property string display: lookFace === "sometype" ? "Sometype Mono" : sans
+  property string lookFace: "geist"
+  FileView {
+    path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum/settings.json"
+    blockLoading: true
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+    onLoaded: { try { root.lookFace = JSON.parse(text())?.look?.face ?? "geist"; } catch (e) {} }
+  }
   readonly property real tracking: 0.04   // em, for caps labels
   readonly property int sizeCaption: 10
   readonly property int sizeLabel: 11

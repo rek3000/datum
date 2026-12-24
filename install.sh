@@ -57,6 +57,7 @@ if [[ ${1:-} == --remove ]]; then
   unlink_if_ours "$cfg/hypr/datum"
   unlink_if_ours "$cfg/quickshell/datum"
   unlink_if_ours "$HOME/.local/bin/datum"
+  unlink_if_ours "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum"
   entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/datum-settings.desktop"
   grep -q "install.sh" "$entry" 2>/dev/null && rm -f "$entry"
   verify_or_restore "$backup"
@@ -68,7 +69,9 @@ link "$repo/hypr" "$cfg/hypr/datum"
 link "$repo/shell" "$cfg/quickshell/datum"
 mkdir -p "$HOME/.local/bin"
 link "$repo/bin/datum" "$HOME/.local/bin/datum"
-
+# Display face for big numerals (OFL). A user font dir, so Plasma is untouched.
+link "$repo/fonts" "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum"
+fc-cache -f "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum" >/dev/null 2>&1 || true
 # Launcher entry for DATUM Settings. OnlyShowIn keeps it out of Plasma's menus.
 entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/datum-settings.desktop"
 mkdir -p "$(dirname "$entry")"

@@ -17,6 +17,7 @@ Rectangle {
   component Readout: Item {
     id: ro
     property string key; property string value
+    property string icon: ""          // pixel icon name; replaces the key text
     property string valueTone: "ink"
     signal clicked()
     signal wheel(int steps)
@@ -25,7 +26,8 @@ Rectangle {
     Row {
       id: kv
       spacing: 6
-      Label { text: ro.key; tone: "muted" }
+      PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
+      Label { visible: ro.icon === ""; text: ro.key; tone: "muted" }
       Label { text: ro.value; tone: ro.valueTone }
     }
     MouseArea {
@@ -103,9 +105,9 @@ Rectangle {
     spacing: 14
     Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
     Sep { visible: root.showTray }
-    Readout { id: net; key: "NET"; value: Network.summary; onClicked: netPanel.toggle(net) }
+    Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; onClicked: netPanel.toggle(net) }
     Readout {
-      id: vol; key: "VOL"
+      id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
       value: Audio.muted ? "MUTE" : Audio.volume
       onClicked: audioPanel.toggle(vol)
       onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
@@ -113,12 +115,12 @@ Rectangle {
     // Battery value turns signal red when low and not charging.
     // Brightness of the primary screen (DDC/CI or backlight).
     Readout {
-      id: bri; key: Night.active ? "NIGHT" : "BRI"
+      id: bri; key: Night.active ? "NIGHT" : "BRI"; icon: Night.active ? "moon" : "sun"
       value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
       onClicked: briPanel.toggle(bri)
       onWheel: (s) => Brightness.nudgePrimary(5 * s)
     }
-    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent; valueTone: Power.low ? "signal" : "ink" }
+    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink" }
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}

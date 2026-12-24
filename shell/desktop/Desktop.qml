@@ -4,9 +4,11 @@ import Quickshell.Wayland
 import "../theme"
 import "../services"
 
-// Background layer for one screen: paper, the active workspace as a huge
-// outlined numeral, and on the primary screen the widgets column. Windows
-// cover all of it, so widgets show only on an empty workspace.
+// Background layer for one screen (design v3, desktop A: tile grid).
+// Primary screen: two tile columns on the left (time and now playing,
+// system and memory), the month strip under both, and the workspace numeral
+// tile on the right. Other screens: the numeral tile only. Windows cover all
+// of it, so tiles show only on an empty workspace.
 PanelWindow {
   id: root
   required property var modelData
@@ -20,36 +22,41 @@ PanelWindow {
   // Poll stats and audio levels only while the desktop can be seen.
   readonly property bool showing: primary && Compositor.emptyOn(modelData)
 
-  // The numeral cross-fades on workspace switch: the old one fades out while
-  // the new one fades in.
-  readonly property int ws: Compositor.workspaceOn(modelData)
-  property int shownA: ws
-  property int shownB: ws
-  property bool onA: true
-  onWsChanged: { if (onA) shownB = ws; else shownA = ws; onA = !onA; }
-  component Num: Numeral {
-    size: root.height * 0.76
-    x: root.width - width - root.width * 0.02
-    y: root.height - height * 0.82
-    Behavior on opacity { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
-  }
-  Item {
-    anchors.fill: parent
+  readonly property int margin: Theme.gapXl
+  readonly property int gutter: Theme.gapL
+  readonly property int topY: Theme.barHeight + 40
+  readonly property int colW: Math.min(560, Math.floor((width - margin * 2 - gutter * 2) / 3.1))
+
+  NumeralTile {
     visible: Settings.numeral
-    Num { number: root.shownA; opacity: root.onA ? 1 : 0 }
-    Num { number: root.shownB; opacity: root.onA ? 0 : 1 }
+    ws: Compositor.workspaceOn(root.modelData)
+    x: root.primary ? root.margin + root.colW * 2 + root.gutter * 2 : root.margin
+    y: root.topY
+    width: root.width - x - root.margin
+    height: root.height - root.topY - root.margin
   }
 
-  // Widgets exist on the primary screen only: Stats and Media are shared
+  // Tiles exist on the primary screen only: Stats and Media are shared
   // singletons, and a hidden copy would switch their polling off.
   Loader {
     active: root.primary
-    x: 48; y: Theme.barHeight + 48
+    x: root.margin; y: root.topY
     sourceComponent: Column {
-      spacing: 64
-      ClockWidget { visible: Settings.clockWidget }
-      SystemWidget { visible: Settings.systemWidget; live: root.showing && visible }
-      MediaWidget { visible: Settings.mediaWidget; live: root.showing && visible }
+      spacing: root.gutter
+      Row {
+        spacing: root.gutter
+        Column {
+          spacing: root.gutter
+          ClockTile { width: root.colW; visible: Settings.clockWidget }
+          MediaTile { width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
+        }
+        Column {
+          spacing: root.gutter
+          GaugeTile { width: root.colW; visible: Settings.systemWidget; live: root.showing && visible }
+          StatsTile { width: root.colW; visible: Settings.systemWidget }
+        }
+      }
+      MonthTile { width: root.colW * 2 + root.gutter; visible: Settings.clockWidget }
     }
   }
 }
