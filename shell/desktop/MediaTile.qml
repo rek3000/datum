@@ -3,7 +3,7 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 003 NOW PLAYING as a ticket: the stub shows position, length and volume.
+// 002 NOW PLAYING as a ticket: the stub shows position, length and volume.
 // The barcode is the output level over the last ~3.6 s. Hidden with no
 // player.
 Tile {
@@ -13,7 +13,7 @@ Tile {
   onLiveChanged: Media.active = live
   Component.onCompleted: Media.active = live
   Component.onDestruction: Media.active = false
-  index: "003"; title: "Now playing"
+  index: "002"; title: "Now playing"
   stub: [["Time", Media.fmt(Media.position) + " / " + Media.fmt(Media.length)], ["Volume", Audio.muted ? "Muted" : Audio.volume + " %"]]
   Column {
     width: parent.width

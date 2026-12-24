@@ -41,9 +41,10 @@ Accepted and built. `design-system.md` now carries them.
 ## Build order (done)
 
 1. `Tile.qml` primitive (frame, index, crop, stub, inverse header).
-2. Desktop A: tiles for time, system (CPU, memory, disk, temperature), now
-   playing, the month strip and the numeral tile. After review the gauges,
-   crop marks, uptime and the rotated workspace list were cut as clutter.
+2. Desktop: three tiles. Today (time, date, one system line), now playing
+   (only while a player runs) and the workspace numeral. After review the
+   gauges, the system grid, the month strip, crop marks, uptime and the
+   rotated workspace list were cut as clutter.
 3. Pixel icon set in `primitives/icons.js` (`PixelIcon.qml`) and tray icons
    mapped to ink in `bar/Tray.qml`.
 4. `StateCell.qml` with the eight states, used by the Settings status line.

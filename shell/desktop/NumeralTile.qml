@@ -3,12 +3,12 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 005 WORKSPACE: the active workspace as a solid numeral. Cross-fades on
+// 003 WORKSPACE: the active workspace as a solid numeral. Cross-fades on
 // switch. The bar lists the other workspaces.
 Tile {
   id: root
   property int ws: 1
-  index: "005"; title: "Workspace"
+  index: "003"; title: "Workspace"
   pad: 0
   property int shownA: ws
   property int shownB: ws

@@ -57,7 +57,6 @@ Red (`signal`) means "look here". It comes in two kinds.
 **Fills.** At most one red fill is visible on a surface at a time:
 
 - The active workspace cell in the bar.
-- Today's date in the desktop month strip, the desktop's one red fill.
 - The one action that commits or confirms: KEEP (Displays), SAVE (Displays
   draft), CONFIRM (an armed destructive button).
 - A critical state: low-battery OSD, a critical notification.

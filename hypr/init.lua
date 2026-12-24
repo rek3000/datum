@@ -10,6 +10,7 @@ require("datum.input")
 require("datum.look")
 require("datum.binds")
 require("datum.lock")
+require("datum.idle")
 
 -- Window decoration v3, opt-in: `datum decoration tab` writes the state file
 -- below, `datum decoration border` removes it. Border only is the default.

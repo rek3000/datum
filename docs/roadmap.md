@@ -41,6 +41,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Lock screen (WlSessionLock plus PAM `login`) in the poster layout, Super+L
 - [x] Idle in the shell (Quickshell IdleMonitor, no hypridle): dim 4:30, lock 5:00,
       screens off 5:30, no idle suspend; logind delay inhibitor locks before any sleep
+- [x] Games keep the screen on while focused (`hypr/idle.lua`: idle inhibit rule for Steam, gamescope, Minecraft, RetroArch). A controller does not count as activity
 - [x] Crash safety: `allow_session_lock_restore`, a respawn loop and a lock flag
       file re-lock automatically (no hyprlock)
 - [x] Keyboard input on the lock surface (self-test: lock, ydotool typing, wrong password, auto unlock)

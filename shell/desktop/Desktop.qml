@@ -5,10 +5,10 @@ import "../theme"
 import "../services"
 
 // Background layer for one screen (design v3, desktop A: tile grid).
-// Primary screen: time and now playing on the left, system on the right of
-// it, the month strip under both, and the workspace numeral tile on the
-// right. Other screens: the numeral tile only. Windows cover all of it, so
-// tiles show only on an empty workspace.
+// Primary screen: today (time, date, one system line) and now playing on
+// the left, the workspace numeral tile on the right. Other screens: the
+// numeral tile only. Windows cover all of it, so tiles show only on an empty
+// workspace.
 PanelWindow {
   id: root
   required property var modelData
@@ -25,12 +25,12 @@ PanelWindow {
   readonly property int margin: Theme.gapXl
   readonly property int gutter: Theme.gapL
   readonly property int topY: Theme.barHeight + 40
-  readonly property int colW: Math.min(560, Math.floor((width - margin * 2 - gutter * 2) / 3.1))
+  readonly property int colW: Math.min(640, Math.floor((width - margin * 2 - gutter) * 0.42))
 
   NumeralTile {
     visible: Settings.numeral
     ws: Compositor.workspaceOn(root.modelData)
-    x: root.primary ? root.margin + root.colW * 2 + root.gutter * 2 : root.margin
+    x: root.primary ? root.margin + root.colW + root.gutter : root.margin
     y: root.topY
     width: root.width - x - root.margin
     height: root.height - root.topY - root.margin
@@ -43,18 +43,8 @@ PanelWindow {
     x: root.margin; y: root.topY
     sourceComponent: Column {
       spacing: root.gutter
-      Row {
-        spacing: root.gutter
-        Column {
-          id: leftCol
-          spacing: root.gutter
-          ClockTile { width: root.colW; height: Math.max(implicitHeight, media.visible ? 0 : stats.implicitHeight); visible: Settings.clockWidget }
-          MediaTile { id: media; width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
-        }
-        // Same height as the left column, so the row ends on one line.
-        StatsTile { id: stats; width: root.colW; height: Math.max(implicitHeight, leftCol.height); visible: Settings.systemWidget; live: root.showing && visible }
-      }
-      MonthTile { width: root.colW * 2 + root.gutter; visible: Settings.clockWidget }
+      ClockTile { width: root.colW; visible: Settings.clockWidget; system: Settings.systemWidget; live: root.showing && visible }
+      MediaTile { width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
     }
   }
 }

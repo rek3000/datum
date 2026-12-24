@@ -3,13 +3,21 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 001 TIME: the time, and the day and date under it.
+// 001 TODAY: the time, the date, and one line of system values under a rule.
+// The system line polls only while live.
 Tile {
-  index: "001"; title: "Time"; meta: Time.tz
+  id: root
+  property bool live: true
+  property bool system: true
+  readonly property bool polling: live && system
+  onPollingChanged: Stats.active = polling
+  Component.onCompleted: Stats.active = polling
+  Component.onDestruction: Stats.active = false
+  index: "001"; title: Qt.formatDateTime(Time.now, "dddd d MMMM"); meta: Time.tz
   pad: 20
   Column {
     width: parent.width
-    spacing: 8
+    spacing: 12
     Text {
       text: Time.time
       color: Theme.ink
@@ -20,6 +28,11 @@ Tile {
       verticalAlignment: Text.AlignVCenter
       renderType: Text.NativeRendering
     }
-    Label { text: Qt.formatDateTime(Time.now, "dddd d MMMM"); tone: "muted" }
+    Rule { visible: root.system; width: parent.width }
+    Label {
+      visible: root.system
+      text: "CPU " + Stats.cpu + " %   Memory " + Stats.mem + " %   Disk " + Stats.disk + " %   " + Stats.temp + " °C"
+      tone: "muted"
+    }
   }
 }

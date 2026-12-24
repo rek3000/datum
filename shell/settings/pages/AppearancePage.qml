@@ -37,12 +37,12 @@ Page {
     Toggle { checked: Settings.numeral; onToggled: (c) => Settings.set("desktop.numeral", c) }
   }
   SettingRow {
-    label: "Time and month"
+    label: "Time"
     Toggle { checked: Settings.clockWidget; onToggled: (c) => Settings.set("desktop.clock", c) }
   }
   SettingRow {
-    label: "System"
-    hint: "CPU, memory, disk and temperature."
+    label: "System line"
+    hint: "CPU, memory, disk and temperature under the time."
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
