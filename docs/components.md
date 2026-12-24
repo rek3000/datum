@@ -159,6 +159,21 @@ resting desktop stays calm.
 Volume, brightness, mic mute, keyboard layout. Bottom center, 280 px, 1.2 s.
 Shows a `TickScale` and the value in Doto. Never steals focus.
 
+## Screenshots
+
+`shell/shot/`. Print freezes the screen and you drag a rectangle (the size
+shows in pixels; Enter takes the whole screen, Esc cancels). Shift+Print takes
+the focused monitor at once. Files go to `~/Pictures/Screenshots`
+(`Screenshot_YYYYMMDD_HHMMSS.png`), are copied to the clipboard, and a
+notification shows the path. Runs as a short-lived second Quickshell process
+(`shell/screenshot.qml`): inside the main shell the capture never starts under
+the software renderer. No grim or slurp needed.
+
+## Battery
+
+`BAT` turns `signal` red at 15 % or less while discharging. A notification
+warns at 15 %, a critical one at 5 %, once per discharge.
+
 ## 10. Power and session menu
 
 Built in `shell/session/SessionMenu.qml`. Open it with Super+Escape, a click on

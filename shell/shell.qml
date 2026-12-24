@@ -12,6 +12,7 @@ import "launcher"
 import "osd"
 import "desktop"
 import "session"
+import "shot"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -44,6 +45,9 @@ ShellRoot {
       SessionMenu {}
     }
   }
+
+  // Screenshot tool (Print / Shift+Print).
+  LazyLoader { active: !root.galleryMode; Launch {} }
 
   // Notifications on the primary screen.
   LazyLoader {

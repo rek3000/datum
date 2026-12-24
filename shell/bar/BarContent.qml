@@ -107,7 +107,8 @@ Rectangle {
       onClicked: audioPanel.toggle(vol)
       onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
     }
-    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent }
+    // Battery value turns signal red when low and not charging.
+    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent; valueTone: Power.low ? "signal" : "ink" }
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}

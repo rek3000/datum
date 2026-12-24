@@ -17,6 +17,11 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))
 
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"))
+-- Screenshots (shell/shot/): Print drags a region, Shift+Print takes the
+-- focused monitor. Saved to ~/Pictures/Screenshots and copied.
+hl.bind("Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot region"))
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen"))
+
 -- Launcher straight into a mode: files (/) or settings (:).
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"))
 hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"))
