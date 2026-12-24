@@ -5,6 +5,8 @@ import "theme"
 import "bar"
 import "gallery"
 import "notify"
+import "lock"
+import "idle"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -18,6 +20,15 @@ ShellRoot {
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
     Bar {}
+  }
+
+  // Lock screen and idle policy. Never in gallery or snapshot mode.
+  LazyLoader {
+    active: !root.galleryMode
+    Scope {
+      Lock { id: lock }
+      Idle { lockCtx: lock.ctx }
+    }
   }
 
   // Notifications on the primary screen.
@@ -34,20 +45,28 @@ ShellRoot {
       implicitWidth: gallery.implicitWidth
       implicitHeight: gallery.implicitHeight
       color: Theme.paper
-      Gallery { id: gallery; anchors.fill: parent }
+      Gallery { id: gallery; anchors.fill: parent; visible: shot.view === "gallery" }
+      Item {
+        visible: shot.view === "lock"
+        anchors.fill: parent
+        clip: true
+        LockPreview { id: lockPreview }
+      }
 
-      // Snapshot: light, then dark. Frames need a moment to settle after a mode switch.
+      // Snapshot each view in light, then dark. Frames settle before each grab.
       Timer {
         id: shot
-        property var queue: ["light", "dark"]
+        property var queue: ["gallery:light", "gallery:dark", "lock:light", "lock:dark"]
+        readonly property string view: queue.length ? queue[0].split(":")[0] : "gallery"
         running: root.snapshotDir !== ""
         interval: 600
         onTriggered: {
           if (queue.length === 0) { Qt.quit(); return; }
-          const mode = queue[0];
+          const [v, mode] = queue[0].split(":");
           if (Theme.themeName !== mode) { Theme.themeName = mode; restart(); return; }
-          gallery.grabToImage((r) => {
-            const path = root.snapshotDir + "/gallery-" + mode + ".png";
+          const target = v === "lock" ? lockPreview : gallery;
+          target.grabToImage((r) => {
+            const path = root.snapshotDir + "/" + v + "-" + mode + ".png";
             console.log("datum: snapshot " + path + " " + r.saveToFile(path));
             queue = queue.slice(1);
             shot.restart();

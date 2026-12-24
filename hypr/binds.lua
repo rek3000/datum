@@ -7,3 +7,6 @@ choice=$(hyprland-dialog --title "Log out" --apptitle "Log out of Hyprland?" \
 [ "$choice" = "Log out" ] && hyprctl dispatch 'hl.dsp.exit()'
 ]]
 hl.bind("SUPER + CTRL + SHIFT + Escape", hl.dsp.exec_cmd(logout))
+
+-- Lock now. The shell owns the lock screen (shell/lock/).
+hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))

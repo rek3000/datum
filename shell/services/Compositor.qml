@@ -16,6 +16,7 @@ Singleton {
 
   function focusWorkspace(id) { src.item?.focusWorkspace(id); }
   function cycleWorkspace(delta) { src.item?.cycleWorkspace(delta); }
+  function dpms(on) { src.item?.dpms(on); }
 
   LazyLoader {
     id: src

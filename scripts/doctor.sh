@@ -126,6 +126,8 @@ if command -v Hyprland >/dev/null && [ -f "$cfg/hypr/hyprland.lua" ]; then
 fi
 if [ "$session" = hyprland ]; then
   pgrep -f 'quickshell|qs -c datum' >/dev/null && pass "DATUM shell running" || fail "DATUM shell not running (qs -c datum)"
+  systemd-inhibit --list --no-pager 2>/dev/null | grep -q '^DATUM' && pass "lock-before-sleep inhibitor held" \
+    || fail "no DATUM sleep inhibitor (the screen may show unlocked after resume)"
 fi
 
 printf '\n%s\n' "$( [ $fails -eq 0 ] && echo 'RESULT: OK' || echo "RESULT: $fails FAIL" )"

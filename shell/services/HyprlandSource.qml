@@ -16,5 +16,6 @@ Scope {
 
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).
   function focusWorkspace(id) { Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })"); }
+  function dpms(on) { Hyprland.dispatch('hl.dsp.dpms("' + (on ? "on" : "off") + '")'); }
   function cycleWorkspace(delta) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "e+1" : "e-1") + '" })'); }
 }

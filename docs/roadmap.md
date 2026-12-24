@@ -37,10 +37,13 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 
 ## M3. Lock and idle
 
-- [ ] Lock screen (WlSessionLock plus PAM) in the poster layout
-- [ ] hypridle: dim, lock, suspend, lock before sleep
-- [ ] hyprlock fallback with matching look
-- [ ] Crash test: kill the shell while locked, confirm the session stays locked
+- [x] Lock screen (WlSessionLock plus PAM `login`) in the poster layout, Super+L
+- [x] Idle in the shell (Quickshell IdleMonitor, no hypridle): dim 4:30, lock 5:00,
+      screens off 5:30, suspend 20:00; logind delay inhibitor locks before any sleep
+- [x] ~~hyprlock fallback~~ dropped: Hyprland keeps the session locked if the shell
+      dies, `allow_session_lock_restore` plus a respawn loop and a lock flag file
+      re-lock automatically
+- [ ] Crash test in a real session: lock, kill the shell, confirm it re-locks
 
 Done when: the crash test passes and unlock works with the wallet still open.
 
