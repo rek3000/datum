@@ -61,18 +61,33 @@ Rectangle {
     Row {
       y: 18; spacing: 40
       Label { text: "Password  ▶"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+      // One ink block per typed character, then a blinking signal cursor,
+      // like a terminal prompt. The count is shown as a number too.
       Row {
+        id: blocks
+        readonly property int n: root.ctx.password.length
+        readonly property int shown: Math.min(n, 24)
         spacing: 3; anchors.verticalCenter: parent.verticalCenter
         Repeater {
-          model: Math.max(root.ctx.password.length, 1)
-          Rectangle {
-            required property int index
-            width: 9; height: 14
-            readonly property bool caret: index === root.ctx.password.length - 1 || root.ctx.password.length === 0
-            color: root.ctx.password.length === 0 ? "transparent" : caret ? Theme.signal : Theme.ink
-            border.width: root.ctx.password.length === 0 ? 1 : 0; border.color: Theme.inkMuted
-          }
+          model: blocks.shown
+          Rectangle { width: 10; height: 18; color: Theme.ink }
         }
+        Rectangle {   // cursor
+          width: 10; height: 18
+          color: Theme.signal
+          visible: !root.ctx.busy
+          SequentialAnimation on opacity {
+            running: root.visible && blocks.n === 0; loops: Animation.Infinite
+            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 530 }
+            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 530 }
+          }
+          opacity: 1
+        }
+      }
+      Label {
+        anchors.verticalCenter: parent.verticalCenter
+        text: blocks.n === 0 ? "" : String(blocks.n).padStart(2, "0") + (blocks.n > blocks.shown ? " · +" + (blocks.n - blocks.shown) : "")
+        tone: "muted"
       }
       Label { text: root.ctx.status; tone: root.ctx.failed ? "signal" : "muted"; anchors.verticalCenter: parent.verticalCenter }
     }
