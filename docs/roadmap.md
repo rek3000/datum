@@ -43,6 +43,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] ~~hyprlock fallback~~ dropped: Hyprland keeps the session locked if the shell
       dies, `allow_session_lock_restore` plus a respawn loop and a lock flag file
       re-lock automatically
+- [x] Keyboard input on the lock surface (self-test: lock, ydotool typing, wrong password, auto unlock)
 - [ ] Crash test in a real session: lock, kill the shell, confirm it re-locks
 
 Done when: the crash test passes and unlock works with the wallet still open.

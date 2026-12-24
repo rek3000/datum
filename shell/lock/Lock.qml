@@ -28,14 +28,25 @@ Scope {
         anchors.fill: parent
         ctx: ctx
         primary: true
+      }
+
+      // Hidden text field owns keyboard input. A plain Keys handler on an
+      // Item never got active focus inside the lock surface.
+      TextInput {
+        id: input
+        width: 1; height: 1; opacity: 0
         focus: true
-        Keys.onPressed: (e) => {
-          if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) ctx.submit();
-          else if (e.key === Qt.Key_Escape) ctx.password = "";
-          else if (e.key === Qt.Key_Backspace) ctx.password = ctx.password.slice(0, -1);
-          else if (e.text && e.text.length === 1 && e.text >= " " && !ctx.busy) { ctx.password += e.text; ctx.failed = false; ctx.status = ""; }
-          e.accepted = true;
-        }
+        echoMode: TextInput.Password
+        enabled: !ctx.busy
+        text: ctx.password
+        onTextEdited: { ctx.password = text; ctx.failed = false; ctx.status = ""; }
+        onAccepted: ctx.submit()
+        Keys.onEscapePressed: { ctx.password = ""; text = ""; }
+        Component.onCompleted: forceActiveFocus()
+      }
+      Connections {
+        target: ctx
+        function onPasswordChanged() { if (input.text !== ctx.password) input.text = ctx.password; }
       }
     }
   }
