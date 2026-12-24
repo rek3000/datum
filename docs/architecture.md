@@ -18,8 +18,7 @@
 
 ```mermaid
 flowchart LR
-  SDDM -->|PAM unlocks KWallet| UWSM[uwsm]
-  UWSM --> H[Hyprland]
+  LY[Ly on tty2] -->|PAM: pam_kwallet5| H[Hyprland via start-hyprland]
   H -->|on start| QS[Quickshell: datum shell]
   H -->|on start| AUX[polkit agent, fcitx5, hypridle, hyprsunset, cliphist]
   QS -->|IPC socket| H

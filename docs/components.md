@@ -142,7 +142,7 @@ Shows a `TickScale` and the value in Doto. Never steals focus.
 ## 10. Power and session menu
 
 A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
-`SWITCH TO PLASMA` (log out to SDDM), `REBOOT`, `SHUT DOWN`. Destructive items ask
+`SWITCH TO PLASMA` (log out to the Ly login screen), `REBOOT`, `SHUT DOWN`. Destructive items ask
 for a second Enter.
 
 ## 11. Quick settings panels

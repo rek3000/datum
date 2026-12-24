@@ -72,4 +72,4 @@ LUA
 say "added require block to $hypr"
 
 verify_or_restore "$backup"
-say "Done. Pick Hyprland at the login screen. Super+M exits back to SDDM."
+say "Done. Pick Hyprland at the login screen. Super+M logs out to the login screen."

@@ -24,6 +24,16 @@ printf 'DATUM DOCTOR / SESSION %s / XDG_CURRENT_DESKTOP=%s\n' "$session" "$deskt
 bus_owner() { busctl --user status "$1" 2>/dev/null | sed -n 's/^Comm=//p'; }
 
 section 'SECRETS'
+# Display manager PAM stack: pam_kwallet5 must capture the login password.
+dm=$(loginctl show-session "${XDG_SESSION_ID:-auto}" -p Service --value 2>/dev/null)
+dm=${dm:-$(systemctl list-unit-files --state=enabled --no-legend 'ly@*' sddm.service greetd.service gdm.service 2>/dev/null | awk '{sub(/@?\..*/,"",$1); print $1; exit}')}
+if [ -n "$dm" ] && [ -f "/etc/pam.d/$dm" ]; then
+  if grep -qE '^-?auth.*pam_kwallet5' "/etc/pam.d/$dm" && grep -qE '^-?session.*pam_kwallet5.*auto_start' "/etc/pam.d/$dm"; then
+    pass "/etc/pam.d/$dm unlocks KWallet (pam_kwallet5 auth + session)"
+  else fail "/etc/pam.d/$dm lacks pam_kwallet5 auth or session lines (wallet stays locked)"; fi
+  grep -qE '^-?[a-z]+.*pam_gnome_keyring' "/etc/pam.d/$dm" && warn "/etc/pam.d/$dm also starts gnome-keyring (can steal org.freedesktop.secrets)"
+else warn "could not find the display manager PAM file"; fi
+
 owner=$(bus_owner org.freedesktop.secrets)
 if [ "$owner" = ksecretd ]; then pass "org.freedesktop.secrets owned by ksecretd"
 elif [ -z "$owner" ]; then warn "org.freedesktop.secrets not running yet (activates on demand)"

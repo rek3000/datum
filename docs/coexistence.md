@@ -1,7 +1,7 @@
 # Coexistence with KDE Plasma
 
 DATUM (Hyprland) and Plasma share one user account, one home directory, one
-KWallet and one set of apps. Switching sessions at SDDM must not log you out of
+KWallet and one set of apps. Switching sessions at the Ly login screen must not log you out of
 anything, change how the other session looks, or start the wrong daemons.
 
 ## The rule
@@ -12,10 +12,10 @@ session that owns it.**
 | Layer | Shared by both | Plasma only | Hyprland only |
 |---|---|---|---|
 | Environment | `~/.config/environment.d/` (keep it neutral) | KWin vars (`KWIN_*`) are harmless elsewhere | `hl.env(...)` in the Hyprland config |
-| Secrets | KWallet (`kwalletd6`, `ksecretd`), unlocked by `pam_kwallet5` at SDDM login | | |
+| Secrets | KWallet (`kwalletd6`, `ksecretd`), unlocked by `pam_kwallet5` in `/etc/pam.d/ly` | | |
 | Portals | | `kde-portals.conf` | `~/.config/xdg-desktop-portal/hyprland-portals.conf` |
-| Autostart | `~/.config/autostart/` entries without `OnlyShowIn` | `OnlyShowIn=KDE` entries | Started by the Hyprland config or uwsm units |
-| Qt theme | | `kdeglobals` via the KDE platform theme | `qt6ct` (`QT_QPA_PLATFORMTHEME=qt6ct` set only in Hyprland) |
+| Autostart | `~/.config/autostart/` (Plasma runs these) | `OnlyShowIn=KDE` entries | Only what `hypr/autostart.lua` starts. Plain Hyprland does not run XDG autostart |
+| Qt theme | `kdeglobals` via the KDE platform theme (`plasma-integration`) | | `QT_QPA_PLATFORMTHEME=kde` set in `hypr/env.lua` |
 | GTK theme | `gtk-3.0`, `gtk-4.0`, dconf (written by Plasma) | | Overrides through env only, never by writing shared files |
 | Notifications | | plasmashell | DATUM shell |
 | Polkit agent | | Plasma unit | `polkit-kde-authentication-agent-1`, started by DATUM |
@@ -50,15 +50,27 @@ Fixes:
 | `~/.config/xdg-desktop-portal/hyprland-portals.conf` | `org.freedesktop.impl.portal.Secret=kwallet` |
 | `~/.local/share/dbus-1/services/org.freedesktop.secrets.service` | Activates `/usr/bin/ksecretd` instead of gnome-keyring. No effect in Plasma, where ksecretd already owns the name |
 
-SDDM's PAM stack (`pam_kwallet5.so`) already unlocks the wallet for any
-graphical session, as long as the wallet password equals the login password.
+The display manager is **Ly** (`ly@tty2`, SDDM is installed but disabled).
+`/etc/pam.d/ly` has `pam_kwallet5` in `auth` and `session` and no
+gnome-keyring, so the login password is captured for any session, as long as
+the wallet password equals the login password. Plasma then opens the wallet
+itself. Hyprland must run `/usr/lib/pam_kwallet_init`, which `hypr/autostart.lua`
+does. `scripts/doctor.sh` checks the PAM file of the active display manager.
+
+Ly remembers the last session per user (`/etc/ly/save.txt`), so after one
+Hyprland login the next boot defaults to Hyprland. Use the arrow keys on the
+session field to switch back.
+
+Pick **Hyprland**, not **Hyprland (uwsm)**. Plain Hyprland does not run XDG
+autostart, so no Plasma autostart entry can start by accident. Under uwsm the
+systemd autostart generator would honor `OnlyShowIn=KDE` (because
+`XDG_CURRENT_DESKTOP` contains `KDE`) and could start Plasma helpers.
 
 Side effect to watch: with `KDE` in `XDG_CURRENT_DESKTOP`, some KDE apps behave
-as if they run in Plasma. Under uwsm, the dangerous Plasma autostarts
-(plasmashell, powerdevil, polkit agent, kaccess) are marked `X-systemd-skip=true`,
-so they do not start. Two `OnlyShowIn=KDE` entries are not skipped and must be
-verified in a real Hyprland session: `org.kde.plasma-fallback-session-restore`
-and `kup-daemon`. `scripts/doctor.sh` flags them if they run.
+as if they run in Plasma. Plain Hyprland starts no XDG autostart entries, so
+Plasma helpers stay off. If uwsm is used later, `org.kde.plasma-fallback-session-restore`
+and `kup-daemon` are `OnlyShowIn=KDE` entries without `X-systemd-skip` and would
+start. `scripts/doctor.sh` flags them if they run.
 
 ### Plasma rendering
 
@@ -75,8 +87,8 @@ Hyprland needs the equivalent (`AQ_DRM_DEVICES`), see the roadmap.
 2. Never let DATUM write `kdeglobals`, `kwinrc`, `plasma*rc`, dconf keys or the
    shared GTK `settings.ini`. Generated theme files go in DATUM-owned paths
    (`~/.config/qt6ct/`, `~/.config/datum/`, terminal include files).
-3. New autostart entries go in the Hyprland config or as uwsm-managed units, not
-   in `~/.config/autostart/`, unless both sessions should run them.
+3. Hyprland autostart goes in `hypr/autostart.lua`. `~/.config/autostart/` is
+   Plasma's; Hyprland ignores it.
 4. Daemons that own a D-Bus name (notifications, tray watcher, polkit agent,
    secrets) must have exactly one owner per session. Check with
    `busctl --user status <name>`.
@@ -98,6 +110,6 @@ Run after any change that touches sessions:
 
 1. Log into Plasma. Run `scripts/doctor.sh`. All PASS.
 2. Confirm Chrome, Surfshark, Sunbird and KeePassXC are signed in.
-3. Log out, log into Hyprland (uwsm). Run `scripts/doctor.sh`. All PASS.
+3. Log out, pick Hyprland in Ly. Run `scripts/doctor.sh`. All PASS.
 4. Confirm the same apps are still signed in, and screen sharing works in Chrome.
 5. Log back into Plasma. Confirm theme, panels and fonts are unchanged.
