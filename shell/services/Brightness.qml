@@ -7,8 +7,9 @@ import Quickshell.Io
 // - Laptop panel: backlight through brightnessctl. sysfs has no change events,
 //   so the key binds call `qs -c datum ipc call osd brightness` after a change.
 // - External monitors: DDC/CI through ddcutil (VCP 0x10). Each call takes
-//   about 0.7 s, so writes are debounced and run one at a time.
-// - Monitors that answer DDC/CI reads but ignore writes (the IP2407SG does)
+//   about 0.1 s, so writes run one at a time with the newest value.
+// - Monitors that answer DDC/CI reads but ignore writes (the IP2407SG in
+//   its default OSD mode; User mode accepts them)
 //   fall back to software dimming: a colour matrix on that screen
 //   (services/Ctm.qml), like Plasma's software brightness. Found on the
 //   first write of a session. Levels: ~/.local/state/datum/brightness.json.
@@ -47,9 +48,13 @@ Singleton {
     if (external[name].soft) { setSoft(name, v); return; }
     const e = Object.assign({}, external); e[name] = Object.assign({}, e[name], { value: v }); external = e;
     const p = Object.assign({}, pending); p[name] = v; pending = p;
-    ddcTimer.restart();
+    flush();
   }
-  Timer { id: ddcTimer; interval: 250; onTriggered: root.flush() }
+  // Writes stream while the slider moves: one ddcutil call at a time (about
+  // 0.1 s), always with the newest value. The first write of a session is
+  // verified (about 0.7 s) to find monitors that ignore writes, later ones
+  // skip the read-back.
+  property var verified: ({})
   function flush() {
     if (ddcWrite.running) return;               // ddcWrite.onExited flushes again
     const names = Object.keys(pending);
@@ -57,7 +62,8 @@ Singleton {
     const n = names[0], v = pending[n];
     const p = Object.assign({}, pending); delete p[n]; pending = p;
     ddcWrite.target = n; ddcWrite.value = v;
-    ddcWrite.command = ["ddcutil", "--bus", String(external[n].bus), "setvcp", "10", String(v)];
+    ddcWrite.command = ["ddcutil", "--bus", String(external[n].bus)]
+      .concat(verified[n] ? ["--noverify"] : []).concat(["setvcp", "10", String(v)]);
     ddcWrite.running = true;
   }
   Process {
@@ -70,6 +76,8 @@ Singleton {
         console.warn("datum: " + target + " ignores DDC/CI writes; using software dimming");
         root.markSoft(target);
         root.setSoft(target, value);
+      } else if (code === 0 && !root.verified[target]) {
+        const ok = Object.assign({}, root.verified); ok[target] = true; root.verified = ok;
       }
       root.flush();
     }
