@@ -72,6 +72,9 @@ Singleton {
         privatePids: Compositor.privatePids,
         players: Mpris.players.values.map((p) => ({ identity: p.identity, pid: root.playerPids[p.dbusName] ?? null, playing: p.isPlaying, hidden: root.isPrivate(p) })),
         shown: root.player?.identity ?? null,
+        // Barcode health: the widget is visible, the monitor runs, last peak.
+        active: root.active, monitor: peak.enabled, sink: Pipewire.defaultAudioSink?.name ?? null,
+        peak: peak.peak, recent: Math.max(...root.levels),
       });
     }
   }
@@ -84,8 +87,16 @@ Singleton {
     running: root.active && root.present
     onTriggered: {
       root.position = root.player?.position ?? 0;
-      const v = root.playing ? Math.min(1, Math.sqrt(peak.peak)) : 0;
+      const raw = root.playing ? peak.peak : 0;
+      root.raw = root.raw.slice(1).concat([raw]);
+      // Auto gain over the visible window: loud, compressed music sits in a
+      // narrow band (0.28..0.48 at 23 % volume), which drew a flat block.
+      // Stretch the band so beats show; a near-silent band stays low.
+      let lo = 1, hi = 0;
+      for (const r of root.raw) { if (r > 0) lo = Math.min(lo, r); hi = Math.max(hi, r); }
+      const v = raw <= 0 ? 0 : hi - lo < 0.02 ? Math.min(1, Math.sqrt(raw)) : 0.12 + 0.88 * (raw - lo) / (hi - lo);
       root.levels = root.levels.slice(1).concat([v]);
     }
   }
+  property var raw: new Array(historySize).fill(0)
 }
