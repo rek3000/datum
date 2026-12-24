@@ -7,10 +7,14 @@ import Quickshell.Io
 // applies it, like Plasma's software brightness and Night Light: no GPU
 // pass, no effect on screenshots. One matrix per screen combines the night
 // filter (Night.qml) and software brightness (Brightness.qml).
-// If the shell exits, datum-ctm exits and Hyprland restores the identity.
+// datum-ctm runs only while some screen needs a non-identity matrix. When it
+// stops (or the shell exits), Hyprland restores the identity, so the normal
+// case adds nothing to the display pipeline.
 Singleton {
   id: root
   readonly property string bin: (Quickshell.env("XDG_CACHE_HOME") || Quickshell.env("HOME") + "/.cache") + "/datum/datum-ctm"
+
+  readonly property bool needed: Night.active || Object.keys(Brightness.soft).some((k) => Brightness.soft[k] < 100)
 
   function matrixFor(name) {
     const n = Night.active ? Night.rgb(Night.temperature) : [1, 1, 1];
@@ -29,12 +33,12 @@ Singleton {
     id: proc
     command: [root.bin]
     stdinEnabled: true
-    running: true
+    running: root.needed
     stderr: StdioCollector { onStreamFinished: if (text.trim()) console.warn(text.trim()) }
     onStarted: root.send()
-    onExited: (code) => { console.warn("datum: datum-ctm exited", code); restart.start(); }
+    onExited: (code) => { if (root.needed) { console.warn("datum: datum-ctm exited", code); restart.start(); } }
   }
-  Timer { id: restart; interval: 3000; onTriggered: proc.running = true }
+  Timer { id: restart; interval: 3000; onTriggered: proc.running = Qt.binding(() => root.needed) }
 
   Connections { target: Night; function onActiveChanged() { root.update(); } function onTemperatureChanged() { root.update(); } }
   Connections { target: Brightness; function onSoftChanged() { root.update(); } }

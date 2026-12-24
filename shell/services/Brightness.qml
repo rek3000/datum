@@ -11,7 +11,7 @@ import Quickshell.Io
 // - Monitors that answer DDC/CI reads but ignore writes (the IP2407SG does)
 //   fall back to software dimming: a colour matrix on that screen
 //   (services/Ctm.qml), like Plasma's software brightness. Found on the
-//   first write, remembered in ~/.local/state/datum/brightness.json.
+//   first write of a session. Levels: ~/.local/state/datum/brightness.json.
 Singleton {
   id: root
   property int percent: -1          // laptop backlight, -1: none found
@@ -79,26 +79,23 @@ Singleton {
   // outputName -> level 0..100 (100 = no dimming)
   property var soft: ({})
   readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum/brightness.json"
-  property var softOutputs: []        // outputs known to ignore DDC writes
   FileView {
     id: store
     path: root.stateFile
     blockLoading: true
     printErrors: false
-    onLoaded: { try { const s = JSON.parse(text()); root.soft = s.soft || {}; root.softOutputs = s.softOutputs || []; } catch (e) {} }
+    onLoaded: { try { const s = JSON.parse(text()); root.soft = s.soft || {}; } catch (e) {} }
   }
   function saveState() {
     Quickshell.execDetached(["mkdir", "-p", stateFile.slice(0, stateFile.lastIndexOf("/"))]);
-    store.setText(JSON.stringify({ soft, softOutputs }));
+    store.setText(JSON.stringify({ soft }));
   }
   function markSoft(n) {
-    if (!softOutputs.includes(n)) softOutputs = softOutputs.concat([n]);
     const e = Object.assign({}, external); e[n] = Object.assign({}, e[n], { soft: true, value: soft[n] ?? 100 }); external = e;
     saveState();
   }
   function setSoft(n, v) {
     v = Math.max(10, Math.min(100, Math.round(v)));      // never darker than 10 %
-    Ctm.update();
     const s = Object.assign({}, soft); s[n] = v; soft = s;
     const e = Object.assign({}, external); if (e[n]) { e[n] = Object.assign({}, e[n], { value: v }); external = e; }
     saveState();
@@ -126,7 +123,10 @@ Singleton {
           if (/Invalid display/.test(block)) continue;
           const bus = (block.match(/\/dev\/i2c-(\d+)/) || [])[1];
           const out = (block.match(/DRM connector:\s+card\d+-(\S+)/) || [])[1];
-          if (bus && out) found[out] = root.softOutputs.includes(out)
+          // A screen left dimmed in software stays in software. Otherwise the
+          // first write of each session tries DDC/CI again, so a monitor whose
+          // OSD setting is fixed gets hardware brightness back.
+          if (bus && out) found[out] = (root.soft[out] ?? 100) < 100
             ? { bus: parseInt(bus), soft: true, value: root.soft[out] ?? 100 }
             : { bus: parseInt(bus), value: -1 };
         }
