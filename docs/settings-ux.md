@@ -81,8 +81,14 @@ armed), the Fader for continuous values, and the 15 s revert for screens.
   ← → (or h l) change; Space or Enter press; ESC closes an open list, then
   leaves the rows, then closes the window.
 - Idle times, battery levels, history size and key repeat are choices. Times
-  of day (night filter, DND schedule), display modes and default apps stay
-  steppers with a full list.
+  of day (night filter, DND schedule), display modes and default apps are
+  dropdowns: a box with ▼ that opens the whole list (over everything, closes
+  on a click outside). On a focused row, ← → still pick the next value
+  directly; Space opens the list, ▲ ▼ move, Enter picks.
+- Accent: red lines mark attention (focus ring, focused text field, open
+  dropdown, current page bar, a 16 px tick on each section rule, a dot on a
+  fresh status line). Fills stay ink; KEEP and CONFIRM stay the only red
+  fills.
 - Notifications has a separate section, "Turns on by itself", for the
   automatic rules and the schedule.
 - About lists "Where settings live" (the file each page writes).

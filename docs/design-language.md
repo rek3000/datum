@@ -37,7 +37,10 @@ Source of truth: `shell/theme/palettes/light.json` and `dark.json`.
    invented codes.
 2. Line art (rulers, barcodes, dials, terrain) appears only when it encodes a
    value.
-3. One red element per surface.
+3. One red element per surface, as a fill. Exception, Settings: red also
+   marks where attention is (keyboard focus ring, focused text field, open
+   dropdown, current page bar, section index ticks, fresh status line). These
+   are lines and marks, never fills.
 4. If a component needs different art per mode, redesign it.
 
 ## Type

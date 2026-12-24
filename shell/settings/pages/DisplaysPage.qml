@@ -140,9 +140,9 @@ Page {
 
   SettingRow {
     label: "Mode"
-    hint: root.modes.length + " modes. Click the mode for the full list."
+    hint: root.modes.length + " modes."
     Stepper {
-      textWidth: 220
+      textWidth: 240
       options: root.modes.map((m) => root.modeText(m))
       index: root.modeIndex
       onPicked: (i) => { const m = root.modes[i]; if (m && i !== root.modeIndex) Displays.change(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r)); }

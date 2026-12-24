@@ -56,7 +56,7 @@ Item {
     anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
     color: root.highlight ? Theme.paperRaised : "transparent"
     border.width: root.focused && root.ring ? 2 : root.highlight ? Theme.hairline : 0
-    border.color: Theme.ink
+    border.color: root.focused && root.ring ? Theme.signal : Theme.ink
   }
   Row {
     id: left

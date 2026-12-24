@@ -131,7 +131,16 @@ FloatingWindow {
     anchors.fill: parent
     focus: true
     Keys.onPressed: (e) => {
-      if (e.key === Qt.Key_Escape && Status.popup) { Status.popup.open = false; e.accepted = true; }
+      if (Status.popup) {
+        // An open dropdown takes the keys.
+        const k = e.key;
+        if (k === Qt.Key_Escape) Status.popup.open = false;
+        else if (k === Qt.Key_Up || k === Qt.Key_K || k === Qt.Key_Left) Status.popup.move(-1);
+        else if (k === Qt.Key_Down || k === Qt.Key_J || k === Qt.Key_Right) Status.popup.move(1);
+        else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) Status.popup.accept();
+        else if (k === Qt.Key_Tab || k === Qt.Key_Backtab) { Status.popup.open = false; root.moveFocus(k === Qt.Key_Tab ? 1 : -1); }
+        e.accepted = true;
+      }
       else if (e.key === Qt.Key_Escape) { if (root.focusRow) root.clearFocus(); else root.closeRequested(); e.accepted = true; }
       else if (e.key === Qt.Key_Tab) { root.moveFocus(1); e.accepted = true; }
       else if (e.key === Qt.Key_Backtab) { root.moveFocus(-1); e.accepted = true; }
@@ -159,7 +168,7 @@ FloatingWindow {
       Rectangle {
         x: 16; y: 48; width: parent.width - 32; height: 28
         color: "transparent"
-        border.width: search.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
+        border.width: search.activeFocus ? 2 : Theme.hairline; border.color: search.activeFocus ? Theme.signal : Theme.ink
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
         TextInput {
           id: search
@@ -206,6 +215,7 @@ FloatingWindow {
             Rectangle {
               width: parent.width; height: 30
               color: item.on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
+              Rectangle { visible: item.on; width: 3; height: parent.height; color: Theme.signal }
               Text {
                 x: 16; height: parent.height; verticalAlignment: Text.AlignVCenter
                 text: item.modelData.title
@@ -260,6 +270,7 @@ FloatingWindow {
         visible: !Displays.pendingConfirm
         x: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 14
+        Rectangle { visible: !!Status.undoFn || Status.busy; anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: Status.text
@@ -289,5 +300,20 @@ FloatingWindow {
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: about; AboutPage { page: pageLoader.page; files: root.pages.filter((p) => p.writes) } }
     Component { id: pending; PendingPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+  
+    // Dropdown lists open here, over everything. A click or wheel outside
+    // the list closes it.
+    Item {
+      id: overlay
+      anchors.fill: parent
+      z: 100
+      Component.onCompleted: Status.overlay = overlay
+      MouseArea {
+        anchors.fill: parent
+        visible: !!Status.popup
+        onPressed: Status.popup.open = false
+        onWheel: Status.popup.open = false
+      }
+    }
   }
 }

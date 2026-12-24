@@ -12,7 +12,8 @@ Singleton {
   property var undoFn: null
   property bool busy: false
   property var row: null
-  property var popup: null         // the open Stepper list, if any
+  property var popup: null         // the open dropdown, if any
+  property Item overlay: null      // window layer the dropdown list goes in
   property string key: ""          // settings.json key of the change, if any
   property var first               // value before a run of writes to `key`
 

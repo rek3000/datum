@@ -72,7 +72,7 @@ Page {
       label: modelData.label
       hint: choices.length + (choices.length === 1 ? " app can" : " apps can") + " open this."
       Stepper {
-        textWidth: 240
+        textWidth: 260
         text: root.nameOf(root.current[row.modelData.mimes[0]])
         options: row.choices.map((a) => a.name)
         index: row.at

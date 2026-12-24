@@ -41,7 +41,7 @@ Page {
     hint: "Matches keys and actions, for example: super print."
     Rectangle {
       width: 300; height: 30; color: "transparent"
-      border.width: input.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
+      border.width: input.activeFocus ? 2 : Theme.hairline; border.color: input.activeFocus ? Theme.signal : Theme.ink
       TextInput {
         id: input
         anchors.fill: parent; anchors.margins: 7

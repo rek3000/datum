@@ -60,14 +60,14 @@ Page {
   SettingRow {
     label: "From"
     dim: !Settings.value("notifications.schedule.on")
-    Stepper { textWidth: 96; text: Settings.value("notifications.schedule.from"); options: root.halfHours; index: root.halfHours.indexOf(text)
+    Stepper { textWidth: 110; text: Settings.value("notifications.schedule.from"); options: root.halfHours; index: root.halfHours.indexOf(text)
       onStep: (d) => Settings.set("notifications.schedule.from", root.shiftTime(Settings.value("notifications.schedule.from"), d * 30))
       onPicked: (i) => Settings.set("notifications.schedule.from", root.halfHours[i]) }
   }
   SettingRow {
     label: "To"
     dim: !Settings.value("notifications.schedule.on")
-    Stepper { textWidth: 96; text: Settings.value("notifications.schedule.to"); options: root.halfHours; index: root.halfHours.indexOf(text)
+    Stepper { textWidth: 110; text: Settings.value("notifications.schedule.to"); options: root.halfHours; index: root.halfHours.indexOf(text)
       onStep: (d) => Settings.set("notifications.schedule.to", root.shiftTime(Settings.value("notifications.schedule.to"), d * 30))
       onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }

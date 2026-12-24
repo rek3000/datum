@@ -92,13 +92,13 @@ Page {
   SettingRow {
     label: "From"
     dim: !root.night.scheduled
-    Stepper { textWidth: 96; text: root.night.from; options: root.halfHours; index: root.halfHours.indexOf(text)
+    Stepper { textWidth: 110; text: root.night.from; options: root.halfHours; index: root.halfHours.indexOf(text)
       onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)); onPicked: (i) => root.setNight("from", root.halfHours[i]) }
   }
   SettingRow {
     label: "To"
     dim: !root.night.scheduled
-    Stepper { textWidth: 96; text: root.night.to; options: root.halfHours; index: root.halfHours.indexOf(text)
+    Stepper { textWidth: 110; text: root.night.to; options: root.halfHours; index: root.halfHours.indexOf(text)
       onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)); onPicked: (i) => root.setNight("to", root.halfHours[i]) }
   }
   SettingRow {

@@ -52,7 +52,7 @@ Page {
       spacing: 6
       Rectangle {
         width: 300; height: 30; color: "transparent"
-        border.width: cmd.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
+        border.width: cmd.activeFocus ? 2 : Theme.hairline; border.color: cmd.activeFocus ? Theme.signal : Theme.ink
         TextInput {
           id: cmd
           anchors.fill: parent; anchors.margins: 7

@@ -132,7 +132,7 @@ Page {
           spacing: 8
           Rectangle {
             width: 340; height: 30; color: "transparent"
-            border.width: pw.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
+            border.width: pw.activeFocus ? 2 : Theme.hairline; border.color: pw.activeFocus ? Theme.signal : Theme.ink
             TextInput {
               id: pw
               anchors.fill: parent; anchors.margins: 7
