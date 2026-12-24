@@ -4,6 +4,8 @@ import Quickshell.Hyprland
 
 // Loaded only inside Hyprland. See Compositor.qml.
 Scope {
+  signal configReloaded()
+  signal monitorsChanged()
   readonly property int activeWorkspace: Hyprland.focusedWorkspace?.id ?? 1
   // Title of the focused window, only while it is on the focused workspace
   // (an empty workspace shows no title). Private windows show a fixed label.
@@ -30,8 +32,9 @@ Scope {
       case "screencast": screencasting = e.data.split(",")[0] === "1"; break;
       case "fullscreen": case "activewindowv2": case "workspacev2": case "focusedmonv2": case "closewindow":
         refreshSoon.restart(); break;
-      case "monitoraddedv2": case "monitorremovedv2": case "configreloaded":
-        Hyprland.refreshMonitors(); break;
+      case "configreloaded": configReloaded(); Hyprland.refreshMonitors(); break;
+      case "monitoraddedv2": case "monitorremovedv2":
+        Hyprland.refreshMonitors(); monitorsChanged(); break;
       }
     }
   }

@@ -26,6 +26,14 @@ Singleton {
   // True when the active workspace on a screen has no windows (desktop visible).
   function emptyOn(screen) { return src.item?.emptyOn(screen) ?? true; }
 
+  signal configReloaded()
+  signal monitorsChanged()
+  Connections {
+    target: src.item
+    function onConfigReloaded() { root.configReloaded(); }
+    function onMonitorsChanged() { root.monitorsChanged(); }
+  }
+
   LazyLoader {
     id: src
     active: root.isHyprland

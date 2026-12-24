@@ -51,10 +51,10 @@ Rectangle {
     target: "panel"
     enabled: root.showTray
     function toggle(name: string): void {
-      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock] })[name];
+      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock], brightness: [briPanel, bri], display: [dispPanel, bri] })[name];
       if (p) p[0].toggle(p[1], false);
     }
-    function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); }
+    function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); }
   }
   Connections {
     target: Ui
@@ -62,6 +62,8 @@ Rectangle {
     function onOpenPanel(name) { panelIpc.toggle(name); }
   }
   NetworkPanel { id: netPanel }
+  BrightnessPanel { id: briPanel }
+  DisplayPanel { id: dispPanel }
   AudioPanel { id: audioPanel }
   CalendarPanel { id: calPanel }
 
@@ -108,6 +110,13 @@ Rectangle {
       onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
     }
     // Battery value turns signal red when low and not charging.
+    // Brightness of the primary screen (DDC/CI or backlight).
+    Readout {
+      id: bri; key: Night.active ? "NIGHT" : "BRI"
+      value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
+      onClicked: briPanel.toggle(bri)
+      onWheel: (s) => Brightness.nudgePrimary(5 * s)
+    }
     Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent; valueTone: Power.low ? "signal" : "ink" }
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }

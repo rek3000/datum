@@ -10,7 +10,7 @@ Rectangle {
   signal close()
   property alias text: input.text
   // Re-evaluates when apps load, file results arrive, or a setting changes.
-  property var results: (Search.apps.length + Search.fileHits.length + (Search.fileRanFor.length) + (Theme.themeName.length) + (Network.wifiEnabled ? 1 : 0) + (Notifs.dnd ? 1 : 0) + (Audio.muted ? 1 : 0) + ((Audio.source?.audio?.muted ?? false) ? 1 : 0)) >= 0 ? Search.query(input.text) : []
+  property var results: (Search.apps.length + Search.fileHits.length + (Search.fileRanFor.length) + (Theme.themeName.length) + (Network.wifiEnabled ? 1 : 0) + (Notifs.dnd ? 1 : 0) + (Night.enabled ? 1 : 0) + (Audio.muted ? 1 : 0) + ((Audio.source?.audio?.muted ?? false) ? 1 : 0)) >= 0 ? Search.query(input.text) : []
   readonly property string mode: { const c = input.text.replace(/^\s+/, "")[0]; return c === "=" ? "Calc" : c === ">" ? "Command" : c === "/" ? "Files" : c === ":" ? "Settings" : "Apps"; }
   onTextChanged: if (mode === "Files") Search.requestFiles(input.text.replace(/^\s+/, "").slice(1))
   property int current: 0

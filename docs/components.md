@@ -197,7 +197,15 @@ iOS switches. Click outside or press Esc to close. IPC:
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
 | Clock | Month grid with ISO week, today inverse. Wheel or arrows change month |
 
-Bluetooth, display and night light are not built yet.
+| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
+| Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
+
+The night filter is a Hyprland screen shader written to
+`$XDG_RUNTIME_DIR/datum/night-<K>.frag` and set with `hyprctl eval`. It needs
+no extra package and is re-applied after a config reload. Settings:
+`~/.local/state/datum/night.json`. IPC: `qs -c datum ipc call night on|off|toggle|status`.
+
+Bluetooth is not built yet.
 
 ## Mode
 
@@ -210,8 +218,10 @@ app themes share `kdeglobals` with Plasma, so DATUM does not touch them.
 Private browsing never appears on DATUM surfaces (`services/Privacy.qml`):
 
 - The bar shows `Private window` instead of a private window's title.
-- Now playing skips a browser while it has a private or incognito window open,
-  and skips Firefox-style players that report only the browser name.
+- Now playing skips private tabs. Firefox-family browsers (Zen, Firefox)
+  already hide private metadata and report only the browser name, so those
+  players are skipped and a normal tab still shows. Chromium-family browsers
+  do not hide it, so their player is skipped while an incognito window is open.
 
 ## 12. Wallpaper
 

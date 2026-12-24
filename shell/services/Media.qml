@@ -8,14 +8,21 @@ import Quickshell.Io
 // Now playing (MPRIS) plus the output level history that drives the barcode.
 Singleton {
   id: root
-  // Private browsing is never shown. A player is skipped when its app has a
-  // private or incognito window open, or when it reports Gecko's private
-  // fallback metadata (no artist, title is the browser name).
+  // Private browsing is never shown.
+  // - Firefox-family browsers (Zen, Firefox, LibreWolf) already hide a private
+  //   tab's metadata: MPRIS then reports no artist and the browser name as the
+  //   title ("Zen", "Firefox is playing media"). Those players are skipped,
+  //   so a normal tab still shows while a private window is open.
+  // - Chromium-family browsers report incognito metadata as normal, so their
+  //   player is skipped while the browser has an incognito window open.
+  readonly property var geckoFallback: /^(zen|zen browser|firefox|mozilla firefox|librewolf|floorp|waterfox)( is playing media)?$/i
+  readonly property var chromium: /chrom|brave|vivaldi|thorium|opera|edge/i
   property var playerPids: ({})        // dbusName -> PID
   function isPrivate(p) {
-    if (Compositor.privatePids.includes(playerPids[p.dbusName])) return true;
     const t = (p.trackTitle ?? "").trim();
-    return (p.trackArtist ?? "") === "" && (t === p.identity || /^(zen|firefox|mozilla firefox|librewolf|zen browser)$/i.test(t));
+    if ((p.trackArtist ?? "") === "" && (t === "" || t === p.identity || geckoFallback.test(t))) return true;
+    if (chromium.test((p.identity ?? "") + " " + (p.desktopEntry ?? "")) && Compositor.privatePids.includes(playerPids[p.dbusName])) return true;
+    return false;
   }
   readonly property var players: Mpris.players.values.filter((p) => !isPrivate(p))
   // Prefer the player that is playing; else the first one.
