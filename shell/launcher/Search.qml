@@ -151,6 +151,7 @@ Singleton {
     { id: "lock", label: "Lock", keys: "screen session", right: "Session", run: () => Quickshell.execDetached(["loginctl", "lock-session"]) },
     { id: "suspend", label: "Suspend", keys: "sleep session", right: "Session", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
     { id: "session", label: "Log out, reboot, shut down…", keys: "session power exit restart poweroff", right: "Session", run: () => { Ui.sessionOpen = true; } },
+    { id: "im", label: "Restart input method (fcitx5)", keys: "typing lag keyboard ime slow keys", right: "System", run: () => Quickshell.execDetached(["fcitx5", "-d", "--replace"]) },
     { id: "reload", label: "Reload Hyprland config", keys: "hyprland restart refresh", right: "System", run: () => Quickshell.execDetached(["hyprctl", "reload"]) },
     { id: "shell", label: "Restart DATUM shell", keys: "quickshell reload bar", right: "System", run: () => Quickshell.execDetached(["sh", "-c", "sleep 0.2; pkill -f '^qs -c datum$'"]) },
   ]
