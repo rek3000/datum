@@ -25,3 +25,6 @@ hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen
 -- Launcher straight into a mode: files (/) or settings (:).
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"))
 hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"))
+
+-- DATUM Settings app (one window; a second press switches to it).
+hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"))

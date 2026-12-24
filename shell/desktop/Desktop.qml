@@ -33,8 +33,12 @@ PanelWindow {
     y: root.height - height * 0.82
     Behavior on opacity { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
   }
-  Num { number: root.shownA; opacity: root.onA ? 1 : 0 }
-  Num { number: root.shownB; opacity: root.onA ? 0 : 1 }
+  Item {
+    anchors.fill: parent
+    visible: Settings.numeral
+    Num { number: root.shownA; opacity: root.onA ? 1 : 0 }
+    Num { number: root.shownB; opacity: root.onA ? 0 : 1 }
+  }
 
   // Widgets exist on the primary screen only: Stats and Media are shared
   // singletons, and a hidden copy would switch their polling off.
@@ -43,9 +47,9 @@ PanelWindow {
     x: 48; y: Theme.barHeight + 48
     sourceComponent: Column {
       spacing: 64
-      ClockWidget {}
-      SystemWidget { live: root.showing }
-      MediaWidget { live: root.showing }
+      ClockWidget { visible: Settings.clockWidget }
+      SystemWidget { visible: Settings.systemWidget; live: root.showing && visible }
+      MediaWidget { visible: Settings.mediaWidget; live: root.showing && visible }
     }
   }
 }

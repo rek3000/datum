@@ -29,3 +29,12 @@ hl.animation({ leaf = "windowsOut", enabled = true, speed = 2, bezier = "datumOu
 hl.animation({ leaf = "border",     enabled = true, speed = 3, bezier = "default" })
 hl.animation({ leaf = "workspaces", enabled = true, speed = 5, spring = "datum", style = "slide" })
 hl.animation({ leaf = "layers",     enabled = true, speed = 4, spring = "datum", style = "fade" })
+
+-- DATUM Settings (shell/settings.qml) opens as a centered floating window.
+hl.window_rule({
+  name  = "datum-settings",
+  match = { title = "^DATUM Settings$" },
+  float = true,
+  size  = "1440 900",
+  center = true,
+})

@@ -75,8 +75,8 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 
 Plan and acceptance criteria in [settings-app.md](settings-app.md).
 
-- [ ] S0. Mockups of the window, Displays and Input pages
-- [ ] S1. Window, page list, search, Appearance, About, `datum settings`
+- [x] S0. Mockups of the window, Displays and Input pages
+- [x] S1. Window, page list, search, Appearance, About, `datum settings`, Super+comma, launcher entry
 - [ ] S2. Displays, Brightness and night, Sound
 - [ ] S3. Network, Bluetooth, Notifications
 - [ ] S4. Input, Power, Shortcuts

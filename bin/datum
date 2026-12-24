@@ -5,12 +5,15 @@
 #   datum mode toggle        switch between light and dark
 #   datum session            open the session menu
 #   datum lock               lock now
+#   datum settings [page]    open DATUM Settings (pages: appearance, displays,
+#                            brightness, sound, network, bluetooth, input,
+#                            notifications, power, shortcuts, apps, startup, about)
 # Mode changes only the DATUM shell. Plasma and app themes are not touched.
 set -eu
 state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
 modefile="$state/mode"
 
-usage() { sed -n '2,8s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,11s/^# \{0,1\}//p' "$0"; }
 
 case "${1:-}" in
   mode)
@@ -23,6 +26,13 @@ case "${1:-}" in
     esac ;;
   session) exec qs -c datum ipc call session toggle ;;
   lock) exec qs -c datum ipc call lock lock ;;
+  settings)
+    # One window: if Settings runs, switch its page; else start it.
+    app="$(readlink -f "${XDG_CONFIG_HOME:-$HOME/.config}/quickshell/datum")/settings.qml"
+    page=${2:-}
+    if qs -p "$app" ipc call settings open "$page" >/dev/null 2>&1; then exit 0; fi
+    [ "${DATUM_RENDERER:-software}" = software ] && export QT_QUICK_BACKEND=software
+    DATUM_SETTINGS_PAGE=$page setsid -f qs -p "$app" >/dev/null 2>&1 ;;
   -h|--help|help|"") usage ;;
   *) echo "datum: unknown command '$1'" >&2; usage >&2; exit 2 ;;
 esac

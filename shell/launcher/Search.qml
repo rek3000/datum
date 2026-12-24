@@ -142,6 +142,7 @@ Singleton {
     { id: "clear", label: "Clear notification history", keys: "notifications", right: "System", run: () => Notifs.clearHistory() },
     { id: "night", label: "Night filter", keys: "night light warm color temperature blue", state: () => Night.enabled,
       run: () => { Night.enabled = !Night.enabled; } },
+    { id: "settings", label: "DATUM Settings", keys: "preferences appearance configure options", right: "App", run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]) },
     { id: "bri", label: "Brightness panel", keys: "backlight screen dim night", right: "Panel", run: () => Ui.openPanel("brightness") },
     { id: "disp", label: "Display panel", keys: "monitor screen resolution refresh scale", right: "Panel", run: () => Ui.openPanel("display") },
     { id: "net", label: "Network panel", keys: "wifi ethernet vpn interfaces", right: "Panel", run: () => Ui.openPanel("network") },

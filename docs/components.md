@@ -206,6 +206,22 @@ If the shell exits, the matrix resets. Settings:
 
 Bluetooth is not built yet.
 
+## Settings app
+
+`datum settings [page]` (Super+comma, the "DATUM Settings" launcher entry, or
+`: settings`) opens `shell/settings.qml` as its own Quickshell process. A
+second call switches the page of the open window over IPC. Hyprland floats
+and centers it at 1440×900 (rule `datum-settings` in `hypr/look.lua`).
+
+- Left: page list (▲ ▼ or click; hover never switches pages) and search
+  (`/`). Search matches pages and single settings and jumps to the row.
+- Built: Appearance (mode, workspace numeral, desktop widgets) and About
+  (versions, GPUs and which one renders, shell memory and CPU, doctor.sh).
+- Other pages say which phase brings them and open the matching shell panel.
+- Look settings live in `~/.config/datum/settings.json` (`services/Settings.qml`).
+  Both processes watch the file. It is written in place, because an atomic
+  rename drops the other process's file watch.
+
 ## Mode
 
 `datum mode light|dark|toggle` writes `~/.local/state/datum/mode`. The shell
