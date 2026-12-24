@@ -17,14 +17,15 @@ Row {
       id: cell
       required property var modelData
       implicitWidth: 22
-      IconImage {
-        source: cell.modelData.icon
-        implicitSize: 14
-      }
-      Rectangle {   // attention dot
-        visible: cell.modelData.status === Status.NeedsAttention
-        width: 4; height: 4; color: Theme.signal
-        anchors { top: parent.top; right: parent.right; margins: 2 }
+      // Fixed-size box: Cell sizes its content box from childrenRect, so
+      // children must not anchor to that box (binding loop).
+      Item {
+        width: 14; height: 14
+        IconImage { anchors.fill: parent; source: cell.modelData.icon; implicitSize: 14 }
+        Rectangle {   // attention dot
+          visible: cell.modelData.status === Status.NeedsAttention
+          x: 12; y: -3; width: 4; height: 4; color: Theme.signal
+        }
       }
       onClicked: (m) => {
         const item = cell.modelData;
