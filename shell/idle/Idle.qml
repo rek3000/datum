@@ -5,7 +5,8 @@ import Quickshell.Wayland
 import "../services"
 
 // Idle and sleep policy. Replaces hypridle, so no extra package is needed.
-//   4:30 dim   5:00 lock   5:30 screens off   20:00 suspend
+//   4:30 dim   5:00 lock   5:30 screens off   (no idle suspend by default)
+// Settings > Power changes each time (settings.json power.*, 0 = never).
 // Idle inhibitors (video playback, presentation apps) pause all of it.
 // Before any suspend (lid, idle, menu) logind waits on our delay inhibitor
 // until the lock surface is up, so the screen never shows unlocked on resume.
@@ -16,17 +17,21 @@ Scope {
 
   property bool dimmed: dimMon.isIdle && !lockCtx.locked
 
-  IdleMonitor { id: dimMon;  enabled: root.active; timeout: 270; respectInhibitors: true }
+  readonly property int tDim: Settings.value("power.dim")
+  readonly property int tLock: Settings.value("power.lock")
+  readonly property int tOff: Settings.value("power.off")
+  readonly property int tSuspend: Settings.value("power.suspend")
+  IdleMonitor { id: dimMon;  enabled: root.active && root.tDim > 0; timeout: Math.max(1, root.tDim); respectInhibitors: true }
   IdleMonitor {
-    enabled: root.active; timeout: 300; respectInhibitors: true
+    enabled: root.active && root.tLock > 0; timeout: Math.max(1, root.tLock); respectInhibitors: true
     onIsIdleChanged: if (isIdle) root.lockCtx.lock()
   }
   IdleMonitor {
-    enabled: root.active; timeout: 330; respectInhibitors: true
+    enabled: root.active && root.tOff > 0; timeout: Math.max(1, root.tOff); respectInhibitors: true
     onIsIdleChanged: Compositor.dpms(!isIdle)
   }
   IdleMonitor {
-    enabled: root.active; timeout: 1200; respectInhibitors: true
+    enabled: root.active && root.tSuspend > 0; timeout: Math.max(1, root.tSuspend); respectInhibitors: true
     onIsIdleChanged: if (isIdle) suspend.running = true
   }
   Process { id: suspend; command: ["systemctl", "suspend"] }

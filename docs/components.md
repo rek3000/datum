@@ -117,7 +117,7 @@ Layout follows the editorial poster.
   (`misc.allow_session_lock_restore`), and the restarted shell locks again. No
   hyprlock fallback. Locking must never fail open.
 - Triggered by Super+L, `shell/idle` (dim 4:30, lock 5:00, screens off 5:30,
-  suspend 20:00), `loginctl lock-session` and before sleep. Details in
+  no idle suspend by default), `loginctl lock-session` and before sleep. Details in
   `docs/lock.md`.
 
 ## 7. Widgets

@@ -14,6 +14,13 @@ Singleton {
     version: 1,
     desktop: { numeral: true, clock: true, system: true, media: true },
     displays: { primary: "" },
+    notifications: {
+      auto: { fullscreen: true, sharing: true, mirror: true },
+      schedule: { on: false, from: "22:00", to: "07:00" },
+      history: 50,
+      muted: [],                  // app names whose popups go straight to history
+    },
+    power: { dim: 270, lock: 300, off: 330, suspend: 0, low: 15, critical: 5 },   // seconds, 0 = never (no idle sleep)
   })
   property var data: ({})
 

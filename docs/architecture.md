@@ -7,7 +7,7 @@
 | Compositor | Hyprland 0.57, Lua config | Already installed, fast, strong IPC, springs for motion |
 | Session | Plain `Hyprland` session, picked in Ly | No uwsm. Plain Hyprland runs no XDG autostart, so no Plasma entry starts by accident (see coexistence doc) |
 | Shell | Quickshell (QML) | One process for bar, launcher, lock, idle, notifications, widgets, panels. Native Hyprland, PipeWire, UPower, tray, PAM modules |
-| Idle | `shell/idle` (Quickshell IdleMonitor) | Dim 4:30, lock 5:00, screens off 5:30, suspend 20:00. No hypridle |
+| Idle | `shell/idle` (Quickshell IdleMonitor) | Dim 4:30, lock 5:00, screens off 5:30, no idle suspend (Settings > Power). No hypridle |
 | Lock | `shell/lock` (ext-session-lock, PAM `login`) | No hyprlock. Hyprland keeps the session locked if the shell dies. See `docs/lock.md` |
 | Night filter | Per-screen colour matrix (CTM) through `ctm/datum-ctm`, a small Wayland client for `hyprland_ctm_control_manager_v1` (`services/Ctm.qml`) | Applied by the display hardware: no GPU pass, not in screenshots. No hyprsunset |
 | Brightness | brightnessctl (eDP), ddcutil (external) | The IP2407SG ignores DDC writes, so it is dimmed by the same colour matrix, like Plasma software brightness |
