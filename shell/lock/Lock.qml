@@ -8,25 +8,25 @@ import "../theme"
 // the session locked. Lock with `qs -c datum ipc call lock lock`.
 Scope {
   id: root
-  readonly property alias ctx: ctx
-  LockContext { id: ctx }
+  readonly property alias ctx: lockContext
+  LockContext { id: lockContext }
 
   IpcHandler {
     target: "lock"
-    function lock(): void { ctx.lock(); }
-    function isLocked(): bool { return ctx.locked; }
+    function lock(): void { lockContext.lock(); }
+    function isLocked(): bool { return lockContext.locked; }
   }
 
   WlSessionLock {
     id: sessionLock
-    locked: ctx.locked
+    locked: lockContext.locked
     WlSessionLockSurface {
       id: surface
       color: Theme.paper
       readonly property bool primary: screen?.name === "HDMI-A-1" || Quickshell.screens.length === 1
       LockPoster {
         anchors.fill: parent
-        ctx: ctx
+        ctx: lockContext   // distinct id: "ctx: ctx" resolved to the poster's own property
         primary: true
       }
 
@@ -37,16 +37,16 @@ Scope {
         width: 1; height: 1; opacity: 0
         focus: true
         echoMode: TextInput.Password
-        enabled: !ctx.busy
-        text: ctx.password
-        onTextEdited: { ctx.password = text; ctx.failed = false; ctx.status = ""; }
-        onAccepted: ctx.submit()
-        Keys.onEscapePressed: { ctx.password = ""; text = ""; }
+        enabled: !lockContext.busy
+        text: lockContext.password
+        onTextEdited: { lockContext.password = text; lockContext.failed = false; lockContext.status = ""; }
+        onAccepted: lockContext.submit()
+        Keys.onEscapePressed: { lockContext.password = ""; text = ""; }
         Component.onCompleted: forceActiveFocus()
       }
       Connections {
-        target: ctx
-        function onPasswordChanged() { if (input.text !== ctx.password) input.text = ctx.password; }
+        target: lockContext
+        function onPasswordChanged() { if (input.text !== lockContext.password) input.text = lockContext.password; }
       }
     }
   }
