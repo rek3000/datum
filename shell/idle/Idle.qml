@@ -53,8 +53,10 @@ Scope {
         } else if (line.includes("PrepareForSleep (false")) {
           inhibitor.running = true;
           Compositor.dpms(true);
-        } else if (line.includes(".Lock ()") && line.includes("/session/")) {
-          root.lockCtx.lock();
+        } else if (root.lockCtx.sessionPath !== "" && line.startsWith(root.lockCtx.sessionPath + ":")) {
+          // loginctl lock-session / unlock-session for this session only
+          if (line.includes("Session.Lock ()")) root.lockCtx.lock();
+          else if (line.includes("Session.Unlock ()")) root.lockCtx.unlockExternal();
         }
       }
     }

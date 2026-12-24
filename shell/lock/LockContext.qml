@@ -16,6 +16,10 @@ Scope {
   property bool failed: false
   signal unlocked()
 
+  // logind session object of this shell, e.g. /org/freedesktop/login1/session/c1.
+  // Used to match Lock/Unlock signals and to publish LockedHint.
+  property string sessionPath: ""
+
   readonly property string flagPath: (Quickshell.env("XDG_RUNTIME_DIR") ?? "/tmp") + "/datum-locked"
 
   function lock() {
@@ -24,6 +28,28 @@ Scope {
     locked = true;
     flag.setText("1\n");
   }
+  // `loginctl unlock-session`: logind already authorized the caller (polkit).
+  function unlockExternal() {
+    if (!locked) return;
+    pam.abort();
+    finishUnlock();
+  }
+  function finishUnlock() {
+    locked = false; password = ""; status = ""; failed = false;
+    flag.setText("0\n");
+    unlocked();
+  }
+  onLockedChanged: if (sessionPath !== "") hint.exec(["busctl", "--system", "call", "org.freedesktop.login1",
+    sessionPath, "org.freedesktop.login1.Session", "SetLockedHint", "b", locked ? "true" : "false"])
+
+  Process {
+    running: true
+    command: ["busctl", "--system", "call", "org.freedesktop.login1", "/org/freedesktop/login1",
+              "org.freedesktop.login1.Manager", "GetSessionByPID", "u", String(Quickshell.processId)]
+    stdout: StdioCollector { onStreamFinished: root.sessionPath = (text.match(/"([^"]+)"/) ?? [])[1] ?? "" }
+  }
+  Process { id: hint }
+
   function submit() {
     if (busy || password === "") return;
     status = "Checking"; failed = false;
@@ -48,9 +74,7 @@ Scope {
     }
     onCompleted: (result) => {
       if (result === PamResult.Success) {
-        root.locked = false; root.password = ""; root.status = "";
-        flag.setText("0\n");
-        root.unlocked();
+        root.finishUnlock();
       } else {
         root.password = ""; root.failed = true;
         root.status = result === PamResult.MaxTries ? "Too many attempts. Wait, then try again" : "Wrong password";
