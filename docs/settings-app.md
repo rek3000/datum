@@ -85,6 +85,28 @@ a control. Search matches setting names and keywords and jumps to the row.
 | S4 | Input, Power, Shortcuts | Mouse and idle settings survive a re-login; binds editable |
 | S5 | Default apps, Startup, polish, performance check | Every page tested in light and dark; Plasma checklist passes |
 
+## S0 mockups
+
+Source: `mockups/settings/*.html` and `mockups/lib/settings.js`. Render with
+`mockups/render.sh settings/*.html`. Data is this machine's real setup.
+
+| Page | Light | Dark |
+|---|---|---|
+| Displays | ![](../mockups/png/settings/displays-light.png) | ![](../mockups/png/settings/displays-dark.png) |
+| Input | ![](../mockups/png/settings/input-light.png) | ![](../mockups/png/settings/input-dark.png) |
+
+Decisions shown in the boards:
+
+- The window has a page list on the left with numbers and current values,
+  plus a search field (`/`). The page shows a header with the file it writes.
+- One red element per window: KEEP in the Displays revert bar, and the speed
+  marker of the selected device on Input.
+- Displays: a layout canvas at true logical sizes (eDP-1 at scale 1.5 is
+  1280×720), screen tabs, then rows. Screen-level changes use the 15 s revert.
+- Input: one row per physical device (USB receivers that expose two nodes
+  show once). Pointer changes apply live with no revert. Keyboard layout
+  says "Also changes Plasma".
+
 ## Risks
 
 - **Config drift.** Two writers (Settings and hand edits) on `hypr-*.lua`.
