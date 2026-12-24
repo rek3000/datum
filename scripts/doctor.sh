@@ -1,0 +1,106 @@
+#!/usr/bin/env bash
+# DATUM coexistence doctor: checks that Plasma and Hyprland sessions do not break
+# each other. Safe to run in either session. Read-only.
+# Exit code: 0 if no FAIL, 1 otherwise.
+
+set -u
+fails=0
+pass() { printf '  PASS  %s\n' "$1"; }
+warn() { printf '  WARN  %s\n' "$1"; }
+fail() { printf '  FAIL  %s\n' "$1"; fails=$((fails + 1)); }
+section() { printf '\n%s\n' "$1"; }
+
+cfg=${XDG_CONFIG_HOME:-$HOME/.config}
+data=${XDG_DATA_HOME:-$HOME/.local/share}
+desktop=${XDG_CURRENT_DESKTOP:-unknown}
+
+case "$desktop" in
+  *Hyprland*) session=hyprland ;;
+  KDE*) session=plasma ;;
+  *) session=other ;;
+esac
+printf 'DATUM DOCTOR / SESSION %s / XDG_CURRENT_DESKTOP=%s\n' "$session" "$desktop"
+
+bus_owner() { busctl --user status "$1" 2>/dev/null | sed -n 's/^Comm=//p'; }
+
+section 'SECRETS'
+owner=$(bus_owner org.freedesktop.secrets)
+if [ "$owner" = ksecretd ]; then pass "org.freedesktop.secrets owned by ksecretd"
+elif [ -z "$owner" ]; then warn "org.freedesktop.secrets not running yet (activates on demand)"
+else fail "org.freedesktop.secrets owned by '$owner', expected ksecretd"; fi
+
+if grep -qs '^Exec=/usr/bin/ksecretd' "$data/dbus-1/services/org.freedesktop.secrets.service"; then
+  pass "D-Bus activation for secrets points to ksecretd"
+else fail "missing $data/dbus-1/services/org.freedesktop.secrets.service (gnome-keyring would win)"; fi
+
+if out=$(busctl --user call org.kde.kwalletd6 /modules/kwalletd6 org.kde.KWallet isOpen s kdewallet 2>/dev/null) \
+   && [ "$out" = "b true" ]; then pass "kdewallet is open"
+else warn "kdewallet is not open (apps will prompt or log out)"; fi
+
+if grep -qs -- '--password-store=kwallet6' "$cfg/chrome-flags.conf"; then pass "Chrome forced to kwallet6"
+else warn "chrome-flags.conf has no --password-store=kwallet6"; fi
+
+section 'PORTALS'
+hpc="$cfg/xdg-desktop-portal/hyprland-portals.conf"
+if grep -qs '^org.freedesktop.impl.portal.Secret=kwallet' "$hpc"; then pass "Hyprland Secret portal uses kwallet"
+else fail "$hpc does not route Secret to kwallet"; fi
+
+section 'ENVIRONMENT'
+leak=$(grep -hsE '^(HYPR|AQ_|QT_QPA_PLATFORMTHEME|GTK_THEME|XDG_CURRENT_DESKTOP|GTK_IM_MODULE|QT_IM_MODULE|XMODIFIERS)' \
+  "$cfg"/environment.d/*.conf 2>/dev/null)
+if [ -z "$leak" ]; then pass "environment.d holds no session-specific variables"
+else fail "environment.d leaks into both sessions: $(echo "$leak" | tr '\n' ' ')"; fi
+
+if grep -qsE '^[^#]*GITHUB_TOKEN|^[^#]*_TOKEN=|^[^#]*API_KEY=' "$cfg"/environment.d/*.conf; then
+  warn "environment.d exports a secret token to every process; move it to a secret store"
+fi
+
+hl="$cfg/hypr/hyprland.lua"
+if grep -qs 'XDG_CURRENT_DESKTOP", "Hyprland:KDE"' "$hl"; then pass "Hyprland advertises Hyprland:KDE (Chromium uses kwallet6)"
+else fail "$hl does not set XDG_CURRENT_DESKTOP=Hyprland:KDE"; fi
+
+section 'AUTOSTART'
+for f in "$cfg"/autostart/*.desktop; do
+  [ -e "$f" ] || { [ -L "$f" ] && fail "dangling autostart symlink: $f"; continue; }
+done
+
+if [ "$session" = hyprland ]; then
+  for unit in plasma-fallback-session-restore kup-daemon org.kde.discover.notifier plasmashell powerdevil; do
+    if systemctl --user list-units --state=active --no-legend 'app-*@autostart.service' 2>/dev/null | grep -q "$unit"; then
+      fail "Plasma-only autostart running in Hyprland: $unit"
+    fi
+  done
+  pgrep -x plasmashell >/dev/null && fail "plasmashell is running inside Hyprland"
+  pass "Plasma-only autostart audit done"
+fi
+
+if [ "$session" = plasma ]; then
+  for p in hypridle hyprsunset quickshell qs; do
+    pgrep -x "$p" >/dev/null && fail "$p is running inside Plasma"
+  done
+  pass "Hyprland-only process audit done"
+fi
+
+section 'SESSION SERVICES'
+notif=$(bus_owner org.freedesktop.Notifications)
+case "$session:$notif" in
+  plasma:plasmashell) pass "notifications owned by plasmashell" ;;
+  hyprland:quickshell|hyprland:qs) pass "notifications owned by the DATUM shell" ;;
+  *:"") warn "no notification daemon running" ;;
+  *) warn "notifications owned by '$notif'" ;;
+esac
+
+watcher=$(bus_owner org.kde.StatusNotifierWatcher)
+[ -n "$watcher" ] && pass "tray watcher owned by $watcher" || warn "no StatusNotifierWatcher (tray icons will not show)"
+
+if pgrep -f 'polkit-kde-authentication-agent-1|hyprpolkitagent|polkit-gnome' >/dev/null; then pass "polkit agent running"
+else fail "no polkit agent (admin prompts will fail)"; fi
+
+if [ "$session" = hyprland ]; then
+  pgrep -f xdg-desktop-portal-hyprland >/dev/null && pass "xdg-desktop-portal-hyprland running" \
+    || fail "xdg-desktop-portal-hyprland not running (screen sharing breaks)"
+  pgrep -x fcitx5 >/dev/null && pass "fcitx5 running" || warn "fcitx5 not running"
+fi
+
+printf '\n%s\n' "$( [ $fails -eq 0 ] && echo 'RESULT: OK' || echo "RESULT: $fails FAIL" )"
+exit $(( fails > 0 ))

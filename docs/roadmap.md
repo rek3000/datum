@@ -1,0 +1,68 @@
+# Roadmap
+
+Each milestone ends with something usable and a check that proves it.
+
+## M0. Coexistence baseline
+
+- [x] KWallet secrets shared with Hyprland (env, Secret portal, D-Bus activation)
+- [x] `scripts/doctor.sh` with the first invariants
+- [ ] Run the switching checklist in a real Hyprland session and fix what fails
+- [ ] Hyprland on the dGPU via `AQ_DRM_DEVICES`, resolved by PCI path
+- [ ] Monitor rules matching Plasma (HDMI-A-1 1920x1080@100, eDP-1 off)
+- [ ] fcitx5, polkit agent, xembedsniproxy, cliphist started in Hyprland
+- [x] Remove dangling `mullvad-vpn.desktop` (Mullvad uninstalled)
+- [ ] Decide on `nm-applet` in Hyprland
+
+Done when: the switching checklist passes both ways.
+
+## M1. Foundations
+
+- [ ] Install Quickshell, Geist Mono, Geist, Doto
+- [ ] Palettes in `shell/theme/palettes/`, `Theme.qml` reading them (draft exists)
+- [ ] Primitives: Rule, Label, Cell, MenuList, KeyLegend, MetaBlock, TickScale
+- [ ] A primitives gallery window to review every state in both themes
+- [ ] Hyprland Lua modules in `hypr/`, `install.sh` with backup
+
+Done when: the gallery renders all primitives in both themes with no hardcoded colors.
+
+## M2. Daily driver shell
+
+- [ ] Bar with workspaces, active window, clock
+- [ ] Systray with DATUM-styled menus
+- [ ] Notifications (owner of `org.freedesktop.Notifications`)
+- [ ] OSD for volume and brightness
+- [ ] Launcher: apps mode, then `=`, `>`, `@`, `:`
+
+Done when: a full workday in Hyprland without opening any Plasma component.
+
+## M3. Lock and idle
+
+- [ ] Lock screen (WlSessionLock plus PAM) in the poster layout
+- [ ] hypridle: dim, lock, suspend, lock before sleep
+- [ ] hyprlock fallback with matching look
+- [ ] Crash test: kill the shell while locked, confirm the session stays locked
+
+Done when: the crash test passes and unlock works with the wallet still open.
+
+## M4. Decoration and widgets
+
+- [ ] Window borders and group bars from tokens (decoration v1)
+- [ ] Workspace numeral wallpaper widget
+- [ ] Specimen clock, system readout, now playing with barcode visualizer
+- [ ] Prototype decoration v3 (overlay title tab), measure lag
+- [ ] Decide on hyprbars (v2)
+
+## M5. Panels and app theming
+
+- [ ] Network, Bluetooth, audio, display, night light panels
+- [ ] Power menu with `SWITCH TO PLASMA`
+- [ ] Generators: qt6ct, gtk.css, kitty, ghostty, Hyprland colors
+- [ ] `datum theme paper|phosphor` switches everything live
+- [ ] Decide how GTK dark/light preference is handled per session
+
+## M6. Polish
+
+- [ ] Motion pass: every transition uses Motion tokens
+- [ ] Multi-monitor behavior
+- [ ] Performance budget: shell idle under 1% CPU, under 150 MB RSS
+- [ ] Screenshots and a short design reel for the README

@@ -1,0 +1,65 @@
+pragma Singleton
+import QtQuick
+import Quickshell
+import Quickshell.Io
+
+// Design tokens. Components read colors, type, spacing and motion only from here.
+// Colors come from theme/palettes/<name>.json so app theme generators share one source.
+Singleton {
+  id: root
+
+  property string themeName: "paper"
+
+  property var t: ({})
+
+  FileView {
+    id: themeFile
+    path: Quickshell.shellPath("theme/palettes/" + root.themeName + ".json")
+    blockLoading: true   // tokens must exist before the first frame
+    watchChanges: true
+    onFileChanged: reload()
+    onLoaded: {
+      try { root.t = JSON.parse(text()); } catch (e) { console.warn("datum: bad palette", e); }
+    }
+  }
+
+  // Color
+  readonly property color paper: t.paper ?? "#EEEDE9"
+  readonly property color paperRaised: t.paperRaised ?? "#F6F5F2"
+  readonly property color ink: t.ink ?? "#141414"
+  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.55)
+  readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
+  readonly property color signal: t.signal ?? "#F2361D"
+  readonly property color onSignal: t.onSignal ?? "#F6F5F2"
+  readonly property bool scanlines: t.scanlines ?? false
+
+  // Type
+  readonly property string mono: "Geist Mono"
+  readonly property string sans: "Geist"
+  readonly property string dots: "Doto"
+  readonly property real tracking: 0.04   // em, for caps labels
+  readonly property int sizeCaption: 10
+  readonly property int sizeLabel: 11
+  readonly property int sizeBody: 13
+  readonly property int sizeTitle: 20
+  readonly property int sizeDisplay: 160
+
+  // Grid
+  readonly property int unit: 8
+  readonly property int gapXs: 4
+  readonly property int gapS: 8
+  readonly property int gapM: 16
+  readonly property int gapL: 24
+  readonly property int gapXl: 48
+  readonly property int barHeight: 32
+  readonly property int hairline: 1
+  readonly property int sectionRule: 2
+  readonly property int radiusCell: 2
+
+  // Motion (see docs/design-language.md)
+  property real speed: 1.0
+  readonly property int durDefault: Math.round(220 * speed)
+  readonly property int durClose: Math.round(140 * speed)
+  readonly property int durTypeOnPerChar: 12
+  readonly property var curveEmphasized: [0.2, 0, 0, 1, 1, 1]
+}

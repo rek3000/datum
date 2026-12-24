@@ -1,0 +1,169 @@
+# Components
+
+Each section lists purpose, layout, data source, interactions, and open
+questions. Data sources are Quickshell modules unless noted.
+
+## 1. Bar
+
+Top edge, 32 px, full width, `paper` background with a 1 px `ink` rule on the
+bottom edge. Laid out on a 12-column grid.
+
+```
+ ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  kitty — ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
+```
+
+| Zone | Content |
+|---|---|
+| Left | Mark (opens launcher), workspace cells |
+| Center | Active window: `WIN` caption plus the window title in Geist |
+| Right | Systray cells, status readouts, date and time |
+
+- Data: `Quickshell.Hyprland` (workspaces, active window), `Quickshell.Services.UPower`,
+  `Quickshell.Services.Pipewire`, `Quickshell.Networking`.
+- Clicking a readout opens its panel (network, audio, battery) anchored under it.
+- Scroll on `VOL` changes volume. Scroll on workspaces switches workspace.
+- Per-monitor instance. Only the primary monitor shows the tray.
+
+## 2. Systray
+
+- StatusNotifierItem via `Quickshell.Services.SystemTray`.
+- Each item is a 24 px `Cell`. Icons are colorized to `ink`.
+- Menus open through `QsMenuOpener` and are rendered as a DATUM `MenuList`, so
+  app menus look native.
+- Items needing attention get a `signal` dot in the cell corner.
+- Overflow: more than 6 items collapse into a `+3` cell.
+- Note: `xembedsniproxy` is Plasma's bridge for old XEmbed tray icons. Start it in
+  Hyprland too if any app still needs XEmbed.
+
+## 3. Workspaces
+
+- Cells `01` to `09`. States: empty (`inkFaint`), occupied (`ink`), active
+  (inverse block in `signal`), urgent (blinking `signal` outline, 2 Hz, 3 times).
+- Shows only occupied workspaces plus the active one, so the bar stays short.
+- Hover a cell to see a tooltip `MetaBlock` listing its windows by class.
+- Wallpaper numeral mirrors the active workspace (see Widgets).
+- Later: an overview (Super + Tab) laid out like a contact sheet, each workspace a
+  numbered frame.
+
+## 4. Launcher
+
+Styled after the terminal menu reference. Centered, 560 px wide.
+
+```
+ -------------- RUN --------------
+ ▶ firefox_
+ ─────────────────────────────────
+ [ FIREFOX                    APP ]
+   FIREFOX DEVELOPER EDITION  APP
+   FILES: firefox-profile     DIR
+ ─────────────────────────────────
+ SELECT : ▲ ▼    OPEN : ↵    MODE : TAB
+```
+
+- Modes by prefix: apps (default), `>` shell command, `=` calculator, `:`
+  clipboard history, `@` open windows, `/` files, `!` power actions.
+- Data: `DesktopEntries` for apps, `cliphist` for clipboard, Hyprland IPC for
+  windows, `qalc` for math.
+- Ranking: fuzzy match plus launch frequency, stored in `~/.local/state/datum/`.
+- The selection bar snaps. The header types on when opened.
+- Open question: build our own or theme Vicinae. Own first, since the MenuList
+  primitive is reused by tray menus and the power menu anyway.
+
+## 5. Window decoration
+
+Hyprland draws no titlebars by default, so decoration is mostly border work.
+Three options, in order:
+
+| Stage | Approach | Trade-off |
+|---|---|---|
+| v1 | Hyprland borders only: 1 px, `inkFaint` inactive, `ink` active (`signal` in PHOSPHOR), radius 0 to 4 px, no shadow | Clean and fast. No title on screen |
+| v2 | `hyprbars` plugin: 22 px bar with mono caps class and index, `MetaBlock` style, close button as `×` cell | Real titlebars. Plugin must be rebuilt on every Hyprland update |
+| v3 | Quickshell overlay tab: a small label (`03 / KITTY`) pinned to the active window's top-left corner via IPC geometry | Most distinctive. Risk of lag while windows move. Prototype first |
+
+Also style group bars (tabbed windows) as a row of `Cell` tabs.
+
+## 6. Lock screen
+
+Built with `WlSessionLock` (ext-session-lock) and `Quickshell.Services.Pam`.
+Layout follows the editorial poster.
+
+```
+ DATUM / SESSION LOCK          HOST datum          REV 0.1
+ ────────────────────────────────────────────────────────
+ USER                          DATE
+ user                           WED 24 DEC 2026
+
+                                    12
+                                    30
+ ────────────────────────────────────────────────────────
+ PASSPHRASE ▶ ■■■■■■■_
+ UNLOCK : ↵      SUSPEND : CTRL S      LAYOUT : US
+ ────────────────────────────────────────────────────────
+ BAT 81   NET WLAN   ▥▥▥▥▥▥   35.0456° N 85.3097° W
+```
+
+- Time in display numerals at 360 px or larger, stacked.
+- Password feedback: block glyphs, a `TickScale` shake on failure, caps lock
+  warning as a `signal` label.
+- Shows media controls if something is playing.
+- Safety: if the Quickshell lock crashes, Hyprland keeps the session locked.
+  Keep a `hyprlock` config with the same look as the fallback and bind a recovery
+  path (`misc:allow_session_lock_restore`). Locking must never fail open.
+- Triggered by hypridle (5 min dim, 10 min lock, 20 min suspend) and before sleep.
+
+## 7. Widgets
+
+Live on the background layer. Hidden while any window covers them, so the
+resting desktop stays calm.
+
+| Widget | Description |
+|---|---|
+| Workspace numeral | Huge outlined workspace number, bottom right. Always on |
+| Specimen clock | Poster-style time and date block with captions |
+| System readout | CPU, memory, temperature, disk as `TickScale` rows with Doto values |
+| Calendar | Month grid, today in an inverse cell, events from a local `.ics` later |
+| Now playing | Track metadata as a `MetaBlock`, barcode visualizer from `cava` |
+| Weather | One line: `TEMP 27°C  HUM 71%  WIND 4 KM/H`, optional |
+
+## 8. Notifications
+
+- `Quickshell.Services.Notifications` owns `org.freedesktop.Notifications`.
+  It must start before other autostarted apps (see coexistence doc).
+- Cards are tickets, top right, 360 px wide:
+  `MSG 014 / FIREFOX / 12:31`, a rule, summary in Geist, body, action cells.
+- Critical notifications get a `signal` header bar and stay until dismissed.
+- History panel opens from the clock. Do-not-disturb toggle in the same panel.
+
+## 9. OSD
+
+Volume, brightness, mic mute, keyboard layout. Bottom center, 280 px, 1.2 s.
+Shows a `TickScale` and the value in Doto. Never steals focus.
+
+## 10. Power and session menu
+
+A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
+`SWITCH TO PLASMA` (log out to SDDM), `REBOOT`, `SHUT DOWN`. Destructive items ask
+for a second Enter.
+
+## 11. Quick settings panels
+
+Network, Bluetooth, audio devices, display, night light. Each is a card anchored
+under its bar readout, with a metadata header and toggles drawn as two-state
+`Cell`s (`ON` / `OFF`), not iOS switches.
+
+## 12. Wallpaper
+
+Flat `paper` color with a light grain shader, plus the workspace numeral widget.
+Optional poster compositions as alternates. No photo wallpapers by default.
+
+## 13. App theming
+
+So apps do not clash with the shell:
+
+- Qt: `qt6ct` palette generated from the theme tokens (Hyprland session only,
+  see coexistence doc).
+- GTK: a generated `gtk.css` override for libadwaita accent and window colors.
+- Terminal: kitty/ghostty color files generated from the same tokens.
+- Hyprland borders and group bars read the same tokens.
+
+A single `datum theme paper|phosphor` command regenerates all of these.

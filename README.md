@@ -1,0 +1,44 @@
+# DATUM
+
+A desktop environment for Hyprland, built with Quickshell.
+
+> **Datum** (n.) a fixed reference point from which measurements are taken.
+
+DATUM is simple the way macOS is simple: few surfaces, calm defaults, nothing
+competing for attention. It is distinctive through typography and structure
+rather than decoration. The visual language borrows from three places:
+
+| Reference | What we take |
+|---|---|
+| Phosphor terminal menus | Inverse selection bars, `▶` cursors, key legends (`SELECT : ▲ ▼`), monospaced caps |
+| Industrial labels and spec sheets | Hairline rules, metadata blocks, barcodes, checker patterns, dot-matrix numerals, one signal color |
+| Swiss editorial posters | A strict grid, huge numerals next to tiny captions, tick scales, generous whitespace |
+
+DATUM runs next to KDE Plasma on the same user account. Switching between the
+two sessions at the login screen must never break logins, secrets, themes, or
+autostarted apps. That requirement is as important as the visuals and has its
+own document.
+
+## Documents
+
+| Doc | Contents |
+|---|---|
+| [docs/design-language.md](docs/design-language.md) | Palettes, type, grid, motion, and the shared component grammar |
+| [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, power menu |
+| [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
+| [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
+| [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
+
+## Status
+
+Planning. Nothing here is installed yet except the coexistence fixes already
+applied by hand (see `docs/coexistence.md`).
+
+```sh
+scripts/doctor.sh   # verify Plasma/Hyprland coexistence invariants
+```
+
+## Stack
+
+Hyprland 0.57 (Lua config) · Quickshell (QML) · uwsm session · hypridle ·
+PipeWire · NetworkManager · KWallet (shared with Plasma).
