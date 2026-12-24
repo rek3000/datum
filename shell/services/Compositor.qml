@@ -17,6 +17,10 @@ Singleton {
   function focusWorkspace(id) { src.item?.focusWorkspace(id); }
   function cycleWorkspace(delta) { src.item?.cycleWorkspace(delta); }
   function dpms(on) { src.item?.dpms(on); }
+  // Active workspace shown on a given screen (1 outside Hyprland).
+  function workspaceOn(screen) { return src.item?.workspaceOn(screen) ?? 1; }
+  // True when the active workspace on a screen has no windows (desktop visible).
+  function emptyOn(screen) { return src.item?.emptyOn(screen) ?? true; }
 
   LazyLoader {
     id: src

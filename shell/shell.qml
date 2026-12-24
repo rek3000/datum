@@ -9,6 +9,7 @@ import "lock"
 import "idle"
 import "launcher"
 import "osd"
+import "desktop"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -22,6 +23,12 @@ ShellRoot {
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
     Bar {}
+  }
+
+  // Wallpaper layer with the workspace numeral and widgets.
+  Variants {
+    model: root.galleryMode ? [] : Quickshell.screens
+    Desktop {}
   }
 
   // Lock screen and idle policy. Never in gallery or snapshot mode.
