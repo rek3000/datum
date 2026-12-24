@@ -13,6 +13,7 @@ Singleton {
   readonly property var defaults: ({
     version: 1,
     desktop: { numeral: true, clock: true, system: true, media: true },
+    displays: { primary: "" },
   })
   property var data: ({})
 

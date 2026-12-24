@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import "../theme"
 import "../primitives"
+import "../services"
 import "pages"
 
 // DATUM Settings window: page list and search on the left, the page on the
@@ -21,9 +22,9 @@ FloatingWindow {
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
     { id: "appearance", title: "Appearance", summary: "Light or dark, and what the desktop shows.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes revert after 15 s unless kept.", phase: "S2", panel: "display", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
-    { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter schedule.", phase: "S2", panel: "brightness", keys: "backlight ddc dim night light warm temperature schedule" },
-    { id: "sound", title: "Sound", summary: "Output and input devices, and per-app volume.", phase: "S2", panel: "audio", keys: "audio volume speaker microphone output input pipewire" },
+    { id: "displays", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes apply at once and revert after 15 s unless kept.", writes: "~/.LOCAL/STATE/DATUM/MONITORS.LUA", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "brightness", title: "Brightness and night", summary: "Brightness of each screen and the night filter schedule.", writes: "~/.LOCAL/STATE/DATUM/NIGHT.JSON", keys: "backlight ddc dim night light warm temperature schedule" },
+    { id: "sound", title: "Sound", summary: "Output and input devices, their volume, and each app that plays.", writes: "PIPEWIRE (LIVE)", keys: "audio volume speaker microphone output input pipewire" },
     { id: "network", title: "Network", summary: "Wi-Fi, Ethernet and VPN.", phase: "S3", panel: "network", keys: "wifi wireless ethernet vpn password" },
     { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", phase: "S3", keys: "bluetooth pair headphones" },
     { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard.", phase: "S4", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
@@ -42,6 +43,16 @@ FloatingWindow {
     { page: "appearance", label: "Clock widget", keys: "desktop time" },
     { page: "appearance", label: "System widget", keys: "desktop cpu memory battery" },
     { page: "appearance", label: "Now playing widget", keys: "desktop media music" },
+    { page: "displays", label: "Mode", keys: "resolution refresh rate hz" },
+    { page: "displays", label: "Scale", keys: "zoom size hidpi" },
+    { page: "displays", label: "Rotation", keys: "rotate portrait transform" },
+    { page: "displays", label: "Variable refresh", keys: "vrr freesync adaptive sync" },
+    { page: "displays", label: "Primary", keys: "main screen widgets tray" },
+    { page: "displays", label: "Mirror", keys: "duplicate clone projector" },
+    { page: "brightness", label: "Night filter", keys: "night light warm blue" },
+    { page: "brightness", label: "Schedule", keys: "night time sunset" },
+    { page: "brightness", label: "Warmth", keys: "night temperature kelvin" },
+    { page: "sound", label: "Volume", keys: "loud speaker output" },
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
     { page: "about", label: "Shell memory", keys: "ram rss" },
@@ -163,7 +174,31 @@ FloatingWindow {
       id: pageLoader
       anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
       readonly property var page: root.pages[root.current]
-      sourceComponent: page.id === "appearance" ? appearance : page.id === "about" ? about : pending
+      anchors.bottomMargin: revertBar.visible ? revertBar.height : 0
+      sourceComponent: ({ appearance, displays, brightness, sound, about })[page.id] ?? pending
+    }
+    Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: brightness; BrightnessPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: sound; SoundPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+
+    // Display changes wait here for KEEP; they revert on their own after 15 s.
+    // KEEP is this window's one red element.
+    Rectangle {
+      id: revertBar
+      visible: Displays.pendingConfirm
+      anchors { left: side.right; right: parent.right; bottom: parent.bottom }
+      height: 52
+      color: Theme.paper
+      Rule { width: parent.width }
+      Row {
+        anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 12
+        Label { anchors.verticalCenter: parent.verticalCenter; text: Displays.lastChange + " · applied" }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: "REVERTS IN"; tone: "muted" }
+        Label { anchors.verticalCenter: parent.verticalCenter; width: 32; text: Displays.countdown + " S"; strong: true }
+        Button { text: "REVERT"; onClicked: Displays.revert() }
+        Button { text: "KEEP"; accent: true; onClicked: Displays.keep() }
+      }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: about; AboutPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }

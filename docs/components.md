@@ -215,8 +215,20 @@ and centers it at 1440×900 (rule `datum-settings` in `hypr/look.lua`).
 
 - Left: page list (▲ ▼ or click; hover never switches pages) and search
   (`/`). Search matches pages and single settings and jumps to the row.
-- Built: Appearance (mode, workspace numeral, desktop widgets) and About
-  (versions, GPUs and which one renders, shell memory and CPU, doctor.sh).
+- Built: Appearance (mode, workspace numeral, desktop widgets), Displays,
+  Brightness and night, Sound, and About (versions, GPUs and which one
+  renders, shell memory and CPU, doctor.sh).
+- Displays: a canvas at true logical sizes. Drag a screen and it snaps to
+  the nearest edge of another (edges align when within 1/8 of its size).
+  Mode, scale, rotation, VRR, primary, mirror and on/off per screen. Every
+  change shows a bar with REVERT and KEEP and reverts after 15 s. Closing
+  the window also reverts a change that was not kept. Primary is
+  `displays.primary` in settings.json.
+- Brightness and night talks to the shell over IPC (`brightness set|status`,
+  `night set <key> <value>`), because the shell owns the backlight, DDC/CI
+  and the colour matrix. A second owner would fight over them.
+- Sound uses PipeWire directly: default output and input, their volume and
+  mute, and each playing app by name only (tab titles can be private).
 - Other pages say which phase brings them and open the matching shell panel.
 - Look settings live in `~/.config/datum/settings.json` (`services/Settings.qml`).
   Both processes watch the file. It is written in place, because an atomic

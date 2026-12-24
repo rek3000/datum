@@ -16,6 +16,7 @@ Singleton {
   // Hardware outputs, and apps that are playing (output streams).
   readonly property var sinks: Pipewire.nodes.values.filter((n) => n.isSink && !n.isStream && n.audio)
   // Quickshell marks app playback streams as isSink (they feed a sink).
+  readonly property var sources: Pipewire.nodes.values.filter((n) => !n.isSink && !n.isStream && n.audio && !(n.name ?? "").endsWith(".monitor"))
   readonly property var streams: Pipewire.nodes.values.filter((n) => n.isStream && n.isSink && n.audio)
 
   function nodeName(n) {
@@ -27,7 +28,8 @@ Singleton {
   function nudge(n, d) { if (n?.audio) setVolume(n, Math.round(n.audio.volume * 100) + d); }
   function toggleMute(n) { if (n?.audio) n.audio.muted = !n.audio.muted; }
   function setDefault(n) { Pipewire.preferredDefaultAudioSink = n; }
+  function setDefaultSource(n) { Pipewire.preferredDefaultAudioSource = n; }
 
   // Bind nodes so their audio properties stay live.
-  PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].concat(root.sinks).concat(root.streams) }
+  PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].concat(root.sinks).concat(root.sources).concat(root.streams) }
 }

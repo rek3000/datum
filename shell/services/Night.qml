@@ -30,6 +30,7 @@ Singleton {
     path: root.stateFile
     blockLoading: true
     printErrors: false
+    atomicWrites: false                 // Settings watches this file
     onLoaded: {
       try {
         const s = JSON.parse(text());
@@ -70,6 +71,13 @@ Singleton {
     function on(): void { root.enabled = true; }
     function off(): void { root.enabled = false; }
     function toggle(): void { root.enabled = !root.enabled; }
-    function status(): string { return JSON.stringify({ enabled: root.enabled, scheduled: root.scheduled, active: root.active, temperature: root.temperature }); }
+    // `set scheduled true`, `set from 19:30`, `set temperature 3400` (used by Settings).
+    function set(key: string, value: string): void {
+      if (key === "enabled") root.enabled = value === "true";
+      else if (key === "scheduled") root.scheduled = value === "true";
+      else if ((key === "from" || key === "to") && /^\d{1,2}:\d{2}$/.test(value)) root[key] = value;
+      else if (key === "temperature") root.temperature = Math.max(2500, Math.min(6500, Math.round(parseInt(value) / 100) * 100));
+    }
+    function status(): string { return JSON.stringify({ enabled: root.enabled, scheduled: root.scheduled, active: root.active, temperature: root.temperature, from: root.from, to: root.to }); }
   }
 }

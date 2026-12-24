@@ -6,3 +6,4 @@ Section 1.0 Section.qml
 Choice 1.0 Choice.qml
 Toggle 1.0 Toggle.qml
 Button 1.0 Button.qml
+Stepper 1.0 Stepper.qml

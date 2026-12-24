@@ -77,7 +77,7 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 
 - [x] S0. Mockups of the window, Displays and Input pages
 - [x] S1. Window, page list, search, Appearance, About, `datum settings`, Super+comma, launcher entry
-- [ ] S2. Displays, Brightness and night, Sound
+- [x] S2. Displays, Brightness and night, Sound
 - [ ] S3. Network, Bluetooth, Notifications
 - [ ] S4. Input, Power, Shortcuts
 - [ ] S5. Default apps, Startup, polish, performance check
