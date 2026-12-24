@@ -93,13 +93,14 @@ Page {
       hint: root.hyprNames.filter((n) => n.replace(/-\d+$/, "") === modelData).length > 1 ? "Several nodes, set together." : ""
       Row {
         spacing: 12
-        Fader {
-          width: 200; anchors.verticalCenter: parent.verticalCenter; mode: "marker"; accent: false
+        Level {
+          anchors.verticalCenter: parent.verticalCenter
+          faderWidth: 160; mode: "marker"
           value: (row.d.speed + 1) * 50
+          text: (row.d.speed >= 0 ? "+" : "") + row.d.speed.toFixed(2)
           onMoved: (v) => root.setDev(row.modelData, { speed: Math.round((v / 50 - 1) * 20) / 20 })
-          function kbStep(d) { root.setDev(row.modelData, { speed: Math.max(-1, Math.min(1, Math.round((row.d.speed + d * 0.05) * 20) / 20)) }); }
+          onNudged: (d) => root.setDev(row.modelData, { speed: Math.max(-1, Math.min(1, Math.round((row.d.speed + d * 0.05) * 20) / 20)) })
         }
-        Label { width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: (row.d.speed >= 0 ? "+" : "") + row.d.speed.toFixed(2) }
         Choice { anchors.verticalCenter: parent.verticalCenter; options: ["FLAT", "ADAPTIVE"]; current: row.d.profile.toUpperCase(); onPicked: (v) => root.setDev(row.modelData, { profile: v.toLowerCase() }) }
       }
     }

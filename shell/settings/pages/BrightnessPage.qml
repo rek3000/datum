@@ -11,7 +11,7 @@ import ".."
 Page {
   id: root
   property var bri: ({ laptop: -1, external: {} })
-  property var night: ({ enabled: false, scheduled: false, from: "19:00", to: "07:00", temperature: 4000, active: false })
+  property var night: ({ enabled: false, scheduled: false, from: "19:00", to: "07:00", temperature: 4000 })
 
   function ipc(args) { Quickshell.execDetached(["qs", "-c", "datum", "ipc", "call"].concat(args)); }
 
@@ -49,6 +49,14 @@ Page {
     onFileChanged: reload()
     onLoaded: { try { root.night = Object.assign({}, root.night, JSON.parse(text())); } catch (e) {} }
   }
+  // night.json has no "active": work it out the way the shell does.
+  property date now: new Date()
+  Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = new Date() }
+  function toMin(t) { const p = String(t).split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]); }
+  readonly property bool nightActive: {
+    const m = now.getHours() * 60 + now.getMinutes(), f = toMin(night.from), t = toMin(night.to);
+    return night.enabled || (night.scheduled && (f <= t ? (m >= f && m < t) : (m >= f || m < t)));
+  }
   function setNight(key, value) {
     const n = Object.assign({}, night); n[key] = value; night = n;     // show at once
     ipc(["night", "set", key, String(value)]);
@@ -59,14 +67,15 @@ Page {
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   }
 
-  component Level: Row {
+  component Bright: Level {
     id: lv
     property string output
-    property int value
-    spacing: 12
-    Fader { width: 240; anchors.verticalCenter: parent.verticalCenter; value: Math.max(0, lv.value); accent: false; onMoved: (v) => root.setBrightness(lv.output, v)
-      function kbStep(d) { if (lv.value >= 0) root.setBrightness(lv.output, Math.max(0, Math.min(100, lv.value + d * 5))); } }
-    Label { width: 52; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: lv.value < 0 ? "--" : lv.value + " %" }
+    property int level
+    value: Math.max(0, level)
+    text: level < 0 ? "--" : level
+    unit: "%"
+    onMoved: (v) => root.setBrightness(output, v)
+    onNudged: (d) => { if (level >= 0) root.setBrightness(output, Math.max(0, Math.min(100, level + d * 5))); }
   }
 
   Section { name: "SCREENS" }
@@ -74,7 +83,7 @@ Page {
     visible: root.bri.laptop >= 0
     label: "eDP-1"
     hint: "Laptop panel."
-    Level { output: "eDP-1"; value: root.bri.laptop }
+    Bright { output: "eDP-1"; level: root.bri.laptop }
   }
   Repeater {
     model: Object.keys(root.bri.external ?? {})
@@ -83,15 +92,15 @@ Page {
       readonly property var e: root.bri.external[modelData]
       label: modelData
       hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software, like Plasma." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
-      Level { output: modelData; value: e.value ?? -1 }
+      Bright { output: modelData; level: e.value ?? -1 }
     }
   }
 
-  Section { name: "NIGHT FILTER"; note: root.night.active ? "ON NOW" : "OFF NOW" }
+  Section { name: "NIGHT FILTER"; note: root.nightActive ? "ON NOW" : "OFF NOW" }
   SettingRow {
     label: "Night filter"
     hint: "Warms every screen. Applied by the display hardware, never in screenshots."
-    value: !root.night.enabled && root.night.active ? "On now by schedule" : ""
+    value: !root.night.enabled && root.nightActive ? "On now by schedule" : ""
     Toggle { checked: root.night.enabled; onToggled: (c) => { root.setNight("enabled", c); Status.show("Night filter · " + (c ? "on" : "off"), () => root.setNight("enabled", !c)); } }
   }
   SettingRow {
@@ -114,16 +123,13 @@ Page {
   SettingRow {
     label: "Warmth"
     hint: "2500 K is warmest, 6500 K is neutral."
-    Row {
-    spacing: 12
-    Fader {
-      width: 240; anchors.verticalCenter: parent.verticalCenter
+    // Marker, red as in the bar's panel: left is warm, right is neutral.
+    Level {
+      mode: "marker"; accent: true
       value: (root.night.temperature - 2500) / 40
-      accent: false
+      text: root.night.temperature; unit: "K"
       onMoved: (v) => root.setNight("temperature", Math.round((2500 + v * 40) / 100) * 100)
-      function kbStep(d) { root.setNight("temperature", Math.max(2500, Math.min(6500, root.night.temperature + d * 100))); }
-    }
-    Label { width: 52; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: root.night.temperature + " K" }
+      onNudged: (d) => root.setNight("temperature", Math.max(2500, Math.min(6500, root.night.temperature + d * 100)))
     }
   }
 }

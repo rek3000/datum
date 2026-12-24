@@ -1,0 +1,39 @@
+import QtQuick
+import "../theme"
+import "../primitives"
+
+// A Fader with its value read out in the dot-matrix face, the same as the
+// bar's Audio and Brightness panels. One width everywhere in Settings.
+// kbStep(d) (← → on the focused row) emits nudged(d).
+Row {
+  id: root
+  property real value: 0          // 0..100 on the scale
+  property string text: ""        // number shown, "--" when unknown
+  property string unit: ""        // small caps after the number: "%", "K"
+  property string mode: "fill"
+  property bool accent: false     // red: the selected output, the night marker
+  property bool muted: false
+  property int faderWidth: 240
+  signal moved(real value)
+  signal nudged(int d)
+  function kbStep(d) { nudged(d); }
+  spacing: 14
+  Fader {
+    width: root.faderWidth; anchors.verticalCenter: parent.verticalCenter
+    value: root.value; mode: root.mode; accent: root.accent && !root.muted
+    onMoved: (v) => root.moved(v)
+  }
+  Row {
+    width: 64; anchors.verticalCenter: parent.verticalCenter
+    layoutDirection: Qt.RightToLeft
+    spacing: 4
+    Label { visible: root.unit !== ""; anchors.baseline: num.baseline; text: root.unit; size: Theme.sizeCaption; tone: "muted" }
+    Text {
+      id: num
+      text: root.text
+      color: root.muted ? Theme.inkMuted : Theme.ink
+      font.family: Theme.dots; font.pixelSize: 18; font.weight: Font.Black
+      renderType: Text.NativeRendering
+    }
+  }
+}

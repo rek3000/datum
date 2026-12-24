@@ -8,15 +8,22 @@ import ".."
 // Output and input devices, their volume, and each app that plays.
 Page {
   id: root
-  component Level: Row {
+  // Same slider and read-out as the bar's Audio panel. The default output
+  // is red there and here.
+  component Vol: Row {
     id: lv
     property var node
+    property bool accent: false
     readonly property int vol: Math.round((node?.audio?.volume ?? 0) * 100)
     readonly property bool muted: node?.audio?.muted ?? false
     spacing: 12
-    Fader { width: 220; anchors.verticalCenter: parent.verticalCenter; value: lv.vol; accent: false; onMoved: (v) => Audio.setVolume(lv.node, v)
-      function kbStep(d) { Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5))); } }
-    Label { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: lv.vol; tone: lv.muted ? "muted" : "ink" }
+    Level {
+      anchors.verticalCenter: parent.verticalCenter
+      faderWidth: 200
+      value: lv.vol; text: lv.vol; muted: lv.muted; accent: lv.accent
+      onMoved: (v) => Audio.setVolume(lv.node, v)
+      onNudged: (d) => Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5)))
+    }
     Cell { anchors.verticalCenter: parent.verticalCenter; implicitWidth: 64; implicitHeight: 26; kind: lv.muted ? "inverse" : "outline"; text: lv.muted ? "MUTED" : "MUTE"; onClicked: Audio.toggleMute(lv.node)
       function kbActivate() { Audio.toggleMute(lv.node); } }
   }
@@ -25,7 +32,7 @@ Page {
   SettingRow {
     label: "Volume"
     hint: Audio.name
-    Level { node: Audio.sink }
+    Vol { node: Audio.sink; accent: true }
   }
   Repeater {
     model: Audio.sinks
@@ -42,7 +49,7 @@ Page {
   SettingRow {
     label: "Volume"
     hint: Audio.nodeName(Audio.source)
-    Level { node: Audio.source }
+    Vol { node: Audio.source }
   }
   Repeater {
     model: Audio.sources
@@ -61,7 +68,7 @@ Page {
     SettingRow {
       required property var modelData
       label: Audio.nodeName(modelData)      // app name only: tab titles can be private
-      Level { node: modelData }
+      Vol { node: modelData }
     }
   }
 }
