@@ -5,7 +5,7 @@
 set -euo pipefail
 cd "$(dirname "$0")"
 chrome=$(command -v google-chrome-stable || command -v chromium || command -v google-chrome)
-files=("$@"); [ ${#files[@]} -eq 0 ] && files=(components/*.html screens/*.html settings/*.html type-specimen.html)
+files=("$@"); [ ${#files[@]} -eq 0 ] && files=(components/*.html screens/*.html settings/*.html v3/*.html type-specimen.html)
 profile=$(mktemp -d); trap 'rm -rf "$profile"' EXIT
 render() {
   local f=$1 out="png/${1%.html}.png"

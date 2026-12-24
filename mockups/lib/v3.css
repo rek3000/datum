@@ -1,0 +1,52 @@
+/* DATUM v3: tile primitive, crop marks, ticket stub, state animations. */
+@import url("https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500&family=Martian+Mono:wght@400&family=Sometype+Mono:wght@500&family=Big+Shoulders+Stencil+Display:wght@700&display=block");
+
+.num { font-family: "Geist", sans-serif; font-weight: 500; text-transform: none; font-variant-numeric: tabular-nums; }
+.t-k { font-size: 11px; color: var(--muted); }
+
+.tile { position: relative; display: flex; border: 1px solid var(--ink); border-radius: 4px; background: var(--paper); color: var(--ink); }
+.t-main { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.t-head { display: flex; justify-content: space-between; align-items: center; height: 32px; padding: 0 14px; border-bottom: 1px solid var(--ink); font-size: 11px; }
+.t-head.inv { background: var(--ink); color: var(--paper); }
+.t-body { position: relative; flex: 1; }
+/* index sits in the top border, ticked on both sides like the specimen cards */
+.t-idx { position: absolute; left: 14px; top: -7px; padding: 0 5px; background: var(--paper); font-size: 10px; line-height: 13px; z-index: 1;
+  border-left: 1px solid var(--ink); border-right: 1px solid var(--ink); }
+/* crop marks: 10 px corners inset 8 px */
+.crop { position: absolute; width: 10px; height: 10px; border: 0 solid var(--ink); }
+.crop.tl { left: 8px; top: 8px; border-left-width: 1px; border-top-width: 1px; }
+.crop.tr { right: 8px; top: 8px; border-right-width: 1px; border-top-width: 1px; }
+.crop.bl { left: 8px; bottom: 8px; border-left-width: 1px; border-bottom-width: 1px; }
+.crop.br { right: 8px; bottom: 8px; border-right-width: 1px; border-bottom-width: 1px; }
+/* ticket stub: dashed tear line, rotated value columns */
+.t-stub { display: flex; border-left: 1px dashed var(--ink); padding: 12px 8px; gap: 0; }
+.t-col { display: flex; flex-direction: column; justify-content: space-between; align-items: center; width: 26px; border-left: 1px solid var(--faint); }
+.t-col:first-child { border-left: 0; }
+.t-col span { writing-mode: vertical-rl; transform: rotate(180deg); white-space: nowrap; }
+.t-col .v { font-size: 11px; }
+.t-col .k { font-size: 10px; color: var(--muted); }
+
+/* LCD cell, after the pedal UI tiles */
+.lcd { border-radius: 6px; background: var(--raised); border: 1px solid var(--faint); padding: 10px; display: flex; flex-direction: column; gap: 8px; }
+.lcd .bar { background: var(--ink); color: var(--paper); text-align: center; font-size: 11px; height: 18px; line-height: 18px; }
+
+/* state cells */
+.state { display: flex; align-items: center; justify-content: center; background: var(--raised); border: 1px solid var(--faint); border-radius: 4px; }
+.spin { animation: spin 1s steps(12) infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.step3 i { animation: step3 1.2s steps(1) infinite; opacity: .14; }
+@keyframes step3 { 0% { opacity: 1; } 33% { opacity: .14; } }
+.wifi-build { animation: build 1.6s steps(4) infinite; clip-path: inset(100% 0 0 0); }
+@keyframes build { to { clip-path: inset(-10% 0 0 0); } }
+.sweep i { position: absolute; top: 0; width: 2px; height: 16px; background: var(--signal); animation: sweep 1.4s steps(20) infinite; }
+@keyframes sweep { from { left: 0; } to { left: 40px; } }
+.blink2 { animation: blink 1s steps(1) 2; }
+@keyframes blink { 50% { opacity: 0; } }
+.pulse { animation: blink 1.2s steps(1) infinite; }
+
+/* frame strip: still frames of an animation, for the PNG */
+.strip { display: flex; gap: 6px; }
+.strip .state { width: 48px; height: 48px; }
+.paused * { animation-play-state: paused !important; }
+.paused .spin, .paused .wifi-build, .paused .sweep i, .paused .pulse, .paused .blink2 { animation-delay: var(--d) !important; }
+.paused .blink2 { animation-iteration-count: infinite !important; }
