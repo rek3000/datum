@@ -19,3 +19,12 @@ hl.env("QT_QPA_PLATFORMTHEME", "kde")
 -- Qt services started by D-Bus (ksecretd's portal, kwalletd6) otherwise try
 -- xcb first and crash because libxcb-cursor is not installed.
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
+
+-- Input method (fcitx5 with Bamboo for Vietnamese). Plasma starts fcitx5
+-- through KWin's virtual keyboard setting; Hyprland starts it in autostart.lua.
+-- Wayland-native GTK and Qt apps talk to fcitx5 over text-input-v3; these
+-- variables cover Qt's fallback, XWayland apps and SDL games. GTK_IM_MODULE is
+-- left unset on purpose: on Wayland it would bypass text-input-v3.
+hl.env("QT_IM_MODULES", "wayland;fcitx")
+hl.env("XMODIFIERS", "@im=fcitx")
+hl.env("SDL_IM_MODULE", "fcitx")

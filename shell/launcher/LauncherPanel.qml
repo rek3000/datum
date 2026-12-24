@@ -19,7 +19,7 @@ Rectangle {
   // selected, even while the app list is still streaming in.
   property bool userPicked: false
   onResultsChanged: {
-    if (input.text !== lastText || !userPicked) { lastText = input.text; userPicked = false; current = 0; return; }
+    if (input.text !== lastText || !userPicked) { lastText = input.text; userPicked = false; current = 0; scrollTo(0); return; }
     const sel = selectedKey;
     const i = results.findIndex((r) => (r.entry?.id ?? r.label) === sel);
     current = i >= 0 ? i : Math.min(current, Math.max(0, results.length - 1));
@@ -38,8 +38,18 @@ Rectangle {
     const item = results[i];
     if (item && item.kind !== "hint" && Search.run(item)) close();
   }
+  // The view shows rows firstRow .. firstRow + visibleRows - 1.
+  property int firstRow: 0
+  readonly property int maxFirst: Math.max(0, results.length - visibleRows)
+  onFirstRowChanged: list.contentY = firstRow * 28
+  function scrollTo(r) { firstRow = Math.max(0, Math.min(maxFirst, r)); list.contentY = firstRow * 28; }
+  function scrollRows(d) { scrollTo(firstRow + d); }
   // Keep the selected row in view (snap, no slide).
-  function reveal() { if (list.count > 0) list.positionViewAtIndex(current, ListView.Contain); }
+  function reveal() {
+    if (current < firstRow) scrollTo(current);
+    else if (current >= firstRow + visibleRows) scrollTo(current - visibleRows + 1);
+    else scrollTo(firstRow);
+  }
   function pick(i) { userPicked = true; current = i; }
   function step(d) {
     if (results.length === 0) return;
@@ -115,65 +125,107 @@ Rectangle {
     Rule { width: parent.width; weight: Theme.sectionRule }
     Item { width: 1; height: 12 }
 
-    // Results: 8 rows visible, the rest scroll.
-    ListView {
-      id: list
+    // Results: 8 rows visible. The view moves in whole rows only: the wheel
+    // scrolls one row per notch, there is no flick or overshoot, and the
+    // scroll bar on the right can be clicked or dragged.
+    Item {
       width: parent.width
-      height: Math.max(28, Math.min(root.results.length, root.visibleRows) * 28)
-      clip: true
-      interactive: true
-      boundsBehavior: Flickable.StopAtBounds
-      model: root.results
-      // A model reset scrolls back to the top; restore the selected row.
-      onCountChanged: root.reveal()
-      delegate: Rectangle {
-        id: row
-        required property var modelData
-        required property int index
-        readonly property bool on: index === root.current && modelData.kind !== "hint"
-        width: list.width - (bar.visible ? 8 : 0); height: 28
-        color: on ? Theme.ink : "transparent"
-        Label {
-          x: 0; width: 22; height: parent.height
-          horizontalAlignment: Text.AlignHCenter
-          text: row.on ? "▶" : ""; tone: "paper"; size: 11
+      height: Math.max(rowH, Math.min(root.results.length, root.visibleRows) * rowH)
+      readonly property int rowH: 28
+      readonly property bool scrollable: root.results.length > root.visibleRows
+
+      ListView {
+        id: list
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: parent.width - (parent.scrollable ? 14 : 0)
+        clip: true
+        interactive: false
+        model: root.results
+        // A model reset scrolls back to the top; restore the selected row.
+        onCountChanged: root.reveal()
+        delegate: Rectangle {
+          id: row
+          required property var modelData
+          required property int index
+          readonly property bool on: index === root.current && modelData.kind !== "hint"
+          width: list.width; height: 28
+          color: on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
+          Label {
+            x: 0; width: 22; height: parent.height
+            horizontalAlignment: Text.AlignHCenter
+            text: row.on ? "▶" : ""; tone: "paper"; size: 11
+          }
+          Label {
+            x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
+            elide: Text.ElideRight
+            text: row.modelData.label; size: 13
+            caps: row.modelData.kind === "app"
+            tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
+          }
+          Label {
+            id: kind
+            anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
+            text: row.modelData.right; size: Theme.sizeCaption
+            tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
+          }
+          // Hover only tints the row; click selects and opens. The keyboard
+          // selection never moves under a resting or scrolling pointer.
+          MouseArea {
+            id: hover
+            anchors.fill: parent; hoverEnabled: true
+            onClicked: { root.pick(row.index); root.activate(row.index); }
+          }
         }
         Label {
-          x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
-          elide: Text.ElideRight
-          text: row.modelData.label; size: 13
-          caps: row.modelData.kind === "app"
-          tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
+          visible: root.results.length === 0
+          height: 28; x: 22
+          text: "No matches"; tone: "muted"; size: 13; caps: false
         }
-        Label {
-          id: kind
-          anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
-          text: row.modelData.right; size: Theme.sizeCaption
-          tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
+      }
+
+      // Wheel: one row per notch (touchpads accumulate pixel deltas).
+      WheelHandler {
+        target: null
+        property real acc: 0
+        onWheel: (e) => {
+          const d = e.pixelDelta.y !== 0 ? e.pixelDelta.y : e.angleDelta.y / 120 * 28;
+          acc += d;
+          const rows = Math.trunc(acc / 28);
+          if (rows !== 0) { acc -= rows * 28; root.scrollRows(-rows); }
+        }
+      }
+
+      // Scroll bar: faint track, ink thumb. Click the track to jump there,
+      // drag the thumb to scroll.
+      Item {
+        id: track
+        visible: parent.scrollable
+        anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
+        width: 8
+        Rectangle { anchors.fill: parent; color: Theme.inkFaint; radius: Theme.radiusCell }
+        Rectangle {
+          id: thumb
+          width: parent.width; radius: Theme.radiusCell
+          height: Math.max(24, track.height * root.visibleRows / Math.max(1, root.results.length))
+          y: (track.height - height) * root.firstRow / Math.max(1, root.results.length - root.visibleRows)
+          color: drag.pressed ? Theme.signal : Theme.ink
         }
         MouseArea {
-          anchors.fill: parent; hoverEnabled: true
-          // Only follow the pointer when it actually moves, so a resting
-          // mouse under the list does not steal the selection while scrolling.
-          property point last: Qt.point(-1, -1)
-          onPositionChanged: (m) => { if (last.x >= 0 && (m.x !== last.x || m.y !== last.y)) root.pick(row.index); last = Qt.point(m.x, m.y); }
-          onClicked: root.activate(row.index)
+          id: drag
+          anchors.fill: parent
+          anchors.margins: -4          // easier to hit
+          property real grab: -1
+          function rowAt(y) {
+            const span = track.height - thumb.height;
+            return Math.round(Math.max(0, Math.min(1, (y - grab) / Math.max(1, span))) * (root.results.length - root.visibleRows));
+          }
+          onPressed: (m) => {
+            const y = m.y - 4;
+            grab = (y >= thumb.y && y <= thumb.y + thumb.height) ? y - thumb.y : thumb.height / 2;
+            root.scrollTo(rowAt(y));
+          }
+          onPositionChanged: (m) => { if (pressed) root.scrollTo(rowAt(m.y - 4)); }
         }
-      }
-      // Scroll position as a thin ink bar on the right edge.
-      Rectangle {
-        id: bar
-        visible: list.contentHeight > list.height
-        anchors.right: parent.right
-        width: 2
-        y: list.visibleArea.yPosition * list.height
-        height: list.visibleArea.heightRatio * list.height
-        color: Theme.ink
-      }
-      Label {
-        visible: root.results.length === 0
-        height: 28; x: 22
-        text: "No matches"; tone: "muted"; size: 13; caps: false
       }
     }
     Item { width: 1; height: 12 }
