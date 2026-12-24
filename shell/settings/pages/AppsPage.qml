@@ -53,13 +53,15 @@ Page {
     stdout: StdioCollector { onStreamFinished: { const c = {}; for (const l of text.trim().split("\n")) { const [m, id] = l.split("|"); c[m] = id; } root.current = c; } }
   }
   Process { id: setter; onExited: query.running = true }
-  function setDefault(kind, id) {
+  function setDefault(kind, id, quiet) {
+    const was = current[kind.mimes[0]];
+    if (!quiet) Status.show(kind.label + " · " + nameOf(id), was ? () => root.setDefault(kind, was, true) : null);
     setter.command = ["xdg-mime", "default", id].concat(kind.mimes);
     setter.running = true;
   }
-  function nameOf(id) { return apps.find((a) => a.id === id)?.name ?? (id ? id.replace(/\.desktop$/, "") : "NONE"); }
+  function nameOf(id) { return apps.find((a) => a.id === id)?.name ?? (id ? id.replace(/\.desktop$/, "") : "None"); }
 
-  Section { tag: "A"; name: "DEFAULT APPS"; note: "ALSO CHANGES PLASMA (MIMEAPPS.LIST)" }
+  Section { name: "OPEN WITH"; note: "SHARED WITH PLASMA" }
   Repeater {
     model: root.kinds
     SettingRow {
@@ -68,21 +70,24 @@ Page {
       readonly property var choices: root.apps.filter((a) => a.mimes.includes(modelData.mimes[0]))
       readonly property int at: choices.findIndex((a) => a.id === root.current[modelData.mimes[0]])
       label: modelData.label
-      hint: choices.length + " apps can open this"
+      hint: choices.length + (choices.length === 1 ? " app can" : " apps can") + " open this."
       Stepper {
-        textWidth: 260
+        textWidth: 240
         text: root.nameOf(root.current[row.modelData.mimes[0]])
+        options: row.choices.map((a) => a.name)
+        index: row.at
         onStep: (d) => {
           if (!row.choices.length) return;
           const i = ((row.at < 0 ? 0 : row.at + d) + row.choices.length) % row.choices.length;
           root.setDefault(row.modelData, row.choices[i].id);
         }
+        onPicked: (i) => root.setDefault(row.modelData, row.choices[i].id)
       }
     }
   }
   SettingRow {
     label: "Terminal"
     hint: "Super+Q runs the first terminal found by hyprland.lua (ghostty first)."
-    value: "GHOSTTY"
+    value: "Ghostty"
   }
 }

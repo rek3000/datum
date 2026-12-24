@@ -35,17 +35,17 @@ Page {
                 .sort((a, b) => a.combo.localeCompare(b.combo));
   }
 
-  Section { tag: "A"; name: "FIND"; note: root.binds.length + " BINDS · " + (root.conflicts.length ? root.conflicts.length + " CONFLICTS" : "NO CONFLICTS") }
+  Section { name: "FIND"; note: root.binds.length + " BINDS · " + (root.conflicts.length ? root.conflicts.length + " CONFLICTS" : "NO CONFLICTS") }
   SettingRow {
     label: "Filter"
     hint: "Matches keys and actions, for example: super print."
     Rectangle {
-      width: 300; height: 24; color: "transparent"
+      width: 300; height: 30; color: "transparent"
       border.width: input.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
       TextInput {
         id: input
-        anchors.fill: parent; anchors.margins: 5
-        font.family: Theme.mono; font.pixelSize: 12; color: Theme.ink
+        anchors.fill: parent; anchors.margins: 7
+        font.family: Theme.mono; font.pixelSize: 13; color: Theme.ink
         onTextChanged: root.filter = text
         Keys.onEscapePressed: text = ""
       }
@@ -55,17 +55,18 @@ Page {
     visible: root.conflicts.length > 0
     label: "Conflicts"
     hint: "The same keys bound more than once. Hyprland runs every match."
-    value: root.conflicts.join(" · ")
+    value: root.conflicts.join("\n")
   }
 
-  Section { tag: "B"; name: "BINDS"; note: root.shown.length + " SHOWN" }
+  Section { name: "BINDS"; note: root.shown.length + " SHOWN" }
   Repeater {
     model: root.shown
     SettingRow {
       required property var modelData
       label: modelData.combo
+      mono: true
       hint: modelData.action
-      value: root.counts[modelData.combo] > 1 ? "CONFLICT" : modelData.datum ? "DATUM" : modelData.mouse ? "MOUSE" : ""
+      value: root.counts[modelData.combo] > 1 ? "Conflict" : modelData.datum ? "DATUM" : modelData.mouse ? "Mouse" : ""
     }
   }
 }

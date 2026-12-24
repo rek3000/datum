@@ -39,14 +39,13 @@ Page {
   Process {
     running: true
     command: ["hyprctl", "getoption", "input:kb_layout", "-j"]
-    stdout: StdioCollector { onStreamFinished: { try { root.layouts = JSON.parse(text).str.toUpperCase(); } catch (e) {} } }
+    stdout: StdioCollector { onStreamFinished: { try { root.layouts = JSON.parse(text).str.split(",").map((l) => l.trim().toUpperCase()).join(", "); } catch (e) {} } }
   }
   function dev(g) { return Object.assign(defaultsFor(g), Settings.value("input.devices")?.[g] ?? {}); }
   function setDev(g, fields) {
     const all = Object.assign({}, Settings.value("input.devices") ?? {});
     all[g] = Object.assign(dev(g), fields);
     Settings.set("input.devices", all);
-    apply();
   }
   readonly property var tp: Object.assign({ tap: true, natural: false, dwt: false }, Settings.value("input.touchpad") ?? {})
   readonly property int delay: Settings.value("input.repeatDelay") ?? 600
@@ -75,23 +74,30 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1" && hyprctl eval "$3" >/dev/null', "sh", path, code,
                              code.split("\n").filter((l) => !l.startsWith("--")).join("\n")]);
   }
-  function setInput(key, v) { Settings.set("input." + key, v); apply(); }
+  function setInput(key, v) { Settings.set("input." + key, v); }
+  // Every input.* write (UNDO too) rewrites the Lua and applies it.
+  Connections { target: Settings; function onWritten(key) { if (key.startsWith("input.")) root.apply(); } }
+  function opts(base, cur, unit) {
+    const v = base.includes(cur) ? base : base.concat([cur]).sort((a, b) => a - b);
+    return v.map((x, i) => ({ label: i === v.length - 1 ? x + " " + unit : String(x), value: x }));
+  }
 
-  Section { tag: "A"; name: "POINTERS"; note: "SPEED −1 … +1 · LIBINPUT" }
+  Section { name: "POINTERS"; note: "SPEED −1 … +1" }
   Repeater {
     model: root.groups
     SettingRow {
       id: row
       required property string modelData
       readonly property var d: root.dev(modelData)
-      label: modelData.endsWith("-touchpad") ? "Touchpad" : modelData.startsWith("pnp0c50") ? "Touchpad buttons" : modelData.replace(/-/g, " ")
+      label: modelData.endsWith("-touchpad") ? "Touchpad" : modelData.startsWith("pnp0c50") ? "Touchpad buttons" : (modelData[0].toUpperCase() + modelData.slice(1).replace(/-/g, " "))
       hint: root.hyprNames.filter((n) => n.replace(/-\d+$/, "") === modelData).length > 1 ? "Several nodes, set together." : ""
       Row {
         spacing: 12
         Fader {
-          width: 240; anchors.verticalCenter: parent.verticalCenter; mode: "marker"; accent: false
+          width: 200; anchors.verticalCenter: parent.verticalCenter; mode: "marker"; accent: false
           value: (row.d.speed + 1) * 50
           onMoved: (v) => root.setDev(row.modelData, { speed: Math.round((v / 50 - 1) * 20) / 20 })
+          function kbStep(d) { root.setDev(row.modelData, { speed: Math.max(-1, Math.min(1, Math.round((row.d.speed + d * 0.05) * 20) / 20)) }); }
         }
         Label { width: 48; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: (row.d.speed >= 0 ? "+" : "") + row.d.speed.toFixed(2) }
         Choice { anchors.verticalCenter: parent.verticalCenter; options: ["FLAT", "ADAPTIVE"]; current: row.d.profile.toUpperCase(); onPicked: (v) => root.setDev(row.modelData, { profile: v.toLowerCase() }) }
@@ -99,29 +105,30 @@ Page {
     }
   }
 
-  Section { tag: "B"; name: "TOUCHPAD" }
+  Section { name: "TOUCHPAD" }
   SettingRow { label: "Tap to click"; Toggle { checked: root.tp.tap; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { tap: c })) } }
   SettingRow { label: "Natural scroll"; Toggle { checked: root.tp.natural; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { natural: c })) } }
   SettingRow { label: "Disable while typing"; Toggle { checked: root.tp.dwt; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { dwt: c })) } }
 
-  Section { tag: "C"; name: "KEYBOARD" }
+  Section { name: "KEYBOARD" }
   SettingRow {
     label: "Repeat delay"
-    Stepper { textWidth: 90; text: root.delay + " MS"; onStep: (d) => root.setInput("repeatDelay", Math.max(150, Math.min(1000, root.delay + d * 50))) }
+    hint: "Wait before a held key repeats."
+    Choice { options: root.opts([200, 250, 300, 400, 500, 600], root.delay, "MS"); current: root.delay; onPicked: (v) => root.setInput("repeatDelay", v) }
   }
   SettingRow {
     label: "Repeat rate"
-    Stepper { textWidth: 90; text: root.rate + " / S"; onStep: (d) => root.setInput("repeatRate", Math.max(5, Math.min(60, root.rate + d * 5))) }
+    hint: "Repeats per second."
+    Choice { options: root.opts([20, 25, 30, 40, 50], root.rate, "/ S"); current: root.rate; onPicked: (v) => root.setInput("repeatRate", v) }
   }
   SettingRow {
     label: "Layouts"
-    hint: "Shared with Plasma (kxkbrc). Change them in Plasma's keyboard settings; both sessions follow."
-    value: root.layouts
-    Button { text: "OPEN PLASMA KEYBOARD ↗"; onClicked: Quickshell.execDetached(["systemsettings", "kcm_keyboard"]) }
+    hint: (root.layouts ? root.layouts + ". " : "") + "Shared with Plasma. Change them in Plasma's keyboard settings; both sessions follow."
+    Button { text: "PLASMA KEYBOARD ↗"; onClicked: Quickshell.execDetached(["systemsettings", "kcm_keyboard"]) }
   }
   SettingRow {
     label: "Input method"
-    value: "FCITX5"
+    hint: "fcitx5."
     Button { text: "CONFIGURE ↗"; onClicked: Quickshell.execDetached(["fcitx5-configtool"]) }
   }
 }

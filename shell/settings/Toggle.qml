@@ -2,12 +2,13 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// ON / OFF cell.
-Cell {
+// OFF │ ON. The live side is filled with ink.
+Segmented {
+  id: root
   property bool checked: false
   signal toggled(bool checked)
-  text: checked ? "ON" : "OFF"
-  implicitWidth: 52
-  kind: checked ? "inverse" : "outline"
-  onClicked: toggled(!checked)
+  options: [{ label: "OFF", value: false }, { label: "ON", value: true }]
+  current: checked
+  onPicked: (v) => { if (v !== checked) toggled(v); }
+  function kbActivate() { toggled(!checked); }
 }

@@ -2,44 +2,101 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// One setting: label (and hint) | current value | control.
-// `control` is the default property, placed on the right.
+// One setting: label and hint on the left, the control on the right, in a
+// two-column grid. The control shows the state, so `value` is only shown
+// as plain text when there is no control (read-only facts), and is added
+// to the hint otherwise.
+// Keyboard: the window moves `focused` with Tab; kbStep(d) and
+// kbActivate() go to the first control in the row that has them.
 Item {
   id: root
   property string label: ""
   property string hint: ""
   property string value: ""
   property bool dim: false
-  property bool caps: true              // false for names: SSIDs, devices, commands
+  property bool caps: true              // unused, kept for old pages
+  property bool mono: false             // key combos, commands
+  property int bars: -1                 // Wi-Fi signal 0..100 before the label
   property bool highlight: false        // search jumped here
+  property bool focused: false          // keyboard focus
+  property bool ring: true              // false when the page draws its own
+  property bool raised: false           // a Stepper list is open in this row
+  property string say: ""               // value for the status line, if the control's text is short
   default property alias control: slot.data
+  readonly property bool hasControl: slot.visibleChildren.length > 0
+  readonly property bool focusable: visible && !dim && hasControl
   width: parent?.width ?? 0
-  implicitHeight: Math.max(44, left.implicitHeight + 16, slot.childrenRect.height + 16)
+  implicitHeight: Math.max(48, left.implicitHeight + 20, slot.childrenRect.height + 20)
   opacity: dim ? 0.45 : 1
+  z: raised ? 10 : focused ? 3 : hover.hovered ? 2 : 0        // a Stepper list opens over later rows
+
+  HoverHandler { id: hover; onHoveredChanged: if (hovered) Status.row = root }
+
+  function find(item, fn) {
+    for (const c of item.children) {
+      if (!c.visible) continue;
+      if (typeof c[fn] === "function") return c;
+      const f = find(c, fn); if (f) return f;
+    }
+    return null;
+  }
+  function kbStep(d) { find(slot, "kbStep")?.kbStep(d); }
+  function kbActivate() {
+    const c = find(slot, "kbActivate");
+    if (c) { c.kbActivate(); return; }
+    find(slot, "forceActiveFocus")?.forceActiveFocus();
+  }
+  // What the control shows now: "5 MIN", "ON". For the status line.
+  function shown() {
+    const c = find(slot, "kbStep") ?? find(slot, "kbActivate");
+    return say || (c?.shown ?? "");
+  }
 
   Rectangle {
-    anchors.fill: parent; anchors.leftMargin: -10; anchors.rightMargin: -10
-    color: Theme.paperRaised
-    border.width: Theme.hairline; border.color: Theme.ink
-    opacity: root.highlight ? 1 : 0
-    Behavior on opacity { NumberAnimation { duration: Theme.durDim / 2 } }
+    anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
+    color: root.highlight ? Theme.paperRaised : "transparent"
+    border.width: root.focused && root.ring ? 2 : root.highlight ? Theme.hairline : 0
+    border.color: Theme.ink
   }
-  Column {
+  Row {
     id: left
-    width: 300
     anchors.verticalCenter: parent.verticalCenter
-    spacing: 3
-    Label { text: root.label; caps: root.caps; width: parent.width; elide: Text.ElideRight }
-    Text {
-      visible: root.hint !== ""
-      width: parent.width
-      text: root.hint
-      wrapMode: Text.WordWrap
-      font.family: Theme.sans; font.pixelSize: 12
-      color: Theme.inkMuted; renderType: Text.NativeRendering
+    width: parent.width - (root.hasControl ? slot.width + 24 : valueText.implicitWidth > 0 ? Math.min(valueText.implicitWidth, parent.width / 2) + 24 : 0)
+    spacing: 10
+    Bars { visible: root.bars >= 0; signal: root.bars; anchors.top: parent.top; anchors.topMargin: 4 }
+    Column {
+      width: parent.width - (root.bars >= 0 ? 24 : 0)
+      spacing: 3
+      Text {
+        width: parent.width
+        text: root.label
+        elide: Text.ElideRight
+        font.family: root.mono ? Theme.mono : Theme.sans
+        font.pixelSize: root.mono ? 12 : 14
+        color: Theme.ink; renderType: Text.NativeRendering
+      }
+      Text {
+        readonly property string full: [root.hint, root.hasControl ? root.value : ""].filter((s) => s).join(" · ")
+        visible: full !== ""
+        width: parent.width
+        text: full
+        wrapMode: Text.WordWrap
+        font.family: Theme.sans; font.pixelSize: 12
+        color: Theme.inkMuted; renderType: Text.NativeRendering
+      }
     }
   }
-  Label { x: 310; anchors.verticalCenter: parent.verticalCenter; text: root.value; tone: "muted" }
+  Text {
+    id: valueText
+    visible: !root.hasControl
+    anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+    width: Math.min(implicitWidth, parent.width / 2)
+    horizontalAlignment: Text.AlignRight
+    text: root.hasControl ? "" : root.value
+    wrapMode: Text.WordWrap
+    font.family: Theme.sans; font.pixelSize: 13
+    color: Theme.ink; renderType: Text.NativeRendering
+  }
   Item {
     id: slot
     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

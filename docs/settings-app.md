@@ -101,12 +101,11 @@ Source: `mockups/settings/*.html` and `mockups/lib/settings.js`. Render with
 | Displays | ![](../mockups/png/settings/displays-light.png) | ![](../mockups/png/settings/displays-dark.png) |
 | Input | ![](../mockups/png/settings/input-light.png) | ![](../mockups/png/settings/input-dark.png) |
 
-Decisions shown in the boards:
-
-- The window has a page list on the left with numbers and current values,
-  plus a search field (`/`). The page shows a header with the file it writes.
-- One red element per window: KEEP in the Displays revert bar, and the speed
-  marker of the selected device on Input.
+These v1 boards are superseded by the v2 layout in
+[settings-ux.md](settings-ux.md), which is what the app now builds. Kept
+from v1:
+- One red element per window: KEEP in the Displays revert bar, CONFIRM on
+  an armed destructive button.
 - Displays: a layout canvas at true logical sizes (eDP-1 at scale 1.5 is
   1280×720), screen tabs, then rows. Screen-level changes use the 15 s revert.
 - Input: one row per physical device (USB receivers that expose two nodes

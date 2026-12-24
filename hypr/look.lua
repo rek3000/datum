@@ -35,6 +35,6 @@ hl.window_rule({
   name  = "datum-settings",
   match = { title = "^DATUM Settings$" },
   float = true,
-  size  = "1440 900",
+  size  = "1200 860",
   center = true,
 })

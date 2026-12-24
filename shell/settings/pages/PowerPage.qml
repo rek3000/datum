@@ -11,13 +11,6 @@ import ".."
 // (logind, read-only here: it needs root and is shared with Plasma).
 Page {
   id: root
-  readonly property var steps: [0, 60, 120, 180, 270, 300, 330, 600, 900, 1200, 1800, 3600]
-  function fmt(s) { return s === 0 ? "NEVER" : s < 60 ? s + " S" : (s % 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : s / 60 + " MIN"); }
-  function stepTime(key, d) {
-    const cur = Settings.value("power." + key), i = steps.indexOf(cur);
-    const j = Math.max(0, Math.min(steps.length - 1, (i < 0 ? steps.findIndex((v) => v > cur) : i) + d));
-    Settings.set("power." + key, steps[j]);
-  }
 
   property string profile: ""
   property var profiles: []
@@ -40,46 +33,66 @@ Page {
   Process {
     running: true
     command: ["sh", "-c", "cat /etc/systemd/logind.conf /etc/systemd/logind.conf.d/*.conf 2>/dev/null | sed -n 's/^HandleLidSwitch=//p' | tail -1"]
-    stdout: StdioCollector { onStreamFinished: root.lid = (text.trim() || "suspend").toUpperCase() }
+    stdout: StdioCollector { onStreamFinished: root.lid = ({ suspend: "Sleep", hibernate: "Hibernate", ignore: "Nothing", poweroff: "Power off", lock: "Lock" })[text.trim() || "suspend"] ?? text.trim() }
   }
 
+  // Common idle times: every value shows at once. A value set by hand in
+  // settings.json that is not in the list still shows, in its place.
+  function times(key, base) {
+    const cur = Settings.value("power." + key);
+    const v = base.includes(cur) ? base : base.concat([cur]).sort((a, b) => a - b);
+    return v.map((s) => ({ label: s === 0 ? "NEVER" : s % 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s / 60), value: s }))
+            .map((o, i, a) => i === a.length - 1 && o.value ? Object.assign(o, { label: o.label + " MIN" }) : o);
+  }
   component TimeRow: SettingRow {
     id: tr
     property string key
-    value: root.fmt(Settings.value("power." + key))
-    Stepper { textWidth: 90; text: root.fmt(Settings.value("power." + tr.key)); onStep: (d) => root.stepTime(tr.key, d) }
+    property var base: [0, 120, 300, 600, 900, 1800]
+    readonly property int secs: Settings.value("power." + key)
+    say: secs === 0 ? "never" : secs % 60 ? Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0") + " min" : secs / 60 + " min"
+    Choice { options: root.times(tr.key, tr.base); current: Settings.value("power." + tr.key); onPicked: (v) => Settings.set("power." + tr.key, v) }
   }
 
-  Section { tag: "A"; name: "WHEN IDLE"; note: "VIDEO AND PRESENTATIONS PAUSE THESE" }
-  TimeRow { label: "Dim screens"; key: "dim" }
+  Section { name: "WHEN IDLE"; note: "VIDEO AND CALLS PAUSE THESE" }
+  TimeRow { label: "Dim the screen"; key: "dim" }
   TimeRow { label: "Lock"; key: "lock" }
-  TimeRow { label: "Screens off"; key: "off" }
-  TimeRow { label: "Suspend"; key: "suspend"; hint: "Off by default. The lid and the session menu still suspend." }
+  TimeRow { label: "Turn screens off"; key: "off" }
+  TimeRow { label: "Sleep"; key: "suspend"; base: [0, 900, 1800, 3600]; hint: "Closing the lid and the session menu still put the laptop to sleep." }
 
-  Section { tag: "B"; name: "BATTERY"; note: root.battery || "NO BATTERY" }
+  Section { name: "BATTERY"; note: root.battery || "NO BATTERY" }
   SettingRow {
-    label: "Low warning"
-    Stepper { textWidth: 90; text: Settings.value("power.low") + " %"; onStep: (d) => Settings.set("power.low", Math.max(Settings.value("power.critical") + 5, Math.min(40, Settings.value("power.low") + d * 5))) }
-  }
-  SettingRow {
-    label: "Critical warning"
-    Stepper { textWidth: 90; text: Settings.value("power.critical") + " %"; onStep: (d) => Settings.set("power.critical", Math.max(2, Math.min(Settings.value("power.low") - 5, Settings.value("power.critical") + d))) }
-  }
-
-  Section { tag: "C"; name: "SYSTEM" }
-  SettingRow {
-    label: "Power profile"
-    hint: "power-profiles-daemon. Shared with Plasma."
-    dim: !root.profiles.length
+    label: "Warn when low"
+    say: Settings.value("power.low") + " %"
     Choice {
-      options: root.profiles.map((p) => ({ label: p.toUpperCase(), value: p }))
-      current: root.profile
-      onPicked: (v) => { ppSet.command = ["powerprofilesctl", "set", v]; ppSet.running = true; }
+      options: [10, 15, 20, 25].map((v, i, a) => ({ label: i === a.length - 1 ? v + " %" : String(v), value: v }))
+      current: Settings.value("power.low")
+      onPicked: (v) => { Settings.set("power.low", v); if (Settings.value("power.critical") >= v) Settings.set("power.critical", Math.max(2, v - 5)); }
     }
   }
   SettingRow {
-    label: "Lid closed"
-    hint: "Set by logind for both sessions (/etc/systemd/logind.conf, needs root)."
+    label: "Warn when critical"
+    say: Settings.value("power.critical") + " %"
+    Choice {
+      options: [3, 5, 8].map((v, i, a) => ({ label: i === a.length - 1 ? v + " %" : String(v), value: v }))
+      current: Settings.value("power.critical")
+      onPicked: (v) => Settings.set("power.critical", Math.min(v, Settings.value("power.low") - 2))
+    }
+  }
+
+  Section { name: "SYSTEM" }
+  SettingRow {
+    label: "Power profile"
+    hint: "Shared with Plasma."
+    dim: !root.profiles.length
+    Choice {
+      options: root.profiles.map((p) => ({ label: p === "power-saver" ? "SAVER" : p.toUpperCase(), value: p }))
+      current: root.profile
+      onPicked: (v) => { ppSet.command = ["powerprofilesctl", "set", v]; ppSet.running = true; root.profile = v; Status.show("Power profile · " + v); }
+    }
+  }
+  SettingRow {
+    label: "When the lid closes"
+    hint: "Set by the system for both sessions. Needs an administrator."
     value: root.lid
   }
 }

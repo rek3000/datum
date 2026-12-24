@@ -14,15 +14,17 @@ Page {
     readonly property int vol: Math.round((node?.audio?.volume ?? 0) * 100)
     readonly property bool muted: node?.audio?.muted ?? false
     spacing: 12
-    Fader { width: 260; anchors.verticalCenter: parent.verticalCenter; value: lv.vol; accent: false; onMoved: (v) => Audio.setVolume(lv.node, v) }
+    Fader { width: 220; anchors.verticalCenter: parent.verticalCenter; value: lv.vol; accent: false; onMoved: (v) => Audio.setVolume(lv.node, v)
+      function kbStep(d) { Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5))); } }
     Label { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: lv.vol; tone: lv.muted ? "muted" : "ink" }
-    Cell { anchors.verticalCenter: parent.verticalCenter; implicitWidth: 64; kind: lv.muted ? "inverse" : "outline"; text: lv.muted ? "MUTED" : "MUTE"; onClicked: Audio.toggleMute(lv.node) }
+    Cell { anchors.verticalCenter: parent.verticalCenter; implicitWidth: 64; implicitHeight: 26; kind: lv.muted ? "inverse" : "outline"; text: lv.muted ? "MUTED" : "MUTE"; onClicked: Audio.toggleMute(lv.node)
+      function kbActivate() { Audio.toggleMute(lv.node); } }
   }
 
-  Section { tag: "A"; name: "OUTPUT"; note: Audio.sinks.length + " DEVICES" }
+  Section { name: "OUTPUT"; note: Audio.sinks.length + (Audio.sinks.length === 1 ? " DEVICE" : " DEVICES") }
   SettingRow {
     label: "Volume"
-    value: Audio.name
+    hint: Audio.name
     Level { node: Audio.sink }
   }
   Repeater {
@@ -32,15 +34,14 @@ Page {
       required property var modelData
       readonly property bool isDefault: modelData === Audio.sink
       label: Audio.nodeName(modelData)
-      value: isDefault ? "IN USE" : ""
-      Cell { implicitWidth: 80; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "DEFAULT" : "USE"; onClicked: Audio.setDefault(modelData) }
+      Cell { implicitWidth: 80; implicitHeight: 26; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefault(modelData); function kbActivate() { Audio.setDefault(modelData); } }
     }
   }
 
-  Section { tag: "B"; name: "INPUT"; note: Audio.sources.length + " DEVICES" }
+  Section { name: "INPUT"; note: Audio.sources.length + (Audio.sources.length === 1 ? " DEVICE" : " DEVICES") }
   SettingRow {
     label: "Volume"
-    value: Audio.nodeName(Audio.source)
+    hint: Audio.nodeName(Audio.source)
     Level { node: Audio.source }
   }
   Repeater {
@@ -50,12 +51,11 @@ Page {
       required property var modelData
       readonly property bool isDefault: modelData === Audio.source
       label: Audio.nodeName(modelData)
-      value: isDefault ? "IN USE" : ""
-      Cell { implicitWidth: 80; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "DEFAULT" : "USE"; onClicked: Audio.setDefaultSource(modelData) }
+      Cell { implicitWidth: 80; implicitHeight: 26; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefaultSource(modelData); function kbActivate() { Audio.setDefaultSource(modelData); } }
     }
   }
 
-  Section { tag: "C"; name: "APPS"; note: Audio.streams.length ? Audio.streams.length + " PLAYING" : "NOTHING PLAYING" }
+  Section { name: "APPS"; note: Audio.streams.length ? Audio.streams.length + " PLAYING" : "NOTHING PLAYING" }
   Repeater {
     model: Audio.streams
     SettingRow {

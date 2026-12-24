@@ -30,7 +30,10 @@ Singleton {
     for (const k of key.split(".")) { a = a?.[k]; b = b?.[k]; }
     return a ?? b;
   }
+  // A write from this process: key, value before, value after.
+  signal written(string key, var before, var after)
   function set(key, v) {
+    const before = value(key);
     const next = JSON.parse(JSON.stringify(data));
     next.version = defaults.version;
     const ks = key.split("."); let o = next;
@@ -38,6 +41,7 @@ Singleton {
     o[ks[ks.length - 1]] = v;
     data = next;
     file.setText(JSON.stringify(next, null, 2) + "\n");
+    written(key, before, v);
   }
 
   readonly property bool numeral: value("desktop.numeral")

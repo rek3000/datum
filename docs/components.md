@@ -194,7 +194,7 @@ iOS switches. Click outside or press Esc to close. IPC:
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
 | Clock | Month grid with ISO week, today inverse. Wheel or arrows change month. Notification history and do not disturb below it |
 | `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Screens that ignore DDC writes (the IP2407SG) are dimmed in software through a colour matrix, as Plasma does. Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
-| Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
+| Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶ or a full list, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
 The night filter and software brightness share one colour matrix (CTM) per
 screen. `ctm/datum-ctm` is a small C client for Hyprland's CTM protocol.

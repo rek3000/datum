@@ -43,6 +43,7 @@ Page {
     const n = Object.assign({}, night); n[key] = value; night = n;     // show at once
     ipc(["night", "set", key, String(value)]);
   }
+  readonly property var halfHours: Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"))
   function shiftTime(t, d) {
     const p = t.split(":"); let m = (parseInt(p[0]) * 60 + parseInt(p[1]) + d + 1440) % 1440;
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
@@ -53,16 +54,16 @@ Page {
     property string output
     property int value
     spacing: 12
-    Fader { width: 260; anchors.verticalCenter: parent.verticalCenter; value: Math.max(0, lv.value); accent: false; onMoved: (v) => root.setBrightness(lv.output, v) }
-    Label { width: 32; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: lv.value < 0 ? "--" : lv.value }
+    Fader { width: 240; anchors.verticalCenter: parent.verticalCenter; value: Math.max(0, lv.value); accent: false; onMoved: (v) => root.setBrightness(lv.output, v)
+      function kbStep(d) { if (lv.value >= 0) root.setBrightness(lv.output, Math.max(0, Math.min(100, lv.value + d * 5))); } }
+    Label { width: 52; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: lv.value < 0 ? "--" : lv.value + " %" }
   }
 
-  Section { tag: "A"; name: "SCREENS" }
+  Section { name: "SCREENS" }
   SettingRow {
     visible: root.bri.laptop >= 0
     label: "eDP-1"
     hint: "Laptop panel."
-    value: "BACKLIGHT"
     Level { output: "eDP-1"; value: root.bri.laptop }
   }
   Repeater {
@@ -71,44 +72,48 @@ Page {
       required property string modelData
       readonly property var e: root.bri.external[modelData]
       label: modelData
-      hint: e.soft ? "This screen ignores DDC/CI writes. Dimmed in software, like Plasma." : "Hardware brightness over DDC/CI. About 0.1 s per step."
-      value: e.soft ? "SOFTWARE" : "DDC/CI · BUS " + e.bus
+      hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software, like Plasma." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
       Level { output: modelData; value: e.value ?? -1 }
     }
   }
 
-  Section { tag: "B"; name: "NIGHT FILTER"; note: root.night.active ? "ON NOW · " + root.night.temperature + " K" : "OFF NOW" }
+  Section { name: "NIGHT FILTER"; note: root.night.active ? "ON NOW" : "OFF NOW" }
   SettingRow {
     label: "Night filter"
     hint: "Warms every screen. Applied by the display hardware, never in screenshots."
-    value: root.night.enabled ? "ON BY HAND" : ""
-    Toggle { checked: root.night.enabled; onToggled: (c) => root.setNight("enabled", c) }
+    value: !root.night.enabled && root.night.active ? "On now by schedule" : ""
+    Toggle { checked: root.night.enabled; onToggled: (c) => { root.setNight("enabled", c); Status.show("Night filter · " + (c ? "on" : "off"), () => root.setNight("enabled", !c)); } }
   }
   SettingRow {
     label: "Schedule"
     hint: "On every day between the two times."
-    value: root.night.scheduled ? root.night.from + " – " + root.night.to : "OFF"
-    Toggle { checked: root.night.scheduled; onToggled: (c) => root.setNight("scheduled", c) }
+    Toggle { checked: root.night.scheduled; onToggled: (c) => { root.setNight("scheduled", c); Status.show("Schedule · " + (c ? "on" : "off"), () => root.setNight("scheduled", !c)); } }
   }
   SettingRow {
     label: "From"
     dim: !root.night.scheduled
-    Stepper { textWidth: 90; text: root.night.from; onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)) }
+    Stepper { textWidth: 96; text: root.night.from; options: root.halfHours; index: root.halfHours.indexOf(text)
+      onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)); onPicked: (i) => root.setNight("from", root.halfHours[i]) }
   }
   SettingRow {
     label: "To"
     dim: !root.night.scheduled
-    Stepper { textWidth: 90; text: root.night.to; onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)) }
+    Stepper { textWidth: 96; text: root.night.to; options: root.halfHours; index: root.halfHours.indexOf(text)
+      onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)); onPicked: (i) => root.setNight("to", root.halfHours[i]) }
   }
   SettingRow {
     label: "Warmth"
     hint: "2500 K is warmest, 6500 K is neutral."
-    value: root.night.temperature + " K"
+    Row {
+    spacing: 12
     Fader {
-      width: 260
+      width: 240; anchors.verticalCenter: parent.verticalCenter
       value: (root.night.temperature - 2500) / 40
       accent: false
       onMoved: (v) => root.setNight("temperature", Math.round((2500 + v * 40) / 100) * 100)
+      function kbStep(d) { root.setNight("temperature", Math.max(2500, Math.min(6500, root.night.temperature + d * 100))); }
+    }
+    Label { width: 52; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter; text: root.night.temperature + " K" }
     }
   }
 }

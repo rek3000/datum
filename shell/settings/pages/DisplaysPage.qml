@@ -136,12 +136,16 @@ Page {
     return out.sort((a, b) => (a.w * a.h - b.w * b.h) || (a.r - b.r));
   }
   readonly property int modeIndex: mon ? modes.findIndex((m) => m.w === mon.width && m.h === mon.height && Math.abs(m.r - mon.refresh) < 0.5) : -1
-  function modeText(m) { return m ? m.w + "×" + m.h + " @ " + m.r.toFixed(2) + " HZ" : "—"; }
+  function modeText(m) { return m ? m.w + "×" + m.h + " @ " + (Math.abs(m.r - Math.round(m.r)) < 0.05 ? Math.round(m.r) : m.r.toFixed(2)) + " Hz" : "—"; }
 
   SettingRow {
     label: "Mode"
-    value: root.modes.length + " MODES"
+    hint: root.modes.length + " modes. Click the mode for the full list."
     Stepper {
+      textWidth: 220
+      options: root.modes.map((m) => root.modeText(m))
+      index: root.modeIndex
+      onPicked: (i) => { const m = root.modes[i]; if (m && i !== root.modeIndex) Displays.change(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r)); }
       text: root.modeText(root.modes[root.modeIndex] ?? (root.mon ? { w: root.mon.width, h: root.mon.height, r: root.mon.refresh } : null))
       onStep: (d) => {
         const i = Math.max(0, Math.min(root.modes.length - 1, root.modeIndex + d)), m = root.modes[i];
@@ -151,7 +155,7 @@ Page {
   }
   SettingRow {
     label: "Scale"
-    value: root.mon ? "LOGICAL " + Displays.logical(root.mon).w + "×" + Displays.logical(root.mon).h : ""
+    hint: root.mon ? "Logical size " + Displays.logical(root.mon).w + "×" + Displays.logical(root.mon).h + "." : ""
     Choice {
       options: [1, 1.25, 1.5, 2].map((v) => ({ label: String(v), value: v }))
       current: root.mon?.scale
@@ -169,13 +173,12 @@ Page {
   SettingRow {
     label: "Variable refresh"
     dim: !(root.mon?.vrrCapable ?? false)
-    value: root.mon?.vrrCapable ? (root.mon.vrr ? "ON" : "OFF") : "NOT SUPPORTED BY THIS SCREEN"
+    hint: root.mon?.vrrCapable ? "FreeSync. Lowers the refresh rate to match games and video." : "Not supported by this screen."
     Toggle { checked: root.mon?.vrr ?? false; onToggled: (c) => { if (root.mon?.vrrCapable) Displays.change(root.selected, { vrr: c }, true, root.selected + " VRR " + (c ? "on" : "off")); } }
   }
   SettingRow {
     label: "Primary"
     hint: "Desktop widgets, notifications and the tray show here."
-    value: Screens.primary?.name === root.selected ? "THIS SCREEN" : ""
     Toggle { checked: Screens.primary?.name === root.selected; onToggled: (c) => { if (c) Settings.set("displays.primary", root.selected); } }
   }
   SettingRow {

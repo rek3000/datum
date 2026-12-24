@@ -22,10 +22,9 @@ Page {
     required property var modelData
     dim: !(root.adapter?.enabled ?? false)
     label: modelData.name || modelData.address
-    caps: false
-    hint: modelData.address
-    value: (modelData.connected ? "CONNECTED" : modelData.pairing ? "PAIRING …" : modelData.paired ? "PAIRED" : "NEW")
-         + (modelData.batteryAvailable ? " · BAT " + Math.round(modelData.battery * 100) + " %" : "")
+    hint: [modelData.connected ? "Connected" : modelData.pairing ? "Pairing …" : modelData.paired ? "Paired" : "",
+           modelData.batteryAvailable ? "battery " + Math.round(modelData.battery * 100) + " %" : "",
+           modelData.address].filter((x) => x).join(" · ")
     Row {
       spacing: 6
       ConfirmButton { visible: row.modelData.paired; onConfirmed: row.modelData.forget() }
@@ -42,24 +41,23 @@ Page {
     }
   }
 
-  Section { tag: "A"; name: "ADAPTER"; note: root.adapter ? root.adapter.name : "NO ADAPTER" }
+  Section { name: "ADAPTER"; note: root.adapter ? root.adapter.name : "NO ADAPTER" }
   SettingRow {
     label: "Bluetooth"
     dim: !root.adapter
-    value: !root.adapter ? "NOT FOUND" : root.adapter.enabled ? "ON" : "OFF"
+    hint: root.adapter ? "" : "No adapter found."
     Toggle { checked: root.adapter?.enabled ?? false; onToggled: (c) => { if (root.adapter) root.adapter.enabled = c; } }
   }
   SettingRow {
     label: "Scan for devices"
-    hint: "Finds devices in pairing mode. Stops when you leave this page."
+    hint: root.adapter?.discovering ? "Scanning … Stops when you leave this page." : "Finds devices in pairing mode. Stops when you leave this page."
     dim: !(root.adapter?.enabled ?? false)
-    value: root.adapter?.discovering ? "SCANNING …" : ""
     Toggle { checked: root.adapter?.discovering ?? false; onToggled: (c) => { if (root.adapter?.enabled) root.adapter.discovering = c; } }
   }
 
-  Section { tag: "B"; name: "MY DEVICES"; note: root.paired.length + " PAIRED" }
+  Section { name: "MY DEVICES"; note: root.paired.length + " PAIRED" }
   Repeater { model: root.paired; DeviceRow {} }
 
-  Section { tag: "C"; name: "NEARBY"; note: root.found.length ? root.found.length + " FOUND" : "TURN ON SCAN TO FIND DEVICES" }
+  Section { name: "NEARBY"; note: root.found.length ? root.found.length + " FOUND" : "TURN ON SCAN TO FIND DEVICES" }
   Repeater { model: root.found; DeviceRow {} }
 }

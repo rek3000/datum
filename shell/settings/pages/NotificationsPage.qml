@@ -28,18 +28,19 @@ Page {
   readonly property var muted: Settings.value("notifications.muted") ?? []
   // Muted apps stay listed even when no longer in history.
   readonly property var appList: [...new Set(apps.concat(muted))].sort()
+  readonly property var halfHours: Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"))
   function shiftTime(t, d) {
     const p = String(t).split(":"); const m = (parseInt(p[0]) * 60 + parseInt(p[1]) + d + 1440) % 1440;
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   }
 
-  Section { tag: "A"; name: "DO NOT DISTURB"; note: root.st.dnd ? "ON" : root.st.auto ? "AUTO · " + root.st.auto.toUpperCase() : "OFF" }
+  Section { name: "DO NOT DISTURB" }
   SettingRow {
     label: "Do not disturb"
     hint: "Only critical notifications pop up. The rest go to history."
-    value: root.st.dnd ? "ON BY HAND" : ""
-    Toggle { checked: root.st.dnd; onToggled: (c) => root.ipc(["dnd", c ? "on" : "off"]) }
+    Toggle { checked: root.st.dnd; onToggled: (c) => { root.ipc(["dnd", c ? "on" : "off"]); Status.show("Do not disturb · " + (c ? "on" : "off"), () => root.ipc(["dnd", c ? "off" : "on"])); } }
   }
+  Section { name: "TURNS ON BY ITSELF"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
   SettingRow {
     label: "When a window is fullscreen"
     Toggle { checked: Settings.value("notifications.auto.fullscreen"); onToggled: (c) => Settings.set("notifications.auto.fullscreen", c) }
@@ -54,21 +55,24 @@ Page {
   }
   SettingRow {
     label: "On a schedule"
-    value: Settings.value("notifications.schedule.on") ? Settings.value("notifications.schedule.from") + " – " + Settings.value("notifications.schedule.to") : "OFF"
     Toggle { checked: Settings.value("notifications.schedule.on"); onToggled: (c) => Settings.set("notifications.schedule.on", c) }
   }
   SettingRow {
     label: "From"
     dim: !Settings.value("notifications.schedule.on")
-    Stepper { textWidth: 90; text: Settings.value("notifications.schedule.from"); onStep: (d) => Settings.set("notifications.schedule.from", root.shiftTime(Settings.value("notifications.schedule.from"), d * 30)) }
+    Stepper { textWidth: 96; text: Settings.value("notifications.schedule.from"); options: root.halfHours; index: root.halfHours.indexOf(text)
+      onStep: (d) => Settings.set("notifications.schedule.from", root.shiftTime(Settings.value("notifications.schedule.from"), d * 30))
+      onPicked: (i) => Settings.set("notifications.schedule.from", root.halfHours[i]) }
   }
   SettingRow {
     label: "To"
     dim: !Settings.value("notifications.schedule.on")
-    Stepper { textWidth: 90; text: Settings.value("notifications.schedule.to"); onStep: (d) => Settings.set("notifications.schedule.to", root.shiftTime(Settings.value("notifications.schedule.to"), d * 30)) }
+    Stepper { textWidth: 96; text: Settings.value("notifications.schedule.to"); options: root.halfHours; index: root.halfHours.indexOf(text)
+      onStep: (d) => Settings.set("notifications.schedule.to", root.shiftTime(Settings.value("notifications.schedule.to"), d * 30))
+      onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }
 
-  Section { tag: "B"; name: "HISTORY"; note: root.st.history + " KEPT · MEMORY ONLY" }
+  Section { name: "HISTORY"; note: root.st.history + " KEPT · MEMORY ONLY" }
   SettingRow {
     label: "History size"
     hint: "Kept in memory, never on disk. Cleared when the shell restarts."
@@ -76,16 +80,16 @@ Page {
   }
   SettingRow {
     label: "Clear history"
-    ConfirmButton { label: "CLEAR"; onConfirmed: root.ipc(["clear"]) }
+    ConfirmButton { label: "CLEAR"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
   }
 
-  Section { tag: "C"; name: "APPS"; note: root.appList.length ? "POPUPS PER APP" : "NO NOTIFICATIONS YET" }
+  Section { name: "POPUPS PER APP"; note: root.appList.length ? "" : "NO NOTIFICATIONS YET" }
   Repeater {
     model: root.appList
     SettingRow {
       required property string modelData
       label: modelData
-      value: root.muted.includes(modelData) ? "HISTORY ONLY" : "POPS UP"
+      hint: root.muted.includes(modelData) ? "Goes straight to history." : ""
       Toggle {
         checked: !root.muted.includes(modelData)
         onToggled: (c) => Settings.set("notifications.muted", c ? root.muted.filter((a) => a !== modelData) : root.muted.concat([modelData]))

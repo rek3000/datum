@@ -12,27 +12,27 @@ FloatingWindow {
   id: root
   title: "DATUM Settings"
   color: Theme.paper
-  implicitWidth: 1440
-  implicitHeight: 900
-  minimumSize: Qt.size(960, 600)
+  implicitWidth: 1200
+  implicitHeight: 860
+  minimumSize: Qt.size(900, 560)
 
   property int current: 0
   signal closeRequested()
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", title: "Appearance", summary: "Light or dark, and what the desktop shows.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes apply at once and revert after 15 s unless kept.", writes: "~/.LOCAL/STATE/DATUM/MONITORS.LUA", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
-    { id: "brightness", title: "Brightness and night", summary: "Brightness of each screen and the night filter schedule.", writes: "~/.LOCAL/STATE/DATUM/NIGHT.JSON", keys: "backlight ddc dim night light warm temperature schedule" },
-    { id: "sound", title: "Sound", summary: "Output and input devices, their volume, and each app that plays.", writes: "PIPEWIRE (LIVE)", keys: "audio volume speaker microphone output input pipewire" },
-    { id: "network", title: "Network", summary: "Wi-Fi, wired and tunnel devices, and VPNs.", writes: "NETWORKMANAGER", keys: "wifi wireless ethernet vpn password" },
-    { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BLUEZ", keys: "bluetooth pair headphones" },
-    { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard. Mouse settings are for this session; Plasma keeps its own.", writes: "~/.LOCAL/STATE/DATUM/HYPR-INPUT.LUA", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
-    { id: "notifications", title: "Notifications", summary: "Do not disturb, its automatic rules and schedule, history, and popups per app.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "dnd do not disturb popups history quiet" },
-    { id: "power", title: "Power", summary: "Idle timers, battery warnings, power profile and the lid.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "idle lock suspend dim battery lid profile sleep" },
+    { id: "appearance", group: "LOOK", title: "Appearance", summary: "Light or dark, and what the desktop shows.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes apply at once and revert after 15 s unless kept.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "brightness", title: "Brightness and night", summary: "Brightness of each screen and the night filter schedule.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
+    { id: "sound", title: "Sound", summary: "Output and input devices, their volume, and each app that plays.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
+    { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard. Mouse settings are for this session; Plasma keeps its own.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "network", group: "CONNECT", title: "Network", summary: "Wi-Fi, wired and tunnel devices, and VPNs.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
+    { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
+    { id: "notifications", group: "SYSTEM", title: "Notifications", summary: "Do not disturb, its automatic rules and schedule, history, and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
+    { id: "power", title: "Power", summary: "Idle timers, battery warnings, power profile and the lid.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a filter and a conflict check. DATUM binds live in hypr/binds.lua.", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "apps", title: "Default apps", summary: "Browser, file manager, mail and viewers.", writes: "MIMEAPPS.LIST (SHARED WITH PLASMA)", keys: "browser terminal mime default open with" },
-    { id: "startup", title: "Startup", summary: "Apps started with the Hyprland session. Plasma autostart is never used.", writes: "~/.LOCAL/STATE/DATUM/HYPR-STARTUP.LUA", keys: "autostart login startup" },
+    { id: "apps", title: "Default apps", summary: "Browser, file manager, mail and viewers.", writes: "~/.config/mimeapps.list, shared with Plasma", keys: "browser terminal mime default open with" },
+    { id: "startup", title: "Startup", summary: "Apps started with the Hyprland session. Plasma autostart is never used.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
     { id: "about", title: "About", summary: "Versions, GPU, shell resources and the coexistence check.", keys: "version hyprland quickshell kernel gpu memory doctor about" },
   ]
 
@@ -62,9 +62,10 @@ FloatingWindow {
     { page: "input", label: "Natural scroll", keys: "touchpad reverse" },
     { page: "input", label: "Repeat delay", keys: "keyboard key" },
     { page: "power", label: "Lock", keys: "idle timeout screen" },
-    { page: "power", label: "Suspend", keys: "sleep idle" },
+    { page: "power", label: "Dim the screen", keys: "idle dim" },
+    { page: "power", label: "Sleep", keys: "suspend idle" },
     { page: "power", label: "Power profile", keys: "performance balanced power saver" },
-    { page: "power", label: "Low warning", keys: "battery" },
+    { page: "power", label: "Warn when low", keys: "battery low warning" },
     { page: "apps", label: "Web browser", keys: "default browser http" },
     { page: "apps", label: "File manager", keys: "default folder directory" },
     { page: "about", label: "Hyprland", keys: "version" },
@@ -92,14 +93,54 @@ FloatingWindow {
     if (anchor) Qt.callLater(() => pageLoader.item?.reveal?.(anchor));
     keys.forceActiveFocus();
   }
+  onCurrentChanged: { focusRow = null; Status.row = null; }
+
+  // ---- keyboard path inside a page ----
+  property var focusRow: null
+  onFocusRowChanged: Status.row = focusRow
+  function moveFocus(d) {
+    const rows = pageLoader.item?.focusRows?.() ?? [];
+    if (!rows.length) return;
+    const i = rows.indexOf(focusRow);
+    const next = rows[i < 0 ? (d > 0 ? 0 : rows.length - 1) : (i + d + rows.length) % rows.length];
+    if (focusRow) focusRow.focused = false;
+    focusRow = next; next.focused = true;
+    pageLoader.item.show(next);
+  }
+  function clearFocus() { if (focusRow) focusRow.focused = false; focusRow = null; }
+
+  // ---- status line: every settings.json write gets a line and UNDO ----
+  Connections {
+    target: Settings
+    function onWritten(key, before, after) {
+      if (Status.suppress) return;
+      // A drag writes many times: UNDO goes back to where it started.
+      const first = Status.key === key && Status.undoFn ? Status.first : before;
+      const row = Status.row;
+      Qt.callLater(() => {
+        const what = row?.label || key.split(".").pop();
+        const v = row?.shown?.() ?? "";
+        Status.show(what + (v ? " · " + v.toLowerCase() : "") + " · saved", () => Settings.set(key, first), key);
+        Status.first = first;
+      });
+    }
+  }
 
   FocusScope {
     id: keys
     anchors.fill: parent
     focus: true
     Keys.onPressed: (e) => {
-      if (e.key === Qt.Key_Escape) { root.closeRequested(); e.accepted = true; }
+      if (e.key === Qt.Key_Escape && Status.popup) { Status.popup.open = false; e.accepted = true; }
+      else if (e.key === Qt.Key_Escape) { if (root.focusRow) root.clearFocus(); else root.closeRequested(); e.accepted = true; }
+      else if (e.key === Qt.Key_Tab) { root.moveFocus(1); e.accepted = true; }
+      else if (e.key === Qt.Key_Backtab) { root.moveFocus(-1); e.accepted = true; }
+      else if (root.focusRow && (e.key === Qt.Key_Left || e.key === Qt.Key_H)) { root.focusRow.kbStep(-1); e.accepted = true; }
+      else if (root.focusRow && (e.key === Qt.Key_Right || e.key === Qt.Key_L)) { root.focusRow.kbStep(1); e.accepted = true; }
+      else if (root.focusRow && (e.key === Qt.Key_Space || e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { root.focusRow.kbActivate(); e.accepted = true; }
+      else if (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier)) { Status.undo(); e.accepted = true; }
       else if (e.key === Qt.Key_Slash || (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier))) { search.forceActiveFocus(); e.accepted = true; }
+      else if (root.focusRow && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) { root.moveFocus(e.key === Qt.Key_Down ? 1 : -1); e.accepted = true; }
       else if (e.key === Qt.Key_Up || e.key === Qt.Key_K) { root.current = (root.current + root.pages.length - 1) % root.pages.length; e.accepted = true; }
       else if (e.key === Qt.Key_Down || e.key === Qt.Key_J) { root.current = (root.current + 1) % root.pages.length; e.accepted = true; }
       else if (e.key === Qt.Key_PageDown) { pageLoader.item?.scroll?.(1); e.accepted = true; }
@@ -109,7 +150,7 @@ FloatingWindow {
     // ---- left column ----
     Item {
       id: side
-      width: 270; height: parent.height
+      width: 240; height: parent.height
       Row {
         x: 16; y: 18; spacing: 10
         Mark { anchors.verticalCenter: parent.verticalCenter }
@@ -144,25 +185,35 @@ FloatingWindow {
         }
       }
       Rule { y: 92; width: parent.width }
-      // Page list: click or ▲ ▼ to switch. Hover only tints, so moving the
-      // mouse across the list never changes the page.
+      // Page list in groups: click or ▲ ▼ to switch. Hover only tints, so
+      // moving the mouse across the list never changes the page.
       Column {
         visible: root.query === ""
         y: 100; width: parent.width - 1
         Repeater {
           model: root.pages
-          Rectangle {
+          Column {
             id: item
             required property var modelData
             required property int index
             readonly property bool on: index === root.current
-            width: parent.width; height: Theme.sizeLabel + 13
-            color: on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
-            Label { width: 20; height: parent.height; horizontalAlignment: Text.AlignHCenter; text: item.on ? "▶" : ""; tone: "paper"; size: Theme.sizeLabel - 2 }
-            Label { x: 20; height: parent.height; text: String(item.index + 1).padStart(2, "0"); tone: item.on ? "paper" : "muted"; opacity: item.on ? 0.6 : 1 }
-            Label { x: 46; height: parent.height; text: item.modelData.title; tone: item.on ? "paper" : "ink" }
-            Label { anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height; text: item.modelData.phase ?? ""; size: Theme.sizeCaption; tone: item.on ? "paper" : "faint" }
-            MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.current = item.index; keys.forceActiveFocus(); } }
+            width: parent.width
+            Item {
+              visible: !!item.modelData.group
+              width: parent.width; height: item.index === 0 ? 26 : 38
+              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ?? ""; size: Theme.sizeCaption; tone: "muted" }
+            }
+            Rectangle {
+              width: parent.width; height: 30
+              color: item.on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
+              Text {
+                x: 16; height: parent.height; verticalAlignment: Text.AlignVCenter
+                text: item.modelData.title
+                font.family: Theme.sans; font.pixelSize: 13
+                color: item.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
+              }
+              MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.current = item.index; keys.forceActiveFocus(); } }
+            }
           }
         }
       }
@@ -173,13 +224,6 @@ FloatingWindow {
         model: root.results.length ? root.results : [{ label: "No settings match", right: "" }]
         onActivated: (i) => { const r = root.results[i]; if (r) root.open(r.page, r.anchor); }
       }
-      Rule { anchors.bottom: legend.top; anchors.bottomMargin: 10; width: parent.width; faint: true }
-      KeyLegend {
-        id: legend
-        x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 12
-        spacing: 16
-        pairs: [["PAGE", "▲ ▼"], ["FIND", "/"], ["CLOSE", "ESC"]]
-      }
       Rectangle { anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
     }
 
@@ -188,7 +232,7 @@ FloatingWindow {
       id: pageLoader
       anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
       readonly property var page: root.pages[root.current]
-      anchors.bottomMargin: revertBar.visible ? revertBar.height : 0
+      anchors.bottomMargin: statusBar.height
       sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, notifications, power, shortcuts, apps, startup, about })[page.id] ?? pending
     }
     Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
@@ -203,16 +247,36 @@ FloatingWindow {
     Component { id: apps; AppsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: startup; StartupPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
 
-    // Display changes wait here for KEEP; they revert on their own after 15 s.
-    // KEEP is this window's one red element.
+    // Status line: the last change with UNDO, progress, and the keys.
+    // Display changes take it over: they wait for KEEP and revert on their
+    // own after 15 s. KEEP is this window's one red element.
     Rectangle {
-      id: revertBar
-      visible: Displays.pendingConfirm
+      id: statusBar
       anchors { left: side.right; right: parent.right; bottom: parent.bottom }
-      height: 52
+      height: 48
       color: Theme.paper
       Rule { width: parent.width }
       Row {
+        visible: !Displays.pendingConfirm
+        x: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 14
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: Status.text
+          font.family: Theme.sans; font.pixelSize: 13
+          color: Theme.ink; renderType: Text.NativeRendering
+        }
+        Button { visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; implicitWidth: 64; onClicked: Status.undo() }
+      }
+      KeyLegend {
+        visible: !Displays.pendingConfirm
+        anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 18
+        pairs: root.focusRow ? [["CHANGE", "← →"], ["PRESS", "SPACE"], ["ROW", "TAB ▲ ▼"], ["DONE", "ESC"]]
+                             : [["PAGE", "▲ ▼"], ["ROWS", "TAB"], ["FIND", "/"], ["CLOSE", "ESC"]]
+      }
+      Row {
+        visible: Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         Label { anchors.verticalCenter: parent.verticalCenter; text: Displays.lastChange + " · applied" }
@@ -223,7 +287,7 @@ FloatingWindow {
       }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
-    Component { id: about; AboutPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: about; AboutPage { page: pageLoader.page; files: root.pages.filter((p) => p.writes) } }
     Component { id: pending; PendingPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
   }
 }

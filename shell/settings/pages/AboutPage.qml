@@ -9,6 +9,7 @@ import ".."
 Page {
   id: root
   property var info: ({})
+  property var files: []         // set by the window: pages and the file each writes
   property var doctor: ({ pass: 0, warn: 0, fail: 0, lines: [], ran: false })
 
   Process {
@@ -41,7 +42,8 @@ Page {
   readonly property string renderPci: info.render ?? ""
   readonly property var gpuRows: (info.gpus ?? []).map((g) => {
     const [pci, name] = g.split("|");
-    return pci.replace(/^0000:/, "") + "  " + name + (pci === renderPci ? "  · RENDERS" : "");
+    const short = (name.match(/\[(.*)\]/)?.[1] ?? name).split(" / ")[0];
+    return short + " · " + pci.replace(/^0000:/, "") + (pci === renderPci ? " · renders" : "");
   })
 
   Process {
@@ -62,38 +64,45 @@ Page {
     }
   }
 
-  Section { tag: "A"; name: "SYSTEM" }
+  Section { name: "SYSTEM" }
   SettingRow { label: "Hyprland"; value: root.info.hypr ?? "…" }
   SettingRow { label: "Quickshell"; value: root.info.qs ?? "…" }
   SettingRow { label: "Kernel"; value: root.info.kernel ?? "…" }
-  SettingRow { label: "Session"; value: (root.info.session ?? "…") + " · LY · PLAIN SESSION" }
+  SettingRow { label: "Session"; value: (root.info.session ?? "…") + " · Ly · plain session" }
   SettingRow {
     label: "GPUs"
     hint: "Hyprland renders on the first device in AQ_DRM_DEVICES."
     value: root.gpuRows.join("\n") || "…"
   }
 
-  Section { tag: "B"; name: "SHELL"; note: "QS -C DATUM" }
-  SettingRow { label: "Shell memory"; value: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB RSS" : "…" }
+  Section { name: "SHELL"; note: "QS -C DATUM" }
+  SettingRow { label: "Shell memory"; value: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…" }
   SettingRow { label: "Shell CPU"; hint: "Average since the shell started."; value: root.info.cpu ? root.info.cpu + " %" : "…" }
-  SettingRow { label: "Renderer"; value: root.info.backend === "software" ? "SOFTWARE (QT QUICK)" : root.info.rss ? "GPU" : "…" }
+  SettingRow { label: "Renderer"; value: root.info.backend === "software" ? "Software (Qt Quick)" : root.info.rss ? "GPU" : "…" }
 
   Section {
-    tag: "C"; name: "COEXISTENCE CHECK"
+    name: "COEXISTENCE CHECK"
     note: root.doctor.ran ? root.doctor.pass + " PASS · " + root.doctor.warn + " WARN · " + root.doctor.fail + " FAIL" : "RUNNING…"
   }
   SettingRow {
     label: "Coexistence check"
     hint: "scripts/doctor.sh: checks that Plasma and Hyprland do not break each other. Read-only."
-    value: !root.doctor.ran ? "RUNNING…" : root.doctor.fail ? "FAILED" : "OK"
+    value: !root.doctor.ran ? "Running …" : root.doctor.fail ? "Failed" : "OK"
     Button { text: "RUN AGAIN"; onClicked: { root.doctor = Object.assign({}, root.doctor, { ran: false }); doc.running = true; } }
   }
   Repeater {
     model: root.doctor.lines
     SettingRow {
       required property string modelData
-      label: modelData.slice(0, 4)
-      value: modelData.slice(4).trim()
+      label: modelData.slice(4).trim()
+      mono: true
+      value: modelData.slice(0, 4)
     }
+  }
+
+  Section { name: "WHERE SETTINGS LIVE" }
+  Repeater {
+    model: root.files
+    SettingRow { required property var modelData; label: modelData.title; value: modelData.writes }
   }
 }

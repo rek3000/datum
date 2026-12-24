@@ -1,4 +1,7 @@
-# DATUM Settings: UX proposal (v2)
+# DATUM Settings: UX (v2)
+
+Status: built. All 13 pages use the v2 rows. Proposal and boards below;
+"As built" at the end lists where the app differs.
 
 Boards: `mockups/png/settings/ux-power-dark.png` and
 `mockups/png/settings/ux-network-light.png` (source `mockups/settings/ux-*.html`,
@@ -58,3 +61,28 @@ armed), the Fader for continuous values, and the 15 s revert for screens.
 3. Pages, one at a time, in order of use: Power, Network, Appearance,
    Notifications, Brightness and night, Sound, Input, Displays, then the rest.
 4. Keyboard path (Tab, arrows, Space, Enter) once all rows use the new row.
+
+## As built
+
+- Primitives in `shell/settings/`: `Segmented` (choices, and `Choice` is an
+  alias), `Toggle` (`OFF │ ON` on top of `Segmented`), `Stepper` (◀ value ▶,
+  with a full list on click when it has `options`), `Bars`, `Status`
+  (singleton for the status line). `SettingRow` is the two-column grid; it
+  shows `value` as plain text when the row has no control, and adds it to
+  the hint otherwise.
+- Status line: every `settings.json` write from the app shows
+  "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes). A drag
+  that writes many times undoes to where it started. Pages that write
+  elsewhere (theme mode, power profile, default apps, Wi-Fi, DND, night
+  filter) post their own line, with UNDO where it can be reversed.
+- Input and Startup rewrite their `hypr-*.lua` files on every write to
+  their keys, so UNDO applies to Hyprland too.
+- Keyboard: Tab, Shift+Tab, ▲ ▼ move between rows once a row has focus;
+  ← → (or h l) change; Space or Enter press; ESC closes an open list, then
+  leaves the rows, then closes the window.
+- Idle times, battery levels, history size and key repeat are choices. Times
+  of day (night filter, DND schedule), display modes and default apps stay
+  steppers with a full list.
+- Notifications has a separate section, "Turns on by itself", for the
+  automatic rules and the schedule.
+- About lists "Where settings live" (the file each page writes).

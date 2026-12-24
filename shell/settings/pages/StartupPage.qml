@@ -12,8 +12,10 @@ import ".."
 Page {
   id: root
   readonly property var list: Settings.value("startup.apps") ?? []
-  function save(next) {
-    Settings.set("startup.apps", next);
+  function save(next) { Settings.set("startup.apps", next); }
+  // Every write (UNDO too) rewrites the Lua file.
+  Connections { target: Settings; function onWritten(key) { if (key === "startup.apps") root.write(Settings.value("startup.apps") ?? []); } }
+  function write(next) {
     const L = ["-- Written by DATUM Settings > Startup. Runs once per Hyprland session.",
                'hl.on("hyprland.start", function ()'];
     for (const a of next) if (a.on) L.push("  hl.exec_cmd(" + JSON.stringify(a.cmd) + ")");
@@ -22,20 +24,20 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1"', "sh", path, L.join("\n")]);
   }
 
-  Section { tag: "A"; name: "ALWAYS STARTED"; note: "DATUM SHELL · FCITX5 · POLKIT · KWALLET" }
+  Section { name: "ALWAYS STARTED"; note: "DATUM SHELL · FCITX5 · POLKIT · KWALLET" }
   SettingRow {
     label: "Session services"
     hint: "Started by hypr/autostart.lua. Plasma's autostart folder is never read here."
   }
 
-  Section { tag: "B"; name: "YOUR APPS"; note: root.list.length ? root.list.length + " APPS · NEXT LOGIN" : "NONE YET" }
+  Section { name: "YOUR APPS"; note: root.list.length ? root.list.length + " APPS · NEXT LOGIN" : "NONE YET" }
   Repeater {
     model: root.list
     SettingRow {
       required property var modelData
       required property int index
       label: modelData.cmd
-      caps: false
+      mono: true
       Row {
         spacing: 6
         ConfirmButton { label: "REMOVE"; onConfirmed: root.save(root.list.filter((_, i) => i !== index)) }
@@ -45,16 +47,16 @@ Page {
   }
   SettingRow {
     label: "Add"
-    hint: "A command, for example: discord --start-minimized"
+    hint: "A command, for example: discord --start-minimized."
     Row {
       spacing: 6
       Rectangle {
-        width: 300; height: 24; color: "transparent"
+        width: 300; height: 30; color: "transparent"
         border.width: cmd.activeFocus ? 2 : Theme.hairline; border.color: Theme.ink
         TextInput {
           id: cmd
-          anchors.fill: parent; anchors.margins: 5
-          font.family: Theme.mono; font.pixelSize: 12; color: Theme.ink
+          anchors.fill: parent; anchors.margins: 7
+          font.family: Theme.mono; font.pixelSize: 13; color: Theme.ink
           onAccepted: add.clicked(null)
         }
       }
