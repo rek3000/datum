@@ -10,3 +10,6 @@ hl.bind("SUPER + CTRL + SHIFT + Escape", hl.dsp.exec_cmd(logout))
 
 -- Lock now. The shell owns the lock screen (shell/lock/).
 hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))
+
+-- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"))

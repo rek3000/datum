@@ -1,0 +1,4 @@
+module launcher
+singleton Search 1.0 Search.qml
+Launcher 1.0 Launcher.qml
+LauncherPanel 1.0 LauncherPanel.qml

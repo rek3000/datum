@@ -7,6 +7,7 @@ import "gallery"
 import "notify"
 import "lock"
 import "idle"
+import "launcher"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -28,6 +29,7 @@ ShellRoot {
     Scope {
       Lock { id: lock }
       Idle { lockCtx: lock.ctx }
+      Launcher {}
     }
   }
 
@@ -52,19 +54,20 @@ ShellRoot {
         clip: true
         LockPreview { id: lockPreview }
       }
+      LauncherPreview { id: launcherPreview; visible: shot.view === "launcher" }
 
       // Snapshot each view in light, then dark. Frames settle before each grab.
       Timer {
         id: shot
-        property var queue: ["gallery:light", "gallery:dark", "lock:light", "lock:dark"]
+        property var queue: ["gallery:light", "gallery:dark", "lock:light", "lock:dark", "launcher:light", "launcher:dark"]
         readonly property string view: queue.length ? queue[0].split(":")[0] : "gallery"
         running: root.snapshotDir !== ""
-        interval: 600
+        interval: 900
         onTriggered: {
           if (queue.length === 0) { Qt.quit(); return; }
           const [v, mode] = queue[0].split(":");
           if (Theme.themeName !== mode) { Theme.themeName = mode; restart(); return; }
-          const target = v === "lock" ? lockPreview : gallery;
+          const target = v === "lock" ? lockPreview : v === "launcher" ? launcherPreview : gallery;
           target.grabToImage((r) => {
             const path = root.snapshotDir + "/" + v + "-" + mode + ".png";
             console.log("datum: snapshot " + path + " " + r.saveToFile(path));
