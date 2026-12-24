@@ -1,0 +1,10 @@
+{
+  "name": "dark",
+  "paper": "#111111",
+  "paperRaised": "#1A1A1A",
+  "ink": "#E9E7E2",
+  "inkMutedAlpha": 0.55,
+  "inkFaintAlpha": 0.14,
+  "signal": "#FF4B2B",
+  "onSignal": "#111111"
+}

@@ -76,7 +76,7 @@ Three options, in order:
 
 | Stage | Approach | Trade-off |
 |---|---|---|
-| v1 | Hyprland borders only: 1 px, `inkFaint` inactive, `ink` active (`signal` in PHOSPHOR), radius 0 to 4 px, no shadow | Clean and fast. No title on screen |
+| v1 | Hyprland borders only: 1 px, `inkFaint` inactive, `ink` active , radius 0 to 4 px, no shadow | Clean and fast. No title on screen |
 | v2 | `hyprbars` plugin: 22 px bar with mono caps class and index, `MetaBlock` style, close button as `×` cell | Real titlebars. Plugin must be rebuilt on every Hyprland update |
 | v3 | Quickshell overlay tab: a small label (`03 / KITTY`) pinned to the active window's top-left corner via IPC geometry | Most distinctive. Risk of lag while windows move. Prototype first |
 
@@ -166,4 +166,4 @@ So apps do not clash with the shell:
 - Terminal: kitty/ghostty color files generated from the same tokens.
 - Hyprland borders and group bars read the same tokens.
 
-A single `datum theme paper|phosphor` command regenerates all of these.
+A single `datum mode light|dark` command regenerates all of these.

@@ -8,7 +8,7 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  property string themeName: "paper"
+  property string themeName: "light"   // "light" or "dark"
 
   property var t: ({})
 
@@ -31,7 +31,6 @@ Singleton {
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
   readonly property color signal: t.signal ?? "#F2361D"
   readonly property color onSignal: t.onSignal ?? "#F6F5F2"
-  readonly property bool scanlines: t.scanlines ?? false
 
   // Type
   readonly property string mono: "Geist Mono"

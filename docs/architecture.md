@@ -43,7 +43,7 @@ datum/
   shell/                Quickshell config (installed to ~/.config/quickshell/datum)
     shell.qml           entry point, one instance per screen
     theme/              Theme.qml (tokens), Motion.qml
-      palettes/         paper.json, phosphor.json (source of truth for colors)
+      palettes/         light.json, dark.json (source of truth for colors)
     primitives/         Rule, Label, Cell, MenuList, KeyLegend, MetaBlock,
                         TickScale, Barcode, Checker, Numeral
     services/           Hypr, Audio, Network, Power, Media, Notifs, Clock

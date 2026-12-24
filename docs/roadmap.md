@@ -57,7 +57,7 @@ Done when: the crash test passes and unlock works with the wallet still open.
 - [ ] Network, Bluetooth, audio, display, night light panels
 - [ ] Power menu with `SWITCH TO PLASMA`
 - [ ] Generators: qt6ct, gtk.css, kitty, ghostty, Hyprland colors
-- [ ] `datum theme paper|phosphor` switches everything live
+- [ ] `datum mode light|dark` switches everything live
 - [ ] Decide how GTK dark/light preference is handled per session
 
 ## M6. Polish

@@ -14,40 +14,31 @@
 5. **Scale contrast.** Pair very large numerals with very small captions. The
    middle sizes are rarely used. This is what makes a poster feel designed.
 
-## Themes
+## Modes
 
-Two themes ship. Both use the same tokens, so components never hardcode color.
+DATUM has two modes, light and dark. Both use the same tokens and the same
+layouts, so a component never needs separate art per mode.
 
-### PAPER (default, light)
+| Token | Light | Dark | Use |
+|---|---|---|---|
+| `paper` | `#EEEDE9` | `#111111` | Backgrounds |
+| `paperRaised` | `#F6F5F2` | `#1A1A1A` | Panels, cards, windows |
+| `ink` | `#141414` | `#E9E7E2` | Text, rules, icons |
+| `inkMuted` | ink at 55% | ink at 55% | Captions, metadata |
+| `inkFaint` | ink at 14% | ink at 14% | Hairlines inside panels, inactive borders |
+| `signal` | `#F2361D` | `#FF4B2B` | Selection, active state, critical, value fills |
+| `onSignal` | `#F6F5F2` | `#111111` | Text on signal |
 
-From the industrial label and the editorial poster.
+Source of truth: `shell/theme/palettes/light.json` and `dark.json`.
 
-| Token | Value | Use |
-|---|---|---|
-| `paper` | `#EEEDE9` | Backgrounds |
-| `paperRaised` | `#F6F5F2` | Panels, cards |
-| `ink` | `#141414` | Text, rules, icons |
-| `inkMuted` | `#141414` at 55% | Captions, metadata |
-| `inkFaint` | `#141414` at 14% | Hairlines inside panels, empty cells |
-| `signal` | `#F2361D` | Selection, active state, critical |
-| `onSignal` | `#F6F5F2` | Text on signal |
+## Restraint rules
 
-### PHOSPHOR (dark)
-
-From the terminal menu.
-
-| Token | Value | Use |
-|---|---|---|
-| `paper` | `#0A0D0A` | Backgrounds |
-| `paperRaised` | `#111611` | Panels, cards |
-| `ink` | `#7DF05A` | Text, rules, icons |
-| `inkMuted` | `#7DF05A` at 55% | Captions |
-| `inkFaint` | `#7DF05A` at 14% | Hairlines, empty cells |
-| `signal` | `#7DF05A` | Selection is an inverse block of ink |
-| `onSignal` | `#0A0D0A` | Text on selection |
-
-PHOSPHOR adds a subtle scanline and bloom shader on large surfaces only (lock
-screen, launcher backdrop). Never on text the user reads continuously.
+1. Every label is real data. No decorative serial numbers, fake coordinates or
+   invented codes.
+2. Line art (rulers, barcodes, dials, terrain) appears only when it encodes a
+   value.
+3. One red element per surface.
+4. If a component needs different art per mode, redesign it.
 
 ## Type
 

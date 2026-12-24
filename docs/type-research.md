@@ -49,8 +49,8 @@ weight and large sizes). Keep Michroma in reserve for the wordmark.
 | **Geist Mono** | Matches Geist exactly | **Pick.** All caps labels and the terminal |
 | JetBrains Mono | Taller x-height, coding-focused | Terminal fallback |
 | IBM Plex Mono | Corporate, slightly serifed | Good for a "manual" feel |
-| Martian Mono | Wide, very technical | Option for PHOSPHOR labels, closest to the CRT menu |
-| Fragment Mono | Helvetica-like mono | Very Swiss, option for PAPER |
+| Martian Mono | Wide, very technical | Option for launcher labels, closest to the terminal menu |
+| Fragment Mono | Helvetica-like mono | Very Swiss, option for light mode labels |
 | Spline Sans Mono | Soft | Too soft |
 | Azeret Mono | Wide, geometric | Option for readouts |
 | Space Mono | Retro, quirky | Too retro |
@@ -61,9 +61,9 @@ weight and large sizes). Keep Michroma in reserve for the wordmark.
 | Font | Character | Use |
 |---|---|---|
 | **Doto** | Dot matrix, like `E-50` in the reference | **Pick.** Meter values, OSD |
-| Bitcount Grid Single | Variable pixel font, crisp | Alternative for PHOSPHOR, reads better at small sizes |
+| Bitcount Grid Single | Variable pixel font, crisp | Alternative to Doto, reads better at small sizes |
 | Silkscreen | Classic pixel | Too game-like |
-| Sixtyfour | CRT-style with scanline axis | Fun for PHOSPHOR boot or lock screens only |
+| Sixtyfour | CRT-style with scanline axis | Too novel for DATUM |
 
 ## Final stack
 
@@ -73,4 +73,4 @@ weight and large sizes). Keep Michroma in reserve for the wordmark.
 | Titles, numerals | Geist | Already installed |
 | Readouts | Doto | Already installed |
 | Wordmark (optional) | Michroma | Google Fonts |
-| PHOSPHOR alt labels (optional) | Martian Mono | Google Fonts |
+| Launcher labels (optional) | Martian Mono | Google Fonts |

@@ -10,7 +10,7 @@ rather than decoration. The visual language borrows from three places:
 
 | Reference | What we take |
 |---|---|
-| Phosphor terminal menus | Inverse selection bars, `▶` cursors, key legends (`SELECT : ▲ ▼`), monospaced caps |
+| Terminal menus | Inverse selection bars, `▶` cursors, key legends (`SELECT : ▲ ▼`), monospaced caps |
 | Industrial labels and spec sheets | Hairline rules, metadata blocks, barcodes, checker patterns, dot-matrix numerals, one signal color |
 | Swiss editorial posters | A strict grid, huge numerals next to tiny captions, tick scales, generous whitespace |
 
@@ -28,18 +28,34 @@ own document.
 | [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
+| [docs/component-research.md](docs/component-research.md) | Variants tested per component, platform limits, verdicts |
 | [docs/type-research.md](docs/type-research.md) | Geist and its relatives: free alternatives and the final font stack |
 
 ## Mockups
 
-Static HTML mockups that use the real tokens. Run `mockups/render.sh` to render
-them to PNG with headless Chrome.
+HTML mockups built from one component library (`mockups/lib/components.js`) and
+the real tokens. Every component was tested in light and dark with 2 to 4
+variants. Verdicts and reasons: [docs/component-research.md](docs/component-research.md).
+Run `mockups/render.sh` to render all pages to PNG (about 30 seconds).
 
-| Desktop (PAPER) | Launcher (PHOSPHOR) |
+### Full views (picked variants only)
+
+| Rest, light | Work, dark, launcher |
 |---|---|
-| ![desktop](mockups/png/01-desktop-paper.png) | ![launcher](mockups/png/02-launcher-phosphor.png) |
-| **Lock screen (PAPER)** | **Type specimen** |
-| ![lock](mockups/png/03-lockscreen-paper.png) | ![type](mockups/png/04-type-specimen.png) |
+| ![](mockups/png/screens/rest-light.png) | ![](mockups/png/screens/work-dark.png) |
+| **Work, light, notification** | **Work, dark, audio panel and OSD** |
+| ![](mockups/png/screens/work-light.png) | ![](mockups/png/screens/panel-dark.png) |
+| **Lock, light** | **Lock, dark** |
+| ![](mockups/png/screens/lock-light.png) | ![](mockups/png/screens/lock-dark.png) |
+
+### Component boards
+
+| | |
+|---|---|
+| ![](mockups/png/components/01-bar.png) | ![](mockups/png/components/02-workspaces.png) |
+| ![](mockups/png/components/03-launcher.png) | ![](mockups/png/components/04-decoration.png) |
+| ![](mockups/png/components/05-notify.png) | ![](mockups/png/components/06-lock.png) |
+| ![](mockups/png/components/07-widgets.png) | ![](mockups/png/components/08-panels.png) |
 
 ## Status
 

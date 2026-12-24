@@ -1,0 +1,66 @@
+/* DATUM mock tokens. Mirrors shell/theme/palettes/{light,dark}.json. */
+@import url("https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600&family=Geist+Mono:wght@400;500&family=Doto:wght@700;900&display=block");
+
+.light {
+  --paper: #EEEDE9; --raised: #F6F5F2; --ink: #141414;
+  --muted: rgba(20,20,20,.55); --faint: rgba(20,20,20,.14); --ghost: rgba(20,20,20,.06);
+  --signal: #F2361D; --on-signal: #F6F5F2;
+}
+.dark {
+  --paper: #111111; --raised: #1A1A1A; --ink: #E9E7E2;
+  --muted: rgba(233,231,226,.55); --faint: rgba(233,231,226,.14); --ghost: rgba(233,231,226,.06);
+  --signal: #FF4B2B; --on-signal: #111111;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { width: 1920px; height: 1080px; overflow: hidden; }
+body { background: #D9D8D4; font-family: "Geist Mono", monospace; -webkit-font-smoothing: antialiased; }
+
+/* every surface that uses tokens */
+.surface {
+  background: var(--paper); color: var(--ink);
+  font-family: "Geist Mono", monospace; font-size: 11px; letter-spacing: .04em;
+  text-transform: uppercase; font-variant-numeric: tabular-nums; position: relative;
+}
+.sans { font-family: "Geist", sans-serif; text-transform: none; letter-spacing: 0; }
+.dots { font-family: "Doto", monospace; font-weight: 900; letter-spacing: 0; }
+.muted { color: var(--muted); }
+.faint { color: var(--faint); }
+.up { text-transform: uppercase; }
+.none { text-transform: none; }
+
+/* primitives */
+.rule { height: 1px; background: var(--ink); }
+.rule.f { background: var(--faint); }
+.rule.t { height: 2px; }
+.row { display: flex; align-items: center; }
+.between { display: flex; align-items: center; justify-content: space-between; }
+.cell { display: inline-flex; align-items: center; justify-content: center; min-width: 26px; height: 20px; padding: 0 6px; border-radius: 2px; }
+.cell.e { color: var(--faint); }
+.cell.a { background: var(--signal); color: var(--on-signal); }
+.cell.i { background: var(--ink); color: var(--paper); }
+.cell.b { border: 1px solid var(--ink); }
+.kv { display: inline-flex; gap: 6px; align-items: baseline; }
+.kv > :first-child { color: var(--muted); }
+.meta > :first-child { display: block; color: var(--muted); font-size: 10px; margin-bottom: 4px; }
+.meta > :last-child { font-size: 13px; }
+.legend { display: flex; gap: 28px; }
+.legend > span > b { font-weight: 500; }
+.icon { width: 13px; height: 13px; stroke: var(--ink); fill: none; stroke-width: 1.4; }
+
+/* board chrome (outside the design system) */
+.board { position: absolute; inset: 0; padding: 40px 48px; color: #141414; font-family: "Geist Mono"; font-size: 11px; letter-spacing: .04em; text-transform: uppercase; }
+.board h1 { font-family: Geist; font-weight: 500; font-size: 40px; letter-spacing: -.02em; text-transform: none; margin: 12px 0 6px; }
+.board .lede { font-family: Geist; font-size: 15px; text-transform: none; letter-spacing: 0; max-width: 1180px; line-height: 1.45; color: #3a3a3a; }
+.board .bhead { display: flex; justify-content: space-between; border-bottom: 1px solid #141414; padding-bottom: 8px; }
+.variants { display: grid; gap: 28px; margin-top: 26px; }
+.variant .vt { display: flex; justify-content: space-between; border-bottom: 2px solid #141414; padding-bottom: 6px; margin-bottom: 10px; }
+.variant .note { font-family: Geist; text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.45; color: #3a3a3a; margin-top: 10px; }
+.pick { background: #F2361D; color: #F6F5F2; padding: 1px 6px; border-radius: 2px; }
+.reject { color: rgba(20,20,20,.45); }
+.frame { overflow: hidden; outline: 1px solid rgba(20,20,20,.25); position: relative; }
+.pair { display: grid; gap: 8px; }
+
+/* scaled full screens */
+.screen-wrap { position: relative; overflow: hidden; outline: 1px solid rgba(20,20,20,.25); }
+.screen { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0; overflow: hidden; }
