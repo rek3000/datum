@@ -7,6 +7,13 @@ import "../services"
 // Laptop panel: backlight. External monitors: DDC/CI (slower, ~1 s to apply).
 Panel {
   id: root
+  numeric: true
+  onNumber: (n) => Brightness.setPrimary(n)
+  keyMap: [["Night", "N"], ["Display", "D"]]
+  onKey: (e) => {
+    if (e.key === Qt.Key_N) { Night.enabled = !Night.enabled; e.accepted = true; }
+    else if (e.key === Qt.Key_D) { close(); Ui.openPanel("display"); e.accepted = true; }
+  }
   title: "Brightness"
   right: Night.active ? "Night " + Night.temperature + " K" : ""
   onVisibleChanged: if (visible) { Brightness.refresh(); Displays.refresh(); }

@@ -12,6 +12,14 @@ Panel {
   panelWidth: 300
   property int offset: 0                // months from the current one
   onVisibleChanged: if (visible) offset = 0
+  keyMap: [["Month", "◀ ▶"], ["Today", "T"]]
+  onKey: (e) => {
+    if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) offset -= 1;
+    else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down) offset += 1;
+    else if (e.key === Qt.Key_T || e.key === Qt.Key_Home) offset = 0;
+    else return;
+    e.accepted = true;
+  }
 
   readonly property date today: Time.now
   readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1)

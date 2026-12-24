@@ -28,9 +28,10 @@ Singleton {
     if (external[n]) return external[n].value;
     return percent;
   }
-  function nudgePrimary(d) {
+  function nudgePrimary(d) { setPrimary(primaryValue + d); }
+  function setPrimary(v) {
     const n = Screens.primary?.name ?? "";
-    if (external[n]) setExternal(n, external[n].value + d); else if (percent >= 0) set(percent + d);
+    if (external[n]) setExternal(n, v); else if (percent >= 0) set(v);
   }
 
   function refresh() { if (!proc.running) proc.running = true; }

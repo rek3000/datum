@@ -9,6 +9,12 @@ import "../services"
 // All values come from UPower and power-profiles-daemon (shared with Plasma).
 Panel {
   id: root
+  keyMap: [["Profile", "S B P"]]
+  onKey: (e) => {
+    const p = ({ [Qt.Key_S]: PowerProfile.PowerSaver, [Qt.Key_B]: PowerProfile.Balanced, [Qt.Key_P]: PowerProfile.Performance })[e.key];
+    if (p === undefined || (p === PowerProfile.Performance && !PowerProfiles.hasPerformanceProfile)) return;
+    PowerProfiles.profile = p; e.accepted = true;
+  }
   title: "Battery"
   right: Power.stateText
 

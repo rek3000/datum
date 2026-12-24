@@ -207,6 +207,13 @@ Built in `shell/panels/`. Each is a card anchored under its bar readout, with a
 iOS switches. Click outside or press Esc to close. IPC:
 `qs -c datum ipc call panel toggle <name>`.
 
+Every panel answers the keyboard. `?` shows its key legend at the bottom.
+`VOL` and `BRI` take a typed number: type `40`, the header reads `SET 40_ ↵`,
+Enter sets it, Esc clears it. Letters: `M` mute (VOL), `N` night filter and
+`D` display (BRI), `S` `B` `P` power profile (BAT), `W` Wi-Fi (NET), arrows and
+`T` (calendar). Scripts can type too: `qs -c datum ipc call panel press battery s`.
+The launcher's `:` mode sets numbers directly: `:vol 40`, `:bri 60`.
+
 | Readout | Panel |
 |---|---|
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |

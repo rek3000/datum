@@ -58,6 +58,18 @@ Rectangle {
     }
     function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible, battery: batPanel.visible }); }
     function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); batPanel.close(); }
+    // Type into an open panel, for scripts and tests: `press battery s`,
+    // `press audio 40\n` (\n is Enter), `press calendar ?`.
+    function press(name: string, keys: string): void {
+      const p = ({ network: netPanel, audio: audioPanel, calendar: calPanel, brightness: briPanel, display: dispPanel, battery: batPanel })[name];
+      if (!p?.visible) return;
+      for (const ch of keys.replace(/\\n/g, "\n")) {
+        const up = ch.toUpperCase();
+        const key = ch === "\n" ? Qt.Key_Return : up >= "A" && up <= "Z" ? Qt.Key_A + up.charCodeAt(0) - 65
+                  : ch >= "0" && ch <= "9" ? Qt.Key_0 + ch.charCodeAt(0) - 48 : 0;
+        p.handleKey({ key, text: ch === "\n" ? "" : ch, accepted: true });
+      }
+    }
   }
   Connections {
     target: Ui

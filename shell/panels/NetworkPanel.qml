@@ -10,6 +10,8 @@ Panel {
   id: root
   title: "Network"
   right: Network.summary
+  keyMap: [["Wi-Fi", "W"]]
+  onKey: (e) => { if (e.key === Qt.Key_W) { Network.setWifi(!Network.wifiEnabled); e.accepted = true; } }
   onVisibleChanged: { Network.watching = visible; if (visible) Network.refresh(); }
 
   Column {

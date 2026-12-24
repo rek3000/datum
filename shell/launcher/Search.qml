@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Services.UPower
 import "../services"
 import "../theme"
 
@@ -149,6 +150,13 @@ Singleton {
     { id: "disp", label: "Display panel", keys: "monitor screen resolution refresh scale", right: "Panel", run: () => Ui.openPanel("display") },
     { id: "net", label: "Network panel", keys: "wifi ethernet vpn interfaces", right: "Panel", run: () => Ui.openPanel("network") },
     { id: "audio", label: "Audio panel", keys: "volume output streams mixer", right: "Panel", run: () => Ui.openPanel("audio") },
+    { id: "bat", label: "Battery panel", keys: "power charge profile", right: "Panel", run: () => Ui.openPanel("battery") },
+    { id: "saver", label: "Power profile: Saver", keys: "battery power saving profile", state: () => PowerProfiles.profile === PowerProfile.PowerSaver,
+      run: () => { PowerProfiles.profile = PowerProfile.PowerSaver; } },
+    { id: "balanced", label: "Power profile: Balanced", keys: "battery power profile", state: () => PowerProfiles.profile === PowerProfile.Balanced,
+      run: () => { PowerProfiles.profile = PowerProfile.Balanced; } },
+    { id: "performance", label: "Power profile: Performance", keys: "battery power profile fast", state: () => PowerProfiles.profile === PowerProfile.Performance,
+      run: () => { PowerProfiles.profile = PowerProfile.Performance; } },
     { id: "cal", label: "Calendar", keys: "date month week", right: "Panel", run: () => Ui.openPanel("calendar") },
     { id: "lock", label: "Lock", keys: "screen session", right: "Session", run: () => Quickshell.execDetached(["loginctl", "lock-session"]) },
     { id: "suspend", label: "Suspend", keys: "sleep session", right: "Session", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
@@ -157,13 +165,22 @@ Singleton {
     { id: "reload", label: "Reload Hyprland config", keys: "hyprland restart refresh", right: "System", run: () => Quickshell.execDetached(["hyprctl", "reload"]) },
     { id: "shell", label: "Restart DATUM shell", keys: "quickshell reload bar", right: "System", run: () => Quickshell.execDetached(["sh", "-c", "sleep 0.2; pkill -f '^qs -c datum$'"]) },
   ]
+  // Typed values: ":vol 40", ":bri 60" set the number directly.
+  function setters(q) {
+    const m = q.match(/^(vol|volume|bri|brightness)\s*(\d{1,3})$/);
+    if (!m) return [];
+    const n = Math.min(100, parseInt(m[2]));
+    return m[1].startsWith("v")
+      ? [{ kind: "action", label: "Set volume to " + n, right: "Now " + Audio.volume, action: { id: "setvol", run: () => Audio.setVolume(Audio.sink, n) } }]
+      : [{ kind: "action", label: "Set brightness to " + n, right: "Now " + Brightness.primaryValue, action: { id: "setbri", run: () => Brightness.setPrimary(n) } }];
+  }
   function settings(q) {
     q = q.trim().toLowerCase();
-    return actions
+    return setters(q).concat(actions
       .map((a, i) => ({ a, i, s: q === "" ? 1 : score(q, { name: a.label, keywords: a.keys.split(" ") }) }))
       .filter((x) => x.s > 0)
       .sort((x, y) => y.s - x.s || x.i - y.i)   // list order on ties
-      .map((x) => ({ kind: "action", label: x.a.label, right: x.a.state ? (x.a.state() ? "On" : "Off") : root.armed === x.a.id ? "Enter again" : x.a.right, action: x.a }));
+      .map((x) => ({ kind: "action", label: x.a.label, right: x.a.state ? (x.a.state() ? "On" : "Off") : root.armed === x.a.id ? "Enter again" : x.a.right, action: x.a })));
   }
   // An action with confirm: true runs on the second Enter only.
   property string armed: ""
