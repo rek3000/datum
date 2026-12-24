@@ -41,7 +41,7 @@ sequenceDiagram
 | Super+L | `qs -c datum ipc call lock lock` |
 | Idle 5:00 | `IdleMonitor` (respects idle inhibitors) |
 | `loginctl lock-session` | logind `Session.Lock` signal on this session's object path |
-| `loginctl unlock-session` | logind `Session.Unlock` signal. Unlocks without a password; logind has already authorized the caller through polkit |
+| `loginctl unlock-session` | logind `Session.Unlock` signal. Unlocks without a password. logind has already authorized the caller through polkit |
 | Suspend (lid, idle, menu) | logind `PrepareForSleep(true)`. A delay inhibitor holds the suspend until the lock surface is up |
 
 Only signals for the shell's own session (`GetSessionByPID`) are honored, so
@@ -51,7 +51,7 @@ locking another seat or session does not affect this one.
 
 - **Shell crash while locked.** `ext-session-lock` keeps the screen locked when
   the locker dies. Hyprland shows its "locker died" screen. The respawn loop in
-  `hypr/autostart.lua` restarts the shell, it reads the flag file, and locks
+  `hypr/run-shell.sh` restarts the shell, it reads the flag file, and locks
   again (`misc.allow_session_lock_restore`).
 - **Stuck lock.** From a text console (Ctrl+Alt+F3) run
   `loginctl unlock-session <id>` (find the id with `loginctl list-sessions`).

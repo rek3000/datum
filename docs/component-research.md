@@ -65,7 +65,7 @@ cards, wireframe terrain, System 7 Finder).
 | Border only | **Pick (v1)** | Native, free, ships first |
 | Label tab on the focused window | **Pick (v3)** | Distinctive and small. Needs the overlay and a lag test while dragging at 100 Hz |
 | System 7 pinstripe title bar | Alt | Charming. A title bar on every tiled window wastes space. Maybe floating windows only |
-| hyprbars solid bar | Reject | Heavy, and a plugin to rebuild on every Hyprland update |
+| hyprbars solid bar | Reject (not used) | Heavy, and a plugin to rebuild on every Hyprland update |
 
 ## 05. Notifications and OSD
 
@@ -94,7 +94,7 @@ cards, wireframe terrain, System 7 Finder).
 | Clock | **Pick** | Desktop anchor |
 | System readout | **Pick** | CPU, memory, temperature as rulers |
 | Now playing with barcode visualizer | **Pick** | The barcode is driven by audio levels |
-| Calendar | Move to a panel | Needed on demand, not all day |
+| Calendar | Moved to the clock panel (built) | Needed on demand, not all day |
 | Day progress lines | Alt | From the "Change over time" card. Real data, low value |
 | Workspace numeral wallpaper | **Pick** | Changes with the workspace, so it carries information |
 
@@ -104,10 +104,21 @@ shell (`mockups/screens/rest-*` vs `work-*`).
 ## 08. Panels and session menu
 
 All picked: network (real interfaces), audio (per-app PipeWire streams), session
-menu (double Enter for log out, reboot and shut down; `SWITCH TO PLASMA` dropped), calendar.
+menu (double Enter for log out, reboot and shut down, `SWITCH TO PLASMA` dropped), calendar. Built later: brightness with night filter, and display.
 
-## Open questions for the prototype stage
+## Replaced during the build
+
+| Planned | Replaced by | Why |
+|---|---|---|
+| hypridle | `shell/idle` (Quickshell IdleMonitor) | One process fewer, same timers |
+| hyprlock fallback | ext-session-lock restore plus respawn loop | Hyprland keeps the session locked if the shell dies |
+| hyprsunset | Hyprland screen shader via `hyprctl eval` | No extra package |
+| cava for the barcode | `PwNodePeakMonitor` | No pipe, no extra process |
+| grim and slurp | `shell/shot` helper process | Same look as the shell, no extra tools |
+| Grain shader wallpaper | Flat paper | Calmer, no shader cost |
+| uwsm session | Plain Hyprland session | No XDG autostart, so no Plasma entry starts |
+
+## Open questions
 
 - Label tab overlay: measure lag while dragging and resizing at 100 Hz.
-- Barcode visualizer: cava over a pipe versus `PwNodePeakMonitor` in Quickshell.
 - Terrain: worth keeping only if it can plot a real series.

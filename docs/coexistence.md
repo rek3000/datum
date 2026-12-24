@@ -20,9 +20,9 @@ session that owns it.**
 | Notifications | | plasmashell | DATUM shell |
 | Polkit agent | | Plasma unit | `polkit-kde-authentication-agent-1`, started by DATUM |
 | Monitors | | kscreen | `monitor` rules in the Hyprland config |
-| Night light | | KWin Night Light | `hyprsunset` |
-| Idle and lock | | kscreenlocker, powerdevil | hypridle plus the DATUM lock screen |
-| Input method | fcitx5 config | | Start `fcitx5 -d`, set IM env in Hyprland only |
+| Night light | | KWin Night Light | DATUM night filter (Hyprland screen shader) |
+| Idle and lock | | kscreenlocker, powerdevil | DATUM shell (`shell/idle`, `shell/lock`) |
+| Input method | fcitx5 config | | `fcitx5 -d` started by `hypr/autostart.lua`, IM env in Hyprland only |
 
 ## Already applied (2026-12-24)
 
@@ -46,7 +46,7 @@ Fixes:
 
 | File | Change |
 |---|---|
-| `~/.config/hypr/hyprland.lua` | `XDG_CURRENT_DESKTOP=Hyprland:KDE`, `KDE_SESSION_VERSION=6`, pushed to systemd and D-Bus at start. Chromium skips unknown names and stops at `KDE` |
+| `hypr/env.lua` | `XDG_CURRENT_DESKTOP=Hyprland:KDE`, `KDE_SESSION_VERSION=6`, pushed to systemd and D-Bus at start. Chromium skips unknown names and stops at `KDE` |
 | `~/.config/xdg-desktop-portal/hyprland-portals.conf` | `org.freedesktop.impl.portal.Secret=kwallet` |
 | `~/.local/share/dbus-1/services/org.freedesktop.secrets.service` | Activates `/usr/bin/ksecretd` instead of gnome-keyring. No effect in Plasma, where ksecretd already owns the name |
 
@@ -68,16 +68,16 @@ systemd autostart generator would honor `OnlyShowIn=KDE` (because
 
 Side effect to watch: with `KDE` in `XDG_CURRENT_DESKTOP`, some KDE apps behave
 as if they run in Plasma. Plain Hyprland starts no XDG autostart entries, so
-Plasma helpers stay off. If uwsm is used later, `org.kde.plasma-fallback-session-restore`
-and `kup-daemon` are `OnlyShowIn=KDE` entries without `X-systemd-skip` and would
-start. `scripts/doctor.sh` flags them if they run.
+Plasma helpers stay off. `scripts/doctor.sh` flags them if they run.
 
 ### Plasma rendering
 
 Not a coexistence rule but recorded here because it touches the shared
 environment: `~/.config/systemd/user-environment-generators/60-kwin-primary-gpu`
 sets `KWIN_DRM_DEVICES` so KWin renders on the RX 5500M that drives HDMI.
-Hyprland needs the equivalent (`AQ_DRM_DEVICES`), see the roadmap.
+Hyprland gets the equivalent `AQ_DRM_DEVICES` from `hypr/session-env.sh`,
+sourced from `~/.zprofile` and resolved by PCI path. It only acts when
+`XDG_SESSION_DESKTOP=Hyprland`, so Plasma is unaffected.
 
 ## Rules for future changes
 
@@ -99,10 +99,9 @@ Hyprland needs the equivalent (`AQ_DRM_DEVICES`), see the roadmap.
 | Hazard | Mitigation |
 |---|---|
 | `org.freedesktop.Notifications` activation file belongs to Plasma (`plasma_waitforname`). An app notifying before the DATUM shell is up just waits, then fails | Start the shell first in the Hyprland autostart, before any app |
-| `nm-applet` autostarts in every non-KDE session | Hide it for Hyprland if the DATUM network panel replaces it |
 | Dangling autostart symlinks (`mullvad-vpn.desktop` was one, removed 2026-12-24) | `doctor.sh` fails on any dangling entry |
 | `mimeapps.list` can diverge per desktop (`kde-mimeapps.list`, `hyprland-mimeapps.list`) | Keep defaults in the shared `mimeapps.list` only |
-| GTK dark/light preference is shared through dconf and the Settings portal | Decide in milestone M5: share it, or run a Hyprland-only Settings portal backend |
+| GTK dark/light preference is shared through dconf and the Settings portal | Open: share it, or run a Hyprland-only Settings portal backend |
 
 ## Switching checklist (manual acceptance test)
 

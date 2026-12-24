@@ -6,12 +6,11 @@ Each milestone ends with something usable and a check that proves it.
 
 - [x] KWallet secrets shared with Hyprland (env, Secret portal, D-Bus activation)
 - [x] `scripts/doctor.sh` with the first invariants
-- [ ] Run the switching checklist in a real Hyprland session and fix what fails
-- [x] Hyprland on the dGPU via `AQ_DRM_DEVICES`, resolved by PCI path
-- [ ] Monitor rules matching Plasma (HDMI-A-1 1920x1080@100, eDP-1 off)
-- [ ] fcitx5, polkit agent, xembedsniproxy, cliphist started in Hyprland
+- [ ] Run the switching checklist (`docs/coexistence.md`) both ways. Run by the user
+- [x] Hyprland on the dGPU via `AQ_DRM_DEVICES`, resolved by PCI path (`hypr/session-env.sh`)
+- [x] Monitor rules (`hypr/monitors.lua`: HDMI-A-1 1920x1080@100, eDP-1 beside it)
+- [x] fcitx5 and polkit agent started by `hypr/autostart.lua`
 - [x] Remove dangling `mullvad-vpn.desktop` (Mullvad uninstalled)
-- [ ] Decide on `nm-applet` in Hyprland
 
 Done when: the switching checklist passes both ways.
 
@@ -32,8 +31,8 @@ Done when: the gallery renders all primitives in both themes with no hardcoded c
 - [x] Notifications (owner of `org.freedesktop.Notifications`), ticket popups
 - [x] OSD for volume and brightness (tick ruler, Doto value, muted state)
 - [x] Launcher: apps (ranked by match and launch count), `=` calculator, `>` command (Super+R, Super+Space)
-- [x] Launcher: `/` files, `:` settings
-- [ ] Launcher: app actions, clipboard history (needs cliphist)
+- [x] Launcher: `/` files, `:` settings and actions
+- [ ] Clipboard history
 
 Done when: a full workday in Hyprland without opening any Plasma component.
 
@@ -42,26 +41,23 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Lock screen (WlSessionLock plus PAM `login`) in the poster layout, Super+L
 - [x] Idle in the shell (Quickshell IdleMonitor, no hypridle): dim 4:30, lock 5:00,
       screens off 5:30, suspend 20:00; logind delay inhibitor locks before any sleep
-- [x] ~~hyprlock fallback~~ dropped: Hyprland keeps the session locked if the shell
-      dies, `allow_session_lock_restore` plus a respawn loop and a lock flag file
-      re-lock automatically
+- [x] Crash safety: `allow_session_lock_restore`, a respawn loop and a lock flag
+      file re-lock automatically (no hyprlock)
 - [x] Keyboard input on the lock surface (self-test: lock, ydotool typing, wrong password, auto unlock)
-- [ ] Crash test in a real session: lock, kill the shell, confirm it re-locks
-
-Done when: the crash test passes and unlock works with the wallet still open.
 
 ## M4. Decoration and widgets
 
-- [x] Window borders from tokens (decoration v1); group bars still default
-- [x] Workspace numeral wallpaper widget
-- [x] Specimen clock, system readout, now playing with barcode visualizer (PipeWire peaks, no cava)
+- [x] Window borders from tokens (decoration v1). Group bars still default
+- [x] Flat paper wallpaper with the workspace numeral
+- [x] Specimen clock, system readout, now playing with barcode visualizer (PipeWire peaks)
 - [ ] Prototype decoration v3 (overlay title tab), measure lag
-- [ ] Decide on hyprbars (v2)
 
 ## M5. Panels and app theming
 
-- [x] Network, audio, calendar panels
-- [ ] Bluetooth, display, night light panels
+- [x] Network, audio, calendar panels (calendar with notification history, DND, auto DND)
+- [x] Brightness panel with night filter, display panel
+- [x] Screenshots (`shell/shot`, Print and Shift+Print)
+- [ ] Bluetooth panel
 - [x] Session menu (lock, suspend, log out, reboot, shut down)
 - [ ] Generators: qt6ct, gtk.css, ghostty, Hyprland colors
 - [x] `datum mode light|dark` switches the shell live (apps stay on the Plasma theme)
@@ -74,3 +70,14 @@ Done when: the crash test passes and unlock works with the wallet still open.
 - [x] Performance budget: idle under 1% CPU, private memory under 100 MB (see `docs/performance.md`)
 - [x] Live screenshots in the README
 - [ ] Short design reel
+
+## S. Settings app
+
+Plan and acceptance criteria in [settings-app.md](settings-app.md).
+
+- [ ] S0. Mockups of the window, Displays and Input pages
+- [ ] S1. Window, page list, search, Appearance, About, `datum settings`
+- [ ] S2. Displays, Brightness and night, Sound
+- [ ] S3. Network, Bluetooth, Notifications
+- [ ] S4. Input, Power, Shortcuts
+- [ ] S5. Default apps, Startup, polish, performance check

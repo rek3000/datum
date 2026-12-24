@@ -5,78 +5,74 @@
 | Layer | Choice | Why |
 |---|---|---|
 | Compositor | Hyprland 0.57, Lua config | Already installed, fast, strong IPC, springs for motion |
-| Session | `hyprland-uwsm.desktop` | Systemd-managed session: clean env, `graphical-session.target`, proper xdg autostart filtering (`X-systemd-skip`) |
-| Shell | Quickshell (QML) | One process for bar, launcher, lock, notifications, widgets. Native Hyprland, PipeWire, UPower, tray, PAM modules |
-| Idle | hypridle | Calls the DATUM lock over IPC |
-| Lock fallback | hyprlock | Used only if the Quickshell lock is unavailable |
-| Night light | hyprsunset | |
-| Clipboard | wl-clipboard plus cliphist | Feeds the launcher `:` mode |
-| Screenshots | grim, slurp, satty | Bound to Print |
+| Session | Plain `Hyprland` session, picked in Ly | No uwsm. Plain Hyprland runs no XDG autostart, so no Plasma entry starts by accident (see coexistence doc) |
+| Shell | Quickshell (QML) | One process for bar, launcher, lock, idle, notifications, widgets, panels. Native Hyprland, PipeWire, UPower, tray, PAM modules |
+| Idle | `shell/idle` (Quickshell IdleMonitor) | Dim 4:30, lock 5:00, screens off 5:30, suspend 20:00. No hypridle |
+| Lock | `shell/lock` (ext-session-lock, PAM `login`) | No hyprlock. Hyprland keeps the session locked if the shell dies. See `docs/lock.md` |
+| Night filter | Hyprland screen shader set with `hyprctl eval` (`services/Night.qml`) | No hyprsunset |
+| Brightness | brightnessctl (eDP), ddcutil (external) | The IP2407SG ignores DDC writes, so a software dimming layer (`desktop/Dim.qml`) covers it |
+| Screenshots | `shell/shot` run by `shell/screenshot.qml` as a helper process | Print and Shift+Print. No grim or slurp |
 | Secrets | KWallet, shared with Plasma | See coexistence doc |
 
 ## Process model
 
 ```mermaid
 flowchart LR
-  LY[Ly on tty2] -->|PAM: pam_kwallet5| H[Hyprland via start-hyprland]
-  H -->|on start| QS[Quickshell: datum shell]
-  H -->|on start| AUX[polkit agent, fcitx5, hypridle, hyprsunset, cliphist]
+  LY[Ly on tty2] -->|PAM: pam_kwallet5| H[Hyprland]
+  H -->|on start| ENV[dbus-update-activation-environment, pam_kwallet_init]
+  H -->|on start| AUX[fcitx5, polkit-kde agent]
+  H -->|on start| RS[run-shell.sh respawn loop]
+  RS --> QS[Quickshell: datum shell]
   QS -->|IPC socket| H
   QS --> DBUS[(session D-Bus)]
   DBUS --- N[Notifications owner]
   DBUS --- T[StatusNotifierWatcher]
   DBUS --- KW[ksecretd / kwalletd6]
-  hypridle -->|qs ipc call lock| QS
 ```
 
-The shell is one Quickshell config. If it crashes, uwsm or a small watchdog
-restarts it. The lock screen lives in the same process but Hyprland keeps the
-session locked if it dies.
+`hypr/autostart.lua` starts everything above. The shell is one Quickshell
+config. `hypr/run-shell.sh` restarts it if it exits and sets
+`QT_QUICK_BACKEND=software`. The lock screen lives in the same process, but
+Hyprland keeps the session locked if it dies (`misc.allow_session_lock_restore`).
 
-## Repo layout (target)
+`AQ_DRM_DEVICES` is resolved by PCI path in `hypr/session-env.sh`, sourced from
+`~/.zprofile`, so Hyprland renders on the RX 5500M.
+
+## Repo layout
 
 ```
 datum/
   README.md
+  install.sh            symlink install, idempotent, with backup and --remove
+  bin/datum             CLI: mode, session, lock
   docs/                 design, components, architecture, coexistence, roadmap
-  shell/                Quickshell config (installed to ~/.config/quickshell/datum)
-    shell.qml           entry point, one instance per screen
-    theme/              Theme.qml (tokens), Motion.qml
-      palettes/         light.json, dark.json (source of truth for colors)
+  scripts/doctor.sh     coexistence checks
+  hypr/                 Hyprland Lua modules (env, monitors, input, look,
+                        binds, lock, quiet, autostart), run-shell.sh,
+                        session-env.sh
+  shell/                Quickshell config (linked to ~/.config/quickshell/datum)
+    shell.qml           entry point
+    screenshot.qml      helper process for screenshots
+    theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, MenuList, KeyLegend, MetaBlock,
                         TickScale, Barcode, Checker, Numeral
-    services/           Hypr, Audio, Network, Power, Media, Notifs, Clock
-    modules/
-      bar/  tray/  workspaces/  launcher/  lock/  widgets/
-      notifications/  osd/  power/  panels/  wallpaper/
-  hypr/                 Hyprland Lua modules (env, monitors, input, look,
-                        animations, binds, rules, autostart)
-  generators/           Token to qt6ct, gtk.css, ghostty, hyprland colors
-  scripts/
-    doctor.sh           coexistence checks
-    install.sh          symlink install, idempotent, with backup
-    datum               CLI: theme, reload, lock, doctor
+    services/           Audio, Brightness, Network, Night, Notifs, Power, ...
+    bar/ launcher/ lock/ idle/ notify/ osd/ panels/ session/ desktop/
+    shot/ gallery/
 ```
 
 ## Configuration and install
 
-- `install.sh` symlinks `shell/` to `~/.config/quickshell/datum` and the `hypr/`
-  modules into `~/.config/hypr/`. It backs up anything it replaces and is safe to
-  run twice.
-- The Hyprland entry file stays small and loads the repo modules, so personal
-  overrides can live in an untracked `local.lua`.
-- Color tokens live in `shell/theme/palettes/*.json` (inside the shell root so
-  Quickshell can always resolve them). QML reads them through `Theme.qml`.
-  Generators write app theme files from the same JSON, so there is one source of
-  truth.
-- Runtime state (launcher frequency, notification history, last theme) lives in
-  `~/.local/state/datum/`.
+- `install.sh` symlinks `shell/` to `~/.config/quickshell/datum` and `hypr/` to
+  `~/.config/hypr/datum`, and adds one `require` line to `hyprland.lua`. It
+  backs up `hyprland.lua` first and is safe to run twice.
+- Color tokens live in `shell/theme/palettes/*.json`. QML reads them through
+  `Theme.qml`.
+- Runtime state (mode, launcher frequency, night filter, kept monitor layout)
+  lives in `~/.local/state/datum/`.
 
 ## Open technical questions
 
 | Question | How to decide |
 |---|---|
-| Does Hyprland's Lua config support `require` or `dofile` for repo modules? | Test in M1. Fallback: generate one `hyprland.lua` from modules |
-| Quickshell packaging on CachyOS: `quickshell` vs `quickshell-git` | Pick whichever ships Qt 6.10+ support and `Quickshell.Networking` |
-| Window title overlay (decoration v3) latency | Prototype in M4, measure while dragging windows at 100 Hz |
-| Hyprland on the dGPU: `AQ_DRM_DEVICES` needs card paths that change across boots | Resolve by PCI path in a uwsm env pre-start script (same approach as the KWin generator) |
+| Window title overlay (decoration v3) latency | Prototype, measure while dragging windows at 100 Hz |

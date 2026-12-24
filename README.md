@@ -24,7 +24,9 @@ own document.
 | Doc | Contents |
 |---|---|
 | [docs/design-language.md](docs/design-language.md) | Palettes, type, grid, motion, and the shared component grammar |
-| [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, power menu |
+| [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
+| [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |
+| [docs/settings-app.md](docs/settings-app.md) | Plan for the DATUM Settings app |
 | [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
@@ -89,9 +91,11 @@ Captured from the running session on an empty workspace.
 
 ## Status
 
-In daily use on Hyprland. Done: bar, tray, notifications, OSD, launcher, lock,
-idle, desktop widgets, panels (network, audio, calendar), session menu and
-`datum mode`. Next: polish and a performance budget.
+In daily use on Hyprland. Done: bar, tray, notifications (history, do not
+disturb), OSD, launcher, lock, idle, screenshots, desktop widgets, panels
+(network, audio, calendar, brightness and night filter, display), session menu
+and the `datum` CLI. Next: Bluetooth panel, clipboard history, app theming and
+the Settings app. See [docs/roadmap.md](docs/roadmap.md).
 
 ```sh
 scripts/doctor.sh   # verify Plasma/Hyprland coexistence invariants
@@ -99,5 +103,6 @@ scripts/doctor.sh   # verify Plasma/Hyprland coexistence invariants
 
 ## Stack
 
-Hyprland 0.57 (Lua config) · Quickshell (QML) · uwsm session · hypridle ·
-PipeWire · NetworkManager · KWallet (shared with Plasma).
+Hyprland 0.57 (Lua config) · Quickshell (QML) · Ly, plain Hyprland session ·
+PipeWire · NetworkManager · brightnessctl and ddcutil · fcitx5 · KWallet
+(shared with Plasma).

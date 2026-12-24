@@ -9,7 +9,7 @@ Top edge, 32 px, full width, `paper` background with a 1 px `ink` rule on the
 bottom edge. Laid out on a 12-column grid.
 
 ```
- ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  ghostty — ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
+ ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  ghostty - ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
 ```
 
 | Zone | Content |
@@ -32,8 +32,8 @@ bottom edge. Laid out on a 12-column grid.
   app menus look native.
 - Items needing attention get a `signal` dot in the cell corner.
 - Overflow: more than 6 items collapse into a `+3` cell.
-- Note: `xembedsniproxy` is Plasma's bridge for old XEmbed tray icons. Start it in
-  Hyprland too if any app still needs XEmbed.
+- `xembedsniproxy` (Plasma's bridge for old XEmbed tray icons) is not started.
+  Add it to `hypr/autostart.lua` only if an app still needs XEmbed.
 
 ## 3. Workspaces
 
@@ -60,14 +60,13 @@ Styled after the terminal menu reference. Centered, 560 px wide.
  SELECT : ▲ ▼    OPEN : ↵    MODE : TAB
 ```
 
-- Modes by prefix: apps (default), `>` shell command, `=` calculator, `:`
-  clipboard history, `@` open windows, `/` files, `!` power actions.
-- Data: `DesktopEntries` for apps, `cliphist` for clipboard, Hyprland IPC for
-  windows, `qalc` for math.
-- Ranking: fuzzy match plus launch frequency, stored in `~/.local/state/datum/`.
-- The selection bar snaps. The header types on when opened.
-- Open question: build our own or theme Vicinae. Own first, since the MenuList
-  primitive is reused by tray menus and the power menu anyway.
+- Modes by prefix: apps (default), `=` calculator, `>` shell command, `/`
+  files, `:` settings and actions. Super+R and Super+Space open it.
+- Data: `DesktopEntries` for apps, `fd` for files.
+- Ranking: match plus launch count, stored in `~/.local/state/datum/`.
+- Built in the shell, not Vicinae, so the MenuList primitive is shared with tray
+  menus and the session menu.
+- Clipboard history is not built.
 
 ### Files and settings modes
 
@@ -83,16 +82,12 @@ Styled after the terminal menu reference. Centered, 560 px wide.
 
 ## 5. Window decoration
 
-Hyprland draws no titlebars by default, so decoration is mostly border work.
-Three options, in order:
+Built: v1, Hyprland borders only, colored from the tokens (`inkFaint`
+inactive, `ink` active, no shadow). No titlebars. hyprbars is not used (see
+component research). Group bars still use the Hyprland default.
 
-| Stage | Approach | Trade-off |
-|---|---|---|
-| v1 | Hyprland borders only: 1 px, `inkFaint` inactive, `ink` active , radius 0 to 4 px, no shadow | Clean and fast. No title on screen |
-| v2 | `hyprbars` plugin: 22 px bar with mono caps class and index, `MetaBlock` style, close button as `×` cell | Real titlebars. Plugin must be rebuilt on every Hyprland update |
-| v3 | Quickshell overlay tab: a small label (`03 / GHOSTTY`) pinned to the active window's top-left corner via IPC geometry | Most distinctive. Risk of lag while windows move. Prototype first |
-
-Also style group bars (tabbed windows) as a row of `Cell` tabs.
+Open: v3, a Quickshell overlay tab (`03 / GHOSTTY`) pinned to the active
+window's top-left corner via IPC geometry. Needs a lag test while windows move.
 
 ## 6. Lock screen
 
@@ -118,10 +113,12 @@ Layout follows the editorial poster.
 - Password feedback: block glyphs, a `TickScale` shake on failure, caps lock
   warning as a `signal` label.
 - Shows media controls if something is playing.
-- Safety: if the Quickshell lock crashes, Hyprland keeps the session locked.
-  Keep a `hyprlock` config with the same look as the fallback and bind a recovery
-  path (`misc:allow_session_lock_restore`). Locking must never fail open.
-- Triggered by hypridle (5 min dim, 10 min lock, 20 min suspend) and before sleep.
+- Safety: if the shell crashes, Hyprland keeps the session locked
+  (`misc.allow_session_lock_restore`), and the restarted shell locks again. No
+  hyprlock fallback. Locking must never fail open.
+- Triggered by Super+L, `shell/idle` (dim 4:30, lock 5:00, screens off 5:30,
+  suspend 20:00), `loginctl lock-session` and before sleep. Details in
+  `docs/lock.md`.
 
 ## 7. Widgets
 
@@ -133,9 +130,9 @@ resting desktop stays calm.
 | Workspace numeral | Huge outlined workspace number, bottom right. Always on |
 | Specimen clock | Poster-style time and date block with captions |
 | System readout | CPU, memory, temperature, disk as `TickScale` rows with Doto values |
-| Calendar | Month grid, today in an inverse cell, events from a local `.ics` later |
-| Now playing | Track metadata as a `MetaBlock`, barcode visualizer from `cava` |
-| Weather | One line: `TEMP 27°C  HUM 71%  WIND 4 KM/H`, optional |
+| Now playing | Track metadata as a `MetaBlock`, barcode visualizer from PipeWire peaks (`PwNodePeakMonitor`) |
+
+The calendar lives in the clock panel, not on the desktop. No weather widget.
 
 ## 8. Notifications
 
@@ -162,12 +159,12 @@ Shows a `TickScale` and the value in Doto. Never steals focus.
 ## Screenshots
 
 `shell/shot/`. Print freezes the screen and you drag a rectangle (the size
-shows in pixels; Enter takes the whole screen, Esc cancels). Shift+Print takes
+shows in pixels, Enter takes the whole screen, Esc cancels). Shift+Print takes
 the focused monitor at once. Files go to `~/Pictures/Screenshots`
 (`Screenshot_YYYYMMDD_HHMMSS.png`), are copied to the clipboard, and a
 notification shows the path. Runs as a short-lived second Quickshell process
-(`shell/screenshot.qml`): inside the main shell the capture never starts under
-the software renderer. No grim or slurp needed.
+(`shell/screenshot.qml`), because inside the main shell the capture never
+starts under the software renderer. No grim or slurp needed.
 
 ## Battery
 
@@ -181,7 +178,7 @@ the DATUM mark, or `datum session`.
 
 A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
 `REBOOT`, `SHUT DOWN`. Every item that closes apps needs a
-second Enter (or click) within 3 s. The armed row turns `signal` red and shows
+second Enter (or click) within 3 s. There is no Switch to Plasma item. The armed row turns `signal` red and shows
 `↵ AGAIN`. Moving the selection disarms it.
 
 ## 11. Quick settings panels
@@ -189,15 +186,14 @@ second Enter (or click) within 3 s. The armed row turns `signal` red and shows
 Built in `shell/panels/`. Each is a card anchored under its bar readout, with a
 `PANEL / NAME` header and toggles drawn as two-state `Cell`s (`ON` / `OFF`), not
 iOS switches. Click outside or press Esc to close. IPC:
-`qs -c datum ipc call panel toggle network|audio|calendar`.
+`qs -c datum ipc call panel toggle <name>`.
 
 | Readout | Panel |
 |---|---|
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
-| Clock | Month grid with ISO week, today inverse. Wheel or arrows change month |
-
-| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
+| Clock | Month grid with ISO week, today inverse. Wheel or arrows change month. Notification history and do not disturb below it |
+| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Screens that ignore DDC writes (the IP2407SG) get a software dimming layer (`desktop/Dim.qml`). Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
 | Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
 The night filter is a Hyprland screen shader written to
@@ -225,12 +221,13 @@ Private browsing never appears on DATUM surfaces (`services/Privacy.qml`):
 
 ## 12. Wallpaper
 
-Flat `paper` color with a light grain shader, plus the workspace numeral widget.
-Optional poster compositions as alternates. No photo wallpapers by default.
+Flat `paper` color plus the workspace numeral widget. No grain shader, no
+photo wallpapers.
 
 ## 13. App theming
 
-So apps do not clash with the shell:
+Not built. Today apps follow the Plasma theme (`kdeglobals`). The plan, so
+apps do not clash with the shell:
 
 - Qt: `qt6ct` palette generated from the theme tokens (Hyprland session only,
   see coexistence doc).
@@ -238,4 +235,4 @@ So apps do not clash with the shell:
 - Terminal: ghostty color files generated from the same tokens.
 - Hyprland borders and group bars read the same tokens.
 
-A single `datum mode light|dark` command regenerates all of these.
+`datum mode light|dark` would then regenerate all of these.
