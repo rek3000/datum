@@ -57,6 +57,8 @@ Red (`signal`) means "look here". It comes in two kinds.
 **Fills.** At most one red fill is visible on a surface at a time:
 
 - The active workspace cell in the bar.
+- Today's date in the desktop month strip. Desktop gauges use ink needles,
+  so the date is the desktop's one red fill.
 - The one action that commits or confirms: KEEP (Displays), SAVE (Displays
   draft), CONFIRM (an armed destructive button).
 - A critical state: low-battery OSD, a critical notification.
@@ -69,8 +71,8 @@ with a fill:
 - A focused text field's border.
 - An open dropdown's border and its current-item bar.
 - The current page bar in the Settings page list.
-- The 16 px index tick at the start of each section rule.
-- The dot before a fresh status line.
+- The dot before a fresh status line, and the error and recording
+  StateCells.
 - A marker on a scale where the position is the value (night warmth).
 
 **Never** use red for decoration, body text, success, a hover state, or two
@@ -115,8 +117,26 @@ Rules:
   inside one. A rule only where space cannot carry it.
 - Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for
   strong section edges, `focusRing` 2 px for focus.
-- Radius: 0 for chrome, `radiusCell` 2 px for controls. Nothing rounder.
+- Radius: 0 for chrome, `radiusCell` 2 px for controls, 4 px for tiles and
+  framed groups. Nothing rounder.
 - No shadows, gradients or blur for depth. A raised thing gets an outline.
+
+### Tiles (v3)
+
+The tile (`primitives/Tile.qml`, `docs/design-v3.md`) is the frame for
+desktop widgets, the Settings page header and Settings groups.
+
+- 1 px ink frame, 4 px corners. Optional head row with a rule under it;
+  `inverse` fills the head with ink for an LCD-style header.
+- Index: the tile's order on its surface (`001`, `01`) in a notch in the top
+  border. It counts as structure. Never use it as a serial number or ID.
+- Crop marks: the hero tile only, one per surface.
+- Stub: a torn-off column of live values read sideways. Real values only.
+- The workspace numeral is a solid tile figure, not an outline.
+- Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
+  ink. Tray icons are mapped to ink too.
+- The display face (`look.face`: Geist or Sometype Mono) sets only the big
+  numbers: clock, numeral, readouts.
 
 ### Settings layout
 
@@ -125,7 +145,11 @@ Rules:
   24 px apart. Minimum row height 48 px.
 - The control shows the state. Do not repeat it as text. A read-only fact
   sits where the control would be.
-- Page list groups: LOOK, DEVICES, CONNECT, SYSTEM.
+- Page list groups: 01 LOOK, 02 DEVICES, 03 CONNECT, 04 SYSTEM.
+- The page header is a ticket: title, summary, and a stub with the page's
+  live values.
+- Each section heads a framed group with its number in the border. The frame
+  stands 16 px out from the rows.
 - The bottom status bar is 48 px and always present.
 
 ## 5. Components
@@ -193,6 +217,7 @@ the slider shows the pointer's value.
 | Panel open | Fade plus `slideOpen` 8 px from the anchor edge |
 | Selection bars, page switch, dropdown | 0 ms. Snap, like a terminal |
 | While dragging | No animation. The value follows the pointer |
+| Named states (`StateCell`) | Whole steps, no easing: busy, waiting, connecting, syncing, done, error, recording, idle |
 
 All durations scale with `Theme.speed`. A state change never relies on motion
 alone: the end state is always visible without it.

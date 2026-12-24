@@ -60,11 +60,13 @@ datum/
     settings/           Settings window, row controls, pages/
     theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
-                        MetaBlock, TickScale
+                        MetaBlock, TickScale, Tile, Gauge, PixelIcon,
+                        StateCell, BigReadout (icons.js: 1-bit glyphs)
     services/           Audio, Brightness, Ctm, Displays, Network, Night,
                         Notifs, Power, Settings, ...
     bar/ launcher/ lock/ idle/ notify/ osd/ panels/ session/ desktop/
     shot/ gallery/
+  fonts/                Sometype Mono (OFL), linked to ~/.local/share/fonts/datum
   mockups/              HTML boards, render.sh, PNG renders
 ```
 

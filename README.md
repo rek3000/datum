@@ -24,7 +24,7 @@ own document.
 | Doc | Contents |
 |---|---|
 | [docs/design-system.md](docs/design-system.md) | The rules: tokens, measured contrast, red rules, which control to use, checklist. Lint: `scripts/design-lint.sh` |
-| [docs/design-v3.md](docs/design-v3.md) | Proposal: tile primitive, tiled desktop, 1-bit icons, named states, display face, Settings on tiles. Boards in `mockups/v3/` |
+| [docs/design-v3.md](docs/design-v3.md) | Tile primitive, tiled desktop, 1-bit icons, named states, display face, Settings on tiles. Built; boards in `mockups/v3/` |
 | [docs/design-language.md](docs/design-language.md) | The feel and the reasons: principles, type, motion, signature details |
 | [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
 | [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |

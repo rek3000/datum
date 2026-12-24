@@ -30,7 +30,7 @@ PNGs are in `mockups/png/v3/`. Render with `mockups/render.sh mockups/v3/*.html`
 
 ## Rule changes v3 needs
 
-These change `design-system.md` only if the boards are accepted.
+Accepted and built. `design-system.md` now carries them.
 
 1. Crop marks and the border index count as structure, not decoration. The
    index is the tile's order on the surface, never a serial number.
@@ -38,12 +38,13 @@ These change `design-system.md` only if the boards are accepted.
 3. Gauge needles are ink. On the desktop the single red fill is today's date.
 4. Motion for states uses `steps()`, not easing. Window motion keeps springs.
 
-## Build order if accepted
+## Build order (done)
 
 1. `Tile.qml` primitive (frame, index, crop, stub, inverse header).
-2. Desktop A from existing widgets wrapped in tiles, plus the month strip and
-   the numeral tile.
-3. Pixel icon set as `shell/icons/*.svg` and a tray ColorOverlay.
-4. `StateCell.qml` with the eight states.
-5. Settings header ticket and framed groups.
-6. Display face test on the live clock, then decide.
+2. Desktop A: tiles for time, system gauges, memory and disk, now playing,
+   the month strip and the numeral tile.
+3. Pixel icon set in `primitives/icons.js` (`PixelIcon.qml`) and tray icons
+   mapped to ink in `bar/Tray.qml`.
+4. `StateCell.qml` with the eight states, used by the Settings status line.
+5. Settings header ticket, framed numbered groups, numbered page groups.
+6. Display face choice in Settings, Appearance (`look.face`).
