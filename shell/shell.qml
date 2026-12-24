@@ -22,6 +22,8 @@ ShellRoot {
   id: root
   readonly property string snapshotDir: Quickshell.env("DATUM_SNAPSHOT") ?? ""
   readonly property bool galleryMode: snapshotDir !== "" || (Quickshell.env("DATUM_GALLERY") ?? "") !== ""
+  // Start the colour matrix (night filter, software brightness) with the shell.
+  readonly property bool ctmReady: galleryMode || Ctm.bin !== ""
 
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
@@ -44,12 +46,6 @@ ShellRoot {
       Osd {}
       SessionMenu {}
     }
-  }
-
-  // Software dimming for monitors that ignore DDC/CI writes.
-  Variants {
-    model: root.galleryMode ? [] : Quickshell.screens
-    Dim {}
   }
 
   // Screenshot tool (Print / Shift+Print).

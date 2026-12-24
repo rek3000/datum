@@ -14,3 +14,4 @@ singleton Privacy 1.0 Privacy.qml
 singleton Screens 1.0 Screens.qml
 singleton Night 1.0 Night.qml
 singleton Displays 1.0 Displays.qml
+singleton Ctm 1.0 Ctm.qml

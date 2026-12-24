@@ -112,7 +112,7 @@ menu (double Enter for log out, reboot and shut down, `SWITCH TO PLASMA` dropped
 |---|---|---|
 | hypridle | `shell/idle` (Quickshell IdleMonitor) | One process fewer, same timers |
 | hyprlock fallback | ext-session-lock restore plus respawn loop | Hyprland keeps the session locked if the shell dies |
-| hyprsunset | Hyprland screen shader via `hyprctl eval` | No extra package |
+| hyprsunset | Own CTM client `ctm/datum-ctm` (first a screen shader via `hyprctl eval`) | hyprsunset sets one matrix for every screen. DATUM needs one per screen for software brightness. The shader cost a GPU pass and showed in screenshots |
 | cava for the barcode | `PwNodePeakMonitor` | No pipe, no extra process |
 | grim and slurp | `shell/shot` helper process | Same look as the shell, no extra tools |
 | Grain shader wallpaper | Flat paper | Calmer, no shader cost |

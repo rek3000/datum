@@ -20,7 +20,7 @@ session that owns it.**
 | Notifications | | plasmashell | DATUM shell |
 | Polkit agent | | Plasma unit | `polkit-kde-authentication-agent-1`, started by DATUM |
 | Monitors | | kscreen | `monitor` rules in the Hyprland config |
-| Night light | | KWin Night Light | DATUM night filter (Hyprland screen shader) |
+| Night light | | KWin Night Light | DATUM night filter (colour matrix, `ctm/datum-ctm`) |
 | Idle and lock | | kscreenlocker, powerdevil | DATUM shell (`shell/idle`, `shell/lock`) |
 | Input method | fcitx5 config | | `fcitx5 -d` started by `hypr/autostart.lua`, IM env in Hyprland only |
 

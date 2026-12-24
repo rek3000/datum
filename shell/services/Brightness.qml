@@ -9,9 +9,9 @@ import Quickshell.Io
 // - External monitors: DDC/CI through ddcutil (VCP 0x10). Each call takes
 //   about 0.7 s, so writes are debounced and run one at a time.
 // - Monitors that answer DDC/CI reads but ignore writes (the IP2407SG does)
-//   fall back to software dimming: a click-through black layer on that
-//   screen (desktop/Dim.qml). Found on the first write, remembered in
-//   ~/.local/state/datum/brightness.json.
+//   fall back to software dimming: a colour matrix on that screen
+//   (services/Ctm.qml), like Plasma's software brightness. Found on the
+//   first write, remembered in ~/.local/state/datum/brightness.json.
 Singleton {
   id: root
   property int percent: -1          // laptop backlight, -1: none found
@@ -98,6 +98,7 @@ Singleton {
   }
   function setSoft(n, v) {
     v = Math.max(10, Math.min(100, Math.round(v)));      // never darker than 10 %
+    Ctm.update();
     const s = Object.assign({}, soft); s[n] = v; soft = s;
     const e = Object.assign({}, external); if (e[n]) { e[n] = Object.assign({}, e[n], { value: v }); external = e; }
     saveState();

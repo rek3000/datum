@@ -8,6 +8,9 @@
 if [ "${DATUM_RENDERER:-software}" = software ]; then
   export QT_QUICK_BACKEND=software
 fi
+# Build datum-ctm (night filter and software brightness) when its source changes.
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
+make -s -C "$repo/ctm" OUT="${XDG_CACHE_HOME:-$HOME/.cache}/datum/datum-ctm" >/dev/null 2>&1 || true
 while :; do
   qs -c datum
   sleep 1

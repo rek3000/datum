@@ -193,12 +193,15 @@ iOS switches. Click outside or press Esc to close. IPC:
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
 | Clock | Month grid with ISO week, today inverse. Wheel or arrows change month. Notification history and do not disturb below it |
-| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Screens that ignore DDC writes (the IP2407SG) get a software dimming layer (`desktop/Dim.qml`). Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
+| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10, about 1 s to apply). Screens that ignore DDC writes (the IP2407SG) are dimmed in software through a colour matrix, as Plasma does. Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
 | Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
-The night filter is a Hyprland screen shader written to
-`$XDG_RUNTIME_DIR/datum/night-<K>.frag` and set with `hyprctl eval`. It needs
-no extra package and is re-applied after a config reload. Settings:
+The night filter and software brightness share one colour matrix (CTM) per
+screen. `ctm/datum-ctm` is a small C client for Hyprland's CTM protocol.
+`hypr/run-shell.sh` builds it into `~/.cache/datum/` when its source changes,
+and `services/Ctm.qml` feeds it one line per screen. The display hardware
+applies the matrix, so it costs no GPU time and does not show in screenshots.
+If the shell exits, the matrix resets. Settings:
 `~/.local/state/datum/night.json`. IPC: `qs -c datum ipc call night on|off|toggle|status`.
 
 Bluetooth is not built yet.
