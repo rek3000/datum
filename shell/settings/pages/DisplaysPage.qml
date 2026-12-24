@@ -11,8 +11,37 @@ import ".."
 Page {
   id: root
   property string selected: (Displays.monitors.find((m) => Screens.isPrimary(Quickshell.screens.find((s) => s.name === m.name) ?? null)) ?? Displays.monitors[0])?.name ?? ""
-  readonly property var mon: Displays.monitors.find((m) => m.name === selected) ?? null
-  readonly property var shown: Displays.monitors.filter((m) => !m.disabled && !m.mirror)
+  // Edits wait in `draft` until SAVE in the status bar; then they apply
+  // together and the 15 s revert starts. DISCARD or leaving the page drops them.
+  property var draft: []
+  property var edits: []               // what changed, for the status bar
+  readonly property bool dirty: edits.length > 0
+  property string primary: ""          // new primary screen, saved with the rest
+  function reset() { draft = Displays.monitors.map((m) => Object.assign({}, m)); edits = []; primary = ""; }
+  Connections { target: Displays; function onMonitorsChanged() { if (!root.dirty) root.reset(); } }
+  Component.onCompleted: reset()
+  function edit(name, fields, keepPositions, what) {
+    const next = draft.map((m) => m.name === name ? Object.assign({}, m, fields) : Object.assign({}, m));
+    if (next.every((m) => m.disabled || m.mirror)) { Status.show("The last screen cannot be turned off"); return; }
+    if (!keepPositions) Displays.arrange(next);
+    draft = next;
+    edits = edits.filter((e) => e.key !== name + Object.keys(fields).join()).concat([{ key: name + Object.keys(fields).join(), what }]);
+  }
+  function save() {
+    const w = edits.filter((e) => e.key !== "primary").map((e) => e.what).join(", ");
+    if (primary) Settings.set("displays.primary", primary);
+    if (!w) { edits = []; primary = ""; return; }      // only the primary changed: nothing to revert
+    if (Displays.apply(draft, w)) { edits = []; primary = ""; }
+  }
+  function setPrimary(name) {
+    primary = name;
+    edits = edits.filter((e) => e.key !== "primary").concat([{ key: "primary", what: name + " primary" }]);
+  }
+  // edits.length, not `dirty`: the binding has not updated yet in here.
+  onEditsChanged: { if (edits.length) Status.draft = { text: (edits.length === 1 ? edits[0].what : edits.length + " changes: " + edits.map((e) => e.what).join(", ")) + " · not saved", save: () => root.save(), discard: () => root.reset() }; else Status.draft = null; }
+  Component.onDestruction: Status.draft = null
+  readonly property var mon: draft.find((m) => m.name === selected) ?? null
+  readonly property var shown: draft.filter((m) => !m.disabled && !m.mirror)
 
   // ---- layout canvas ----
   Item {
@@ -53,7 +82,7 @@ Page {
           color: sel ? Theme.paperRaised : Theme.paper
           border.width: sel ? 2 : Theme.hairline; border.color: Theme.ink
           Label { x: 8; y: 6; text: box.modelData.name; caps: false; strong: true }
-          Cell { visible: Screens.preferred === box.modelData.name || (Screens.primary?.name === box.modelData.name); anchors.right: parent.right; anchors.rightMargin: 6; y: 5; kind: "inverse"; text: "PRIMARY"; interactive: false }
+          Cell { visible: (root.primary || Screens.primary?.name) === box.modelData.name; anchors.right: parent.right; anchors.rightMargin: 6; y: 5; kind: "inverse"; text: "PRIMARY"; interactive: false }
           Label { x: 8; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; size: Theme.sizeCaption; tone: "muted"
             text: box.l.w + "×" + box.l.h + " · " + box.modelData.x + "," + box.modelData.y }
           MouseArea {
@@ -69,7 +98,7 @@ Page {
               box.x = Qt.binding(() => grid.ox + box.modelData.x * grid.k);
               box.y = Qt.binding(() => grid.oy + box.modelData.y * grid.k);
               if (p.x !== box.modelData.x || p.y !== box.modelData.y)
-                Displays.change(box.modelData.name, { x: p.x, y: p.y }, true, box.modelData.name + " moved to " + p.x + "," + p.y);
+                root.edit(box.modelData.name, { x: p.x, y: p.y }, true, box.modelData.name + " moved to " + p.x + "," + p.y);
             }
           }
         }
@@ -108,7 +137,7 @@ Page {
     Row {
       anchors.bottom: parent.bottom
       Repeater {
-        model: Displays.monitors
+        model: root.draft
         Rectangle {
           required property var modelData
           readonly property bool on: modelData.name === root.selected
@@ -145,11 +174,11 @@ Page {
       textWidth: 240
       options: root.modes.map((m) => root.modeText(m))
       index: root.modeIndex
-      onPicked: (i) => { const m = root.modes[i]; if (m && i !== root.modeIndex) Displays.change(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r)); }
+      onPicked: (i) => { const m = root.modes[i]; if (m && i !== root.modeIndex) root.edit(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r)); }
       text: root.modeText(root.modes[root.modeIndex] ?? (root.mon ? { w: root.mon.width, h: root.mon.height, r: root.mon.refresh } : null))
       onStep: (d) => {
         const i = Math.max(0, Math.min(root.modes.length - 1, root.modeIndex + d)), m = root.modes[i];
-        if (m && i !== root.modeIndex) Displays.change(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r));
+        if (m && i !== root.modeIndex) root.edit(root.selected, { width: m.w, height: m.h, refresh: m.r }, false, root.selected + " mode " + m.w + "×" + m.h + "@" + Math.round(m.r));
       }
     }
   }
@@ -159,7 +188,7 @@ Page {
     Choice {
       options: [1, 1.25, 1.5, 2].map((v) => ({ label: String(v), value: v }))
       current: root.mon?.scale
-      onPicked: (v) => Displays.change(root.selected, { scale: v }, false, root.selected + " scale " + v)
+      onPicked: (v) => root.edit(root.selected, { scale: v }, false, root.selected + " scale " + v)
     }
   }
   SettingRow {
@@ -167,32 +196,32 @@ Page {
     Choice {
       options: [{ label: "0°", value: 0 }, { label: "90°", value: 1 }, { label: "180°", value: 2 }, { label: "270°", value: 3 }]
       current: root.mon?.transform ?? 0
-      onPicked: (v) => Displays.change(root.selected, { transform: v }, false, root.selected + " rotation " + v * 90 + "°")
+      onPicked: (v) => root.edit(root.selected, { transform: v }, false, root.selected + " rotation " + v * 90 + "°")
     }
   }
   SettingRow {
     label: "Variable refresh"
     dim: !(root.mon?.vrrCapable ?? false)
     hint: root.mon?.vrrCapable ? "FreeSync. Lowers the refresh rate to match games and video." : "Not supported by this screen."
-    Toggle { checked: root.mon?.vrr ?? false; onToggled: (c) => { if (root.mon?.vrrCapable) Displays.change(root.selected, { vrr: c }, true, root.selected + " VRR " + (c ? "on" : "off")); } }
+    Toggle { checked: root.mon?.vrr ?? false; onToggled: (c) => { if (root.mon?.vrrCapable) root.edit(root.selected, { vrr: c }, true, root.selected + " VRR " + (c ? "on" : "off")); } }
   }
   SettingRow {
     label: "Primary"
     hint: "Desktop widgets, notifications and the tray show here."
-    Toggle { checked: Screens.primary?.name === root.selected; onToggled: (c) => { if (c) Settings.set("displays.primary", root.selected); } }
+    Toggle { checked: (root.primary || Screens.primary?.name) === root.selected; onToggled: (c) => { if (c) root.setPrimary(root.selected); } }
   }
   SettingRow {
     label: "Mirror"
     hint: "Show another screen's picture on this one."
     Choice {
-      options: [{ label: "OFF", value: "" }].concat(Displays.monitors.filter((m) => m.name !== root.selected && !m.disabled).map((m) => ({ label: m.name, value: m.name })))
+      options: [{ label: "OFF", value: "" }].concat(root.draft.filter((m) => m.name !== root.selected && !m.disabled).map((m) => ({ label: m.name, value: m.name })))
       current: root.mon?.mirror ?? ""
-      onPicked: (v) => Displays.change(root.selected, { mirror: v }, false, v ? root.selected + " mirrors " + v : root.selected + " mirror off")
+      onPicked: (v) => root.edit(root.selected, { mirror: v }, false, v ? root.selected + " mirrors " + v : root.selected + " mirror off")
     }
   }
   SettingRow {
     label: "Enabled"
     hint: "The last screen cannot be turned off."
-    Toggle { checked: !(root.mon?.disabled ?? false); onToggled: (c) => Displays.change(root.selected, { disabled: !c }, false, root.selected + (c ? " on" : " off")) }
+    Toggle { checked: !(root.mon?.disabled ?? false); onToggled: (c) => root.edit(root.selected, { disabled: !c }, false, root.selected + (c ? " on" : " off")) }
   }
 }

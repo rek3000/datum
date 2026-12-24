@@ -92,3 +92,11 @@ armed), the Fader for continuous values, and the 15 s revert for screens.
 - Notifications has a separate section, "Turns on by itself", for the
   automatic rules and the schedule.
 - About lists "Where settings live" (the file each page writes).
+- Displays edits wait in a draft: the canvas and rows show them, the status
+  bar says what changed with DISCARD and SAVE (red). SAVE applies all of
+  them at once and starts the 15 s KEEP / REVERT. Leaving the page drops
+  the draft. The new primary screen is saved with the rest. The shell's
+  display panel still applies at once.
+- Sliders keep showing the dragged value after release until the device
+  reports it (up to 2.5 s), and Brightness shows a new value at once and
+  pauses its 2 s poll, so a slider never jumps back.

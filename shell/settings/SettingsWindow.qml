@@ -22,7 +22,7 @@ FloatingWindow {
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
     { id: "appearance", group: "LOOK", title: "Appearance", summary: "Light or dark, and what the desktop shows.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes apply at once and revert after 15 s unless kept.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, pick modes and scale. SAVE applies your changes; they revert after 15 s unless you keep them.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Brightness of each screen and the night filter schedule.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Output and input devices, their volume, and each app that plays.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
     { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard. Mouse settings are for this session; Plasma keeps its own.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
@@ -266,8 +266,28 @@ FloatingWindow {
       height: 48
       color: Theme.paper
       Rule { width: parent.width }
+      // Unsaved edits (Displays): SAVE applies them, then the revert bar.
       Row {
-        visible: !Displays.pendingConfirm
+        visible: !!Status.draft && !Displays.pendingConfirm
+        x: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 14
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
+        Text {
+          anchors.verticalCenter: parent.verticalCenter
+          text: Status.draft?.text ?? ""
+          font.family: Theme.sans; font.pixelSize: 13
+          color: Theme.ink; renderType: Text.NativeRendering
+        }
+      }
+      Row {
+        visible: !!Status.draft && !Displays.pendingConfirm
+        anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 12
+        Button { text: "DISCARD"; onClicked: Status.draft?.discard() }
+        Button { text: "SAVE"; accent: true; onClicked: Status.draft?.save() }
+      }
+      Row {
+        visible: !Status.draft && !Displays.pendingConfirm
         x: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 14
         Rectangle { visible: !!Status.undoFn || Status.busy; anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
@@ -280,7 +300,7 @@ FloatingWindow {
         Button { visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; implicitWidth: 64; onClicked: Status.undo() }
       }
       KeyLegend {
-        visible: !Displays.pendingConfirm
+        visible: !Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 18
         pairs: root.focusRow ? [["CHANGE", "← →"], ["PRESS", "SPACE"], ["ROW", "TAB ▲ ▼"], ["DONE", "ESC"]]

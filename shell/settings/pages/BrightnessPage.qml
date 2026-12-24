@@ -21,11 +21,21 @@ Page {
     command: ["qs", "-c", "datum", "ipc", "call", "brightness", "status"]
     stdout: StdioCollector { onStreamFinished: { try { root.bri = JSON.parse(text); } catch (e) {} } }
   }
-  Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!briStatus.running && !sender.busy) briStatus.running = true }
+  // Polls pause for 2 s after a change, so a slow DDC write cannot show
+  // the old value in between.
+  Timer { interval: 2000; running: true; repeat: true; triggeredOnStart: true; onTriggered: if (!briStatus.running && !sender.busy && !quiet.running) briStatus.running = true }
+  Timer { id: quiet; interval: 2000 }
   // Writes: one IPC call at a time, always the newest value.
   QtObject { id: sender; property bool busy: setProc.running; property var next: null }
   Process { id: setProc; onExited: root.flush() }
-  function setBrightness(output, v) { sender.next = [output, String(Math.round(v))]; flush(); }
+  function setBrightness(output, v) {
+    v = Math.round(v);
+    // Show the new value at once.
+    const b = JSON.parse(JSON.stringify(bri));
+    if (output === "eDP-1") b.laptop = v; else if (b.external?.[output]) b.external[output].value = v;
+    bri = b; quiet.restart();
+    sender.next = [output, String(v)]; flush();
+  }
   function flush() {
     if (setProc.running || !sender.next) return;
     setProc.command = ["qs", "-c", "datum", "ipc", "call", "brightness", "set"].concat(sender.next);

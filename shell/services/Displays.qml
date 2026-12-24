@@ -62,11 +62,15 @@ Singleton {
   property string lastChange: ""
   function change(name, fields, keepPositions, what) {
     const next = monitors.map((m) => m.name === name ? Object.assign({}, m, fields) : m);
-    if (next.every((m) => m.disabled || m.mirror)) return false;   // never lose the last screen
     // Keep the layout side by side: the laptop panel stays left of the others.
     if (!keepPositions) arrange(next);
+    return apply(next, what || name + " changed");
+  }
+  // Apply a whole edited layout (Settings saves several changes at once).
+  function apply(next, what) {
+    if (next.every((m) => m.disabled || m.mirror)) return false;   // never lose the last screen
     if (!pendingConfirm) saved = monitors.map((m) => Object.assign({}, m));
-    lastChange = what || name + " changed";
+    lastChange = what;
     applyAll(next);
     countdown = 15;
     return true;
