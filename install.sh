@@ -11,6 +11,8 @@ cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 hypr="$cfg/hypr/hyprland.lua"
 begin="-- >>> datum >>>"
 end="-- <<< datum <<<"
+zbegin="# >>> datum >>>"   # shell comment markers for ~/.zprofile
+zend="# <<< datum <<<"
 
 say() { printf '%s\n' "$*"; }
 die() { say "error: $*" >&2; exit 1; }
@@ -50,6 +52,8 @@ say "backup $backup"
 
 if [[ ${1:-} == --remove ]]; then
   strip_block
+  zprofile="${ZDOTDIR:-$HOME}/.zprofile"
+  [ -f "$zprofile" ] && sed -i "/^$zbegin\$/,/^$zend\$/d" "$zprofile"
   unlink_if_ours "$cfg/hypr/datum"
   unlink_if_ours "$cfg/quickshell/datum"
   verify_or_restore "$backup"
@@ -59,6 +63,18 @@ fi
 
 link "$repo/hypr" "$cfg/hypr/datum"
 link "$repo/shell" "$cfg/quickshell/datum"
+
+# Login-shell hook for variables Hyprland needs before its config (GPU order).
+zprofile="${ZDOTDIR:-$HOME}/.zprofile"
+touch "$zprofile"
+sed -i "/^$zbegin\$/,/^$zend\$/d" "$zprofile"
+cat >>"$zprofile" <<SH
+$zbegin
+# Added by $repo/install.sh. Remove with: install.sh --remove
+[ -r "$cfg/hypr/datum/session-env.sh" ] && . "$cfg/hypr/datum/session-env.sh"
+$zend
+SH
+say "added session-env hook to $zprofile"
 
 strip_block
 cat >>"$hypr" <<LUA

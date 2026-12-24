@@ -126,6 +126,12 @@ if command -v Hyprland >/dev/null && [ -f "$cfg/hypr/hyprland.lua" ]; then
 fi
 if [ "$session" = hyprland ]; then
   pgrep -f 'quickshell|qs -c datum' >/dev/null && pass "DATUM shell running" || fail "DATUM shell not running (qs -c datum)"
+  want=$(readlink -f /dev/dri/by-path/pci-0000:03:00.0-card 2>/dev/null)
+  log="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log"
+  prim=$(sed -n 's/.*gpu \(\/dev\/dri\/card[0-9]*\) becomes primary.*/\1/p' "$log" 2>/dev/null | head -1)
+  if [ -n "$prim" ] && [ "$prim" = "$want" ]; then pass "Hyprland renders on the RX 5500M ($prim)"
+  elif [ -n "$prim" ]; then warn "Hyprland renders on $prim, not the RX 5500M ($want); log out and in after install.sh"
+  fi
   systemd-inhibit --list --no-pager 2>/dev/null | grep -q '^DATUM' && pass "lock-before-sleep inhibitor held" \
     || fail "no DATUM sleep inhibitor (the screen may show unlocked after resume)"
 fi
