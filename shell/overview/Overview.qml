@@ -9,8 +9,10 @@ import "../services"
 
 // Overview: every workspace in use as a numbered frame on one sheet, like a
 // contact sheet (docs/components.md). Windows sit at their real place and
-// size, each a one-time screen capture with its class on a tab (titles are
-// never shown). Super+Tab or `qs -c datum ipc call overview toggle`.
+// size as live captures, with the class on a tab (titles are never shown).
+// Runs in its own GPU-rendered process (shell/overview.qml), started by
+// OverviewLauncher in the shell: Super+Tab or `qs -c datum ipc call overview
+// toggle`. The shell itself renders in software, which cannot draw captures.
 //   click or ↵    focus that window
 //   click a frame go to that workspace
 //   drag a window onto another frame: move it there
@@ -30,8 +32,9 @@ Scope {
     function status(): string { return JSON.stringify(Object.values(root.captures)); }
   }
   property var captures: ({})
+  signal closed()
   function report(key, info) { const c = Object.assign({}, captures); c[key] = info; captures = c; }
-  onOpenChanged: if (open) captures = ({})
+  onOpenChanged: if (open) captures = ({}); else closed()
 
   LazyLoader {
     active: root.open && Compositor.isHyprland
@@ -67,7 +70,7 @@ Scope {
         for (const t of Hyprland.toplevels.values) {
           const o = t.lastIpcObject;
           const ws = o?.workspace?.id ?? t.workspace?.id ?? 0;
-          if (!o || ws <= 0 || o.hidden) continue;
+          if (!o?.at || !o?.size || ws <= 0 || o.hidden) continue;
           (by[ws] = by[ws] ?? { id: ws, monitor: o.monitor ?? 0, windows: [] }).windows.push(t);
         }
         if (!by[activeWs]) by[activeWs] = { id: activeWs, monitor: Hyprland.focusedMonitor?.id ?? 0, windows: [] };
@@ -184,7 +187,7 @@ Scope {
                     width: hasContent ? Math.min(parent.width, sourceSize.width * frame.s) : parent.width
                     height: hasContent ? Math.min(parent.height, sourceSize.height * frame.s) : parent.height
                     captureSource: shot.modelData.wayland
-                    live: false
+                    live: true
                   }
                   Rectangle {
                     anchors.fill: parent; color: "transparent"

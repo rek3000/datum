@@ -48,7 +48,7 @@ ShellRoot {
       Launcher {}
       Osd {}
       SessionMenu {}
-      Overview {}
+      OverviewLauncher {}
     }
   }
 

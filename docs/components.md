@@ -45,11 +45,14 @@ bottom edge. Laid out on a 12-column grid.
 - Overview (Super+Tab, `shell/overview/Overview.qml`), laid out like a
   contact sheet: each workspace in use is a numbered frame (tile index = the
   workspace number, the current one has the inverse head). Windows sit at
-  their real place and size as one screen capture each, with the class on a
+  their real place and size as live captures, with the class on a
   tab like the window decoration. Titles are never shown. Click or Enter
   focuses a window, a click on a frame goes to that workspace, dragging a
   window onto another frame moves it there, arrows or Tab select, 1-9 jump,
   Esc closes. The selected window has the red focus ring.
+  It runs as its own GPU-rendered process (`shell/overview.qml`, about 0.3 s
+  to open) because the shell's software renderer draws captures blank. It
+  uses no memory while closed.
 
 ## 4. Launcher
 
