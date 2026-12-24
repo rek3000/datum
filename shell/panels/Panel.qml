@@ -1,11 +1,15 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
 
 // Card that drops under a bar readout: "PANEL / NAME" header, ink border.
 // Click outside or Esc closes it. Clicking the same readout again closes it
 // too (the outside click already closed it, so toggle() ignores that click).
+// Outside clicks come from a Hyprland focus grab, which works however the
+// panel was opened (click, launcher or IPC). Qt's popup grab only works
+// right after a click on the bar.
 PopupWindow {
   id: root
   property string title: ""
@@ -14,10 +18,7 @@ PopupWindow {
   default property alias content: body.data
   property real closedAt: 0
 
-  // grab: take input so outside clicks close it. A popup opened from IPC
-  // (no recent input on the bar) cannot grab, so it opens without.
-  function openUnder(item, grab) {
-    grabFocus = grab !== false;
+  function openUnder(item) {
     hideTimer.stop();
     shown = false;
     anchor.item = item;
@@ -30,12 +31,18 @@ PopupWindow {
   function close() { if (!visible) return; shown = false; hideTimer.restart(); }
   property bool shown: false
   Timer { id: hideTimer; interval: Theme.durClose; onTriggered: root.visible = false }
-  function toggle(item, grab) {
+  function toggle(item) {
     if (visible) { close(); return; }
     if (Date.now() - closedAt < 250) return;   // this click caused the close
-    openUnder(item, grab);
+    openUnder(item);
   }
   onVisibleChanged: if (!visible) closedAt = Date.now()
+  // shown, not visible: a panel fading out must not grab again.
+  HyprlandFocusGrab {
+    active: root.visible && root.shown
+    windows: [root]
+    onCleared: { root.closedAt = Date.now(); root.close(); }
+  }
 
   color: "transparent"
   implicitWidth: panelWidth

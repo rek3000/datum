@@ -52,8 +52,9 @@ Rectangle {
     enabled: root.showTray
     function toggle(name: string): void {
       const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock], brightness: [briPanel, bri], display: [dispPanel, bri] })[name];
-      if (p) p[0].toggle(p[1], false);
+      if (p) p[0].toggle(p[1]);
     }
+    function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible }); }
     function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); }
   }
   Connections {

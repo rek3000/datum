@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
 
@@ -39,7 +40,9 @@ PopupWindow {
   // "&Quit" and "_Quit" are mnemonic markers in Qt and GTK menus.
   function clean(t) { return (t || "").replace(/&&/g, "\u0001").replace(/[&_](?=\w)/g, "").replace(/\u0001/g, "&"); }
 
-  grabFocus: true
+  // Close on any click outside (Hyprland focus grab; Qt's popup grab is
+  // dropped when another window maps).
+  HyprlandFocusGrab { active: root.visible; windows: [root]; onCleared: root.close() }
   color: "transparent"
   implicitWidth: 280
   implicitHeight: box.height
