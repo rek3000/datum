@@ -3,6 +3,7 @@
 #   datum mode               print the current mode
 #   datum mode light|dark    set the shell mode (the shell follows at once)
 #   datum mode toggle        switch between light and dark
+#   datum decoration [border|tab]  print or set the window decoration
 #   datum session            open the session menu
 #   datum lock               lock now
 #   datum settings [page]    open DATUM Settings (pages: appearance, displays,
@@ -13,7 +14,7 @@ set -eu
 state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
 modefile="$state/mode"
 
-usage() { sed -n '2,11s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,12s/^# \{0,1\}//p' "$0"; }
 
 case "${1:-}" in
   mode)
@@ -23,6 +24,14 @@ case "${1:-}" in
       light|dark) mkdir -p "$state"; echo "$2" > "$modefile" ;;
       toggle) mkdir -p "$state"; [ "$cur" = dark ] && echo light > "$modefile" || echo dark > "$modefile" ;;
       *) echo "datum: mode must be light, dark or toggle" >&2; exit 2 ;;
+    esac ;;
+  decoration)
+    decofile="$state/decoration"
+    case "${2:-}" in
+      "") cat "$decofile" 2>/dev/null || echo border ;;
+      tab) mkdir -p "$state"; echo tab > "$decofile"; hyprctl reload >/dev/null ;;
+      border) rm -f "$decofile"; hyprctl reload >/dev/null ;;
+      *) echo "datum: decoration must be border or tab" >&2; exit 2 ;;
     esac ;;
   session) exec qs -c datum ipc call session toggle ;;
   lock) exec qs -c datum ipc call lock lock ;;

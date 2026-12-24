@@ -84,4 +84,20 @@ datum/
 
 | Question | How to decide |
 |---|---|
-| Window title overlay (decoration v3) latency | Prototype, measure while dragging windows at 100 Hz |
+| Window title overlay (decoration v3) latency | Answered: built with `hl.decoration.register` (Hyprland git, hyprtoolkit), not a Quickshell overlay. The compositor draws the tab in the same pass as the window, so it cannot trail it. Nested test: 60 frames of an animated move, tab and window edge matched in all 60 (31 distinct positions) |
+
+## Window decoration v3 (label tab)
+
+- `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge, 18 px,
+  `reserved = true`, so tiled windows leave room for it.
+- The label is `WS / CLASS`. It never shows the window title, which can hold
+  private content.
+- Focused window: ink fill, paper text. Others: paper fill, faint outline,
+  muted text. Colours follow `~/.local/state/datum/mode`, read once a second.
+- Pressing the tab focuses the window and starts `deco:drag()`.
+- Toolkit facts found while building it:
+  - Text must use `:async(false)`. Async text never paints in a decoration.
+  - Elements have no `set_color`. The tab is rebuilt as a new element on change.
+  - `font_size(HT_FONT_ABSOLUTE, n)` is in points: 7.5 pt = 10 px.
+- Off by default. `datum decoration tab` turns it on, `datum decoration border`
+  turns it off. Both reload Hyprland.

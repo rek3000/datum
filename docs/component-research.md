@@ -63,7 +63,7 @@ cards, wireframe terrain, System 7 Finder).
 | Variant | Verdict | Reason |
 |---|---|---|
 | Border only | **Pick (v1)** | Native, free, ships first |
-| Label tab on the focused window | **Pick (v3)** | Distinctive and small. Needs the overlay and a lag test while dragging at 100 Hz |
+| Label tab on the focused window | **Pick (v3), built, opt-in** | Distinctive and small. Built as a native Hyprland decoration (`hypr/tab.lua`), not an overlay, so it moves in the same frame as the window. Turn on with `datum decoration tab` |
 | System 7 pinstripe title bar | Alt | Charming. A title bar on every tiled window wastes space. Maybe floating windows only |
 | hyprbars solid bar | Reject (not used) | Heavy, and a plugin to rebuild on every Hyprland update |
 
@@ -120,5 +120,5 @@ menu (double Enter for log out, reboot and shut down, `SWITCH TO PLASMA` dropped
 
 ## Open questions
 
-- Label tab overlay: measure lag while dragging and resizing at 100 Hz.
+- Label tab: answered. Native decoration, 0 frames of lag (see docs/architecture.md). Still to check: a real mouse drag on the 100 Hz monitor.
 - Terrain: worth keeping only if it can plot a real series.

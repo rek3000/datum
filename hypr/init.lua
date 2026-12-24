@@ -11,6 +11,17 @@ require("datum.look")
 require("datum.binds")
 require("datum.lock")
 
+-- Window decoration v3, opt-in: `datum decoration tab` writes the state file
+-- below, `datum decoration border` removes it. Border only is the default.
+do
+  local f = io.open(((os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/decoration"), "r")
+  local style = f and f:read("l"); if f then f:close() end
+  if style == "tab" then
+    local ok, tab = pcall(require, "datum.tab")
+    if ok and tab then tab.register("datum_tab", { csd = false }) end
+  end
+end
+
 -- Overrides written by DATUM Settings, loaded last so they win:
 -- hypr-input.lua (Input page), hypr-startup.lua (Startup page).
 local state = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/"

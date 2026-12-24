@@ -50,7 +50,8 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Window borders from tokens (decoration v1). Group bars still default
 - [x] Flat paper wallpaper with the workspace numeral
 - [x] Specimen clock, system readout, now playing with barcode visualizer (PipeWire peaks)
-- [ ] Prototype decoration v3 (overlay title tab), measure lag
+- [x] Prototype decoration v3 (title tab), measure lag. Native `hl.decoration` in `hypr/tab.lua`, opt-in with `datum decoration tab`. 0 frames of lag in 60 captured frames of an animated move
+- [ ] Decoration v3: test a real mouse drag on HDMI-A-1 at 100 Hz, then decide if the tab becomes the default
 
 ## M5. Panels and app theming
 
