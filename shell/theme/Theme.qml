@@ -8,7 +8,18 @@ import Quickshell.Io
 Singleton {
   id: root
 
-  property string themeName: "light"   // "light" or "dark"
+  // "light" or "dark". Set with `datum mode light|dark`, which writes the
+  // state file below; the shell follows the file.
+  readonly property string themeName: modeFile.text().trim() === "dark" ? "dark" : "light"
+
+  FileView {
+    id: modeFile
+    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum/mode"
+    blockLoading: true
+    watchChanges: true
+    printErrors: false
+    onFileChanged: reload()
+  }
 
   property var t: ({})
 

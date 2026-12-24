@@ -1,0 +1,28 @@
+#!/bin/sh
+# datum: small control CLI for the DATUM shell.
+#   datum mode               print the current mode
+#   datum mode light|dark    set the shell mode (the shell follows at once)
+#   datum mode toggle        switch between light and dark
+#   datum session            open the session menu
+#   datum lock               lock now
+# Mode changes only the DATUM shell. Plasma and app themes are not touched.
+set -eu
+state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
+modefile="$state/mode"
+
+usage() { sed -n '2,8s/^# \{0,1\}//p' "$0"; }
+
+case "${1:-}" in
+  mode)
+    cur=$(cat "$modefile" 2>/dev/null || echo light)
+    case "${2:-}" in
+      "") echo "$cur" ;;
+      light|dark) mkdir -p "$state"; echo "$2" > "$modefile" ;;
+      toggle) mkdir -p "$state"; [ "$cur" = dark ] && echo light > "$modefile" || echo dark > "$modefile" ;;
+      *) echo "datum: mode must be light, dark or toggle" >&2; exit 2 ;;
+    esac ;;
+  session) exec qs -c datum ipc call session toggle ;;
+  lock) exec qs -c datum ipc call lock lock ;;
+  -h|--help|help|"") usage ;;
+  *) echo "datum: unknown command '$1'" >&2; usage >&2; exit 2 ;;
+esac

@@ -10,6 +10,7 @@ import "idle"
 import "launcher"
 import "osd"
 import "desktop"
+import "session"
 
 // DATUM entry point.
 //   qs -p shell                         bar on every screen
@@ -39,6 +40,7 @@ ShellRoot {
       Idle { lockCtx: lock.ctx }
       Launcher {}
       Osd {}
+      SessionMenu {}
     }
   }
 

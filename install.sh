@@ -56,6 +56,7 @@ if [[ ${1:-} == --remove ]]; then
   [ -f "$zprofile" ] && sed -i "/^$zbegin\$/,/^$zend\$/d" "$zprofile"
   unlink_if_ours "$cfg/hypr/datum"
   unlink_if_ours "$cfg/quickshell/datum"
+  unlink_if_ours "$HOME/.local/bin/datum"
   verify_or_restore "$backup"
   say "DATUM removed. Log out of Hyprland to apply."
   exit 0
@@ -63,6 +64,8 @@ fi
 
 link "$repo/hypr" "$cfg/hypr/datum"
 link "$repo/shell" "$cfg/quickshell/datum"
+mkdir -p "$HOME/.local/bin"
+link "$repo/bin/datum" "$HOME/.local/bin/datum"
 
 # Login-shell hook for variables Hyprland needs before its config (GPU order).
 zprofile="${ZDOTDIR:-$HOME}/.zprofile"

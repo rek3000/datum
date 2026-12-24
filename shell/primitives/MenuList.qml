@@ -10,6 +10,7 @@ FocusScope {
   property int currentIndex: 0
   property int textSize: Theme.sizeLabel
   property bool cursor: true
+  property int signalIndex: -1          // this row is drawn in signal red when selected (armed)
   signal activated(int index)
 
   implicitWidth: 260
@@ -48,7 +49,7 @@ FocusScope {
         Rectangle {
           visible: !row.sep
           anchors.fill: parent
-          color: row.on ? Theme.ink : "transparent"
+          color: row.on ? (row.index === root.signalIndex ? Theme.signal : Theme.ink) : "transparent"
           Label {
             x: 0; width: 20; height: parent.height
             horizontalAlignment: Text.AlignHCenter

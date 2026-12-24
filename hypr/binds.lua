@@ -9,6 +9,10 @@ choice=$(hyprland-dialog --title "Log out" --apptitle "Log out of Hyprland?" \
 hl.bind("SUPER + CTRL + SHIFT + Escape", hl.dsp.exec_cmd(logout))
 
 -- Lock now. The shell owns the lock screen (shell/lock/).
+-- Session menu: lock, suspend, log out, switch to Plasma, reboot, shut down.
+-- Every item that closes apps needs a second Enter.
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs -c datum ipc call session toggle"))
+
 hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))
 
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.

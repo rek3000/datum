@@ -1,0 +1,60 @@
+import QtQuick
+import Quickshell
+import "../theme"
+import "../primitives"
+
+// Card that drops under a bar readout: "PANEL / NAME" header, ink border.
+// Click outside or Esc closes it. Clicking the same readout again closes it
+// too (the outside click already closed it, so toggle() ignores that click).
+PopupWindow {
+  id: root
+  property string title: ""
+  property string right: ""
+  property int panelWidth: 320
+  default property alias content: body.data
+  property real closedAt: 0
+
+  // grab: take input so outside clicks close it. A popup opened from IPC
+  // (no recent input on the bar) cannot grab, so it opens without.
+  function openUnder(item, grab) {
+    grabFocus = grab !== false;
+    anchor.item = item;
+    anchor.rect.x = Math.round(item.width / 2 - panelWidth / 2);
+    anchor.rect.y = item.height + 7;
+    visible = true;
+  }
+  function toggle(item, grab) {
+    if (visible) { visible = false; return; }
+    if (Date.now() - closedAt < 250) return;   // this click caused the close
+    openUnder(item, grab);
+  }
+  onVisibleChanged: if (!visible) closedAt = Date.now()
+
+  color: "transparent"
+  implicitWidth: panelWidth
+  implicitHeight: card.height
+
+  Rectangle {
+    id: card
+    width: parent.width
+    height: head.height + body.childrenRect.height + 2 * Theme.gapS + 10 + 2
+    color: Theme.paperRaised
+    border.width: Theme.hairline
+    border.color: Theme.ink
+    focus: true
+    Keys.onEscapePressed: root.visible = false
+
+    Item {
+      id: head
+      x: 1; y: 1; width: parent.width - 2; height: 28
+      Label { x: 10; height: parent.height; text: "Panel / " + root.title; size: Theme.sizeCaption }
+      Label { anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: root.right; tone: "muted"; size: Theme.sizeCaption }
+      Rule { anchors.bottom: parent.bottom; width: parent.width }
+    }
+    Item {
+      id: body
+      x: 10; y: head.height + 1 + Theme.gapS + 2
+      width: parent.width - 20
+    }
+  }
+}

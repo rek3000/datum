@@ -141,15 +141,47 @@ Shows a `TickScale` and the value in Doto. Never steals focus.
 
 ## 10. Power and session menu
 
+Built in `shell/session/SessionMenu.qml`. Open it with Super+Escape, a click on
+the DATUM mark, or `datum session`.
+
 A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
-`SWITCH TO PLASMA` (log out to the Ly login screen), `REBOOT`, `SHUT DOWN`. Destructive items ask
-for a second Enter.
+`SWITCH TO PLASMA`, `REBOOT`, `SHUT DOWN`. Every item that closes apps needs a
+second Enter (or click) within 3 s. The armed row turns `signal` red and shows
+`↵ AGAIN`. Moving the selection disarms it.
+
+`SWITCH TO PLASMA` writes `~/.local/state/datum/next-session` and logs out. At
+the next Ly login (still showing Hyprland), `hypr/session-env.sh` sees the flag
+and starts Plasma instead. The flag works once, only within 10 minutes, and
+only before a compositor runs.
 
 ## 11. Quick settings panels
 
-Network, Bluetooth, audio devices, display, night light. Each is a card anchored
-under its bar readout, with a metadata header and toggles drawn as two-state
-`Cell`s (`ON` / `OFF`), not iOS switches.
+Built in `shell/panels/`. Each is a card anchored under its bar readout, with a
+`PANEL / NAME` header and toggles drawn as two-state `Cell`s (`ON` / `OFF`), not
+iOS switches. Click outside or press Esc to close. IPC:
+`qs -c datum ipc call panel toggle network|audio|calendar`.
+
+| Readout | Panel |
+|---|---|
+| `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |
+| `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
+| Clock | Month grid with ISO week, today inverse. Wheel or arrows change month |
+
+Bluetooth, display and night light are not built yet.
+
+## Mode
+
+`datum mode light|dark|toggle` writes `~/.local/state/datum/mode`. The shell
+watches the file and switches at once. Only the DATUM shell changes: Plasma and
+app themes share `kdeglobals` with Plasma, so DATUM does not touch them.
+
+## Privacy
+
+Private browsing never appears on DATUM surfaces (`services/Privacy.qml`):
+
+- The bar shows `Private window` instead of a private window's title.
+- Now playing skips a browser while it has a private or incognito window open,
+  and skips Firefox-style players that report only the browser name.
 
 ## 12. Wallpaper
 

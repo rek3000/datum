@@ -59,7 +59,8 @@ does. `scripts/doctor.sh` checks the PAM file of the active display manager.
 
 Ly remembers the last session per user (`/etc/ly/save.txt`), so after one
 Hyprland login the next boot defaults to Hyprland. Use the arrow keys on the
-session field to switch back.
+session field to switch back. The DATUM session menu's `SWITCH TO PLASMA` does
+this for one login without root (see `docs/components.md`, section 10).
 
 Pick **Hyprland**, not **Hyprland (uwsm)**. Plain Hyprland does not run XDG
 autostart, so no Plasma autostart entry can start by accident. Under uwsm the

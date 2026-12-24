@@ -39,7 +39,6 @@ Singleton {
   readonly property int historySize: 72
   property var levels: new Array(historySize).fill(0)
 
-  readonly property var privateTitle: /Private Browsing|Incognito|\(Private\)/i
 
   // Map each player's bus name to its PID once.
   Variants {
@@ -65,7 +64,7 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: {
         try {
-          root.privatePids = JSON.parse(text).filter((c) => root.privateTitle.test(c.title)).map((c) => c.pid);
+          root.privatePids = JSON.parse(text).filter((c) => Privacy.isPrivateTitle(c.title)).map((c) => c.pid);
         } catch (e) {}
       }
     }

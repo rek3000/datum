@@ -3,14 +3,31 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Pipewire
 
-// Default output device (PipeWire). Volume 0..100 (can exceed 100 if boosted).
+// PipeWire audio. Volume 0..100 (can exceed 100 if boosted).
 Singleton {
+  id: root
   readonly property var sink: Pipewire.defaultAudioSink
+  readonly property var source: Pipewire.defaultAudioSource
   readonly property bool ready: sink?.ready ?? false
   readonly property int volume: Math.round((sink?.audio?.volume ?? 0) * 100)
   readonly property bool muted: sink?.audio?.muted ?? false
-  readonly property string name: sink?.description || sink?.nickname || sink?.name || ""
+  readonly property string name: nodeName(sink)
 
-  // Bind the node so its audio properties stay live.
-  PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
+  // Hardware outputs, and apps that are playing (output streams).
+  readonly property var sinks: Pipewire.nodes.values.filter((n) => n.isSink && !n.isStream && n.audio)
+  // Quickshell marks app playback streams as isSink (they feed a sink).
+  readonly property var streams: Pipewire.nodes.values.filter((n) => n.isStream && n.isSink && n.audio)
+
+  function nodeName(n) {
+    if (!n) return "";
+    if (n.isStream) return n.properties["application.name"] || n.name || "";
+    return n.description || n.nickname || n.name || "";
+  }
+  function setVolume(n, v) { if (n?.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(1.5, v / 100)); } }
+  function nudge(n, d) { if (n?.audio) setVolume(n, Math.round(n.audio.volume * 100) + d); }
+  function toggleMute(n) { if (n?.audio) n.audio.muted = !n.audio.muted; }
+  function setDefault(n) { Pipewire.preferredDefaultAudioSink = n; }
+
+  // Bind nodes so their audio properties stay live.
+  PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].concat(root.sinks).concat(root.streams) }
 }

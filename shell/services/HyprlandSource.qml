@@ -5,7 +5,13 @@ import Quickshell.Hyprland
 // Loaded only inside Hyprland. See Compositor.qml.
 Scope {
   readonly property int activeWorkspace: Hyprland.focusedWorkspace?.id ?? 1
-  readonly property string activeTitle: Hyprland.activeToplevel?.title ?? ""
+  // Title of the focused window, only while it is on the focused workspace
+  // (an empty workspace shows no title). Private windows show a fixed label.
+  readonly property string activeTitle: {
+    const w = Hyprland.activeToplevel;
+    if (!w || w.workspace !== Hyprland.focusedWorkspace) return "";
+    return Privacy.isPrivateTitle(w.title) ? "Private window" : (w.title ?? "");
+  }
   readonly property var workspaces: {
     const list = Hyprland.workspaces.values
       .filter((w) => w.id > 0)

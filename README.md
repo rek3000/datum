@@ -79,8 +79,9 @@ Values (time, battery, workspaces) are live.
 
 ## Status
 
-Planning. Nothing here is installed yet except the coexistence fixes already
-applied by hand (see `docs/coexistence.md`).
+In daily use on Hyprland. Done: bar, tray, notifications, OSD, launcher, lock,
+idle, desktop widgets, panels (network, audio, calendar), session menu and
+`datum mode`. Next: polish and a performance budget.
 
 ```sh
 scripts/doctor.sh   # verify Plasma/Hyprland coexistence invariants

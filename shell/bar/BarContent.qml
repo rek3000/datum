@@ -1,7 +1,9 @@
 import QtQuick
+import Quickshell.Io
 import "../theme"
 import "../primitives"
 import "../services"
+import "../panels"
 
 // Ruled full-width bar: mark and workspaces | window title | status and clock.
 Rectangle {
@@ -11,18 +13,61 @@ Rectangle {
   color: Theme.paper
 
   component Sep: Rectangle { width: 1; height: 14; color: Theme.inkFaint; anchors.verticalCenter: parent?.verticalCenter }
-  component Readout: Row {
+  // key/value readout. Clickable ones open their panel; wheel is optional.
+  component Readout: Item {
+    id: ro
     property string key; property string value
-    spacing: 6
-    Label { text: key; tone: "muted" }
-    Label { text: value }
+    property string valueTone: "ink"
+    signal clicked()
+    signal wheel(int steps)
+    implicitWidth: kv.implicitWidth; implicitHeight: kv.implicitHeight
+    anchors.verticalCenter: parent?.verticalCenter
+    Row {
+      id: kv
+      spacing: 6
+      Label { text: ro.key; tone: "muted" }
+      Label { text: ro.value; tone: ro.valueTone }
+    }
+    MouseArea {
+      anchors.fill: parent; anchors.margins: -5
+      cursorShape: Qt.PointingHandCursor
+      onClicked: ro.clicked()
+      onWheel: (w) => ro.wheel(w.angleDelta.y > 0 ? 1 : -1)
+    }
   }
+  // Wraps a row of items in one click target.
+  component Clickable: Item {
+    id: ck
+    default property alias items: rowIn.data
+    signal clicked()
+    implicitWidth: rowIn.implicitWidth; implicitHeight: rowIn.implicitHeight
+    anchors.verticalCenter: parent?.verticalCenter
+    Row { id: rowIn; spacing: 14 }
+    MouseArea { anchors.fill: parent; anchors.margins: -5; cursorShape: Qt.PointingHandCursor; onClicked: ck.clicked() }
+  }
+  // `qs -c datum ipc call panel toggle network|audio|calendar` (primary bar).
+  IpcHandler {
+    target: "panel"
+    enabled: root.showTray
+    function toggle(name: string): void {
+      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock] })[name];
+      if (p) p[0].toggle(p[1], false);
+    }
+    function close(): void { netPanel.visible = audioPanel.visible = calPanel.visible = false; }
+  }
+  NetworkPanel { id: netPanel }
+  AudioPanel { id: audioPanel }
+  CalendarPanel { id: calPanel }
 
   Row {
     anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
     spacing: 14
-    Mark { anchors.verticalCenter: parent.verticalCenter }
-    Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+    // The mark opens the session menu (lock, log out, switch to Plasma...).
+    Clickable {
+      onClicked: Ui.sessionOpen = !Ui.sessionOpen
+      Mark { anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+    }
     Sep {}
     Workspaces { anchors.verticalCenter: parent.verticalCenter }
   }
@@ -49,10 +94,21 @@ Rectangle {
     spacing: 14
     Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
     Sep { visible: root.showTray }
-    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent; anchors.verticalCenter: parent.verticalCenter }
-    Sep { visible: Power.present }
-    Readout { key: Time.day; value: Time.date; anchors.verticalCenter: parent.verticalCenter }
-    Label { text: Time.time; strong: true; anchors.verticalCenter: parent.verticalCenter }
+    Readout { id: net; key: "NET"; value: Network.summary; onClicked: netPanel.toggle(net) }
+    Readout {
+      id: vol; key: "VOL"
+      value: Audio.muted ? "MUTE" : Audio.volume
+      onClicked: audioPanel.toggle(vol)
+      onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
+    }
+    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent }
+    Sep {}
+    Clickable {
+      id: clock
+      onClicked: calPanel.toggle(clock)
+      Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; Label { text: Time.day; tone: "muted" } Label { text: Time.date } }
+      Label { text: Time.time; strong: true; anchors.verticalCenter: parent.verticalCenter }
+    }
   }
 
   Rule { anchors.bottom: parent.bottom; width: parent.width }

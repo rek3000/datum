@@ -1,0 +1,5 @@
+module panels
+Panel 1.0 Panel.qml
+NetworkPanel 1.0 NetworkPanel.qml
+AudioPanel 1.0 AudioPanel.qml
+CalendarPanel 1.0 CalendarPanel.qml
