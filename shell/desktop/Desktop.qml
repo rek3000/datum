@@ -5,10 +5,10 @@ import "../theme"
 import "../services"
 
 // Background layer for one screen (design v3, desktop A: tile grid).
-// Primary screen: two tile columns on the left (time and now playing,
-// system and memory), the month strip under both, and the workspace numeral
-// tile on the right. Other screens: the numeral tile only. Windows cover all
-// of it, so tiles show only on an empty workspace.
+// Primary screen: time and now playing on the left, system on the right of
+// it, the month strip under both, and the workspace numeral tile on the
+// right. Other screens: the numeral tile only. Windows cover all of it, so
+// tiles show only on an empty workspace.
 PanelWindow {
   id: root
   required property var modelData
@@ -46,15 +46,13 @@ PanelWindow {
       Row {
         spacing: root.gutter
         Column {
+          id: leftCol
           spacing: root.gutter
-          ClockTile { width: root.colW; visible: Settings.clockWidget }
-          MediaTile { width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
+          ClockTile { width: root.colW; height: Math.max(implicitHeight, media.visible ? 0 : stats.implicitHeight); visible: Settings.clockWidget }
+          MediaTile { id: media; width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
         }
-        Column {
-          spacing: root.gutter
-          GaugeTile { width: root.colW; visible: Settings.systemWidget; live: root.showing && visible }
-          StatsTile { width: root.colW; visible: Settings.systemWidget }
-        }
+        // Same height as the left column, so the row ends on one line.
+        StatsTile { id: stats; width: root.colW; height: Math.max(implicitHeight, leftCol.height); visible: Settings.systemWidget; live: root.showing && visible }
       }
       MonthTile { width: root.colW * 2 + root.gutter; visible: Settings.clockWidget }
     }

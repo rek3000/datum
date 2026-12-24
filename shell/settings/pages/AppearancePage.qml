@@ -13,7 +13,7 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/mode"', "sh", dir, m]);
   }
 
-  Section { name: "MODE"; note: "SHELL ONLY · APPS AND PLASMA UNCHANGED" }
+  Section { name: "STYLE"; note: "SHELL ONLY" }
   SettingRow {
     label: "Mode"
     hint: "Also from the launcher: type : dark or : light."
@@ -21,7 +21,7 @@ Page {
   }
   SettingRow {
     label: "Display face"
-    hint: "Typeface for the large numbers: clock, workspace numeral, readouts."
+    hint: "For the large numbers."
     say: Settings.value("look.face") === "sometype" ? "Sometype Mono" : "Geist"
     Choice {
       options: [{ label: "GEIST", value: "geist" }, { label: "SOMETYPE MONO", value: "sometype" }]
@@ -30,23 +30,23 @@ Page {
     }
   }
 
-  Section { name: "DESKTOP"; note: "PRIMARY SCREEN · EMPTY WORKSPACES" }
+  Section { name: "DESKTOP"; note: "EMPTY WORKSPACES" }
   SettingRow {
     label: "Workspace numeral"
     hint: "The large solid number of the current workspace."
     Toggle { checked: Settings.numeral; onToggled: (c) => Settings.set("desktop.numeral", c) }
   }
   SettingRow {
-    label: "Clock widget"
+    label: "Time and month"
     Toggle { checked: Settings.clockWidget; onToggled: (c) => Settings.set("desktop.clock", c) }
   }
   SettingRow {
-    label: "System widget"
-    hint: "CPU, memory, temperature, battery and uptime. Polls only while visible."
+    label: "System"
+    hint: "CPU, memory, disk and temperature."
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
-    label: "Now playing widget"
+    label: "Now playing"
     hint: "Private and incognito players are never shown."
     Toggle { checked: Settings.mediaWidget; onToggled: (c) => Settings.set("desktop.media", c) }
   }

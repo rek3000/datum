@@ -97,7 +97,7 @@ Page {
     }
   }
 
-  Section { name: "NIGHT FILTER"; note: root.nightActive ? "ON NOW" : "OFF NOW" }
+  Section { name: "NIGHT FILTER" }
   SettingRow {
     label: "Night filter"
     hint: "Warms every screen. Applied by the display hardware, never in screenshots."

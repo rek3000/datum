@@ -59,13 +59,13 @@ Page {
     Choice { options: root.times(tr.key, tr.base); current: Settings.value("power." + tr.key); onPicked: (v) => Settings.set("power." + tr.key, v) }
   }
 
-  Section { name: "WHEN IDLE"; note: "VIDEO AND CALLS PAUSE THESE" }
+  Section { name: "WHEN IDLE"; note: "VIDEO AND CALLS PAUSE" }
   TimeRow { label: "Dim the screen"; key: "dim" }
   TimeRow { label: "Lock"; key: "lock" }
   TimeRow { label: "Turn screens off"; key: "off" }
   TimeRow { label: "Sleep"; key: "suspend"; base: [0, 900, 1800, 3600]; hint: "Closing the lid and the session menu still put the laptop to sleep." }
 
-  Section { name: "BATTERY"; note: root.battery || "NO BATTERY" }
+  Section { name: "BATTERY"; note: root.battery ? "" : "NO BATTERY" }
   SettingRow {
     label: "Warn when low"
     say: Settings.value("power.low") + " %"
@@ -85,7 +85,7 @@ Page {
     }
   }
 
-  Section { name: "SYSTEM" }
+  Section { name: "PROFILE AND LID" }
   SettingRow {
     label: "Power profile"
     hint: "Shared with Plasma."

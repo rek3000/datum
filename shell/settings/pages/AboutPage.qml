@@ -75,13 +75,13 @@ Page {
     value: root.gpuRows.join("\n") || "…"
   }
 
-  Section { name: "SHELL"; note: "QS -C DATUM" }
+  Section { name: "SHELL" }
   SettingRow { label: "Shell memory"; value: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…" }
   SettingRow { label: "Shell CPU"; hint: "Average since the shell started."; value: root.info.cpu ? root.info.cpu + " %" : "…" }
   SettingRow { label: "Renderer"; value: root.info.backend === "software" ? "Software (Qt Quick)" : root.info.rss ? "GPU" : "…" }
 
   Section {
-    name: "COEXISTENCE CHECK"
+    name: "COEXISTENCE"
     note: root.doctor.ran ? root.doctor.pass + " PASS · " + root.doctor.warn + " WARN · " + root.doctor.fail + " FAIL" : "RUNNING…"
   }
   SettingRow {
@@ -100,7 +100,7 @@ Page {
     }
   }
 
-  Section { name: "WHERE SETTINGS LIVE" }
+  Section { name: "FILES" }
   Repeater {
     model: root.files
     SettingRow { required property var modelData; label: modelData.title; value: modelData.writes }

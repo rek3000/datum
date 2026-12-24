@@ -9,11 +9,7 @@ Column {
   property string unit: ""
   property int size: 46
   spacing: 6
-  Row {
-    spacing: 6
-    Label { text: "☰"; tone: "muted" }
-    Label { text: key; tone: "muted" }
-  }
+  Label { text: key; tone: "muted" }
   Row {
     spacing: 6
     Text {

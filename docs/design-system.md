@@ -57,8 +57,7 @@ Red (`signal`) means "look here". It comes in two kinds.
 **Fills.** At most one red fill is visible on a surface at a time:
 
 - The active workspace cell in the bar.
-- Today's date in the desktop month strip. Desktop gauges use ink needles,
-  so the date is the desktop's one red fill.
+- Today's date in the desktop month strip, the desktop's one red fill.
 - The one action that commits or confirms: KEEP (Displays), SAVE (Displays
   draft), CONFIRM (an armed destructive button).
 - A critical state: low-battery OSD, a critical notification.
@@ -130,8 +129,11 @@ desktop widgets, the Settings page header and Settings groups.
   `inverse` fills the head with ink for an LCD-style header.
 - Index: the tile's order on its surface (`001`, `01`) in a notch in the top
   border. It counts as structure. Never use it as a serial number or ID.
-- Crop marks: the hero tile only, one per surface.
-- Stub: a torn-off column of live values read sideways. Real values only.
+- Crop marks: optional, the hero tile only. The live desktop leaves them
+  out.
+- Stub: a torn-off column of live values, key over value, read across
+  (two columns past two pairs). Never rotate text. Real values only.
+- Keep tiles plain: no value twice on one surface, no decorative glyphs.
 - The workspace numeral is a solid tile figure, not an outline.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
   ink. Tray icons are mapped to ink too.

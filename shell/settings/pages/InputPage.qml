@@ -82,7 +82,7 @@ Page {
     return v.map((x, i) => ({ label: i === v.length - 1 ? x + " " + unit : String(x), value: x }));
   }
 
-  Section { name: "POINTERS"; note: "SPEED −1 … +1" }
+  Section { name: "POINTERS" }
   Repeater {
     model: root.groups
     SettingRow {

@@ -82,7 +82,7 @@ Page {
   }
   function cap(t) { return t ? t[0].toUpperCase() + t.slice(1) : t; }
 
-  Section { name: "WI-FI"; note: Network.wifiEnabled ? root.nets.length + " NETWORKS" : "RADIO OFF" }
+  Section { name: "WI-FI" }
   SettingRow {
     label: "Wi-Fi"
     hint: Network.wifiEnabled && !Network.ssid ? "Not connected." : ""
@@ -161,7 +161,7 @@ Page {
     }
   }
 
-  Section { name: "CABLE AND TUNNELS"; note: Network.hiddenCount ? Network.hiddenCount + " BRIDGES HIDDEN" : "" }
+  Section { name: "OTHER DEVICES"; note: Network.hiddenCount ? Network.hiddenCount + " HIDDEN" : "" }
   Repeater {
     model: Network.devices
     SettingRow {

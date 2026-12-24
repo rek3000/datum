@@ -40,7 +40,7 @@ Page {
     hint: "Only critical notifications pop up. The rest go to history."
     Toggle { checked: root.st.dnd; onToggled: (c) => { root.ipc(["dnd", c ? "on" : "off"]); Status.show("Do not disturb · " + (c ? "on" : "off"), () => root.ipc(["dnd", c ? "off" : "on"])); } }
   }
-  Section { name: "TURNS ON BY ITSELF"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
+  Section { name: "AUTOMATIC"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
   SettingRow {
     label: "When a window is fullscreen"
     Toggle { checked: Settings.value("notifications.auto.fullscreen"); onToggled: (c) => Settings.set("notifications.auto.fullscreen", c) }
@@ -72,7 +72,7 @@ Page {
       onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }
 
-  Section { name: "HISTORY"; note: root.st.history + " KEPT · MEMORY ONLY" }
+  Section { name: "HISTORY"; note: "MEMORY ONLY" }
   SettingRow {
     label: "History size"
     hint: "Kept in memory, never on disk. Cleared when the shell restarts."
@@ -83,7 +83,7 @@ Page {
     ConfirmButton { label: "CLEAR"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
   }
 
-  Section { name: "POPUPS PER APP"; note: root.appList.length ? "" : "NO NOTIFICATIONS YET" }
+  Section { name: "POPUPS PER APP"; note: root.appList.length ? "" : "NONE YET" }
   Repeater {
     model: root.appList
     SettingRow {

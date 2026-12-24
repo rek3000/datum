@@ -18,8 +18,6 @@ Item {
     x: -16; width: parent.width + 32
     pad: 24
     stub: root.stub
-    // Room for the longest sideways value and its key.
-    height: Math.max(implicitHeight, root.stub.length ? 152 : 0)
     Column {
       width: parent.width
       spacing: 8

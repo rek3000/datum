@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// CPU %, memory %, CPU temperature, kernel. Polled every 2 s, only while
+// CPU %, memory %, CPU temperature, disk %. Polled every 2 s, only while
 // something reads them (widgets are hidden when windows cover the desktop).
 Singleton {
   id: root
@@ -12,26 +12,12 @@ Singleton {
   property int mem: 0
   property int temp: 0
   property int disk: 0                 // % of / used
-  property string diskUsed: ""
-  property string diskSize: ""
-  property string load: ""             // 1 min load average
-  readonly property int cores: coresProc.count
-  readonly property string kernel: kernelFile.text().trim()
 
   property var last: null              // previous /proc/stat totals
 
-  FileView { id: kernelFile; path: "/proc/sys/kernel/osrelease"; blockLoading: true }
   FileView { id: stat; path: "/proc/stat" }
   FileView { id: meminfo; path: "/proc/meminfo" }
   FileView { id: tempFile; path: root.tempPath; printErrors: false }
-  FileView { id: loadFile; path: "/proc/loadavg" }
-  Process {
-    id: coresProc
-    property int count: 0
-    running: true
-    command: ["nproc"]
-    stdout: StdioCollector { onStreamFinished: coresProc.count = parseInt(text) || 0 }
-  }
   // Disk use of /, every 30 s while visible (it changes slowly).
   Process {
     id: dfProc
@@ -39,11 +25,7 @@ Singleton {
     stdout: StdioCollector {
       onStreamFinished: {
         const p = text.trim().split("\n").pop().trim().split(/\s+/).map(Number);
-        if (p.length === 3 && p[0] > 0) {
-          root.disk = Math.ceil(100 * p[1] / (p[1] + p[2]));   // as df Use%: reserved blocks excluded
-          const g = (b) => Math.round(b / 1073741824) + "G";
-          root.diskUsed = g(p[1]); root.diskSize = g(p[0]);
-        }
+        if (p.length === 3 && p[0] > 0) root.disk = Math.ceil(100 * p[1] / (p[1] + p[2]));   // as df Use%: reserved blocks excluded
       }
     }
   }
@@ -61,8 +43,7 @@ Singleton {
     interval: 2000; repeat: true; triggeredOnStart: true
     running: root.active
     onTriggered: {
-      stat.reload(); meminfo.reload(); loadFile.reload(); if (root.tempPath) tempFile.reload();
-      root.load = loadFile.text().split(" ")[0] ?? "";
+      stat.reload(); meminfo.reload(); if (root.tempPath) tempFile.reload();
       const f = stat.text().split("\n")[0].trim().split(/\s+/).slice(1).map(Number);
       const idle = f[3] + f[4], total = f.reduce((a, b) => a + b, 0);
       if (root.last) {

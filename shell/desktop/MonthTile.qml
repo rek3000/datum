@@ -3,11 +3,11 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 006 MONTH: every day of this month in one strip. Today is the one red fill
+// 004 MONTH: every day of this month in one strip. Today is the one red fill
 // on the desktop; past days are muted.
 Tile {
   id: root
-  index: "006"
+  index: "004"
   title: Qt.formatDateTime(Time.now, "MMMM yyyy")
   meta: "Week " + weekNumber(Time.now)
   pad: 14

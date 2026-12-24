@@ -55,9 +55,9 @@ Page {
     Toggle { checked: root.adapter?.discovering ?? false; onToggled: (c) => { if (root.adapter?.enabled) root.adapter.discovering = c; } }
   }
 
-  Section { name: "MY DEVICES"; note: root.paired.length + " PAIRED" }
+  Section { name: "PAIRED" }
   Repeater { model: root.paired; DeviceRow {} }
 
-  Section { name: "NEARBY"; note: root.found.length ? root.found.length + " FOUND" : "TURN ON SCAN TO FIND DEVICES" }
+  Section { name: "NEARBY"; note: root.found.length ? "" : "SCAN TO FIND" }
   Repeater { model: root.found; DeviceRow {} }
 }

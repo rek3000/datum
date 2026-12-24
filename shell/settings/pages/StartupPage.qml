@@ -24,13 +24,13 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1"', "sh", path, L.join("\n")]);
   }
 
-  Section { name: "ALWAYS STARTED"; note: "DATUM SHELL · FCITX5 · POLKIT · KWALLET" }
+  Section { name: "BUILT IN" }
   SettingRow {
     label: "Session services"
     hint: "Started by hypr/autostart.lua. Plasma's autostart folder is never read here."
   }
 
-  Section { name: "YOUR APPS"; note: root.list.length ? root.list.length + " APPS · NEXT LOGIN" : "NONE YET" }
+  Section { name: "YOUR APPS"; note: root.list.length ? "" : "NONE YET" }
   Repeater {
     model: root.list
     SettingRow {

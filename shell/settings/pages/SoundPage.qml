@@ -8,7 +8,7 @@ import ".."
 // Output and input devices, their volume, and each app that plays.
 Page {
   id: root
-  stub: [["VOLUME", Audio.ready ? Audio.volume + " %" : "…"], ["OUTPUT", Audio.muted ? "MUTED" : "ON"]]
+  stub: [["VOLUME", Audio.ready ? Audio.volume + " %" : "…"], ["MUTE", Audio.muted ? "ON" : "OFF"]]
   // Same slider and read-out as the bar's Audio panel. The default output
   // is red there and here.
   component Vol: Row {
@@ -29,7 +29,7 @@ Page {
       function kbActivate() { Audio.toggleMute(lv.node); } }
   }
 
-  Section { name: "OUTPUT"; note: Audio.sinks.length + (Audio.sinks.length === 1 ? " DEVICE" : " DEVICES") }
+  Section { name: "OUTPUT" }
   SettingRow {
     label: "Volume"
     hint: Audio.name
@@ -46,7 +46,7 @@ Page {
     }
   }
 
-  Section { name: "INPUT"; note: Audio.sources.length + (Audio.sources.length === 1 ? " DEVICE" : " DEVICES") }
+  Section { name: "INPUT" }
   SettingRow {
     label: "Volume"
     hint: Audio.nodeName(Audio.source)
@@ -63,7 +63,7 @@ Page {
     }
   }
 
-  Section { name: "APPS"; note: Audio.streams.length ? Audio.streams.length + " PLAYING" : "NOTHING PLAYING" }
+  Section { name: "APPS"; note: Audio.streams.length ? "" : "NOTHING PLAYING" }
   Repeater {
     model: Audio.streams
     SettingRow {

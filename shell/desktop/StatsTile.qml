@@ -3,15 +3,18 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 003 MEMORY AND DISK: four big readouts on a 2 x 2 grid.
+// 002 SYSTEM: four readouts on a 2 x 2 grid. Polls only while live.
 Tile {
-  index: "003"; title: "Memory and disk"; meta: Stats.cores ? Stats.cores + " cores" : ""
+  property bool live: true
+  onLiveChanged: Stats.active = live
+  Component.onCompleted: Stats.active = live
+  index: "002"; title: "System"
   Grid {
     width: parent.width
     columns: 2; rowSpacing: 18
     BigReadout { width: parent.width / 2; key: "CPU"; value: Stats.cpu; unit: "%" }
-    BigReadout { width: parent.width / 2; key: "Mem"; value: Stats.mem; unit: "%" }
-    BigReadout { width: parent.width / 2; key: "Disk /"; value: Stats.disk; unit: Stats.diskUsed ? "% · " + Stats.diskUsed + " / " + Stats.diskSize : "%" }
-    BigReadout { width: parent.width / 2; key: "Load"; value: Stats.load; unit: "1 min" }
+    BigReadout { width: parent.width / 2; key: "Memory"; value: Stats.mem; unit: "%" }
+    BigReadout { width: parent.width / 2; key: "Disk"; value: Stats.disk; unit: "%" }
+    BigReadout { width: parent.width / 2; key: "Temp"; value: Stats.temp; unit: "°C" }
   }
 }

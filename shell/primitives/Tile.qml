@@ -7,7 +7,8 @@ import "../theme"
 //          Never a serial number.
 //   title / meta  head row with a rule under it. inverse fills the head.
 //   crop   corner crop marks in the body. Hero tile only, one per surface.
-//   stub   tear-off column on the right: [[key, value], ...], read sideways.
+//   stub   tear-off column on the right: [[key, value], ...]. One row per
+//          pair, key over value, read across.
 // Children go into the body. Size the tile with width; height follows the
 // body content unless set.
 Item {
@@ -24,10 +25,12 @@ Item {
   default property alias content: body.data
   readonly property alias body: body
   readonly property int headHeight: title || meta ? 32 : 0
-  readonly property int stubWidth: stub.length ? stub.length * 26 + 16 : 0
+  // Two columns of pairs past two, so the stub stays short.
+  readonly property int stubCols: stub.length > 2 ? 2 : 1
+  readonly property int stubWidth: stub.length ? stubCols * 120 + 30 : 0
 
   implicitWidth: 300
-  implicitHeight: headHeight + pad * 2 + body.childrenRect.height + 2
+  implicitHeight: Math.max(headHeight + pad * 2 + body.childrenRect.height + 2, stub.length ? stubCol.implicitHeight + 32 : 0)
 
   Rectangle {
     id: frame
@@ -79,7 +82,7 @@ Item {
     }
   }
 
-  // stub: dashed tear line and rotated value columns
+  // stub: dashed tear line, then key over value for each pair
   Item {
     visible: root.stub.length > 0
     x: root.width - root.stubWidth; y: 1
@@ -91,26 +94,21 @@ Item {
         Rectangle { width: 1; height: 4; color: root.ink }
       }
     }
-    Row {
-      x: 8; y: 12; height: parent.height - 24
+    Grid {
+      id: stubCol
+      x: 16; width: parent.width - 28
+      anchors.verticalCenter: parent.verticalCenter
+      columns: root.stubCols
+      rowSpacing: 10; columnSpacing: 0
       Repeater {
         model: root.stub
-        Item {
-          id: col
+        Column {
+          id: pair
           required property var modelData
-          required property int index
-          width: 26; height: parent.height
-          Rectangle { visible: col.index > 0; width: 1; height: parent.height; color: Theme.inkFaint }
-          Label {
-            text: col.modelData[1]; tone: "ink"
-            rotation: -90
-            x: 13 - width / 2; y: width / 2 - height / 2
-          }
-          Label {
-            text: col.modelData[0]; tone: "muted"; size: Theme.sizeCaption
-            rotation: -90
-            x: 13 - width / 2; y: col.height - width / 2 - height / 2
-          }
+          width: stubCol.width / root.stubCols
+          spacing: 2
+          Label { text: pair.modelData[0]; tone: "muted"; size: Theme.sizeCaption }
+          Label { width: parent.width; text: pair.modelData[1]; tone: "ink"; elide: Text.ElideRight }
         }
       }
     }

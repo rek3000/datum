@@ -3,12 +3,13 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// 001 TIME: the hero tile, the only one with crop marks.
+// 001 TIME: the time, and the day and date under it.
 Tile {
   index: "001"; title: "Time"; meta: Time.tz
-  crop: true; pad: 20
+  pad: 20
   Column {
     width: parent.width
+    spacing: 8
     Text {
       text: Time.time
       color: Theme.ink
@@ -19,14 +20,6 @@ Tile {
       verticalAlignment: Text.AlignVCenter
       renderType: Text.NativeRendering
     }
-    Item { width: 1; height: 16 }
-    Rule { width: parent.width }
-    Item { width: 1; height: 10 }
-    Row {
-      width: parent.width
-      MetaBlock { width: parent.width / 3; caption: "Day"; value: Qt.formatDateTime(Time.now, "dddd") }
-      MetaBlock { width: parent.width / 3; caption: "Date"; value: Qt.formatDateTime(Time.now, "dd MMM yyyy") }
-      MetaBlock { width: parent.width / 3; caption: "Uptime"; value: System.uptime }
-    }
+    Label { text: Qt.formatDateTime(Time.now, "dddd d MMMM"); tone: "muted" }
   }
 }
