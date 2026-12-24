@@ -13,15 +13,15 @@ function browserBody() {
 function desktop({ state = "work", notify = false, launcherOpen = false, panel = null, osdOn = false, ws = 3 } = {}) {
   // rest: empty workspace, widgets and the numeral are visible.
   // work: tiled windows cover the desktop, so widgets stay hidden (as in the real shell).
-  const g = 12, top = 32 + g, tabH = 20, kittyW = 760;
+  const g = 12, top = 32 + g, tabH = 20, ghosttyW = 760;
   const winH = 1080 - top - tabH - g;
   const restLayer = `
     <div style="position:absolute;left:48px;top:84px">${clockWidget({ w: 430 })}</div>
     <div style="position:absolute;left:48px;top:470px">${readoutWidget({ w: 380 })}</div>
     <div style="position:absolute;left:48px;top:700px">${mediaWidget({ w: 380 })}</div>`;
   const workLayer = `
-    <div style="position:absolute;left:${g}px;top:${top}px">${windowFrame("tab", { w: kittyW, h: winH, title: "kitty", ws })}</div>
-    <div style="position:absolute;left:${g * 2 + kittyW}px;top:${top + tabH}px">${windowFrame("border", { w: 1920 - kittyW - g * 3, h: winH, active: false, body: browserBody() })}</div>`;
+    <div style="position:absolute;left:${g}px;top:${top}px">${windowFrame("tab", { w: ghosttyW, h: winH, title: "ghostty", ws })}</div>
+    <div style="position:absolute;left:${g * 2 + ghosttyW}px;top:${top + tabH}px">${windowFrame("border", { w: 1920 - ghosttyW - g * 3, h: winH, active: false, body: browserBody() })}</div>`;
   return `<div class="surface" style="width:1920px;height:1080px;overflow:hidden">
     ${wallpaper("numeral", ws)}
     ${state === "rest" ? restLayer : workLayer}

@@ -9,7 +9,7 @@ Top edge, 32 px, full width, `paper` background with a 1 px `ink` rule on the
 bottom edge. Laid out on a 12-column grid.
 
 ```
- ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  kitty — ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
+ ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  ghostty — ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
 ```
 
 | Zone | Content |
@@ -78,7 +78,7 @@ Three options, in order:
 |---|---|---|
 | v1 | Hyprland borders only: 1 px, `inkFaint` inactive, `ink` active , radius 0 to 4 px, no shadow | Clean and fast. No title on screen |
 | v2 | `hyprbars` plugin: 22 px bar with mono caps class and index, `MetaBlock` style, close button as `×` cell | Real titlebars. Plugin must be rebuilt on every Hyprland update |
-| v3 | Quickshell overlay tab: a small label (`03 / KITTY`) pinned to the active window's top-left corner via IPC geometry | Most distinctive. Risk of lag while windows move. Prototype first |
+| v3 | Quickshell overlay tab: a small label (`03 / GHOSTTY`) pinned to the active window's top-left corner via IPC geometry | Most distinctive. Risk of lag while windows move. Prototype first |
 
 Also style group bars (tabbed windows) as a row of `Cell` tabs.
 
@@ -163,7 +163,7 @@ So apps do not clash with the shell:
 - Qt: `qt6ct` palette generated from the theme tokens (Hyprland session only,
   see coexistence doc).
 - GTK: a generated `gtk.css` override for libadwaita accent and window colors.
-- Terminal: kitty/ghostty color files generated from the same tokens.
+- Terminal: ghostty color files generated from the same tokens.
 - Hyprland borders and group bars read the same tokens.
 
 A single `datum mode light|dark` command regenerates all of these.

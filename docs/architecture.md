@@ -51,7 +51,7 @@ datum/
       notifications/  osd/  power/  panels/  wallpaper/
   hypr/                 Hyprland Lua modules (env, monitors, input, look,
                         animations, binds, rules, autostart)
-  generators/           Token to qt6ct, gtk.css, kitty, ghostty, hyprland colors
+  generators/           Token to qt6ct, gtk.css, ghostty, hyprland colors
   scripts/
     doctor.sh           coexistence checks
     install.sh          symlink install, idempotent, with backup

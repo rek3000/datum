@@ -144,7 +144,7 @@ function status({ compact = false } = {}) {
     : `<span class="kv"><span>NET</span><span>${DATA.net}</span></span><span class="kv"><span>VOL</span><span>${DATA.vol}</span></span><span class="kv"><span>BAT</span><span>${DATA.bat}</span></span>`;
 }
 
-function bar({ variant = "ruled", ws = "cells", title = "kitty — ~/Projects/personal/desktop/datum", width = 1920 } = {}) {
+function bar({ variant = "ruled", ws = "cells", title = "ghostty — ~/Projects/personal/desktop/datum", width = 1920 } = {}) {
   const clock = `<span class="kv"><span>${DATA.day}</span><span>${DATA.date}</span></span><span style="font-weight:500">${DATA.time}</span>`;
   if (variant === "ruled")
     return `<div class="surface" style="width:${width}px;height:32px;border-bottom:1px solid var(--ink);display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:0 16px">
@@ -257,7 +257,7 @@ function osd(variant = "ruler") {
 }
 
 // ---------- window frames ----------
-function windowFrame(variant = "border", { w = 520, h = 300, title = "kitty", ws = 3, active = true, body = "" } = {}) {
+function windowFrame(variant = "border", { w = 520, h = 300, title = "ghostty", ws = 3, active = true, body = "" } = {}) {
   const inner = body || `<div style="padding:14px 16px;font-family:'Geist Mono';font-size:12px;line-height:1.7;text-transform:none;letter-spacing:0"><span class="muted">user@datum</span> <span style="color:var(--signal)">~/datum</span><br>❯ scripts/doctor.sh<br>RESULT: OK<br>❯ <span style="background:var(--ink);color:var(--paper)">&nbsp;</span></div>`;
   const bc = active ? "var(--ink)" : "var(--faint)";
   if (variant === "border")
