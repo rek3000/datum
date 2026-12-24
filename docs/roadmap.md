@@ -21,7 +21,7 @@ Done when: the switching checklist passes both ways.
 - [x] Palettes in `shell/theme/palettes/`, `Theme.qml` reading them
 - [x] Primitives: Rule, Label, Cell, MenuList, KeyLegend, MetaBlock, TickScale
 - [x] A primitives gallery window to review every state in both themes
-- [ ] Hyprland Lua modules in `hypr/`, `install.sh` with backup
+- [x] Hyprland Lua modules in `hypr/`, `install.sh` with backup and `--remove`
 
 Done when: the gallery renders all primitives in both themes with no hardcoded colors.
 

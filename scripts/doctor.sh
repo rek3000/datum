@@ -102,5 +102,17 @@ if [ "$session" = hyprland ]; then
   pgrep -x fcitx5 >/dev/null && pass "fcitx5 running" || warn "fcitx5 not running"
 fi
 
+section 'DATUM'
+cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+if [ -L "$cfg/hypr/datum" ] && [ -L "$cfg/quickshell/datum" ]; then pass "modules linked into hypr/ and quickshell/"
+else warn "not installed (run install.sh)"; fi
+if command -v Hyprland >/dev/null && [ -f "$cfg/hypr/hyprland.lua" ]; then
+  Hyprland --verify-config -c "$cfg/hypr/hyprland.lua" 2>&1 | grep -q '^config ok' \
+    && pass "hyprland.lua passes --verify-config" || fail "hyprland.lua has errors (Hyprland --verify-config)"
+fi
+if [ "$session" = hyprland ]; then
+  pgrep -f 'quickshell|qs -c datum' >/dev/null && pass "DATUM shell running" || fail "DATUM shell not running (qs -c datum)"
+fi
+
 printf '\n%s\n' "$( [ $fails -eq 0 ] && echo 'RESULT: OK' || echo "RESULT: $fails FAIL" )"
 exit $(( fails > 0 ))

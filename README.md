@@ -66,6 +66,17 @@ Values (time, battery, workspaces) are live.
 |---|---|
 | ![](mockups/png/shell/gallery-light.png) | ![](mockups/png/shell/gallery-dark.png) |
 
+## Install
+
+```sh
+./install.sh           # links hypr/ and shell/, adds one require line to hyprland.lua
+./install.sh --remove  # undoes it
+./scripts/doctor.sh    # checks Plasma and Hyprland can share the machine
+```
+
+`install.sh` backs up `hyprland.lua` first and restores it if the result fails
+`Hyprland --verify-config`. It never touches Plasma files.
+
 ## Status
 
 Planning. Nothing here is installed yet except the coexistence fixes already
