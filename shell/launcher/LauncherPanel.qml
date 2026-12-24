@@ -10,7 +10,22 @@ Rectangle {
   property alias text: input.text
   property var results: Search.apps.length >= 0 ? Search.query(input.text) : []
   property int current: 0
-  onResultsChanged: current = 0
+  readonly property int visibleRows: 8
+  readonly property alias listView: list
+  // Results also refresh when the app list reloads in the background. Keep the
+  // selected item then; only a new query moves the selection back to the top.
+  property string lastText: ""
+  // True once the user moves the selection. Until then the best match stays
+  // selected, even while the app list is still streaming in.
+  property bool userPicked: false
+  onResultsChanged: {
+    if (input.text !== lastText || !userPicked) { lastText = input.text; userPicked = false; current = 0; return; }
+    const sel = selectedKey;
+    const i = results.findIndex((r) => (r.entry?.id ?? r.label) === sel);
+    current = i >= 0 ? i : Math.min(current, Math.max(0, results.length - 1));
+  }
+  property string selectedKey: ""
+  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.entry?.id ?? r.label) : ""; reveal(); }
 
   width: 560
   height: col.implicitHeight + 40
@@ -23,8 +38,12 @@ Rectangle {
     const item = results[i];
     if (item && item.kind !== "hint" && Search.run(item)) close();
   }
+  // Keep the selected row in view (snap, no slide).
+  function reveal() { if (list.count > 0) list.positionViewAtIndex(current, ListView.Contain); }
+  function pick(i) { userPicked = true; current = i; }
   function step(d) {
     if (results.length === 0) return;
+    userPicked = true;
     current = (current + d + results.length) % results.length;
   }
 
@@ -45,7 +64,7 @@ Rectangle {
         }
       }
       Dash {}
-      Label { id: runLabel; text: input.text.startsWith("=") ? "Calc" : input.text.startsWith(">") ? "Command" : "Run"; size: 14; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: runLabel; text: input.text.startsWith("=") ? "Calc" : input.text.startsWith(">") ? "Command" : "Apps"; size: 14; anchors.verticalCenter: parent.verticalCenter }
       Dash {}
     }
     Item { width: 1; height: 16 }
@@ -77,6 +96,8 @@ Rectangle {
         Keys.onReturnPressed: root.activate(root.current)
         Keys.onEnterPressed: root.activate(root.current)
         Keys.onPressed: (e) => {
+          if (e.key === Qt.Key_PageDown) { root.pick(Math.min(root.results.length - 1, root.current + root.visibleRows)); e.accepted = true; return; }
+          if (e.key === Qt.Key_PageUp) { root.pick(Math.max(0, root.current - root.visibleRows)); e.accepted = true; return; }
           // Ctrl+N / Ctrl+P / Ctrl+J / Ctrl+K like a terminal picker
           if (e.modifiers & Qt.ControlModifier) {
             if (e.key === Qt.Key_N || e.key === Qt.Key_J) { root.step(1); e.accepted = true; }
@@ -87,49 +108,67 @@ Rectangle {
       Label {
         id: count
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        text: root.results.length && root.results[0].kind === "app" ? root.results.length + (root.results.length === 1 ? " match" : " matches") : ""
+        text: root.results.length && root.results[0].kind === "app" ? (root.current + 1) + " / " + root.results.length : ""
         tone: "muted"; size: Theme.sizeCaption
       }
     }
     Rule { width: parent.width; weight: Theme.sectionRule }
     Item { width: 1; height: 12 }
 
-    // Results
-    Column {
+    // Results: 8 rows visible, the rest scroll.
+    ListView {
+      id: list
       width: parent.width
-      Repeater {
-        model: root.results
-        Rectangle {
-          id: row
-          required property var modelData
-          required property int index
-          readonly property bool on: index === root.current && modelData.kind !== "hint"
-          width: parent.width; height: 28
-          color: on ? Theme.ink : "transparent"
-          Label {
-            x: 0; width: 22; height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            text: row.on ? "▶" : ""; tone: "paper"; size: 11
-          }
-          Label {
-            x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
-            elide: Text.ElideRight
-            text: row.modelData.label; size: 13
-            caps: row.modelData.kind === "app"
-            tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
-          }
-          Label {
-            id: kind
-            anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
-            text: row.modelData.right; size: Theme.sizeCaption
-            tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
-          }
-          MouseArea {
-            anchors.fill: parent; hoverEnabled: true
-            onEntered: root.current = row.index
-            onClicked: root.activate(row.index)
-          }
+      height: Math.max(28, Math.min(root.results.length, root.visibleRows) * 28)
+      clip: true
+      interactive: true
+      boundsBehavior: Flickable.StopAtBounds
+      model: root.results
+      // A model reset scrolls back to the top; restore the selected row.
+      onCountChanged: root.reveal()
+      delegate: Rectangle {
+        id: row
+        required property var modelData
+        required property int index
+        readonly property bool on: index === root.current && modelData.kind !== "hint"
+        width: list.width - (bar.visible ? 8 : 0); height: 28
+        color: on ? Theme.ink : "transparent"
+        Label {
+          x: 0; width: 22; height: parent.height
+          horizontalAlignment: Text.AlignHCenter
+          text: row.on ? "▶" : ""; tone: "paper"; size: 11
         }
+        Label {
+          x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
+          elide: Text.ElideRight
+          text: row.modelData.label; size: 13
+          caps: row.modelData.kind === "app"
+          tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
+        }
+        Label {
+          id: kind
+          anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
+          text: row.modelData.right; size: Theme.sizeCaption
+          tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
+        }
+        MouseArea {
+          anchors.fill: parent; hoverEnabled: true
+          // Only follow the pointer when it actually moves, so a resting
+          // mouse under the list does not steal the selection while scrolling.
+          property point last: Qt.point(-1, -1)
+          onPositionChanged: (m) => { if (last.x >= 0 && (m.x !== last.x || m.y !== last.y)) root.pick(row.index); last = Qt.point(m.x, m.y); }
+          onClicked: root.activate(row.index)
+        }
+      }
+      // Scroll position as a thin ink bar on the right edge.
+      Rectangle {
+        id: bar
+        visible: list.contentHeight > list.height
+        anchors.right: parent.right
+        width: 2
+        y: list.visibleArea.yPosition * list.height
+        height: list.visibleArea.heightRatio * list.height
+        color: Theme.ink
       }
       Label {
         visible: root.results.length === 0
@@ -140,6 +179,6 @@ Rectangle {
     Item { width: 1; height: 12 }
     Rule { width: parent.width }
     Item { width: 1; height: 10 }
-    KeyLegend { pairs: [["Select", "▲ ▼"], ["Open", "↵"], ["Mode", "= >"], ["End", "Esc"]] }
+    KeyLegend { pairs: [["Select", "▲ ▼"], ["Open", "↵"], ["Calc", "="], ["Command", ">"], ["End", "Esc"]] }
   }
 }

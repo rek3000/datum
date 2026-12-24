@@ -76,7 +76,7 @@ Singleton {
       .map((x) => ({ e: x.e, s: x.s + Math.min(counts[x.e.id] || 0, 50) * (q === "" ? 20 : 4) }))
       .sort((a, b) => b.s - a.s || a.e.name.localeCompare(b.e.name))
       .filter((x) => { const k = x.e.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
-      .slice(0, 8)
+      .slice(0, 80)
       .map((x) => ({ kind: "app", label: x.e.name, right: kindOf(x.e), entry: x.e }));
   }
 
