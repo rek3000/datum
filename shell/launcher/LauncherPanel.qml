@@ -1,6 +1,7 @@
 import QtQuick
 import "../theme"
 import "../primitives"
+import "../services"
 
 // The launcher box: RUN header, prompt, results, key legend.
 // Pure view plus keyboard handling; Launcher.qml owns the window.
@@ -8,7 +9,10 @@ Rectangle {
   id: root
   signal close()
   property alias text: input.text
-  property var results: Search.apps.length >= 0 ? Search.query(input.text) : []
+  // Re-evaluates when apps load, file results arrive, or a setting changes.
+  property var results: (Search.apps.length + Search.fileHits.length + (Search.fileRanFor.length) + (Theme.themeName.length) + (Network.wifiEnabled ? 1 : 0) + (Audio.muted ? 1 : 0) + ((Audio.source?.audio?.muted ?? false) ? 1 : 0)) >= 0 ? Search.query(input.text) : []
+  readonly property string mode: { const c = input.text.replace(/^\s+/, "")[0]; return c === "=" ? "Calc" : c === ">" ? "Command" : c === "/" ? "Files" : c === ":" ? "Settings" : "Apps"; }
+  onTextChanged: if (mode === "Files") Search.requestFiles(input.text.replace(/^\s+/, "").slice(1))
   property int current: 0
   readonly property int visibleRows: 8
   readonly property alias listView: list
@@ -34,9 +38,9 @@ Rectangle {
   border.color: Theme.ink
 
   function reset() { input.text = ""; current = 0; input.forceActiveFocus(); }
-  function activate(i) {
+  function activate(i, alt) {
     const item = results[i];
-    if (item && item.kind !== "hint" && Search.run(item)) close();
+    if (item && item.kind !== "hint" && (alt ? Search.runAlt(item) : Search.run(item))) close();
   }
   // The view shows rows firstRow .. firstRow + visibleRows - 1.
   property int firstRow: 0
@@ -74,7 +78,7 @@ Rectangle {
         }
       }
       Dash {}
-      Label { id: runLabel; text: input.text.startsWith("=") ? "Calc" : input.text.startsWith(">") ? "Command" : "Apps"; size: 14; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: runLabel; text: root.mode; size: 14; anchors.verticalCenter: parent.verticalCenter }
       Dash {}
     }
     Item { width: 1; height: 16 }
@@ -103,8 +107,8 @@ Rectangle {
         Keys.onTabPressed: root.step(1)
         Keys.onBacktabPressed: root.step(-1)
         Keys.onEscapePressed: root.close()
-        Keys.onReturnPressed: root.activate(root.current)
-        Keys.onEnterPressed: root.activate(root.current)
+        Keys.onReturnPressed: (e) => root.activate(root.current, e.modifiers & Qt.ShiftModifier)
+        Keys.onEnterPressed: (e) => root.activate(root.current, e.modifiers & Qt.ShiftModifier)
         Keys.onPressed: (e) => {
           if (e.key === Qt.Key_PageDown) { root.pick(Math.min(root.results.length - 1, root.current + root.visibleRows)); e.accepted = true; return; }
           if (e.key === Qt.Key_PageUp) { root.pick(Math.max(0, root.current - root.visibleRows)); e.accepted = true; return; }
@@ -118,7 +122,7 @@ Rectangle {
       Label {
         id: count
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        text: root.results.length && root.results[0].kind === "app" ? (root.current + 1) + " / " + root.results.length : ""
+        text: root.results.length && ["app", "file", "action"].includes(root.results[0].kind) ? (root.current + 1) + " / " + root.results.length : ""
         tone: "muted"; size: Theme.sizeCaption
       }
     }
@@ -166,6 +170,10 @@ Rectangle {
             id: kind
             anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
             text: row.modelData.right; size: Theme.sizeCaption
+            // File paths keep their tail ("…/datum/shell"), which is the useful part.
+            width: Math.min(implicitWidth, parent.width * 0.45)
+            elide: row.modelData.kind === "file" ? Text.ElideLeft : Text.ElideRight
+            caps: row.modelData.kind !== "file"
             tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
           }
           // Hover only tints the row; click selects and opens. The keyboard
@@ -231,6 +239,10 @@ Rectangle {
     Item { width: 1; height: 12 }
     Rule { width: parent.width }
     Item { width: 1; height: 10 }
-    KeyLegend { pairs: [["Select", "▲ ▼"], ["Open", "↵"], ["Calc", "="], ["Command", ">"], ["End", "Esc"]] }
+    KeyLegend {
+      pairs: root.mode === "Files" ? [["Open", "↵"], ["Folder", "⇧ ↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
+           : root.mode === "Settings" ? [["Run", "↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
+           : [["Calc", "="], ["Command", ">"], ["Files", "/"], ["Settings", ":"], ["End", "Esc"]]
+    }
   }
 }

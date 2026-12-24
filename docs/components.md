@@ -69,6 +69,18 @@ Styled after the terminal menu reference. Centered, 560 px wide.
 - Open question: build our own or theme Vicinae. Own first, since the MenuList
   primitive is reused by tray menus and the power menu anyway.
 
+### Files and settings modes
+
+- `/` searches files and folders under `~` with `fd` (hidden and git-ignored
+  files skipped). Words match in order across the path: `/datum shell` finds
+  `~/Projects/.../datum/shell`. Enter opens with `xdg-open`, Shift+Enter opens
+  the containing folder. Super+/ opens the launcher in this mode.
+- `:` lists settings and actions: dark mode, Wi-Fi, mute, mic mute, the three
+  panels, lock, suspend, the session menu, reload Hyprland, restart the shell.
+  Toggles show their state (`ON` / `OFF`). Log out, reboot and shut down go
+  through the session menu, which asks for a second Enter. Super+; opens it.
+- `qs -c datum ipc call launcher query <text>` opens the launcher prefilled.
+
 ## 5. Window decoration
 
 Hyprland draws no titlebars by default, so decoration is mostly border work.

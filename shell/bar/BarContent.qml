@@ -47,6 +47,7 @@ Rectangle {
   }
   // `qs -c datum ipc call panel toggle network|audio|calendar` (primary bar).
   IpcHandler {
+    id: panelIpc
     target: "panel"
     enabled: root.showTray
     function toggle(name: string): void {
@@ -54,6 +55,11 @@ Rectangle {
       if (p) p[0].toggle(p[1], false);
     }
     function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); }
+  }
+  Connections {
+    target: Ui
+    enabled: root.showTray
+    function onOpenPanel(name) { panelIpc.toggle(name); }
   }
   NetworkPanel { id: netPanel }
   AudioPanel { id: audioPanel }

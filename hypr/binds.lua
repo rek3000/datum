@@ -17,3 +17,6 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))
 
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"))
+-- Launcher straight into a mode: files (/) or settings (:).
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"))
+hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"))

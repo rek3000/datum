@@ -12,6 +12,7 @@ import "."
 Scope {
   id: root
   property bool open: false
+  property string initial: ""              // text to prefill on the next open
 
   function toggle() { open = !open; }
   // Start loading desktop entries at shell start, so the first open is instant.
@@ -22,6 +23,8 @@ Scope {
     function toggle(): void { root.toggle(); }
     function open(): void { root.open = true; }
     function close(): void { root.open = false; }
+    // Open with text already typed, e.g. "/" for files or ":" for settings.
+    function query(text: string): void { root.initial = text; root.open = false; root.open = true; }
   }
 
   LazyLoader {
@@ -45,7 +48,7 @@ Scope {
         anchors.horizontalCenter: parent.horizontalCenter
         y: Math.round(parent.height * 0.22)
         onClose: root.open = false
-        Component.onCompleted: { reset(); openAnim.start(); }
+        Component.onCompleted: { reset(); Search.requestFiles(""); text = root.initial; root.initial = ""; openAnim.start(); }
         MouseArea { anchors.fill: parent; z: -1 }   // swallow clicks inside
         // Open: fade plus 8 px rise. Typing works at once; motion is cosmetic.
         opacity: 0
