@@ -66,7 +66,8 @@ armed), the Fader for continuous values, and the 15 s revert for screens.
 
 - Primitives in `shell/settings/`: `Segmented` (choices, and `Choice` is an
   alias), `Toggle` (`OFF │ ON` on top of `Segmented`), `Stepper` (◀ value ▶,
-  with a full list on click when it has `options`), `Bars`, `Status`
+  with a full list on click when it has `options`), `Level` (a Fader with a
+  dot-matrix value, as in the bar panels), `Bars`, `Status`
   (singleton for the status line). `SettingRow` is the two-column grid; it
   shows `value` as plain text when the row has no control, and adds it to
   the hint otherwise.

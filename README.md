@@ -26,7 +26,9 @@ own document.
 | [docs/design-language.md](docs/design-language.md) | Palettes, type, grid, motion, and the shared component grammar |
 | [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
 | [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |
-| [docs/settings-app.md](docs/settings-app.md) | Plan for the DATUM Settings app |
+| [docs/settings-app.md](docs/settings-app.md) | DATUM Settings: architecture, storage, pages, phases |
+| [docs/settings-ux.md](docs/settings-ux.md) | Settings UX v2: layout, controls, keyboard, as built |
+| [docs/performance.md](docs/performance.md) | CPU and memory budget, how to measure |
 | [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
@@ -94,12 +96,8 @@ Captured from the running session on an empty workspace.
 In daily use on Hyprland. Done: bar, tray, notifications (history, do not
 disturb), OSD, launcher, lock, idle, screenshots, desktop widgets, panels
 (network, audio, calendar, brightness and night filter, display), session menu
-and the `datum` CLI. Next: Bluetooth panel, clipboard history, app theming and
-the Settings app. See [docs/roadmap.md](docs/roadmap.md).
-
-```sh
-scripts/doctor.sh   # verify Plasma/Hyprland coexistence invariants
-```
+the `datum` CLI and the Settings app (all 13 pages). Next: clipboard history,
+app theming, editing binds in Settings. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Stack
 

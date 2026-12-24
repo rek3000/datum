@@ -3,8 +3,8 @@
   "paper": "#EEEDE9",
   "paperRaised": "#F6F5F2",
   "ink": "#141414",
-  "inkMutedAlpha": 0.55,
+  "inkMutedAlpha": 0.62,
   "inkFaintAlpha": 0.14,
   "signal": "#F2361D",
-  "onSignal": "#F6F5F2"
+  "onSignal": "#141414"
 }

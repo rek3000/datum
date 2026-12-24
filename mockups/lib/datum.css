@@ -3,8 +3,8 @@
 
 .light {
   --paper: #EEEDE9; --raised: #F6F5F2; --ink: #141414;
-  --muted: rgba(20,20,20,.55); --faint: rgba(20,20,20,.14); --ghost: rgba(20,20,20,.06);
-  --signal: #F2361D; --on-signal: #F6F5F2;
+  --muted: rgba(20,20,20,.62); --faint: rgba(20,20,20,.14); --ghost: rgba(20,20,20,.06);
+  --signal: #F2361D; --on-signal: #141414;
 }
 .dark {
   --paper: #111111; --raised: #1A1A1A; --ink: #E9E7E2;

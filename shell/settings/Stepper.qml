@@ -23,7 +23,7 @@ Rectangle {
   implicitWidth: textWidth
   implicitHeight: 28
   color: mouse.containsMouse && !open ? Theme.inkFaint : "transparent"
-  border.width: open ? 2 : Theme.hairline
+  border.width: open ? Theme.focusRing : Theme.hairline
   border.color: open ? Theme.signal : Theme.ink
   radius: Theme.radiusCell
 
@@ -56,7 +56,7 @@ Rectangle {
     x: 10; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
     text: root.text
     elide: Text.ElideRight
-    font.family: Theme.sans; font.pixelSize: 13
+    font.family: Theme.sans; font.pixelSize: Theme.sizeBody
     color: Theme.ink; renderType: Text.NativeRendering
   }
   Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: 9; tone: root.open ? "signal" : "ink" }
@@ -68,7 +68,7 @@ Rectangle {
     visible: root.open
     z: 2
     color: Theme.paper
-    border.width: 2; border.color: Theme.signal
+    border.width: Theme.focusRing; border.color: Theme.signal
     ListView {
       id: list
       anchors.fill: parent; anchors.margins: 2
@@ -86,7 +86,7 @@ Rectangle {
         Text {
           x: 12; width: parent.width - 24; height: parent.height; verticalAlignment: Text.AlignVCenter
           text: parent.modelData; elide: Text.ElideRight
-          font.family: Theme.sans; font.pixelSize: 13; font.weight: parent.cur ? Font.Medium : Font.Normal
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: parent.cur ? Font.Medium : Font.Normal
           color: Theme.ink; renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; hoverEnabled: true; onEntered: root.hot = index; onClicked: { root.hot = index; root.accept(); } }

@@ -31,8 +31,10 @@ flowchart LR
 ```
 
 `hypr/autostart.lua` starts everything above. The shell is one Quickshell
-config. `hypr/run-shell.sh` restarts it if it exits and sets
-`QT_QUICK_BACKEND=software`. The lock screen lives in the same process, but
+config. `hypr/run-shell.sh` restarts it if it exits, sets
+`QT_QUICK_BACKEND=software`, and builds `ctm/datum-ctm` into
+`~/.cache/datum/` when its source changes. DATUM Settings
+(`shell/settings.qml`) runs as a separate Quickshell process only while open. The lock screen lives in the same process, but
 Hyprland keeps the session locked if it dies (`misc.allow_session_lock_restore`).
 
 `AQ_DRM_DEVICES` is resolved by PCI path in `hypr/session-env.sh`, sourced from
@@ -44,7 +46,8 @@ Hyprland keeps the session locked if it dies (`misc.allow_session_lock_restore`)
 datum/
   README.md
   install.sh            symlink install, idempotent, with backup and --remove
-  bin/datum             CLI: mode, session, lock
+  bin/datum             CLI: mode, settings, session, lock
+  ctm/                  datum-ctm, Wayland client for per-screen colour matrices
   docs/                 design, components, architecture, coexistence, roadmap
   scripts/doctor.sh     coexistence checks
   hypr/                 Hyprland Lua modules (env, monitors, input, look,
@@ -53,12 +56,16 @@ datum/
   shell/                Quickshell config (linked to ~/.config/quickshell/datum)
     shell.qml           entry point
     screenshot.qml      helper process for screenshots
+    settings.qml        DATUM Settings app (separate process)
+    settings/           Settings window, row controls, pages/
     theme/              tokens and palettes (light, dark)
-    primitives/         Rule, Label, Cell, MenuList, KeyLegend, MetaBlock,
-                        TickScale, Barcode, Checker, Numeral
-    services/           Audio, Brightness, Network, Night, Notifs, Power, ...
+    primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
+                        MetaBlock, TickScale
+    services/           Audio, Brightness, Ctm, Displays, Network, Night,
+                        Notifs, Power, Settings, ...
     bar/ launcher/ lock/ idle/ notify/ osd/ panels/ session/ desktop/
     shot/ gallery/
+  mockups/              HTML boards, render.sh, PNG renders
 ```
 
 ## Configuration and install
@@ -68,8 +75,10 @@ datum/
   backs up `hyprland.lua` first and is safe to run twice.
 - Color tokens live in `shell/theme/palettes/*.json`. QML reads them through
   `Theme.qml`.
-- Runtime state (mode, launcher frequency, night filter, kept monitor layout)
-  lives in `~/.local/state/datum/`.
+- User settings (look, idle, notifications, primary screen) live in
+  `~/.config/datum/settings.json`. Both the shell and Settings watch it.
+- Runtime state (mode, launcher frequency, night filter, brightness, kept
+  monitor layout, `hypr-*.lua` overrides) lives in `~/.local/state/datum/`.
 
 ## Open technical questions
 

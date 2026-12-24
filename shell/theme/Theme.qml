@@ -38,10 +38,10 @@ Singleton {
   readonly property color paper: t.paper ?? "#EEEDE9"
   readonly property color paperRaised: t.paperRaised ?? "#F6F5F2"
   readonly property color ink: t.ink ?? "#141414"
-  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.55)
+  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.62)
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
   readonly property color signal: t.signal ?? "#F2361D"
-  readonly property color onSignal: t.onSignal ?? "#F6F5F2"
+  readonly property color onSignal: t.onSignal ?? "#141414"
 
   // Type
   readonly property string mono: "Geist Mono"
@@ -50,7 +50,11 @@ Singleton {
   readonly property real tracking: 0.04   // em, for caps labels
   readonly property int sizeCaption: 10
   readonly property int sizeLabel: 11
-  readonly property int sizeBody: 13
+  readonly property int sizeHint: 12      // sans: hints, secondary lines
+  readonly property int sizeBody: 13      // sans: body, values, inputs, menu items
+  readonly property int sizeRow: 14       // sans: Settings row labels, page summaries
+  readonly property int sizeReadout: 18   // Doto: meter read-outs (panels, Settings sliders)
+  readonly property int sizePage: 32      // sans 500: Settings page titles
   readonly property int sizeTitle: 20
   readonly property int sizeDisplay: 160
 
@@ -64,6 +68,7 @@ Singleton {
   readonly property int barHeight: 32
   readonly property int hairline: 1
   readonly property int sectionRule: 2
+  readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)
   readonly property int radiusCell: 2
 
   // Motion (see docs/design-language.md)

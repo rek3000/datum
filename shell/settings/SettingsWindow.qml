@@ -168,12 +168,12 @@ FloatingWindow {
       Rectangle {
         x: 16; y: 48; width: parent.width - 32; height: 28
         color: "transparent"
-        border.width: search.activeFocus ? 2 : Theme.hairline; border.color: search.activeFocus ? Theme.signal : Theme.ink
+        border.width: search.activeFocus ? Theme.focusRing : Theme.hairline; border.color: search.activeFocus ? Theme.signal : Theme.ink
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
         TextInput {
           id: search
           x: 24; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter
-          font.family: Theme.sans; font.pixelSize: 12
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; selectionColor: Theme.ink; selectedTextColor: Theme.paper
           clip: true
           onTextChanged: { root.query = text; results.currentIndex = 0; }
@@ -219,7 +219,7 @@ FloatingWindow {
               Text {
                 x: 16; height: parent.height; verticalAlignment: Text.AlignVCenter
                 text: item.modelData.title
-                font.family: Theme.sans; font.pixelSize: 13
+                font.family: Theme.sans; font.pixelSize: Theme.sizeBody
                 color: item.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
               }
               MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.current = item.index; keys.forceActiveFocus(); } }
@@ -275,7 +275,7 @@ FloatingWindow {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: Status.draft?.text ?? ""
-          font.family: Theme.sans; font.pixelSize: 13
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
       }
@@ -294,7 +294,7 @@ FloatingWindow {
         Text {
           anchors.verticalCenter: parent.verticalCenter
           text: Status.text
-          font.family: Theme.sans; font.pixelSize: 13
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
         Button { visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; implicitWidth: 64; onClicked: Status.undo() }

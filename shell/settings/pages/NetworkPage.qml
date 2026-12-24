@@ -132,18 +132,18 @@ Page {
           spacing: 8
           Rectangle {
             width: 340; height: 30; color: "transparent"
-            border.width: pw.activeFocus ? 2 : Theme.hairline; border.color: pw.activeFocus ? Theme.signal : Theme.ink
+            border.width: pw.activeFocus ? Theme.focusRing : Theme.hairline; border.color: pw.activeFocus ? Theme.signal : Theme.ink
             TextInput {
               id: pw
               anchors.fill: parent; anchors.margins: 7
               echoMode: TextInput.Password
-              font.family: Theme.mono; font.pixelSize: 13; color: Theme.ink
+              font.family: Theme.mono; font.pixelSize: Theme.sizeBody; color: Theme.ink
               onAccepted: { root.submit(net.modelData.ssid, text); text = ""; }
               Keys.onEscapePressed: { text = ""; root.joining = ""; }
               Text {
                 visible: !pw.text
                 text: "Password"
-                font.family: Theme.sans; font.pixelSize: 13; color: Theme.inkMuted
+                font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: Theme.inkMuted
                 anchors.verticalCenter: parent.verticalCenter
               }
             }
@@ -153,7 +153,7 @@ Page {
         }
         Text {
           text: "The password goes to NetworkManager, as in Plasma."
-          font.family: Theme.sans; font.pixelSize: 12; color: Theme.inkMuted; renderType: Text.NativeRendering
+          font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: Theme.inkMuted; renderType: Text.NativeRendering
         }
         Item { width: 1; height: 8 }
       }

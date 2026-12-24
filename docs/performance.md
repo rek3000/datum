@@ -1,6 +1,6 @@
 # Performance budget
 
-Measured on the MSI Bravo 15 (Ryzen 5 4600H), two screens, Hyprland 0.57,
+Measured on the MSI Bravo 15 (Ryzen 5 5600H), two screens, Hyprland 0.57,
 Quickshell 0.3.2, Qt 6.12. CPU is from `/proc/<pid>/stat` over 30 s at 100
 ticks per second.
 

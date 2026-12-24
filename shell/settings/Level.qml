@@ -32,7 +32,7 @@ Row {
       id: num
       text: root.text
       color: root.muted ? Theme.inkMuted : Theme.ink
-      font.family: Theme.dots; font.pixelSize: 18; font.weight: Font.Black
+      font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
       renderType: Text.NativeRendering
     }
   }

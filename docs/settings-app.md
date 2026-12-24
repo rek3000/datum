@@ -1,4 +1,4 @@
-# DATUM Settings: plan
+# DATUM Settings
 
 A settings app for the Hyprland session, in the DATUM style. Panels cover
 quick changes; Settings is where everything lives, with room to explain.
@@ -9,8 +9,8 @@ quick changes; Settings is where everything lives, with room to explain.
    for daily things.
 2. Never break Plasma. Settings shared with Plasma are shown, and changed only
    where both sessions should change together.
-3. Every change applies live and can be undone. Risky ones (display, input)
-   revert on a timer unless kept, like the display panel.
+3. Every change applies live and can be undone. Display changes
+   revert after 15 s unless kept. Input changes apply live with UNDO.
 4. Same look as the shell: ruled pages, mono captions, `Cell` toggles,
    `Fader` sliders, key legends. Light and dark.
 
@@ -41,7 +41,7 @@ quick changes; Settings is where everything lives, with room to explain.
 |---|---|---|
 | DATUM look and behavior | `~/.config/datum/settings.json` (new; versioned schema, user-editable) | shell, Settings |
 | Machine state (mode, night, launcher counts) | `~/.local/state/datum/*.json` (exists) | shell |
-| Hyprland overrides (input, gaps, binds, monitors) | `~/.local/state/datum/hypr-*.lua`, loaded last by `hypr/init.lua` | Hyprland at start; applied live with `hyprctl eval` |
+| Hyprland overrides (input, startup) | `~/.local/state/datum/hypr-*.lua`, loaded last by `hypr/init.lua`. Monitor layout: `monitors.lua`, loaded by `hypr/monitors.lua` | Hyprland at start; applied live with `hyprctl eval` |
 | Shared with Plasma (default apps, keyboard layout) | `mimeapps.list`, `kxkbrc` | both sessions, on purpose |
 | Plasma-owned (fonts, icons, themes) | `kdeglobals` and friends | read-only here, "Open in Plasma Settings" |
 
@@ -54,25 +54,24 @@ per session and goes to `hypr-input.lua`).
 | Page | Contents | Writes |
 |---|---|---|
 | Appearance | Light / dark / follow schedule; workspace numeral on/off; widgets on/off and order; bar clock format | settings.json, mode |
-| Displays | Drag-to-arrange layout, mode, scale, rotation, VRR, primary screen, mirror | hypr-monitors.lua (with 15 s revert) |
-| Brightness and night | Per-screen brightness, night filter schedule (times or sunset), warmth | night.json |
+| Displays | Drag-to-arrange layout, mode, scale, rotation, VRR, primary screen, mirror. Draft, then SAVE and 15 s KEEP | monitors.lua, settings.json (primary) |
+| Brightness and night | Per-screen brightness, night filter schedule (times), warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, per-app volume, alert sounds on/off | PipeWire (live) |
 | Network | Wi-Fi list with signal, connect with password, forget; Ethernet; VPN status | NetworkManager (nmcli) |
 | Bluetooth | Pair, connect, battery, forget | BlueZ |
-| Input | Per-device pointer speed and acceleration, natural scroll, tap to click, keyboard repeat, layouts, input method | hypr-input.lua (with revert) |
+| Input | Per-device pointer speed and acceleration, natural scroll, tap to click, keyboard repeat. Layouts and input method open Plasma and fcitx5 tools | hypr-input.lua (live, UNDO) |
 | Notifications | DND schedule, auto-DND rules (fullscreen, sharing, mirrored), per-app popups on/off, history size | settings.json |
-| Power | Idle timers (dim, lock, screen off, suspend), lid action, power profile, battery warnings | settings.json, power-profiles-daemon |
-| Shortcuts | All binds from `hyprctl binds`, search, edit DATUM binds, conflict check | hypr-binds.lua |
+| Power | Idle timers (dim, lock, screen off, suspend, off by default), lid action (read-only), power profile, battery warnings | settings.json, power-profiles-daemon |
+| Shortcuts | All binds from `hyprctl binds`, filter, conflict check. Editing is not built | none yet |
 | Default apps | Browser, terminal, file manager, mail, image and video viewers | mimeapps.list (shared on purpose) |
-| Startup | Apps started with the Hyprland session (DATUM's own list, never Plasma autostart) | settings.json, read by autostart.lua |
+| Startup | Apps started with the Hyprland session (DATUM's own list, never Plasma autostart) | settings.json, hypr-startup.lua |
 | About | Versions (Hyprland, Quickshell, kernel), GPU in use, `doctor.sh` results, memory and CPU of the shell | none |
 
 ## Layout
 
-Two columns: a page list on the left (keyboard: ▲ ▼, type to search all
-settings), the page on the right. Each page starts with a `PAGE / NAME`
-header and a one-line summary. Every setting row: label, current value, and
-a control. Search matches setting names and keywords and jumps to the row.
+A grouped page list on the left with search, the page on the right. Each
+page has a header and a one-line summary. Rows have two columns: label and
+hint, then the control. Details in [settings-ux.md](settings-ux.md).
 
 ## Status
 

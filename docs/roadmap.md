@@ -30,7 +30,7 @@ Done when: the gallery renders all primitives in both themes with no hardcoded c
 - [x] Systray with DATUM-styled menus (submenus in place, check and radio states)
 - [x] Notifications (owner of `org.freedesktop.Notifications`), ticket popups
 - [x] OSD for volume and brightness (tick ruler, Doto value, muted state)
-- [x] Launcher: apps (ranked by match and launch count), `=` calculator, `>` command (Super+R, Super+Space)
+- [x] Launcher: apps (ranked by match and launch count), `=` calculator, `>` command (Super+Space)
 - [x] Launcher: `/` files, `:` settings and actions
 - [ ] Clipboard history
 
@@ -57,7 +57,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Network, audio, calendar panels (calendar with notification history, DND, auto DND)
 - [x] Brightness panel with night filter, display panel
 - [x] Screenshots (`shell/shot`, Print and Shift+Print)
-- [ ] Bluetooth panel
+- [x] Bluetooth: a Settings page, not a shell panel (dropped as a panel)
 - [x] Session menu (lock, suspend, log out, reboot, shut down)
 - [ ] Generators: qt6ct, gtk.css, ghostty, Hyprland colors
 - [x] `datum mode light|dark` switches the shell live (apps stay on the Plasma theme)
@@ -80,4 +80,11 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 - [x] S2. Displays, Brightness and night, Sound
 - [x] S3. Network, Bluetooth, Notifications
 - [x] S4. Input, Power, Shortcuts (view, filter, conflicts; editing binds is still open)
+- [x] Settings UX v2 ([settings-ux.md](settings-ux.md)): grouped page list, two-column rows,
+      status line with UNDO, keyboard path, Displays draft with SAVE then 15 s KEEP
+- [x] Night filter and software brightness through one colour matrix per screen (`ctm/datum-ctm`)
+- [x] DDC/CI brightness streams while dragging
+- [x] Idle suspend off by default (`power.suspend` = 0)
+- [x] Launcher `:` action to restart fcitx5
+- [ ] Edit DATUM binds from the Shortcuts page
 - [x] S5. Default apps, Startup, performance check (about 135 MB RSS while open, 0 when closed)

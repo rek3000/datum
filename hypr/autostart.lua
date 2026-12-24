@@ -12,7 +12,7 @@ hl.on("hyprland.start", function ()
   -- Input method daemon (see env.lua).
   hl.exec_cmd("fcitx5 -d --replace")
 
-  -- Authentication dialogs. Replaced by the DATUM polkit agent in M3.
+  -- Authentication dialogs (Plasma's agent, shared with the Plasma session).
   hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
 
   -- The DATUM shell (~/.config/quickshell/datum links to shell/).

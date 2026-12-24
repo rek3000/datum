@@ -55,7 +55,7 @@ Item {
   Rectangle {
     anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
     color: root.highlight ? Theme.paperRaised : "transparent"
-    border.width: root.focused && root.ring ? 2 : root.highlight ? Theme.hairline : 0
+    border.width: root.focused && root.ring ? Theme.focusRing : root.highlight ? Theme.hairline : 0
     border.color: root.focused && root.ring ? Theme.signal : Theme.ink
   }
   Row {
@@ -72,7 +72,7 @@ Item {
         text: root.label
         elide: Text.ElideRight
         font.family: root.mono ? Theme.mono : Theme.sans
-        font.pixelSize: root.mono ? 12 : 14
+        font.pixelSize: root.mono ? Theme.sizeHint : Theme.sizeRow
         color: Theme.ink; renderType: Text.NativeRendering
       }
       Text {
@@ -81,7 +81,7 @@ Item {
         width: parent.width
         text: full
         wrapMode: Text.WordWrap
-        font.family: Theme.sans; font.pixelSize: 12
+        font.family: Theme.sans; font.pixelSize: Theme.sizeHint
         color: Theme.inkMuted; renderType: Text.NativeRendering
       }
     }
@@ -94,7 +94,7 @@ Item {
     horizontalAlignment: Text.AlignRight
     text: root.hasControl ? "" : root.value
     wrapMode: Text.WordWrap
-    font.family: Theme.sans; font.pixelSize: 13
+    font.family: Theme.sans; font.pixelSize: Theme.sizeBody
     color: Theme.ink; renderType: Text.NativeRendering
   }
   Item {
