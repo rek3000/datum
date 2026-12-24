@@ -93,7 +93,7 @@ Rectangle {
       elide: Text.ElideMiddle
       color: Theme.ink
       font.family: Theme.sans
-      font.pixelSize: 12
+      font.pixelSize: Theme.sizeHint
       renderType: Text.NativeRendering
     }
   }

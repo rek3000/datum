@@ -37,7 +37,7 @@ Rectangle {
         id: body
         x: 10; y: 10; width: parent.width - 20; spacing: 4
         Text { width: parent.width; text: root.modelData.summary; color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-        Text { visible: text !== ""; width: parent.width; text: root.modelData.body; color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: 12; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
+        Text { visible: text !== ""; width: parent.width; text: root.modelData.body; color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
       }
     }
     Row {

@@ -1,0 +1,229 @@
+# DATUM design system
+
+This is the rulebook. [design-language.md](design-language.md) says what
+DATUM should feel like and why. This file says what to use and how, so two
+people (or two agents) build the same thing. When the two disagree, this file
+wins and the other gets fixed.
+
+Check a change with `scripts/design-lint.sh` (read-only) and the checklist at
+the end.
+
+## 1. Sources of truth
+
+| What | Where | Rule |
+|---|---|---|
+| Colors | `shell/theme/palettes/light.json`, `dark.json` | Only place a color value is written |
+| Tokens (color, type, grid, motion) | `shell/theme/Theme.qml` | Components read every value from `Theme` |
+| Shell primitives | `shell/primitives/` | Bar, panels, launcher, OSD, desktop |
+| Settings primitives | `shell/settings/` | The Settings app only |
+| Mockup tokens | `mockups/lib/datum.css` | Mirror of the palettes. Change both together |
+
+A value that is not a token is a bug, unless this file lists it as an
+exception.
+
+## 2. Color
+
+### Tokens and roles
+
+| Token | Light | Dark | Role. Use it for this only |
+|---|---|---|---|
+| `paper` | `#EEEDE9` | `#111111` | Background of every surface |
+| `paperRaised` | `#F6F5F2` | `#1A1A1A` | A highlighted row (search hit). Not for depth |
+| `ink` | `#141414` | `#E9E7E2` | Text, rules, outlines, the "on" side of a control |
+| `inkMuted` | ink at 62% | ink at 55% | Hints, captions, secondary values |
+| `inkFaint` | ink at 14% | ink at 14% | Hover tint, row separators, inactive ticks. Never text |
+| `signal` | `#F2361D` | `#FF4B2B` | Attention. See the red rules below |
+| `onSignal` | `#141414` | `#111111` | Text on a `signal` fill |
+
+### Measured contrast
+
+Measured with the WCAG formula on `paper`. Re-measure after any palette change.
+
+| Pair | Light | Dark | Needed | Result |
+|---|---|---|---|---|
+| `ink` on `paper` | 15.7 | 15.3 | 4.5 | Pass |
+| `inkMuted` on `paper` | 4.9 | 5.2 | 4.5 (text) | Pass |
+| `signal` on `paper` (rings, ticks) | 3.4 | 5.7 | 3.0 (UI) | Pass |
+| `onSignal` on `signal` (KEEP, SAVE, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
+| `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
+
+Light `inkMuted` was 55% (3.9:1) and light `onSignal` was paper-white (3.6:1).
+Both failed and were changed on 2026-12-24.
+
+### The red rules
+
+Red (`signal`) means "look here". It comes in two kinds.
+
+**Fills.** At most one red fill is visible on a surface at a time:
+
+- The active workspace cell in the bar.
+- The one action that commits or confirms: KEEP (Displays), SAVE (Displays
+  draft), CONFIRM (an armed destructive button).
+- A critical state: low-battery OSD, a critical notification.
+- A level that is "the current one": the default output's volume fill.
+
+**Lines and marks.** These can appear together because they never compete
+with a fill:
+
+- The keyboard focus ring (`Theme.focusRing`, 2 px).
+- A focused text field's border.
+- An open dropdown's border and its current-item bar.
+- The current page bar in the Settings page list.
+- The 16 px index tick at the start of each section rule.
+- The dot before a fresh status line.
+- A marker on a scale where the position is the value (night warmth).
+
+**Never** use red for decoration, body text, success, a hover state, or two
+peer buttons.
+
+Color never carries meaning alone. Every red state also has a word, a shape
+or a position: `CONFIRM` replaces `FORGET`, the ring is a frame, the tick is
+a position.
+
+## 3. Type
+
+Three faces, all OFL: Geist (sans), Geist Mono (mono), Doto (dot matrix).
+
+| Token | Size | Face and case | Use |
+|---|---|---|---|
+| `sizeCaption` | 10 | Mono caps | Section names, notes, key legends, units |
+| `sizeLabel` | 11 | Mono caps | Bar keys, button text, choice text |
+| `sizeHint` | 12 | Sans | Hints under a label, secondary lines |
+| `sizeBody` | 13 | Sans | Values, inputs, menu and dropdown items, status line |
+| `sizeRow` | 14 | Sans | Settings row labels, page summaries |
+| `sizeReadout` | 18 | Doto Black | Meter read-outs in panels and Settings sliders |
+| `sizeTitle` | 20 | Sans 500 | Panel and window titles |
+| `sizePage` | 32 | Sans 500, -0.6 px | Settings page titles |
+| `sizeDisplay` | 160 | Sans 500 | Clock, workspace numeral |
+
+Rules:
+
+- **Mono caps is for the machine** (keys, units, section names, button text).
+  **Sans sentence case is for reading** (labels, hints, messages). Never set
+  a sentence in mono caps.
+- Text the user owns keeps its own case: window titles, SSIDs, app names,
+  file names.
+- Numbers that change are tabular (Geist Mono or Doto), so they do not jitter.
+- A unit sits after its number, one size smaller and muted: `64 %`, `2800 K`.
+- Only display text (19 px and up: clock, numerals, media title) may use a
+  literal size. Everything smaller uses a token. The lint checks this.
+
+## 4. Grid, lines and shape
+
+- Base unit 8 px. Gaps 4, 8, 16, 24, 48 (`gapXs` to `gapXl`).
+- Group with space first. The gap between groups is at least twice the gap
+  inside one. A rule only where space cannot carry it.
+- Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for
+  strong section edges, `focusRing` 2 px for focus.
+- Radius: 0 for chrome, `radiusCell` 2 px for controls. Nothing rounder.
+- No shadows, gradients or blur for depth. A raised thing gets an outline.
+
+### Settings layout
+
+- Content column: 720 px wide, 64 px from the page list.
+- A row is a two-column grid: text on the left, the control on the right,
+  24 px apart. Minimum row height 48 px.
+- The control shows the state. Do not repeat it as text. A read-only fact
+  sits where the control would be.
+- Page list groups: LOOK, DEVICES, CONNECT, SYSTEM.
+- The bottom status bar is 48 px and always present.
+
+## 5. Components
+
+### Which control
+
+| The setting has | Use | File |
+|---|---|---|
+| Two states | `Toggle` (`OFF │ ON`) | `settings/Toggle.qml` |
+| 3 to 7 short values | `Choice` / `Segmented` | `settings/Segmented.qml` |
+| More than 7 values, or long names | `Stepper` (a dropdown) | `settings/Stepper.qml` |
+| A continuous value | `Level` (Fader plus read-out) | `settings/Level.qml` |
+| An action | `Button` | `settings/Button.qml` |
+| An action that cannot be undone | `ConfirmButton` (two clicks, 3 s) | `settings/ConfirmButton.qml` |
+| A fact | `SettingRow { value: ... }` with no control | `settings/SettingRow.qml` |
+
+Shell surfaces use the same ideas with `shell/primitives/`: `Cell`, `Fader`,
+`TickScale`, `MenuList`, `KeyLegend`, `Label`, `Rule`, `MetaBlock`, `Mark`.
+
+### States every control has
+
+| State | Look |
+|---|---|
+| Rest | Ink outline, ink text |
+| Hover | `inkFaint` tint. Never red |
+| Selected / on | Ink fill, paper text |
+| Keyboard focus | 2 px `signal` ring on the row |
+| Open (dropdown) | 2 px `signal` border, list over everything |
+| Disabled | Whole row at 45% opacity. Not reachable by Tab |
+| Armed (destructive) | `signal` fill, text `CONFIRM` |
+
+### Sliders
+
+One slider everywhere: `TickScale` ticks with a 3 px fill (levels) or a 2 px
+marker (positions). Settings uses `Level` (240 px, Doto read-out), panels use
+`Fader` at the panel width with the read-out above. The fill is ink unless it
+is the current output (red). While dragging, and until the device confirms,
+the slider shows the pointer's value.
+
+## 6. Interaction
+
+- **Keyboard parity.** Everything the mouse can do, the keyboard can do.
+  Settings: Tab or ▲ ▼ move between rows, ← → change, Space or Enter press,
+  ESC closes a list, then leaves the rows, then closes the window. Launcher
+  and menus: ▲ ▼, Enter, ESC.
+- **Key legends** sit at the bottom of every keyboard-driven surface and
+  change with the mode (rows focused or not).
+- **Hit area.** Settings controls are 26 to 28 px high. Bar cells are 20 px
+  inside the 32 px bar, which is the one dense exception.
+- **Feedback.** Every change says what happened. Settings writes show
+  "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
+- **Risky changes wait.** Display changes go to a draft with DISCARD and
+  SAVE, then revert after 15 s unless kept. Destructive actions need a
+  second click.
+- **Live values.** Volume, brightness, warmth and pointer speed apply while
+  dragging. They never wait for SAVE.
+
+## 7. Motion
+
+| Kind | Token or value |
+|---|---|
+| Default transition | `durDefault` 220 ms, `curveEmphasized` |
+| Close | `durClose` 140 ms, fade only |
+| Hover in, OSD | `durFast` 90 ms |
+| Panel open | Fade plus `slideOpen` 8 px from the anchor edge |
+| Selection bars, page switch, dropdown | 0 ms. Snap, like a terminal |
+| While dragging | No animation. The value follows the pointer |
+
+All durations scale with `Theme.speed`. A state change never relies on motion
+alone: the end state is always visible without it.
+
+## 8. Writing
+
+- Plain words, short sentences, STE style. No em dashes.
+- Labels say what the thing is ("Turn screens off"), not how it works.
+- Hints say the consequence or the limit ("Closing the lid still sleeps").
+- Shared with Plasma? Say so in the hint: "Shared with Plasma."
+- Real data only. No invented serials, codes or coordinates.
+- Never show private content: app names only for audio streams, no window
+  titles in screenshots, passwords never on a command line.
+
+## 9. Checklist for a UI change
+
+1. `scripts/design-lint.sh` passes.
+2. Every value comes from `Theme`, or is a display size of 19 px or more.
+3. At most one red fill is visible. Red lines follow section 2.
+4. The right control from the table in section 5.
+5. Keyboard path works, and the focus ring shows.
+6. Checked in light and dark, on workspace 9, with real data.
+7. A change the user makes shows feedback, and a risky one can be undone.
+8. Docs updated: this file for a rule, `components.md` for a component.
+
+## 10. Known exceptions and debts
+
+- Bar cells are 20 px high (dense chrome).
+- `SettingsWindow.qml` holds two red fills (SAVE and KEEP). They never show
+  at the same time.
+- The shell's display panel still applies changes at once. Settings Displays
+  uses a draft.
+- Shell surfaces outside Settings have no Tab path yet. They use their own
+  key maps.

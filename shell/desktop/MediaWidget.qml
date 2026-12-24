@@ -31,7 +31,7 @@ Column {
   Text {
     width: parent.width; elide: Text.ElideRight
     text: Media.artist; color: Theme.inkMuted
-    font.family: Theme.sans; font.pixelSize: 13
+    font.family: Theme.sans; font.pixelSize: Theme.sizeBody
     topPadding: 2; bottomPadding: 12
     renderType: Text.NativeRendering
   }

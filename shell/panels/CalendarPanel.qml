@@ -113,7 +113,7 @@ Panel {
         Text {
           width: parent.width; elide: Text.ElideRight
           text: modelData.summary; color: Theme.ink
-          font.family: Theme.sans; font.pixelSize: 12
+          font.family: Theme.sans; font.pixelSize: Theme.sizeHint
           renderType: Text.NativeRendering
         }
       }

@@ -1,5 +1,8 @@
 # Design language
 
+The feel and the reasons. The rules, tokens and component choices live in
+[design-system.md](design-system.md), which wins when the two disagree.
+
 ## Principles
 
 1. **One reference point.** Every surface aligns to the same 8 px grid and the
@@ -17,19 +20,8 @@
 ## Modes
 
 DATUM has two modes, light and dark. Both use the same tokens and the same
-layouts, so a component never needs separate art per mode.
-
-| Token | Light | Dark | Use |
-|---|---|---|---|
-| `paper` | `#EEEDE9` | `#111111` | Backgrounds |
-| `paperRaised` | `#F6F5F2` | `#1A1A1A` | Panels, cards, windows |
-| `ink` | `#141414` | `#E9E7E2` | Text, rules, icons |
-| `inkMuted` | ink at 55% | ink at 55% | Captions, metadata |
-| `inkFaint` | ink at 14% | ink at 14% | Hairlines inside panels, inactive borders |
-| `signal` | `#F2361D` | `#FF4B2B` | Selection, active state, critical, value fills |
-| `onSignal` | `#F6F5F2` | `#111111` | Text on signal |
-
-Source of truth: `shell/theme/palettes/light.json` and `dark.json`.
+layouts, so a component never needs separate art per mode. Token values and
+measured contrast: [design-system.md](design-system.md#2-color).
 
 ## Restraint rules
 
@@ -37,13 +29,13 @@ Source of truth: `shell/theme/palettes/light.json` and `dark.json`.
    invented codes.
 2. Line art (rulers, barcodes, dials, terrain) appears only when it encodes a
    value.
-3. One red element per surface, as a fill. Exception, Settings: red also
-   marks where attention is (keyboard focus ring, focused text field, open
-   dropdown, current page bar, section index ticks, fresh status line). These
-   are lines and marks, never fills.
+3. One red fill per surface. Red lines and marks show where attention is.
+   The full list is in [design-system.md](design-system.md#the-red-rules).
 4. If a component needs different art per mode, redesign it.
 
 ## Type
+
+Size tokens and where each is used: [design-system.md](design-system.md#3-type).
 
 All faces are OFL licensed so the repo can ship or install them. See
 [type-research.md](type-research.md) for the alternatives we compared.
@@ -84,9 +76,9 @@ the system consistent.
 | `KeyLegend` | Footer row of `ACTION : KEY` pairs, aligned on the colon |
 | `MetaBlock` | Two-line caption block: small title over value, like `PARAMETER / 394.41` |
 | `TickScale` | Ruler with major and minor ticks and a marker. Used for volume, brightness, progress |
-| `Barcode` | Vertical bars of varying width. Used as a texture and as an audio visualizer |
-| `Checker` | Small checker pattern, used as a status or loading texture |
-| `Numeral` | Display number with an attached caption |
+| `Barcode` | Not built yet. Vertical bars of varying width, planned for the audio visualizer |
+| `Checker` | Not built yet. Small checker pattern for status or loading |
+| `Numeral` | Not a primitive. The clock and workspace numeral set it in place |
 
 ## Iconography
 

@@ -23,7 +23,8 @@ own document.
 
 | Doc | Contents |
 |---|---|
-| [docs/design-language.md](docs/design-language.md) | Palettes, type, grid, motion, and the shared component grammar |
+| [docs/design-system.md](docs/design-system.md) | The rules: tokens, measured contrast, red rules, which control to use, checklist. Lint: `scripts/design-lint.sh` |
+| [docs/design-language.md](docs/design-language.md) | The feel and the reasons: principles, type, motion, signature details |
 | [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
 | [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |
 | [docs/settings-app.md](docs/settings-app.md) | DATUM Settings: architecture, storage, pages, phases |

@@ -92,7 +92,7 @@ Rectangle {
         x: 26; width: parent.width - 26 - count.width - 12
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.ink
-        font.family: Theme.mono; font.pixelSize: 18
+        font.family: Theme.mono; font.pixelSize: Theme.sizeReadout
         cursorDelegate: Rectangle {
           width: 9; height: 20; color: Theme.ink
           SequentialAnimation on opacity {
