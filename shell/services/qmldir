@@ -4,3 +4,5 @@ singleton Compositor 1.0 Compositor.qml
 singleton Power 1.0 Power.qml
 singleton Notifs 1.0 Notifs.qml
 singleton System 1.0 System.qml
+singleton Audio 1.0 Audio.qml
+singleton Brightness 1.0 Brightness.qml

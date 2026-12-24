@@ -30,7 +30,7 @@ Done when: the gallery renders all primitives in both themes with no hardcoded c
 - [x] Bar with workspaces, active window, clock
 - [ ] Systray with DATUM-styled menus (tray works, menus are still the app's own)
 - [x] Notifications (owner of `org.freedesktop.Notifications`), ticket popups
-- [ ] OSD for volume and brightness
+- [x] OSD for volume and brightness (tick ruler, Doto value, muted state)
 - [x] Launcher: apps (ranked by match and launch count), `=` calculator, `>` command (Super+R, Super+Space)
 - [ ] Launcher: `/` files, `:` settings, app actions
 
