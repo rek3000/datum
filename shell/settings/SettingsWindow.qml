@@ -25,14 +25,14 @@ FloatingWindow {
     { id: "displays", title: "Displays", summary: "Arrange screens, pick modes and scale. Changes apply at once and revert after 15 s unless kept.", writes: "~/.LOCAL/STATE/DATUM/MONITORS.LUA", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Brightness of each screen and the night filter schedule.", writes: "~/.LOCAL/STATE/DATUM/NIGHT.JSON", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Output and input devices, their volume, and each app that plays.", writes: "PIPEWIRE (LIVE)", keys: "audio volume speaker microphone output input pipewire" },
-    { id: "network", title: "Network", summary: "Wi-Fi, Ethernet and VPN.", phase: "S3", panel: "network", keys: "wifi wireless ethernet vpn password" },
-    { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", phase: "S3", keys: "bluetooth pair headphones" },
-    { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard.", phase: "S4", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
-    { id: "notifications", title: "Notifications", summary: "Do not disturb, its automatic rules, and history.", phase: "S3", panel: "calendar", keys: "dnd do not disturb popups history quiet" },
-    { id: "power", title: "Power", summary: "Idle timers, lid, power profile and battery warnings.", phase: "S4", keys: "idle lock suspend dim battery lid profile sleep" },
-    { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with search and conflict check.", phase: "S4", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "apps", title: "Default apps", summary: "Browser, terminal, file manager and viewers.", phase: "S5", keys: "browser terminal mime default open with" },
-    { id: "startup", title: "Startup", summary: "Apps started with the Hyprland session.", phase: "S5", keys: "autostart login startup" },
+    { id: "network", title: "Network", summary: "Wi-Fi, wired and tunnel devices, and VPNs.", writes: "NETWORKMANAGER", keys: "wifi wireless ethernet vpn password" },
+    { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BLUEZ", keys: "bluetooth pair headphones" },
+    { id: "input", title: "Input", summary: "Pointer speed per device, touchpad and keyboard. Mouse settings are for this session; Plasma keeps its own.", writes: "~/.LOCAL/STATE/DATUM/HYPR-INPUT.LUA", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "notifications", title: "Notifications", summary: "Do not disturb, its automatic rules and schedule, history, and popups per app.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "dnd do not disturb popups history quiet" },
+    { id: "power", title: "Power", summary: "Idle timers, battery warnings, power profile and the lid.", writes: "~/.CONFIG/DATUM/SETTINGS.JSON", keys: "idle lock suspend dim battery lid profile sleep" },
+    { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a filter and a conflict check. DATUM binds live in hypr/binds.lua.", keys: "keys binds keyboard shortcuts hotkeys" },
+    { id: "apps", title: "Default apps", summary: "Browser, file manager, mail and viewers.", writes: "MIMEAPPS.LIST (SHARED WITH PLASMA)", keys: "browser terminal mime default open with" },
+    { id: "startup", title: "Startup", summary: "Apps started with the Hyprland session. Plasma autostart is never used.", writes: "~/.LOCAL/STATE/DATUM/HYPR-STARTUP.LUA", keys: "autostart login startup" },
     { id: "about", title: "About", summary: "Versions, GPU, shell resources and the coexistence check.", keys: "version hyprland quickshell kernel gpu memory doctor about" },
   ]
 
@@ -53,6 +53,20 @@ FloatingWindow {
     { page: "brightness", label: "Schedule", keys: "night time sunset" },
     { page: "brightness", label: "Warmth", keys: "night temperature kelvin" },
     { page: "sound", label: "Volume", keys: "loud speaker output" },
+    { page: "network", label: "Wi-Fi", keys: "wireless radio join password" },
+    { page: "bluetooth", label: "Scan for devices", keys: "pair discover headphones" },
+    { page: "notifications", label: "Do not disturb", keys: "dnd quiet focus" },
+    { page: "notifications", label: "On a schedule", keys: "dnd night time" },
+    { page: "notifications", label: "History size", keys: "notifications kept" },
+    { page: "input", label: "Tap to click", keys: "touchpad" },
+    { page: "input", label: "Natural scroll", keys: "touchpad reverse" },
+    { page: "input", label: "Repeat delay", keys: "keyboard key" },
+    { page: "power", label: "Lock", keys: "idle timeout screen" },
+    { page: "power", label: "Suspend", keys: "sleep idle" },
+    { page: "power", label: "Power profile", keys: "performance balanced power saver" },
+    { page: "power", label: "Low warning", keys: "battery" },
+    { page: "apps", label: "Web browser", keys: "default browser http" },
+    { page: "apps", label: "File manager", keys: "default folder directory" },
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
     { page: "about", label: "Shell memory", keys: "ram rss" },
@@ -175,11 +189,19 @@ FloatingWindow {
       anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
       readonly property var page: root.pages[root.current]
       anchors.bottomMargin: revertBar.visible ? revertBar.height : 0
-      sourceComponent: ({ appearance, displays, brightness, sound, about })[page.id] ?? pending
+      sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, notifications, power, shortcuts, apps, startup, about })[page.id] ?? pending
     }
     Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: brightness; BrightnessPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: sound; SoundPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: network; NetworkPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: bluetooth; BluetoothPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: input; InputPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: notifications; NotificationsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: power; PowerPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: shortcuts; ShortcutsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: apps; AppsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: startup; StartupPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
 
     // Display changes wait here for KEEP; they revert on their own after 15 s.
     // KEEP is this window's one red element.

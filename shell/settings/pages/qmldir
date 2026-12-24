@@ -6,3 +6,11 @@ PendingPage 1.0 PendingPage.qml
 DisplaysPage 1.0 DisplaysPage.qml
 BrightnessPage 1.0 BrightnessPage.qml
 SoundPage 1.0 SoundPage.qml
+NetworkPage 1.0 NetworkPage.qml
+BluetoothPage 1.0 BluetoothPage.qml
+NotificationsPage 1.0 NotificationsPage.qml
+InputPage 1.0 InputPage.qml
+PowerPage 1.0 PowerPage.qml
+ShortcutsPage 1.0 ShortcutsPage.qml
+AppsPage 1.0 AppsPage.qml
+StartupPage 1.0 StartupPage.qml

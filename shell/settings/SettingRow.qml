@@ -10,6 +10,7 @@ Item {
   property string hint: ""
   property string value: ""
   property bool dim: false
+  property bool caps: true              // false for names: SSIDs, devices, commands
   property bool highlight: false        // search jumped here
   default property alias control: slot.data
   width: parent?.width ?? 0
@@ -28,7 +29,7 @@ Item {
     width: 300
     anchors.verticalCenter: parent.verticalCenter
     spacing: 3
-    Label { text: root.label }
+    Label { text: root.label; caps: root.caps; width: parent.width; elide: Text.ElideRight }
     Text {
       visible: root.hint !== ""
       width: parent.width

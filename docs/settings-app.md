@@ -74,6 +74,12 @@ settings), the page on the right. Each page starts with a `PAGE / NAME`
 header and a one-line summary. Every setting row: label, current value, and
 a control. Search matches setting names and keywords and jumps to the row.
 
+## Status
+
+All pages are built (S0 to S5). Still open: editing binds from the
+Shortcuts page, and keyboard layouts (they open Plasma's page, since
+`kxkbrc` is shared).
+
 ## Phases
 
 | Phase | Scope | Done when |

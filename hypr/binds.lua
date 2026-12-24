@@ -6,25 +6,25 @@ choice=$(hyprland-dialog --title "Log out" --apptitle "Log out of Hyprland?" \
   --buttons "Cancel;Log out")
 [ "$choice" = "Log out" ] && hyprctl dispatch 'hl.dsp.exit()'
 ]]
-hl.bind("SUPER + CTRL + SHIFT + Escape", hl.dsp.exec_cmd(logout))
+hl.bind("SUPER + CTRL + SHIFT + Escape", hl.dsp.exec_cmd(logout), { description = "Log out of Hyprland (asks first)" })
 
 -- Lock now. The shell owns the lock screen (shell/lock/).
 -- Session menu: lock, suspend, log out, reboot, shut down.
 -- Every item that closes apps needs a second Enter.
-hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs -c datum ipc call session toggle"))
+hl.bind("SUPER + Escape", hl.dsp.exec_cmd("qs -c datum ipc call session toggle"), { description = "DATUM session menu" })
 
-hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"))
+hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"), { description = "Lock the screen" })
 
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
-hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"))
+hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"), { description = "DATUM launcher" })
 -- Screenshots (shell/shot/): Print drags a region, Shift+Print takes the
 -- focused monitor. Saved to ~/Pictures/Screenshots and copied.
-hl.bind("Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot region"))
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen"))
+hl.bind("Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot region"), { description = "Screenshot of a region" })
+hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen"), { description = "Screenshot of the focused screen" })
 
 -- Launcher straight into a mode: files (/) or settings (:).
-hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"))
-hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"))
+hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"), { description = "Launcher: search files" })
+hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"), { description = "Launcher: settings and actions" })
 
 -- DATUM Settings app (one window; a second press switches to it).
-hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"))
+hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"), { description = "DATUM Settings" })

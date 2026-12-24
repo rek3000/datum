@@ -227,6 +227,23 @@ and centers it at 1440×900 (rule `datum-settings` in `hypr/look.lua`).
 - Brightness and night talks to the shell over IPC (`brightness set|status`,
   `night set <key> <value>`), because the shell owns the backlight, DDC/CI
   and the colour matrix. A second owner would fight over them.
+- Network: Wi-Fi list with join, disconnect and forget (double confirm).
+  Passwords go to `nmcli --ask` on stdin, never on the command line, and
+  NetworkManager stores them. Also wired and tunnel devices, and VPNs.
+- Bluetooth: Quickshell's BlueZ module. Radio, scan (stops when the page
+  closes), pair, connect, forget.
+- Notifications: do not disturb over shell IPC; the auto rules, a daily
+  schedule, history size and per-app popups live in settings.json.
+- Input: per-device speed and profile, touchpad, key repeat. Written to
+  `~/.local/state/datum/hypr-input.lua` (loaded last by `hypr/init.lua`) and
+  applied live. Layouts and the input method open Plasma's and fcitx5's
+  own tools, because those settings are shared.
+- Power: idle times (suspend is off by default), battery warnings,
+  power profile, lid action (read-only, logind).
+- Shortcuts: every bind with a filter and a conflict check. DATUM binds
+  carry a description; Lua binds from hyprland.lua show their dispatcher.
+- Default apps: xdg-mime, shared with Plasma on purpose. Startup: DATUM's
+  own list, written to `hypr-startup.lua`, never Plasma's autostart.
 - Sound uses PipeWire directly: default output and input, their volume and
   mute, and each playing app by name only (tab titles can be private).
 - Other pages say which phase brings them and open the matching shell panel.
