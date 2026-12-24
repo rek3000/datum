@@ -32,13 +32,13 @@ Item {
     height: 3
     width: root.width * Math.max(0, Math.min(100, root.value)) / 100
     color: root.accent ? Theme.signal : Theme.ink
-    Behavior on width { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.OutCubic } }
+    Behavior on width { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
   }
   Rectangle {
     visible: root.mode === "marker"
     x: root.width * Math.max(0, Math.min(100, root.value)) / 100 - 1
     width: 2; height: root.height
     color: root.accent ? Theme.signal : Theme.ink
-    Behavior on x { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.OutCubic } }
+    Behavior on x { NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
   }
 }

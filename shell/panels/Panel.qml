@@ -18,13 +18,20 @@ PopupWindow {
   // (no recent input on the bar) cannot grab, so it opens without.
   function openUnder(item, grab) {
     grabFocus = grab !== false;
+    hideTimer.stop();
+    shown = false;
     anchor.item = item;
     anchor.rect.x = Math.round(item.width / 2 - panelWidth / 2);
     anchor.rect.y = item.height + 7;
     visible = true;
+    shown = true;
   }
+  // Close with a 140 ms fade (no slide), then unmap.
+  function close() { if (!visible) return; shown = false; hideTimer.restart(); }
+  property bool shown: false
+  Timer { id: hideTimer; interval: Theme.durClose; onTriggered: root.visible = false }
   function toggle(item, grab) {
-    if (visible) { visible = false; return; }
+    if (visible) { close(); return; }
     if (Date.now() - closedAt < 250) return;   // this click caused the close
     openUnder(item, grab);
   }
@@ -42,7 +49,12 @@ PopupWindow {
     border.width: Theme.hairline
     border.color: Theme.ink
     focus: true
-    Keys.onEscapePressed: root.visible = false
+    Keys.onEscapePressed: root.close()
+    // Open: 220 ms fade plus an 8 px slide down from the bar. Close: fade only.
+    opacity: root.shown ? 1 : 0
+    y: root.shown ? 0 : -Theme.slideOpen
+    Behavior on opacity { NumberAnimation { duration: root.shown ? Theme.durDefault : Theme.durClose; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
+    Behavior on y { enabled: root.shown; NumberAnimation { duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized } }
 
     Item {
       id: head

@@ -1,0 +1,14 @@
+#!/bin/sh
+# Keeps the DATUM shell running: if Quickshell exits or crashes, start it
+# again after 1 s (the lock screen re-locks itself from its flag file).
+#
+# Qt Quick's software renderer halves memory use (about 120 MB less RSS than
+# the GPU path, which loads Mesa and LLVM). DATUM redraws little and only in
+# small regions, so CPU stays low. Set DATUM_RENDERER=gpu to use the GPU.
+if [ "${DATUM_RENDERER:-software}" = software ]; then
+  export QT_QUICK_BACKEND=software
+fi
+while :; do
+  qs -c datum
+  sleep 1
+done

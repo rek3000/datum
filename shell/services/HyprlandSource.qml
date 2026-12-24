@@ -23,6 +23,15 @@ Scope {
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).
   function focusWorkspace(id) { Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })"); }
   function workspaceOn(screen) { return Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? activeWorkspace; }
+  // PIDs of apps with a private or incognito window open. Titles update
+  // live; PIDs come from the last IPC snapshot, refreshed when a private
+  // window has none yet.
+  readonly property var privateWindows: Hyprland.toplevels.values.filter((t) => Privacy.isPrivateTitle(t.title))
+  readonly property var privatePids: privateWindows.map((t) => t.lastIpcObject?.pid).filter((p) => p > 0)
+  readonly property bool pidsMissing: privateWindows.some((t) => !(t.lastIpcObject?.pid > 0))
+  onPidsMissingChanged: if (pidsMissing) Hyprland.refreshToplevels()
+  Component.onCompleted: Hyprland.refreshToplevels()
+
   function emptyOn(screen) {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;

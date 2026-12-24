@@ -83,7 +83,7 @@ Scope {
         anchors.fill: parent
         color: "black"
         opacity: root.dimmed ? 0.55 : 0
-        Behavior on opacity { NumberAnimation { duration: root.dimmed ? 4000 : 150 } }
+        Behavior on opacity { NumberAnimation { duration: root.dimmed ? Theme.durDim : Theme.durClose } }
       }
     }
   }

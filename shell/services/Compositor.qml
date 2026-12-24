@@ -13,6 +13,7 @@ Singleton {
   readonly property var workspaces: src.item?.workspaces ?? [{ id: 1, active: true, urgent: false }]
   readonly property int activeWorkspace: src.item?.activeWorkspace ?? 1
   readonly property string activeTitle: src.item?.activeTitle ?? ""
+  readonly property var privatePids: src.item?.privatePids ?? []
 
   function focusWorkspace(id) { src.item?.focusWorkspace(id); }
   function cycleWorkspace(delta) { src.item?.cycleWorkspace(delta); }

@@ -63,7 +63,7 @@ Scope {
         value: root.value
         muted: root.muted
         opacity: root.shown ? 1 : 0
-        Behavior on opacity { NumberAnimation { duration: root.shown ? 90 : Theme.durClose } }
+        Behavior on opacity { NumberAnimation { duration: root.shown ? Theme.durFast : Theme.durClose } }
       }
     }
   }

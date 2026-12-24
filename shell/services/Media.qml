@@ -11,10 +11,9 @@ Singleton {
   // Private browsing is never shown. A player is skipped when its app has a
   // private or incognito window open, or when it reports Gecko's private
   // fallback metadata (no artist, title is the browser name).
-  property var privatePids: []         // PIDs that own a private window
   property var playerPids: ({})        // dbusName -> PID
   function isPrivate(p) {
-    if (privatePids.includes(playerPids[p.dbusName])) return true;
+    if (Compositor.privatePids.includes(playerPids[p.dbusName])) return true;
     const t = (p.trackTitle ?? "").trim();
     return (p.trackArtist ?? "") === "" && (t === p.identity || /^(zen|firefox|mozilla firefox|librewolf|zen browser)$/i.test(t));
   }
@@ -57,22 +56,17 @@ Singleton {
     }
   }
 
-  // Windows change titles often; poll the client list while players exist.
-  Process {
-    id: clients
-    command: ["hyprctl", "-j", "clients"]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        try {
-          root.privatePids = JSON.parse(text).filter((c) => Privacy.isPrivateTitle(c.title)).map((c) => c.pid);
-        } catch (e) {}
-      }
+  // `qs -c datum ipc call media status`: players and whether each is hidden.
+  // Prints no titles, so it is safe to run while private windows are open.
+  IpcHandler {
+    target: "media"
+    function status(): string {
+      return JSON.stringify({
+        privatePids: Compositor.privatePids,
+        players: Mpris.players.values.map((p) => ({ identity: p.identity, pid: root.playerPids[p.dbusName] ?? null, playing: p.isPlaying, hidden: root.isPrivate(p) })),
+        shown: root.player?.identity ?? null,
+      });
     }
-  }
-  Timer {
-    interval: 2000; repeat: true; triggeredOnStart: true
-    running: Mpris.players.values.length > 0
-    onTriggered: clients.running = true
   }
 
   PwObjectTracker { objects: [Pipewire.defaultAudioSink] }

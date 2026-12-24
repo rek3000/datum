@@ -75,6 +75,15 @@ Scope {
         border.width: Theme.hairline
         border.color: Theme.ink
         MouseArea { anchors.fill: parent }   // swallow clicks inside
+        // Open: fade plus 8 px rise.
+        opacity: 0
+        transform: Translate { id: rise; y: Theme.slideOpen }
+        Component.onCompleted: openAnim.start()
+        ParallelAnimation {
+          id: openAnim
+          NumberAnimation { target: box; property: "opacity"; to: 1; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
+          NumberAnimation { target: rise; property: "y"; to: 0; duration: Theme.durDefault; easing.type: Easing.BezierSpline; easing.bezierCurve: Theme.curveEmphasized }
+        }
 
         Column {
           id: col

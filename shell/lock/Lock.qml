@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
 import "../theme"
+import "../services"
 
 // ext-session-lock: if this process dies while locked, the compositor keeps
 // the session locked. Lock with `qs -c datum ipc call lock lock`.
@@ -23,7 +24,7 @@ Scope {
     WlSessionLockSurface {
       id: surface
       color: Theme.paper
-      readonly property bool primary: screen?.name === "HDMI-A-1" || Quickshell.screens.length === 1
+      readonly property bool primary: Screens.isPrimary(screen)
       LockPoster {
         anchors.fill: parent
         ctx: lockContext   // distinct id: "ctx: ctx" resolved to the poster's own property

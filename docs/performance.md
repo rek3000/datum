@@ -1,0 +1,44 @@
+# Performance budget
+
+Measured on the MSI Bravo 15 (Ryzen 5 4600H), two screens, Hyprland 0.57,
+Quickshell 0.3.2, Qt 6.12. CPU is from `/proc/<pid>/stat` over 30 s at 100
+ticks per second.
+
+| Metric | Budget | GPU renderer | Software renderer (default) |
+|---|---|---|---|
+| CPU, windows cover the desktop | under 1% | 0.85% | 0.43% |
+| CPU, desktop widgets visible | under 1% | 1.0% | 0.80% |
+| RSS | under 200 MB | 329 MB | 174 MB |
+| Private (anonymous) memory | under 100 MB | 186 MB | 71 MB |
+
+## Why the software renderer
+
+A bare Quickshell bar on the GPU path already uses 205 MB RSS, because Qt
+loads Mesa and LLVM. DATUM redraws rarely and in small regions (a clock digit,
+a fader, the barcode), so Qt Quick's software renderer is cheaper in memory
+and not worse in CPU. `hypr/run-shell.sh` sets `QT_QUICK_BACKEND=software`.
+Set `DATUM_RENDERER=gpu` in the Hyprland environment to go back.
+
+The original budget of 150 MB RSS counted shared libraries. About 100 MB of
+RSS is Qt and system libraries mapped from disk and shared with other Qt apps,
+so the budget now tracks private memory.
+
+## What keeps idle CPU low
+
+- Stats (CPU, memory, temperature) poll every 2 s, and only while the desktop
+  is visible on the primary screen.
+- The barcode samples PipeWire peaks at 20 Hz, only while a shown player is
+  playing and the desktop is visible.
+- Network state comes from `nmcli monitor` events. Wi-Fi signal polls every
+  5 s only while the network panel is open.
+- Private windows are tracked from Hyprland events, not by polling `hyprctl`.
+- The clock ticks once per minute.
+
+## How to measure
+
+```sh
+pid=$(pgrep -f "^qs -c datum$")
+t() { awk '{print $14+$15}' /proc/$pid/stat; }
+a=$(t); sleep 30; b=$(t); echo "scale=2; ($b - $a) / 30" | bc   # percent of one core
+grep -E "VmRSS|RssAnon" /proc/$pid/status
+```

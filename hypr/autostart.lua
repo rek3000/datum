@@ -16,7 +16,8 @@ hl.on("hyprland.start", function ()
   hl.exec_cmd("/usr/lib/polkit-kde-authentication-agent-1")
 
   -- The DATUM shell (~/.config/quickshell/datum links to shell/).
-  -- Restarted if it exits, so a crash while locked is recovered: the new
-  -- instance finds $XDG_RUNTIME_DIR/datum-locked and locks again.
-  hl.exec_cmd("while :; do qs -c datum; sleep 1; done")
+  -- run-shell.sh restarts it if it exits, so a crash while locked is
+  -- recovered: the new instance finds $XDG_RUNTIME_DIR/datum-locked and
+  -- locks again. It also picks the renderer (see the script).
+  hl.exec_cmd(os.getenv("HOME") .. "/.config/hypr/datum/run-shell.sh")
 end)

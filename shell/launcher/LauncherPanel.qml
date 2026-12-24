@@ -93,8 +93,8 @@ Rectangle {
           width: 9; height: 20; color: Theme.ink
           SequentialAnimation on opacity {
             loops: Animation.Infinite; running: input.activeFocus
-            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 530 }
-            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 530 }
+            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: Theme.durBlink }
+            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: Theme.durBlink }
           }
         }
         focus: true

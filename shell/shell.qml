@@ -2,6 +2,7 @@
 import QtQuick
 import Quickshell
 import "theme"
+import "services"
 import "bar"
 import "gallery"
 import "notify"
@@ -47,7 +48,7 @@ ShellRoot {
   // Notifications on the primary screen.
   LazyLoader {
     active: !root.galleryMode
-    Popups { screenRef: Quickshell.screens.find((s) => s.name === "HDMI-A-1") ?? Quickshell.screens[0] }
+    Popups { screenRef: Screens.primary }
   }
 
   LazyLoader {

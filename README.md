@@ -66,6 +66,16 @@ Values (time, battery, workspaces) are live.
 |---|---|
 | ![](mockups/png/shell/gallery-light.png) | ![](mockups/png/shell/gallery-dark.png) |
 
+### Live desktop
+
+Captured from the running session on an empty workspace.
+
+| Light | Dark |
+|---|---|
+| ![](mockups/png/live/desktop-light.png) | ![](mockups/png/live/desktop-dark.png) |
+| ![](mockups/png/live/session-light.png) | ![](mockups/png/live/session-dark.png) |
+| ![](mockups/png/live/panel-calendar-light.png) | ![](mockups/png/live/panel-audio-dark.png) |
+
 ## Install
 
 ```sh

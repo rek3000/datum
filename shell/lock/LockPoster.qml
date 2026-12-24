@@ -78,8 +78,8 @@ Rectangle {
           visible: !root.ctx.busy
           SequentialAnimation on opacity {
             running: root.visible && blocks.n === 0; loops: Animation.Infinite
-            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: 530 }
-            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: 530 }
+            NumberAnimation { to: 0; duration: 0 } PauseAnimation { duration: Theme.durBlink }
+            NumberAnimation { to: 1; duration: 0 } PauseAnimation { duration: Theme.durBlink }
           }
           opacity: 1
         }

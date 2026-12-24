@@ -11,3 +11,4 @@ singleton Media 1.0 Media.qml
 singleton Network 1.0 Network.qml
 singleton Ui 1.0 Ui.qml
 singleton Privacy 1.0 Privacy.qml
+singleton Screens 1.0 Screens.qml

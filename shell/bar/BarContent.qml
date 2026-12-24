@@ -53,7 +53,7 @@ Rectangle {
       const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock] })[name];
       if (p) p[0].toggle(p[1], false);
     }
-    function close(): void { netPanel.visible = audioPanel.visible = calPanel.visible = false; }
+    function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); }
   }
   NetworkPanel { id: netPanel }
   AudioPanel { id: audioPanel }

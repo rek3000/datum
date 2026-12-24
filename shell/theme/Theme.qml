@@ -70,6 +70,10 @@ Singleton {
   property real speed: 1.0
   readonly property int durDefault: Math.round(220 * speed)
   readonly property int durClose: Math.round(140 * speed)
+  readonly property int durFast: Math.round(90 * speed)      // OSD and hover in
   readonly property int durTypeOnPerChar: 12
+  readonly property int durBlink: 530                        // text cursor half period
+  readonly property int durDim: 4000                         // idle dim fade
+  readonly property int slideOpen: 8                         // px a panel travels when opening
   readonly property var curveEmphasized: [0.2, 0, 0, 1, 1, 1]
 }
