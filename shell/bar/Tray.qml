@@ -1,17 +1,32 @@
 import QtQuick
 import Quickshell
 import Quickshell.Widgets
+import Quickshell.Io
 import Quickshell.Services.SystemTray
 import "../theme"
 import "../primitives"
 
 // StatusNotifier tray. Using SystemTray makes this shell the tray watcher.
 // Left click activates, right click (or a menu-only item) opens the app menu.
-// v1 uses the app's own menu; the DATUM MenuList version comes in M2.
+// Menus are drawn by TrayMenu.qml in DATUM style.
 Row {
   id: root
   spacing: 2
+  TrayMenu { id: trayMenu; anchor.window: QsWindow.window }
+
+  // Scriptable: `qs -c datum ipc call tray list`, `... tray menu <id>`.
+  IpcHandler {
+    target: "tray"
+    enabled: root.visible
+    function list(): string { return SystemTray.items.values.map((i) => i.id).join("\n"); }
+    function menu(id: string): void {
+      const i = SystemTray.items.values.findIndex((x) => x.id === id);
+      if (i >= 0 && SystemTray.items.values[i].hasMenu) trayMenu.openFor(SystemTray.items.values[i], rep.itemAt(i));
+    }
+    function close(): void { trayMenu.close(); }
+  }
   Repeater {
+    id: rep
     model: SystemTray.items
     Cell {
       id: cell
@@ -31,10 +46,7 @@ Row {
         const item = cell.modelData;
         if (m.button === Qt.LeftButton && !item.onlyMenu) item.activate();
         else if (m.button === Qt.MiddleButton) item.secondaryActivate();
-        else if (item.hasMenu) {
-          const p = cell.mapToItem(null, 0, cell.height + 4);
-          item.display(QsWindow.window, p.x, p.y);
-        }
+        else if (item.hasMenu) trayMenu.openFor(item, cell);
       }
     }
   }
