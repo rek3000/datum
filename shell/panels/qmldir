@@ -5,3 +5,4 @@ AudioPanel 1.0 AudioPanel.qml
 CalendarPanel 1.0 CalendarPanel.qml
 BrightnessPanel 1.0 BrightnessPanel.qml
 DisplayPanel 1.0 DisplayPanel.qml
+BatteryPanel 1.0 BatteryPanel.qml

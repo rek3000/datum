@@ -47,17 +47,17 @@ Rectangle {
     Row { id: rowIn; spacing: 14 }
     MouseArea { anchors.fill: parent; anchors.margins: -5; cursorShape: Qt.PointingHandCursor; onClicked: ck.clicked() }
   }
-  // `qs -c datum ipc call panel toggle network|audio|calendar` (primary bar).
+  // `qs -c datum ipc call panel toggle network|audio|calendar|brightness|display|battery` (primary bar).
   IpcHandler {
     id: panelIpc
     target: "panel"
     enabled: root.showTray
     function toggle(name: string): void {
-      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock], brightness: [briPanel, bri], display: [dispPanel, bri] })[name];
+      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock], brightness: [briPanel, bri], display: [dispPanel, bri], battery: [batPanel, bat] })[name];
       if (p) p[0].toggle(p[1]);
     }
-    function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible }); }
-    function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); }
+    function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible, battery: batPanel.visible }); }
+    function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); batPanel.close(); }
   }
   Connections {
     target: Ui
@@ -69,6 +69,7 @@ Rectangle {
   DisplayPanel { id: dispPanel }
   AudioPanel { id: audioPanel }
   CalendarPanel { id: calPanel }
+  BatteryPanel { id: batPanel }
 
   Row {
     anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
@@ -120,7 +121,7 @@ Rectangle {
       onClicked: briPanel.toggle(bri)
       onWheel: (s) => Brightness.nudgePrimary(5 * s)
     }
-    Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink" }
+    Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; onClicked: batPanel.toggle(bat) }
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}

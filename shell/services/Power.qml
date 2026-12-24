@@ -13,6 +13,13 @@ Singleton {
   }
   readonly property bool charging: dev?.state === UPowerDeviceState.Charging
   readonly property bool discharging: dev?.state === UPowerDeviceState.Discharging
+  // One word or two for the panel header.
+  readonly property string stateText: !present ? ""
+    : charging ? "Charging"
+    : discharging ? "On battery"
+    : dev?.state === UPowerDeviceState.FullyCharged ? "Full"
+    : dev?.state === UPowerDeviceState.PendingCharge ? "Not charging"
+    : "Plugged in"
   // Low battery, as in Plasma: a warning at 15 %, a critical one at 5 %
   // (Settings > Power changes both). Each fires once per discharge;
   // plugging in resets them.
