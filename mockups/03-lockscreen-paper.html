@@ -1,0 +1,68 @@
+<!doctype html>
+<html class="paper"><head><meta charset="utf-8"><link rel="stylesheet" href="datum.css">
+<style>
+  .sheet { position: absolute; inset: 40px 56px; z-index: 1; display: grid; grid-template-rows: auto auto 1fr auto auto; }
+  .top { display: grid; grid-template-columns: 1fr 1fr 1fr auto; padding-bottom: 10px; }
+  .title { font-family: "Geist"; font-weight: 500; font-size: 44px; letter-spacing: -.02em; text-transform: none; margin: 14px 0 8px; }
+  .meta3 { display: grid; grid-template-columns: 320px 380px 380px 1fr; padding: 12px 0 0; }
+  .main { position: relative; }
+  .time { position: absolute; right: -8px; bottom: 6px; font-family: "Geist"; font-weight: 500; font-size: 520px; line-height: .78; letter-spacing: -.055em; text-align: right; }
+  .left-col { position: absolute; left: 0; top: 40px; width: 440px; }
+  .scale { position: absolute; left: 520px; top: 40px; bottom: 30px; width: 1px; background: var(--ink-faint); }
+  .scale i { position: absolute; left: -6px; width: 6px; height: 1px; background: var(--ink); }
+  .circle { position: absolute; left: 560px; top: 60px; width: 120px; height: 120px; border: 1px solid var(--ink); border-radius: 50%; }
+  .circle::before { content: ""; position: absolute; left: -1px; top: 59px; width: 120px; height: 1px; background: var(--ink); }
+  .circle::after { content: ""; position: absolute; left: 22px; top: 22px; width: 76px; height: 76px; border: 1px solid var(--ink); border-radius: 50%; clip-path: inset(0 0 50% 0); }
+  .pass { display: grid; grid-template-columns: 220px 1fr auto; align-items: center; padding: 22px 0; border-top: 2px solid var(--ink); border-bottom: 1px solid var(--ink); font-size: 15px; }
+  .blocks { display: flex; gap: 6px; align-items: center; font-size: 22px; letter-spacing: 0; }
+  .blocks i { width: 16px; height: 22px; background: var(--ink); display: inline-block; }
+  .blocks .c { width: 12px; background: var(--signal); animation: none; }
+  .foot { display: flex; justify-content: space-between; align-items: center; padding-top: 14px; }
+</style></head>
+<body>
+  <div class="sheet">
+    <div>
+      <div class="top"><span>DATUM INDUSTRIES</span><span>SERIES 0.1 / 17</span><span>SESSION 0007</span><span style="font-weight:500">LOCKED</span></div>
+      <div class="rule"></div>
+      <div class="title">Session lock</div>
+    </div>
+    <div class="meta3">
+      <div class="meta"><span class="k">USER</span><span class="v">REK</span></div>
+      <div class="meta"><span class="k">HOST</span><span class="v">DATUM / BRAVO 15</span></div>
+      <div class="meta"><span class="k">DATE</span><span class="v">THU 24 DEC 2026</span></div>
+    </div>
+    <div class="main">
+      <div class="left-col">
+        <div class="meta" style="margin-bottom:28px"><span class="k">UPTIME</span><span class="v">04:12:51</span></div>
+        <div class="rule faint" style="width:200px;margin-bottom:18px"></div>
+        <div class="meta" style="margin-bottom:28px"><span class="k">BATTERY</span><span class="v">81 % · AC</span></div>
+        <div class="rule faint" style="width:200px;margin-bottom:18px"></div>
+        <div class="meta" style="margin-bottom:28px"><span class="k">NETWORK</span><span class="v">WLAN0 · HOMENET-5G</span></div>
+        <div class="rule faint" style="width:200px;margin-bottom:18px"></div>
+        <div class="meta"><span class="k">NOW PLAYING</span><span class="v sans" style="text-transform:none">Windowlicker · Aphex Twin</span></div>
+      </div>
+      <div class="scale" id="sc"></div>
+      <div class="circle"></div>
+      <div style="position:absolute;left:720px;top:60px;font-family:Geist;font-size:40px;line-height:.9;text-transform:none">K-<br>07</div>
+      <div class="time">12<br>30</div>
+    </div>
+    <div class="pass">
+      <span>PASSPHRASE ▶</span>
+      <span class="blocks"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i class="c"></i></span>
+      <span class="muted">CAPS OFF · LAYOUT US</span>
+    </div>
+    <div class="foot">
+      <span class="legend"><span>UNLOCK : <b>↵</b></span><span>SUSPEND : <b>CTRL S</b></span><span>LAYOUT : <b>SUPER SPACE</b></span></span>
+      <span style="display:flex;gap:24px;align-items:center" class="muted">
+        <span class="barcode" id="bc" style="height:18px"></span>
+        <span>10.7769° N 106.7009° E</span>
+      </span>
+    </div>
+  </div>
+<script>
+  const sc = document.getElementById("sc");
+  for (let i = 0; i <= 40; i++) { const t = document.createElement("i"); t.style.top = (i * 2.5) + "%"; if (i % 5) t.style.opacity = .35; else t.style.width = "12px", t.style.left = "-12px"; sc.append(t); }
+  const bc = document.getElementById("bc"); let s = 11; const r = () => (s = (s * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 40; i++) { const b = document.createElement("i"); b.style.width = (r() < .35 ? 3 : 1) + "px"; bc.append(b); }
+</script>
+</body></html>

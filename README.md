@@ -28,6 +28,18 @@ own document.
 | [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
+| [docs/type-research.md](docs/type-research.md) | Geist and its relatives: free alternatives and the final font stack |
+
+## Mockups
+
+Static HTML mockups that use the real tokens. Run `mockups/render.sh` to render
+them to PNG with headless Chrome.
+
+| Desktop (PAPER) | Launcher (PHOSPHOR) |
+|---|---|
+| ![desktop](mockups/png/01-desktop-paper.png) | ![launcher](mockups/png/02-launcher-phosphor.png) |
+| **Lock screen (PAPER)** | **Type specimen** |
+| ![lock](mockups/png/03-lockscreen-paper.png) | ![type](mockups/png/04-type-specimen.png) |
 
 ## Status
 

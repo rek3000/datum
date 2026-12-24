@@ -51,7 +51,8 @@ screen, launcher backdrop). Never on text the user reads continuously.
 
 ## Type
 
-All faces are OFL licensed so the repo can ship or install them.
+All faces are OFL licensed so the repo can ship or install them. See
+[type-research.md](type-research.md) for the alternatives we compared.
 
 | Role | Face | Notes |
 |---|---|---|

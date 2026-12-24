@@ -1,0 +1,123 @@
+<!doctype html>
+<html class="paper"><head><meta charset="utf-8"><link rel="stylesheet" href="datum.css">
+<style>
+  .numeral {
+    position: absolute; right: 40px; bottom: -150px; z-index: 1;
+    font-family: "Geist"; font-weight: 500; font-size: 820px; line-height: 1; letter-spacing: -.04em;
+    color: transparent; -webkit-text-stroke: 1.5px var(--ink-faint);
+  }
+  .numeral-cap { position: absolute; right: 56px; top: 260px; z-index: 1; text-align: right; }
+  .clock { left: 48px; top: 88px; width: 520px; }
+  .clock .time { font-family: "Geist"; font-weight: 500; font-size: 168px; line-height: .86; letter-spacing: -.045em; }
+  .readout { left: 48px; top: 470px; width: 380px; }
+  .row { display: grid; grid-template-columns: 56px 1fr 64px; gap: 12px; align-items: end; margin-bottom: 14px; }
+  .row .val { text-align: right; font-size: 22px; line-height: 1; }
+  .media { left: 48px; top: 760px; width: 380px; }
+  .term { left: 620px; top: 120px; width: 900px; height: 600px; }
+  .term pre { font-family: "Geist Mono"; text-transform: none; letter-spacing: 0; font-size: 13px; line-height: 1.65; padding: 20px 24px; color: var(--ink); }
+  .term .c { color: var(--ink-muted); }
+  .term .s { color: var(--signal); }
+  .side { left: 1540px; top: 120px; width: 340px; height: 600px; }
+  .notif { right: 24px; top: 48px; width: 360px; z-index: 20; }
+  .notif .sum { font-size: 15px; font-weight: 500; margin-bottom: 4px; }
+  .notif .body { font-size: 13px; line-height: 1.45; color: var(--ink-muted); }
+  .actions { display: flex; border-top: 1px solid var(--ink); }
+  .actions span { flex: 1; text-align: center; padding: 8px; }
+  .actions span + span { border-left: 1px solid var(--ink); }
+  .footer { left: 48px; right: 48px; bottom: 24px; display: flex; justify-content: space-between; align-items: center; }
+</style></head>
+<body>
+  <!-- wallpaper: workspace numeral -->
+  <div class="numeral">03</div>
+  <div class="numeral-cap meta"><span class="k">WORKSPACE</span><span class="v">03 / 05 · DEV</span></div>
+
+  <!-- specimen clock -->
+  <div class="layer clock">
+    <div style="display:flex;justify-content:space-between;margin-bottom:12px"><span class="muted">TIME / ICT +07:00</span><span class="muted">SPECIMEN 01</span></div>
+    <div class="rule"></div>
+    <div class="time" style="margin-top:18px">12:30</div>
+    <div class="rule" style="margin-top:22px"></div>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);margin-top:12px">
+      <div class="meta"><span class="k">DAY</span><span class="v">THURSDAY</span></div>
+      <div class="meta"><span class="k">DATE</span><span class="v">24 DEC 2026</span></div>
+      <div class="meta"><span class="k">WEEK</span><span class="v">52 / 53</span></div>
+    </div>
+  </div>
+
+  <!-- system readout -->
+  <div class="layer readout">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>SYSTEM READOUT</span><span class="muted">DATUM / 6.18-CACHYOS</span></div>
+    <div class="rule" style="margin-bottom:16px"></div>
+    <div class="row"><span class="muted">CPU</span><div class="ticks"><div class="fill" style="width:23%"></div></div><span class="val dots">23</span></div>
+    <div class="row"><span class="muted">MEM</span><div class="ticks"><div class="fill" style="width:61%"></div></div><span class="val dots">61</span></div>
+    <div class="row"><span class="muted">GPU</span><div class="ticks"><div class="fill" style="width:14%"></div></div><span class="val dots">14</span></div>
+    <div class="row"><span class="muted">TEMP</span><div class="ticks"><div class="mark" style="left:52%"></div></div><span class="val dots">52°</span></div>
+  </div>
+
+  <!-- now playing with barcode visualizer -->
+  <div class="layer media">
+    <div style="display:flex;justify-content:space-between;margin-bottom:8px"><span>NOW PLAYING</span><span class="muted">SPOTIFY · 02:41 / 05:12</span></div>
+    <div class="rule" style="margin-bottom:12px"></div>
+    <div class="sans" style="font-size:20px;font-weight:500">Windowlicker</div>
+    <div class="sans muted" style="font-size:13px;margin:2px 0 14px">Aphex Twin</div>
+    <div class="barcode" id="bc" style="height:56px"></div>
+    <div style="display:flex;justify-content:space-between;margin-top:10px" class="muted"><span>◀◀</span><span style="color:var(--ink)">❚❚ PAUSE</span><span>▶▶</span></div>
+  </div>
+
+  <!-- active window with label tab (decoration v3) -->
+  <div class="wtab" style="left:620px;top:100px"><span>03</span><span>/</span><span>KITTY</span><span style="opacity:.6">80×24</span></div>
+  <div class="window term">
+    <pre><span class="c">user@datum</span> <span class="s">~/P/p/d/datum</span> <span class="c">main</span>
+❯ scripts/doctor.sh
+DATUM DOCTOR / SESSION hyprland / XDG_CURRENT_DESKTOP=Hyprland:KDE
+
+SECRETS
+  PASS  org.freedesktop.secrets owned by ksecretd
+  PASS  D-Bus activation for secrets points to ksecretd
+  PASS  kdewallet is open
+  PASS  Chrome forced to kwallet6
+
+PORTALS
+  PASS  Hyprland Secret portal uses kwallet
+
+SESSION SERVICES
+  PASS  notifications owned by the DATUM shell
+  PASS  tray watcher owned by quickshell
+  PASS  polkit agent running
+
+RESULT: OK
+<span class="c">user@datum</span> <span class="s">~/P/p/d/datum</span> <span class="c">main</span>
+❯ <span style="background:var(--ink);color:var(--paper)"> </span></pre>
+  </div>
+  <div class="window inactive side">
+    <div style="padding:16px" class="muted">
+      <div style="margin-bottom:10px">FILES · ~/PROJECTS</div>
+      <div class="rule faint" style="margin-bottom:10px"></div>
+      <div class="sans" style="font-size:13px;line-height:2;color:var(--ink-muted)">datum/<br>dotfiles/<br>infra/<br>learning/<br>projects/<br>third-party/<br>README.md</div>
+    </div>
+  </div>
+
+  <!-- notification ticket -->
+  <div class="card layer notif">
+    <div class="card-head"><span>MSG 014 / SURFSHARK</span><span class="muted">12:31</span></div>
+    <div class="card-body">
+      <div class="sum sans">Connected to Singapore</div>
+      <div class="body sans">Your session key was read from KWallet. No sign-in needed.</div>
+    </div>
+    <div class="actions"><span>DISCONNECT</span><span>DISMISS</span></div>
+  </div>
+
+  <!-- footer label -->
+  <div class="layer footer muted">
+    <span>DATUM REV 0.1 · PAPER</span>
+    <span style="display:flex;gap:24px;align-items:center"><span class="checker" style="width:48px;height:12px;display:inline-block"></span><span>10.7769° N 106.7009° E</span></span>
+  </div>
+
+<script>
+  const bc = document.getElementById("bc");
+  let seed = 7; const r = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+  for (let i = 0; i < 74; i++) { const b = document.createElement("i"); b.style.width = (r() < .3 ? 3 : 1) + "px"; b.style.opacity = .35 + r() * .65; b.style.marginTop = (r() * 18) + "px"; bc.append(b); }
+  window.DATUM_TITLE = "kitty — ~/Projects/personal/desktop/datum";
+</script>
+<script src="bar.js"></script>
+</body></html>
