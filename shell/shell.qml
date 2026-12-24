@@ -46,6 +46,12 @@ ShellRoot {
     }
   }
 
+  // Software dimming for monitors that ignore DDC/CI writes.
+  Variants {
+    model: root.galleryMode ? [] : Quickshell.screens
+    Dim {}
+  }
+
   // Screenshot tool (Print / Shift+Print).
   LazyLoader { active: !root.galleryMode; Launch {} }
 

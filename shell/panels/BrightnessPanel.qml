@@ -46,7 +46,7 @@ Panel {
         readonly property var ddc: Brightness.external[modelData.name]
         visible: laptop ? Brightness.percent >= 0 : !!ddc
         name: modelData.name
-        note: laptop ? "Backlight" : "DDC/CI"
+        note: laptop ? "Backlight" : ddc?.soft ? "Software" : "DDC/CI"
         value: laptop ? Brightness.percent : (ddc?.value ?? -1)
         onMoved: (v) => laptop ? Brightness.set(v) : Brightness.setExternal(modelData.name, v)
       }

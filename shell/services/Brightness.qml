@@ -8,6 +8,10 @@ import Quickshell.Io
 //   so the key binds call `qs -c datum ipc call osd brightness` after a change.
 // - External monitors: DDC/CI through ddcutil (VCP 0x10). Each call takes
 //   about 0.7 s, so writes are debounced and run one at a time.
+// - Monitors that answer DDC/CI reads but ignore writes (the IP2407SG does)
+//   fall back to software dimming: a click-through black layer on that
+//   screen (desktop/Dim.qml). Found on the first write, remembered in
+//   ~/.local/state/datum/brightness.json.
 Singleton {
   id: root
   property int percent: -1          // laptop backlight, -1: none found
@@ -40,6 +44,7 @@ Singleton {
   function setExternal(name, v) {
     if (!external[name]) return;
     v = Math.max(0, Math.min(100, Math.round(v)));
+    if (external[name].soft) { setSoft(name, v); return; }
     const e = Object.assign({}, external); e[name] = Object.assign({}, e[name], { value: v }); external = e;
     const p = Object.assign({}, pending); p[name] = v; pending = p;
     ddcTimer.restart();
@@ -51,10 +56,61 @@ Singleton {
     if (!names.length) return;
     const n = names[0], v = pending[n];
     const p = Object.assign({}, pending); delete p[n]; pending = p;
-    ddcWrite.command = ["ddcutil", "--bus", String(external[n].bus), "--noverify", "setvcp", "10", String(v)];
+    ddcWrite.target = n; ddcWrite.value = v;
+    ddcWrite.command = ["ddcutil", "--bus", String(external[n].bus), "setvcp", "10", String(v)];
     ddcWrite.running = true;
   }
-  Process { id: ddcWrite; onExited: root.flush() }
+  Process {
+    id: ddcWrite
+    property string target: ""
+    property int value: 0
+    // ddcutil verifies each write; a monitor that ignores writes fails here.
+    onExited: (code) => {
+      if (code !== 0 && root.external[target]) {
+        console.warn("datum: " + target + " ignores DDC/CI writes; using software dimming");
+        root.markSoft(target);
+        root.setSoft(target, value);
+      }
+      root.flush();
+    }
+  }
+
+  // ---- software dimming ----
+  // outputName -> level 0..100 (100 = no dimming)
+  property var soft: ({})
+  readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum/brightness.json"
+  property var softOutputs: []        // outputs known to ignore DDC writes
+  FileView {
+    id: store
+    path: root.stateFile
+    blockLoading: true
+    printErrors: false
+    onLoaded: { try { const s = JSON.parse(text()); root.soft = s.soft || {}; root.softOutputs = s.softOutputs || []; } catch (e) {} }
+  }
+  function saveState() {
+    Quickshell.execDetached(["mkdir", "-p", stateFile.slice(0, stateFile.lastIndexOf("/"))]);
+    store.setText(JSON.stringify({ soft, softOutputs }));
+  }
+  function markSoft(n) {
+    if (!softOutputs.includes(n)) softOutputs = softOutputs.concat([n]);
+    const e = Object.assign({}, external); e[n] = Object.assign({}, e[n], { soft: true, value: soft[n] ?? 100 }); external = e;
+    saveState();
+  }
+  function setSoft(n, v) {
+    v = Math.max(10, Math.min(100, Math.round(v)));      // never darker than 10 %
+    const s = Object.assign({}, soft); s[n] = v; soft = s;
+    const e = Object.assign({}, external); if (e[n]) { e[n] = Object.assign({}, e[n], { value: v }); external = e; }
+    saveState();
+  }
+
+  // `qs -c datum ipc call brightness set <output> <0-100>` / `status`
+  IpcHandler {
+    target: "brightness"
+    function set(output: string, value: int): void {
+      if (root.external[output]) root.setExternal(output, value); else root.set(value);
+    }
+    function status(): string { return JSON.stringify({ laptop: root.percent, external: root.external, ddcReady: root.ddcReady }); }
+  }
 
   // Find monitors and their I2C bus once: "I2C bus: /dev/i2c-3" then
   // "DRM connector: card1-HDMI-A-1".
@@ -69,10 +125,12 @@ Singleton {
           if (/Invalid display/.test(block)) continue;
           const bus = (block.match(/\/dev\/i2c-(\d+)/) || [])[1];
           const out = (block.match(/DRM connector:\s+card\d+-(\S+)/) || [])[1];
-          if (bus && out) found[out] = { bus: parseInt(bus), value: -1 };
+          if (bus && out) found[out] = root.softOutputs.includes(out)
+            ? { bus: parseInt(bus), soft: true, value: root.soft[out] ?? 100 }
+            : { bus: parseInt(bus), value: -1 };
         }
         root.external = found;
-        root.readNext(Object.keys(found));
+        root.readNext(Object.keys(found).filter((n) => !found[n].soft));
       }
     }
   }
