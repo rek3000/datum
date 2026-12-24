@@ -86,7 +86,7 @@ Panel {
           text: "Clear"; tone: "muted"; size: Theme.sizeCaption
           MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clearHistory() }
         }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: "DND"; tone: "muted"; size: Theme.sizeCaption }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · auto: " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
         Cell {
           width: 34; height: 18
           text: Notifs.dnd ? "ON" : "OFF"

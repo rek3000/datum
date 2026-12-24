@@ -109,7 +109,7 @@ Rectangle {
     }
     Readout { visible: Power.present; key: Power.charging ? "CHG" : "BAT"; value: Power.percent }
     // Do not disturb is on: say so, so silence is never a surprise.
-    Label { visible: Notifs.dnd; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+    Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}
     Clickable {
       id: clock

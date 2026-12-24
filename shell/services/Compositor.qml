@@ -14,6 +14,9 @@ Singleton {
   readonly property int activeWorkspace: src.item?.activeWorkspace ?? 1
   readonly property string activeTitle: src.item?.activeTitle ?? ""
   readonly property var privatePids: src.item?.privatePids ?? []
+  readonly property bool fullscreenFocused: src.item?.fullscreenFocused ?? false
+  readonly property bool screencasting: src.item?.screencasting ?? false
+  readonly property bool mirrored: src.item?.mirrored ?? false
 
   function focusWorkspace(id) { src.item?.focusWorkspace(id); }
   function cycleWorkspace(delta) { src.item?.cycleWorkspace(delta); }

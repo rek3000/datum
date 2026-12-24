@@ -12,6 +12,32 @@ Scope {
     if (!w || w.workspace !== Hyprland.focusedWorkspace) return "";
     return Privacy.isPrivateTitle(w.title) ? "Private window" : (w.title ?? "");
   }
+  // ---- automatic do-not-disturb inputs (same three as Plasma) ----
+  // The focused window is fullscreen (mode 2; 1 is only maximized).
+  readonly property bool fullscreenFocused: {
+    const w = Hyprland.activeToplevel;
+    return !!w && w.workspace === Hyprland.focusedWorkspace && (w.lastIpcObject?.fullscreen ?? 0) >= 2;
+  }
+  // A screencast (portal screen sharing) is running.
+  property bool screencasting: false
+  // Any monitor mirrors another.
+  readonly property bool mirrored: Hyprland.monitors.values.some((m) => (m.lastIpcObject?.mirrorOf ?? "none") !== "none")
+
+  Connections {
+    target: Hyprland
+    function onRawEvent(e) {
+      switch (e.name) {
+      case "screencast": screencasting = e.data.split(",")[0] === "1"; break;
+      case "fullscreen": case "activewindowv2": case "workspacev2": case "focusedmonv2": case "closewindow":
+        refreshSoon.restart(); break;
+      case "monitoraddedv2": case "monitorremovedv2": case "configreloaded":
+        Hyprland.refreshMonitors(); break;
+      }
+    }
+  }
+  // lastIpcObject (fullscreen state) only updates on refresh; events come in bursts.
+  Timer { id: refreshSoon; interval: 50; onTriggered: Hyprland.refreshToplevels() }
+
   readonly property var workspaces: {
     const list = Hyprland.workspaces.values
       .filter((w) => w.id > 0)

@@ -148,6 +148,11 @@ resting desktop stays calm.
   (memory only, gone on restart), with `CLEAR`. Do-not-disturb is a cell in the
   same panel and a `:` action. With it on, only critical notifications pop up,
   the rest go straight to history, and the bar shows `DND`.
+- Do not disturb also turns on by itself, like Plasma's defaults, while a
+  fullscreen window is focused, while the screen is shared (Hyprland
+  `screencast` event), or while screens mirror. The panel shows the reason
+  (`DND · AUTO: FULLSCREEN`). `qs -c datum ipc call notifs status` prints the
+  state without titles.
 
 ## 9. OSD
 
