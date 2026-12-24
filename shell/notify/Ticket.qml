@@ -8,6 +8,7 @@ Rectangle {
   id: root
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
+  readonly property string shownAt: Qt.formatTime(new Date(), "HH:mm")   // fixed when the ticket appears
   width: 340
   height: col.implicitHeight
   color: Theme.paperRaised
@@ -27,7 +28,7 @@ Rectangle {
       width: parent.width; height: 26
       color: root.critical ? Theme.signal : "transparent"
       Label { x: 10; height: parent.height; text: root.modelData.appName || "notification"; tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption }
-      Label { anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: Qt.formatTime(new Date(), "HH:mm"); tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption }
+      Label { anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption }
       Rule { anchors.bottom: parent.bottom; width: parent.width }
     }
     Item {

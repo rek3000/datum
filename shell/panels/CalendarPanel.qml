@@ -5,6 +5,7 @@ import "../services"
 
 // Month grid with ISO week numbers. Today is an inverse cell. Wheel or the
 // arrows change the month; clicking the header returns to today.
+// Below it: notification history and the do-not-disturb switch.
 Panel {
   id: root
   title: "Calendar"
@@ -25,6 +26,7 @@ Panel {
   }
 
   Column {
+    id: calCol
     width: parent.width
     spacing: 8
     Item {
@@ -66,6 +68,62 @@ Panel {
       }
     }
   }
+  // ---- notifications ----
+  Column {
+    y: calCol.height + 14
+    width: parent.width
+    spacing: 6
+    Rule { width: parent.width }
+    Item {
+      width: parent.width; height: 22
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Notifications" }
+      Row {
+        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+        spacing: 8
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          visible: Notifs.history.length > 0
+          text: "Clear"; tone: "muted"; size: Theme.sizeCaption
+          MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clearHistory() }
+        }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: "DND"; tone: "muted"; size: Theme.sizeCaption }
+        Cell {
+          width: 34; height: 18
+          text: Notifs.dnd ? "ON" : "OFF"
+          kind: Notifs.dnd ? "inverse" : "outline"
+          onClicked: Notifs.dnd = !Notifs.dnd
+        }
+      }
+    }
+    Label {
+      visible: Notifs.history.length === 0
+      text: "Nothing yet"; tone: "faint"; size: Theme.sizeCaption
+    }
+    Repeater {
+      model: Notifs.history.slice(0, 6)
+      Column {
+        required property var modelData
+        width: parent.width
+        spacing: 1
+        Item {
+          width: parent.width; height: 14
+          Label { text: modelData.app; size: Theme.sizeCaption; tone: modelData.critical ? "signal" : "muted"; width: parent.width - 50; elide: Text.ElideRight }
+          Label { anchors.right: parent.right; text: Qt.formatTime(modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
+        }
+        Text {
+          width: parent.width; elide: Text.ElideRight
+          text: modelData.summary; color: Theme.ink
+          font.family: Theme.sans; font.pixelSize: 12
+          renderType: Text.NativeRendering
+        }
+      }
+    }
+    Label {
+      visible: Notifs.history.length > 6
+      text: "+" + (Notifs.history.length - 6) + " older"; tone: "faint"; size: Theme.sizeCaption
+    }
+  }
+
   MouseArea {
     parent: root.contentItem
     anchors.fill: parent

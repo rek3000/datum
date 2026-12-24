@@ -144,7 +144,10 @@ resting desktop stays calm.
 - Cards are tickets, top right, 360 px wide:
   `MSG 014 / FIREFOX / 12:31`, a rule, summary in Geist, body, action cells.
 - Critical notifications get a `signal` header bar and stay until dismissed.
-- History panel opens from the clock. Do-not-disturb toggle in the same panel.
+- History lives in the clock panel under the calendar: the last 6 of up to 50
+  (memory only, gone on restart), with `CLEAR`. Do-not-disturb is a cell in the
+  same panel and a `:` action. With it on, only critical notifications pop up,
+  the rest go straight to history, and the bar shows `DND`.
 
 ## 9. OSD
 
