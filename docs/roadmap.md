@@ -27,9 +27,9 @@ Done when: the gallery renders all primitives in both themes with no hardcoded c
 
 ## M2. Daily driver shell
 
-- [ ] Bar with workspaces, active window, clock
-- [ ] Systray with DATUM-styled menus
-- [ ] Notifications (owner of `org.freedesktop.Notifications`)
+- [x] Bar with workspaces, active window, clock
+- [ ] Systray with DATUM-styled menus (tray works, menus are still the app's own)
+- [x] Notifications (owner of `org.freedesktop.Notifications`), ticket popups
 - [ ] OSD for volume and brightness
 - [ ] Launcher: apps mode, then `=`, `>`, `@`, `:`
 
