@@ -24,6 +24,8 @@ ShellRoot {
   readonly property bool galleryMode: snapshotDir !== "" || (Quickshell.env("DATUM_GALLERY") ?? "") !== ""
   // Start the colour matrix (night filter, software brightness) with the shell.
   readonly property bool ctmReady: galleryMode || Ctm.bin !== ""
+  // Start the clipboard history watcher with the shell (not in gallery mode).
+  readonly property bool clipboardReady: galleryMode || Clipboard.maxItems > 0
 
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens

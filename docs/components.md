@@ -66,7 +66,7 @@ Styled after the terminal menu reference. Centered, 560 px wide.
 - Ranking: match plus launch count, stored in `~/.local/state/datum/`.
 - Built in the shell, not Vicinae, so the MenuList primitive is shared with tray
   menus and the session menu.
-- Clipboard history is not built.
+- Clipboard history: `#` mode, see below.
 
 ### Files and settings modes
 
@@ -80,6 +80,14 @@ Styled after the terminal menu reference. Centered, 560 px wide.
   the shell.
   Toggles show their state (`ON` / `OFF`). Log out, reboot and shut down go
   through the session menu, which asks for a second Enter. Super+; opens it.
+  "Clear clipboard history" runs on the second Enter.
+- `#` lists clipboard history, newest first, and filters as you type. Enter
+  copies the entry back, Shift+Delete removes it. Images show as
+  `Image 12 KiB png 100x100`. Super+Shift+V opens it (Super+V stays the float
+  toggle). The shell runs `wl-paste --watch cliphist store` with the store in
+  `$XDG_RUNTIME_DIR/datum/clipboard.db`: memory only, 200 entries, gone at
+  log out. Copies marked sensitive by a password manager are never kept.
+  Plasma keeps using Klipper.
 - `qs -c datum ipc call launcher query <text>` opens the launcher prefilled.
 
 ## 5. Window decoration

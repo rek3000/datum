@@ -22,9 +22,11 @@ hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle")
 hl.bind("Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot region"), { description = "Screenshot of a region" })
 hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen"), { description = "Screenshot of the focused screen" })
 
--- Launcher straight into a mode: files (/) or settings (:).
+-- Launcher straight into a mode: files (/), settings (:), clipboard (#).
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"), { description = "Launcher: search files" })
 hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher query :"), { description = "Launcher: settings and actions" })
+-- Super+V stays the user's float toggle (hyprland.lua), so history is Super+Shift+V.
+hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("qs -c datum ipc call launcher query '#'"), { description = "Clipboard history" })
 
 -- DATUM Settings app (one window; a second press switches to it).
 hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"), { description = "DATUM Settings" })

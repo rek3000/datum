@@ -10,8 +10,12 @@ Rectangle {
   signal close()
   property alias text: input.text
   // Re-evaluates when apps load, file results arrive, or a setting changes.
-  property var results: (Search.apps.length + Search.fileHits.length + (Search.fileRanFor.length) + (Theme.themeName.length) + (Network.wifiEnabled ? 1 : 0) + (Notifs.dnd ? 1 : 0) + (Night.enabled ? 1 : 0) + (Audio.muted ? 1 : 0) + ((Audio.source?.audio?.muted ?? false) ? 1 : 0)) >= 0 ? Search.query(input.text) : []
-  readonly property string mode: { const c = input.text.replace(/^\s+/, "")[0]; return c === "=" ? "Calc" : c === ">" ? "Command" : c === "/" ? "Files" : c === ":" ? "Settings" : "Apps"; }
+  property var results: (Search.apps.length + Search.fileHits.length + (Search.fileRanFor.length) + (Theme.themeName.length) + (Network.wifiEnabled ? 1 : 0) + (Notifs.dnd ? 1 : 0) + (Night.enabled ? 1 : 0) + (Audio.muted ? 1 : 0) + ((Audio.source?.audio?.muted ?? false) ? 1 : 0) + Clipboard.items.length + (Clipboard.ready ? 1 : 0) + Search.armed.length) >= 0 ? Search.query(input.text) : []
+  readonly property string mode: { const c = input.text.replace(/^\s+/, "")[0]; return c === "=" ? "Calc" : c === ">" ? "Command" : c === "/" ? "Files" : c === ":" ? "Settings" : c === "#" ? "Clipboard" : "Apps"; }
+  onModeChanged: { Search.armed = ""; if (mode === "Clipboard") Clipboard.refresh(); }
+  Component.onCompleted: if (mode === "Clipboard") Clipboard.refresh()
+  // New copies show while the list is open.
+  Timer { interval: 1000; repeat: true; running: root.visible && root.mode === "Clipboard"; onTriggered: Clipboard.refresh() }
   onTextChanged: if (mode === "Files") Search.requestFiles(input.text.replace(/^\s+/, "").slice(1))
   property int current: 0
   readonly property int visibleRows: 8
@@ -25,11 +29,11 @@ Rectangle {
   onResultsChanged: {
     if (input.text !== lastText || !userPicked) { lastText = input.text; userPicked = false; current = 0; scrollTo(0); return; }
     const sel = selectedKey;
-    const i = results.findIndex((r) => (r.entry?.id ?? r.label) === sel);
+    const i = results.findIndex((r) => (r.key ?? r.entry?.id ?? r.label) === sel);
     current = i >= 0 ? i : Math.min(current, Math.max(0, results.length - 1));
   }
   property string selectedKey: ""
-  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.entry?.id ?? r.label) : ""; reveal(); }
+  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.key ?? r.entry?.id ?? r.label) : ""; reveal(); Search.armed = ""; }
 
   width: 560
   height: col.implicitHeight + 40
@@ -110,6 +114,10 @@ Rectangle {
         Keys.onReturnPressed: (e) => root.activate(root.current, e.modifiers & Qt.ShiftModifier)
         Keys.onEnterPressed: (e) => root.activate(root.current, e.modifiers & Qt.ShiftModifier)
         Keys.onPressed: (e) => {
+          // Shift+Delete removes the selected clipboard entry.
+          if (e.key === Qt.Key_Delete && (e.modifiers & Qt.ShiftModifier) && root.results[root.current]?.kind === "clip") {
+            Clipboard.remove(root.results[root.current].clip); e.accepted = true; return;
+          }
           if (e.key === Qt.Key_PageDown) { root.pick(Math.min(root.results.length - 1, root.current + root.visibleRows)); e.accepted = true; return; }
           if (e.key === Qt.Key_PageUp) { root.pick(Math.max(0, root.current - root.visibleRows)); e.accepted = true; return; }
           // Ctrl+N / Ctrl+P / Ctrl+J / Ctrl+K like a terminal picker
@@ -122,7 +130,7 @@ Rectangle {
       Label {
         id: count
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        text: root.results.length && ["app", "file", "action"].includes(root.results[0].kind) ? (root.current + 1) + " / " + root.results.length : ""
+        text: root.results.length && ["app", "file", "action", "clip"].includes(root.results[0].kind) ? (root.current + 1) + " / " + root.results.length : ""
         tone: "muted"; size: Theme.sizeCaption
       }
     }
@@ -242,7 +250,8 @@ Rectangle {
     KeyLegend {
       pairs: root.mode === "Files" ? [["Open", "↵"], ["Folder", "⇧ ↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
            : root.mode === "Settings" ? [["Run", "↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
-           : [["Calc", "="], ["Command", ">"], ["Files", "/"], ["Settings", ":"], ["End", "Esc"]]
+           : root.mode === "Clipboard" ? [["Copy", "↵"], ["Remove", "⇧ Del"], ["Select", "▲ ▼"], ["End", "Esc"]]
+           : [["Calc", "="], ["Command", ">"], ["Files", "/"], ["Settings", ":"], ["Clipboard", "#"], ["End", "Esc"]]
     }
   }
 }

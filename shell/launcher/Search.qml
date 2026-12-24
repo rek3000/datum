@@ -8,6 +8,7 @@ import "../theme"
 // Launcher search. Pure functions plus a small launch-count store, so ranking
 // learns what you open. Modes by prefix:
 //   (none) apps   = calculator   > shell command   / files   : settings
+//   # clipboard history
 Singleton {
   id: root
 
@@ -140,6 +141,7 @@ Singleton {
     { id: "dnd", label: "Do not disturb", keys: "notifications quiet focus silence", state: () => Notifs.dnd,
       run: () => { Notifs.dnd = !Notifs.dnd; } },
     { id: "clear", label: "Clear notification history", keys: "notifications", right: "System", run: () => Notifs.clearHistory() },
+    { id: "clipwipe", label: "Clear clipboard history", keys: "clipboard copy paste history cliphist", right: "System", confirm: true, run: () => Clipboard.wipe() },
     { id: "night", label: "Night filter", keys: "night light warm color temperature blue", state: () => Night.enabled,
       run: () => { Night.enabled = !Night.enabled; } },
     { id: "settings", label: "DATUM Settings", keys: "preferences appearance configure options", right: "App", run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]) },
@@ -161,7 +163,23 @@ Singleton {
       .map((a, i) => ({ a, i, s: q === "" ? 1 : score(q, { name: a.label, keywords: a.keys.split(" ") }) }))
       .filter((x) => x.s > 0)
       .sort((x, y) => y.s - x.s || x.i - y.i)   // list order on ties
-      .map((x) => ({ kind: "action", label: x.a.label, right: x.a.state ? (x.a.state() ? "On" : "Off") : x.a.right, action: x.a }));
+      .map((x) => ({ kind: "action", label: x.a.label, right: x.a.state ? (x.a.state() ? "On" : "Off") : root.armed === x.a.id ? "Enter again" : x.a.right, action: x.a }));
+  }
+  // An action with confirm: true runs on the second Enter only.
+  property string armed: ""
+
+  // ---- clipboard history (#) ----
+  // Newest first. Enter copies the entry back, Shift+Delete removes it.
+  function clipboard(q) {
+    q = q.trim().toLowerCase();
+    if (!Clipboard.ready) return [{ kind: "hint", label: "Reading…", right: "" }];
+    const hits = Clipboard.items.filter((c) => q === "" || c.text.toLowerCase().includes(q));
+    if (!hits.length) return [{ kind: "hint", label: Clipboard.items.length ? "Nothing matches" : "Nothing copied yet", right: "" }];
+    return hits.slice(0, 200).map((c, i) => {
+      const img = c.text.startsWith("[[ binary data");
+      return { kind: "clip", label: img ? "Image " + c.text.replace(/^\[\[ binary data\s*|\s*\]\]$/g, "") : c.text.replace(/\s+/g, " ").trim(),
+               right: i === 0 && q === "" ? "Now" : img ? "Image" : "", clip: c, key: "clip:" + c.id };
+    });
   }
 
   // Returns [{ kind: "app"|"calc"|"cmd"|"file"|"action"|"hint", label, right, ... }]
@@ -170,6 +188,7 @@ Singleton {
     if (t.startsWith("/")) return files(t.slice(1));
     if (t.startsWith(":")) return settings(t.slice(1));
     if (t.startsWith("=")) return calc(t.slice(1));
+    if (t.startsWith("#")) return clipboard(t.slice(1));
     if (t.startsWith(">")) {
       const cmd = t.slice(1).trim();
       return cmd === "" ? [{ kind: "hint", label: "Type a shell command", right: "" }]
@@ -210,7 +229,10 @@ Singleton {
     case "cmd": Quickshell.execDetached(["sh", "-c", item.label]); return true;
     case "cmdterm": Quickshell.execDetached(["ghostty", "-e", "sh", "-c", item.label + "; exec $SHELL"]); return true;
     case "file": Quickshell.execDetached(["xdg-open", item.value]); return true;
-    case "action": item.action.run(); return true;
+    case "action":
+      if (item.action.confirm && armed !== item.action.id) { armed = item.action.id; return false; }
+      armed = ""; item.action.run(); return true;
+    case "clip": Clipboard.copy(item.clip); return true;
     }
     return false;
   }

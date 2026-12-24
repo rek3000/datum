@@ -32,7 +32,7 @@ Done when: the gallery renders all primitives in both themes with no hardcoded c
 - [x] OSD for volume and brightness (tick ruler, Doto value, muted state)
 - [x] Launcher: apps (ranked by match and launch count), `=` calculator, `>` command (Super+Space)
 - [x] Launcher: `/` files, `:` settings and actions
-- [ ] Clipboard history
+- [x] Clipboard history: launcher `#` mode, Super+Shift+V, cliphist in memory only, sensitive copies skipped
 
 Done when: a full workday in Hyprland without opening any Plasma component.
 
