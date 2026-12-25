@@ -26,14 +26,19 @@ Rectangle {
   // True once the user moves the selection. Until then the best match stays
   // selected, even while the app list is still streaming in.
   property bool userPicked: false
+  // True after the wheel or scroll bar moved the view: a list reload then
+  // keeps the place instead of going back to the selected row.
+  property bool userScrolled: false
+  function restore() { if (userScrolled) scrollTo(firstRow); else reveal(); }
   onResultsChanged: {
-    if (input.text !== lastText || !userPicked) { lastText = input.text; userPicked = false; current = 0; scrollTo(0); return; }
+    if (input.text !== lastText || !(userPicked || userScrolled)) { lastText = input.text; userPicked = false; userScrolled = false; current = 0; scrollTo(0); return; }
     const sel = selectedKey;
     const i = results.findIndex((r) => (r.key ?? r.entry?.id ?? r.label) === sel);
     current = i >= 0 ? i : Math.min(current, Math.max(0, results.length - 1));
+    Qt.callLater(restore);
   }
   property string selectedKey: ""
-  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.key ?? r.entry?.id ?? r.label) : ""; reveal(); Search.armed = ""; }
+  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.key ?? r.entry?.id ?? r.label) : ""; if (!userScrolled) reveal(); Search.armed = ""; }
 
   width: 560
   height: col.implicitHeight + 40
@@ -58,10 +63,11 @@ Rectangle {
     else if (current >= firstRow + visibleRows) scrollTo(current - visibleRows + 1);
     else scrollTo(firstRow);
   }
-  function pick(i) { userPicked = true; current = i; }
+  function pick(i) { userPicked = true; userScrolled = false; current = i; }
   function step(d) {
     if (results.length === 0) return;
-    userPicked = true;
+    userPicked = true; userScrolled = false;
+    if (results.length === 1) reveal();
     current = (current + d + results.length) % results.length;
   }
 
@@ -161,8 +167,8 @@ Rectangle {
         clip: true
         interactive: false
         model: root.results
-        // A model reset scrolls back to the top; restore the selected row.
-        onCountChanged: root.reveal()
+        // A model reset scrolls back to the top; restore the place.
+        onCountChanged: root.restore()
         delegate: Rectangle {
           id: row
           required property var modelData
@@ -207,15 +213,18 @@ Rectangle {
         }
       }
 
-      // Wheel: one row per notch (touchpads accumulate pixel deltas).
-      WheelHandler {
-        target: null
-        property real acc: 0
-        onWheel: (e) => {
-          const d = e.pixelDelta.y !== 0 ? e.pixelDelta.y : e.angleDelta.y / 120 * 28;
-          acc += d;
-          const rows = Math.trunc(acc / 28);
-          if (rows !== 0) { acc -= rows * 28; root.scrollRows(-rows); }
+      // Wheel: three rows per notch; a touchpad moves with the fingers. A
+      // MouseArea on top, not a WheelHandler: that one never got the event
+      // here. It takes no buttons, so clicks and hover reach the rows.
+      MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.NoButton
+        property real acc: 0                 // rows not scrolled yet
+        onWheel: (w) => {
+          const a = w.angleDelta.y;
+          acc -= a % 120 === 0 ? a / 40 : a / 120;   // whole notches, else touchpad
+          const rows = Math.trunc(acc);
+          if (rows !== 0) { acc -= rows; root.userScrolled = true; root.scrollRows(rows); }
         }
       }
 
@@ -246,7 +255,7 @@ Rectangle {
           onPressed: (m) => {
             const y = m.y - 4;
             grab = (y >= thumb.y && y <= thumb.y + thumb.height) ? y - thumb.y : thumb.height / 2;
-            root.scrollTo(rowAt(y));
+            root.userScrolled = true; root.scrollTo(rowAt(y));
           }
           onPositionChanged: (m) => { if (pressed) root.scrollTo(rowAt(m.y - 4)); }
         }
