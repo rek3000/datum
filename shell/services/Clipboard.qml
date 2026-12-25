@@ -11,7 +11,7 @@ import Quickshell.Io
 // The launcher shows the list with the # prefix.
 Singleton {
   id: root
-  readonly property string db: (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/datum/clipboard.db"
+  readonly property string db: Quickshell.env("DATUM_CLIP_DB") || (Quickshell.env("XDG_RUNTIME_DIR") || "/tmp") + "/datum/clipboard.db"
   readonly property int maxItems: 200
   property var items: []           // [{ id, text }], newest first
   property bool ready: false
@@ -56,4 +56,37 @@ Singleton {
   }
   function wipe() { deleter.command = root.cliphist(["wipe"]); deleter.running = true; }
   Process { id: deleter; onExited: root.refresh() }
+
+  // Image preview for the launcher: the selected image entry is decoded
+  // into one file next to the store (memory backed, gone at log out); the
+  // previous preview file is removed. previewPath is set when it is ready.
+  property string previewId: ""
+  property string previewPath: ""
+  property var previewItem: null
+  function isImage(item) { return !!item && item.text.startsWith("[[ binary data"); }
+  function preview(item) {
+    if (!isImage(item)) { previewId = ""; previewPath = ""; previewItem = null; return; }
+    if (item.id === previewId) return;
+    previewId = item.id; previewItem = item; previewPath = "";
+    if (!decoder.running) decode();
+  }
+  // One decode at a time; a newer selection is decoded when this one ends.
+  function decode() {
+    const item = previewItem;
+    decoder.forId = item.id;
+    decoder.out = db.replace(/[^/]*$/, "") + "clip-" + item.id + ".img";
+    decoder.command = ["sh", "-c", 'rm -f "${4%/*}"/clip-*.img; printf "%s\\t%s" "$1" "$2" | cliphist -db-path "$3" decode > "$4"; echo ok', "sh", item.id, item.text, db, decoder.out];
+    decoder.running = true;
+  }
+  Process {
+    id: decoder
+    property string out: ""
+    property string forId: ""
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (decoder.forId === root.previewId) root.previewPath = decoder.out;
+        else if (root.previewItem) Qt.callLater(root.decode);
+      }
+    }
+  }
 }

@@ -73,16 +73,24 @@ Rectangle {
     // ---- RUN ---- header
     Row {
       width: parent.width; height: 18; spacing: 14
+      // Dashes fill each side exactly: n dashes of 6 px, gaps stretched so
+      // both ends sit flush with the column and the title gap.
       component Dash: Item {
+        id: dash
         width: (col.width - runLabel.width - 28) / 2; height: 18
-        Row {
-          anchors.verticalCenter: parent.verticalCenter
-          spacing: 4
-          Repeater { model: Math.floor(parent.parent.width / 10); Rectangle { width: 6; height: 2; color: Theme.ink } }
+        readonly property int n: Math.max(1, Math.floor((width + 4) / 10))
+        Repeater {
+          model: dash.n
+          Rectangle {
+            required property int index
+            x: Math.round(index * (dash.width - 6) / Math.max(1, dash.n - 1))
+            anchors.verticalCenter: parent.verticalCenter
+            width: 6; height: 2; color: Theme.ink
+          }
         }
       }
       Dash {}
-      Label { id: runLabel; text: root.mode; size: 14; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: runLabel; text: root.mode; size: Theme.sizeRow; anchors.verticalCenter: parent.verticalCenter }
       Dash {}
     }
     Item { width: 1; height: 16 }
@@ -90,10 +98,10 @@ Rectangle {
     // Prompt
     Item {
       width: parent.width; height: 32
-      Label { id: caret; text: "▶"; size: 16; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: caret; width: 22; horizontalAlignment: Text.AlignHCenter; text: "▶"; size: Theme.sizeLabel; anchors.verticalCenter: parent.verticalCenter }
       TextInput {
         id: input
-        x: 26; width: parent.width - 26 - count.width - 12
+        x: 22; width: parent.width - 22 - count.width - 12
         anchors.verticalCenter: parent.verticalCenter
         color: Theme.ink
         font.family: Theme.mono; font.pixelSize: Theme.sizeReadout
@@ -165,12 +173,12 @@ Rectangle {
           Label {
             x: 0; width: 22; height: parent.height
             horizontalAlignment: Text.AlignHCenter
-            text: row.on ? "▶" : ""; tone: "paper"; size: 11
+            text: row.on ? "▶" : ""; tone: "paper"; size: Theme.sizeLabel
           }
           Label {
             x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
             elide: Text.ElideRight
-            text: row.modelData.label; size: 13
+            text: row.modelData.label; size: Theme.sizeBody
             caps: row.modelData.kind === "app"
             tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
           }
@@ -195,7 +203,7 @@ Rectangle {
         Label {
           visible: root.results.length === 0
           height: 28; x: 22
-          text: "No matches"; tone: "muted"; size: 13; caps: false
+          text: "No matches"; tone: "muted"; size: Theme.sizeBody; caps: false
         }
       }
 
@@ -244,10 +252,38 @@ Rectangle {
         }
       }
     }
+    // Clipboard preview: the selected image, or the whole text.
+    Item {
+      id: preview
+      readonly property var clip: root.mode === "Clipboard" ? root.results[root.current]?.clip ?? null : null
+      readonly property bool image: Clipboard.isImage(clip)
+      onClipChanged: Clipboard.preview(clip)
+      visible: clip !== null
+      width: parent.width; height: visible ? 172 : 0
+      Ticks { x: 0; y: 12; width: parent.width; height: 160 }
+      Image {
+        id: shotPrev
+        visible: preview.image
+        x: 10; y: 22; width: parent.width - 20; height: 140
+        source: preview.image && Clipboard.previewPath ? "file://" + Clipboard.previewPath : ""
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true; cache: false; smooth: true
+      }
+      Text {
+        visible: !preview.image
+        x: 14; y: 24; width: parent.width - 28; height: 136
+        text: preview.clip?.text ?? ""
+        color: Theme.ink; font.family: Theme.mono; font.pixelSize: Theme.sizeHint
+        wrapMode: Text.WrapAnywhere; elide: Text.ElideRight; maximumLineCount: 8
+        textFormat: Text.PlainText
+        renderType: Text.NativeRendering
+      }
+    }
     Item { width: 1; height: 12 }
     Rule { width: parent.width }
     Item { width: 1; height: 10 }
     KeyLegend {
+      fill: col.width
       pairs: root.mode === "Files" ? [["Open", "↵"], ["Folder", "⇧ ↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
            : root.mode === "Settings" ? [["Run", "↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
            : root.mode === "Clipboard" ? [["Copy", "↵"], ["Remove", "⇧ Del"], ["Select", "▲ ▼"], ["End", "Esc"]]

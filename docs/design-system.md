@@ -187,7 +187,8 @@ desktop widgets, the Settings page header and Settings groups.
 - Keep tiles plain: no value twice on one surface, no decorative glyphs.
 - The workspace numeral is a solid tile figure, not an outline.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
-  ink. Tray icons are mapped to ink too.
+  ink. Tray icons are the exception: apps own them, so they keep their
+  own colours (ink silhouettes lost detail at 18 px).
 - The typeface (`look.face`: Geist or Sometype Mono) sets all shell and
   Settings text. Geist pairs Geist (sans) with Geist Mono; Sometype Mono sets
   everything in one mono face. Doto stays for dot-matrix read-outs.
