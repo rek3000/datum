@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Widgets
 import "../theme"
 import "../primitives"
 
@@ -17,6 +18,7 @@ Item {
   property bool caps: true              // unused, kept for old pages
   property bool mono: false             // key combos, commands
   property int bars: -1                 // Wi-Fi signal 0..100 before the label
+  property string icon: ""              // app icon path before the label
   property bool highlight: false        // search jumped here
   property bool focused: false          // keyboard focus
   property bool ring: true              // false when the page draws its own
@@ -64,8 +66,9 @@ Item {
     width: parent.width - (root.hasControl ? slot.width + 24 : valueText.implicitWidth > 0 ? Math.min(valueText.implicitWidth, parent.width / 2) + 24 : 0)
     spacing: 10
     Bars { visible: root.bars >= 0; signal: root.bars; anchors.top: parent.top; anchors.topMargin: 4 }
+    IconImage { visible: root.icon !== ""; source: root.icon; implicitSize: 20; anchors.verticalCenter: parent.verticalCenter; asynchronous: true }
     Column {
-      width: parent.width - (root.bars >= 0 ? 24 : 0)
+      width: parent.width - (root.bars >= 0 ? 24 : 0) - (root.icon !== "" ? 30 : 0)
       spacing: 3
       Text {
         width: parent.width

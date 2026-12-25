@@ -34,6 +34,12 @@ Page {
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   }
 
+  // App icon from its desktop entry, else the name as an icon name.
+  function iconFor(name) {
+    const e = DesktopEntries.heuristicLookup(name);
+    return Quickshell.iconPath(e?.icon || name.toLowerCase(), true);
+  }
+
   Section { name: "DO NOT DISTURB" }
   SettingRow {
     label: "Do not disturb"
@@ -72,6 +78,16 @@ Page {
       onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }
 
+  Section { name: "TEST" }
+  SettingRow {
+    label: "Send a test"
+    hint: "Shows a real notification with a button. Click it to come back here."
+    Button {
+      text: "SEND"
+      onClicked: Quickshell.execDetached(["notify-send", "-a", "DATUM Settings", "-h", "string:desktop-entry:org.quickshell", "-A", "default=Open", "-A", "ok=Looks good", "Test notification", "This is how notifications look. Hover to hold it, × to close."])
+    }
+  }
+
   Section { name: "HISTORY"; note: "MEMORY ONLY" }
   SettingRow {
     label: "History size"
@@ -89,6 +105,7 @@ Page {
     SettingRow {
       required property string modelData
       label: modelData
+      icon: root.iconFor(modelData)
       hint: root.muted.includes(modelData) ? "Goes straight to history." : ""
       Toggle {
         checked: !root.muted.includes(modelData)
