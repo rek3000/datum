@@ -11,6 +11,7 @@ Scope {
   id: root
   readonly property alias ctx: lockContext
   LockContext { id: lockContext }
+  Binding { target: Ui; property: "locked"; value: lockContext.locked }
 
   IpcHandler {
     target: "lock"

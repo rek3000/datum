@@ -22,8 +22,8 @@ PanelWindow {
   color: Theme.paper
   // Poll stats and audio levels while the desktop can be seen: on an empty
   // workspace, and behind translucent (blurred) windows too, so only a
-  // fullscreen window pauses them.
-  readonly property bool showing: primary && !Compositor.coveredOn(modelData)
+  // fullscreen window or the lock screen pauses them.
+  readonly property bool showing: primary && !Ui.locked && !Compositor.coveredOn(modelData)
 
   readonly property int margin: Theme.gapXl
   readonly property int left: Theme.barInset + margin    // past a left bar
