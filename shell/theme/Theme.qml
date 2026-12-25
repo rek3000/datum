@@ -10,7 +10,9 @@ Singleton {
 
   // "light" or "dark". Set with `datum mode light|dark`, which writes the
   // state file below; the shell follows the file.
-  readonly property string themeName: modeFile.text().trim() === "dark" ? "dark" : "light"
+  // forceMode overrides the file (snapshot mode renders both).
+  property string forceMode: ""
+  readonly property string themeName: forceMode || (modeFile.text().trim() === "dark" ? "dark" : "light")
 
   FileView {
     id: modeFile
@@ -42,6 +44,14 @@ Singleton {
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
   readonly property color signal: t.signal ?? "#F2361D"
   readonly property color onSignal: t.onSignal ?? "#141414"
+  // Data channels: one fixed color per kind of quantity, for lines, meters
+  // and drawings that carry live data. Never for chrome or attention.
+  //   compute  processor and power: CPU, watts, power profile
+  //   store    things that fill: memory, disk, battery charge, energy
+  //   link     things that flow: network, audio, Bluetooth, display links
+  readonly property color compute: t.compute ?? "#2B4FCC"
+  readonly property color store: t.store ?? "#0F7A45"
+  readonly property color link: t.link ?? "#7139C9"
 
   // Type
   // Typeface for the whole shell, chosen on the Appearance page (look.face),
@@ -71,6 +81,11 @@ Singleton {
   readonly property int sizePage: 32      // sans 500: Settings page titles
   readonly property int sizeTitle: 20
   readonly property int sizeDisplay: 160
+  // Hero figures: the one number a surface is about, set thin and large
+  // (panels 56, desktop 72). Thin needs size; never below 40.
+  readonly property int sizeFigure: 56
+  readonly property int sizeFigureL: 72
+  readonly property int figureWeight: Font.ExtraLight
 
   // Grid
   readonly property int unit: 8

@@ -5,11 +5,13 @@
   --paper: #EEEDE9; --raised: #F6F5F2; --ink: #141414;
   --muted: rgba(20,20,20,.62); --faint: rgba(20,20,20,.14); --ghost: rgba(20,20,20,.06);
   --signal: #F2361D; --on-signal: #141414;
+  --compute: #2B4FCC; --store: #0F7A45; --link: #7139C9;
 }
 .dark {
   --paper: #111111; --raised: #1A1A1A; --ink: #E9E7E2;
   --muted: rgba(233,231,226,.55); --faint: rgba(233,231,226,.14); --ghost: rgba(233,231,226,.06);
   --signal: #FF4B2B; --on-signal: #111111;
+  --compute: #7C97FF; --store: #4CCF88; --link: #B68CFF;
 }
 
 * { box-sizing: border-box; margin: 0; padding: 0; }

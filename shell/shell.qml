@@ -91,7 +91,7 @@ ShellRoot {
         onTriggered: {
           if (queue.length === 0) { Qt.quit(); return; }
           const [v, mode] = queue[0].split(":");
-          if (Theme.themeName !== mode) { Theme.themeName = mode; restart(); return; }
+          if (Theme.themeName !== mode) { Theme.forceMode = mode; restart(); return; }
           const target = v === "lock" ? lockPreview : v === "launcher" ? launcherPreview : v === "osd" ? osdPreview : gallery;
           target.grabToImage((r) => {
             const path = root.snapshotDir + "/" + v + "-" + mode + ".png";

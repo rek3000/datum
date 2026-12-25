@@ -4,6 +4,7 @@ import Quickshell.Services.UPower
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Battery: charge, time left, power draw, health and the power profile.
 // All values come from UPower and power-profiles-daemon (shared with Plasma).
@@ -19,6 +20,10 @@ Panel {
   right: Power.stateText
 
   readonly property var dev: Power.dev
+  panelWidth: 340
+  readonly property string draw: Math.abs(dev?.changeRate ?? 0) >= 0.1 ? Math.abs(dev.changeRate).toFixed(1) : ""
+  readonly property string timeText: Power.discharging && dev?.timeToEmpty > 0 ? hm(dev.timeToEmpty) + " left"
+    : Power.charging && dev?.timeToFull > 0 ? "Full in " + hm(dev.timeToFull) : ""
   function hm(s) {
     if (!(s > 0)) return "";
     const h = Math.floor(s / 3600), m = Math.round((s % 3600) / 60);
@@ -37,42 +42,46 @@ Panel {
   Column {
     width: parent.width
 
-    // Charge: big number and a 20-step meter. Red only when low on battery.
+    // Charge and draw as hero figures, then the cell drawing. A leader runs
+    // from the charge edge to the time left (or to full).
     Item {
-      width: parent.width; height: 38
-      Text {
-        id: pct
-        anchors.verticalCenter: parent.verticalCenter
-        text: Power.percent
-        transform: Settle { value: Power.percent; distance: 6 }
-        color: Power.low ? Theme.signal : Theme.ink
-        font.family: Theme.display; font.pixelSize: Theme.sizePage; font.weight: Font.Medium
-        font.features: { "tnum": 1 }
-        renderType: Text.NativeRendering
+      width: parent.width; height: charge.height
+      Figure {
+        id: charge
+        caption: "Charge"; value: Power.percent; unit: "%"
+        channel: Theme.store; critical: Power.low
       }
-      Label { anchors.left: pct.right; anchors.leftMargin: 4; anchors.baseline: pct.baseline; text: "%"; tone: "muted" }
-      Row {
-        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        spacing: 2
-        Repeater {
-          model: 20
-          Rectangle {
-            required property int index
-            readonly property bool on: index < Math.round(Power.percent / 5)
-            width: 6; height: 16
-            color: on ? (Power.low ? Theme.signal : Theme.ink) : "transparent"
-            border.width: on ? 0 : Theme.hairline; border.color: Theme.inkFaint
-          }
-        }
+      Figure {
+        anchors.right: parent.right
+        visible: root.draw !== ""
+        caption: "Draw"; value: root.draw; unit: "W"
+        channel: Theme.compute
+      }
+    }
+    Item { width: 1; height: 8 }
+    BatteryCell {
+      id: cell
+      width: parent.width; height: 40
+      level: Power.percent; low: Power.low; critical: Power.critical; charging: Power.charging
+    }
+    Item {
+      id: callout
+      width: parent.width; height: root.timeText !== "" ? 34 : 6
+      Leader {
+        visible: root.timeText !== ""
+        points: [[cell.fillEdge, 0], [cell.fillEdge, 22], [timeLabel.x - 6, 22]]
+      }
+      Label {
+        id: timeLabel
+        visible: root.timeText !== ""
+        x: Math.min(cell.fillEdge + 16, parent.width - implicitWidth); y: 22 - height / 2
+        text: root.timeText; caps: false
       }
     }
     Item { width: 1; height: 6 }
     Rule { width: parent.width }
     Item { width: 1; height: 6 }
 
-    Line { key: "Time left"; value: Power.discharging ? root.hm(root.dev?.timeToEmpty) : "" }
-    Line { key: "Full in"; value: Power.charging ? root.hm(root.dev?.timeToFull) : "" }
-    Line { key: "Power draw"; value: Math.abs(root.dev?.changeRate ?? 0) >= 0.1 ? Math.abs(root.dev.changeRate).toFixed(1) + " W" : "" }
     Line { key: "Energy"; value: root.dev?.energyCapacity > 0 ? root.dev.energy.toFixed(1) + " / " + root.dev.energyCapacity.toFixed(1) + " Wh" : "" }
     Line { key: "Health"; value: root.dev?.healthSupported ? Math.round(root.dev.healthPercentage) + " %" : "" }
 

@@ -6,5 +6,8 @@
   "inkMutedAlpha": 0.62,
   "inkFaintAlpha": 0.14,
   "signal": "#F2361D",
-  "onSignal": "#141414"
+  "onSignal": "#141414",
+  "compute": "#2B4FCC",
+  "store": "#0F7A45",
+  "link": "#7139C9"
 }

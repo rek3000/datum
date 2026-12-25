@@ -3,6 +3,7 @@ import "../theme"
 import "../primitives"
 import "../bar"
 import "../services"
+import "../drawings"
 
 // Primitives gallery: every primitive in every state, in the current mode.
 // Values shown are live where a service exists (time, battery, workspaces).
@@ -41,6 +42,44 @@ Rectangle {
         width: parent.width - meta.width
       }
       MetaBlock { id: meta; caption: "Mode"; value: Theme.themeName + " · " + Time.time }
+    }
+
+    Section {
+      title: "Figure, ticks, hatch, stripes, leader"
+      Figure { caption: "Charge"; value: "84"; unit: "%"; channel: Theme.store }
+      Figure { caption: "Draw"; value: "12.4"; unit: "W"; channel: Theme.compute }
+      Figure { caption: "Charge"; value: "4"; unit: "%"; channel: Theme.store; critical: true }
+      Item { width: 120; height: 80; Ticks { anchors.fill: parent } Label { anchors.centerIn: parent; text: "ticks"; tone: "muted" } }
+      Item { width: 120; height: 80; Hatch { anchors.fill: parent } }
+      Item { width: 120; height: 80; Stripes { anchors.fill: parent } }
+      Item { width: 160; height: 80; Leader { points: [[10, 10], [10, 60], [150, 60]] } }
+    }
+
+    Section {
+      title: "Drawings"
+      Column { spacing: 6; BatteryCell { width: 260; level: 64 } Label { text: "battery · 64"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; BatteryCell { width: 260; level: 42; charging: true } Label { text: "charging · 42"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; BatteryCell { width: 260; level: 4; low: true; critical: true } Label { text: "critical · 4"; tone: "muted"; size: Theme.sizeCaption } }
+    }
+    Section {
+      title: "Drawings, more"
+      Screens {
+        width: 320; height: 150
+        monitors: [{ name: "HDMI-A-1", width: 1920, height: 1080, refresh: 100, scale: 1, x: 0, y: 0, disabled: false },
+                   { name: "eDP-1", width: 1920, height: 1080, refresh: 144, scale: 1.25, x: 1920, y: 300, disabled: false }]
+      }
+      Screens {
+        width: 320; height: 150
+        monitors: [{ name: "eDP-1", width: 1920, height: 1080, refresh: 60, scale: 1, x: 0, y: 0, disabled: false },
+                   { name: "DP-2", width: 2560, height: 1440, refresh: 60, scale: 1, x: 0, y: 0, disabled: true }]
+      }
+      Column {
+        spacing: 14
+        Uplink { width: 320; via: "ethernet"; viaName: "Wired connection 1"; down: 2400000; up: 30000 }
+        Uplink { width: 320; via: "wifi"; viaName: "Home"; signal: 62; down: 2000; up: 800 }
+        Uplink { width: 320; via: "" }
+      }
+      Turntable { width: 180; height: 130; progress: 0.3; playing: true }
     }
 
     Section {
@@ -115,5 +154,6 @@ Rectangle {
         model: [{ label: "Firefox", right: "app" }, { label: "Firefox Developer Edition", right: "app" }, { label: "firecrawl", right: "dir" }]
       }
     }
+
   }
 }

@@ -1,0 +1,5 @@
+module drawings
+BatteryCell 1.0 BatteryCell.qml
+Screens 1.0 Screens.qml
+Uplink 1.0 Uplink.qml
+Turntable 1.0 Turntable.qml
