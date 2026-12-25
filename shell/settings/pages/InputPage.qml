@@ -13,13 +13,8 @@ import ".."
 // session: Plasma keeps its own (kcminputrc).
 Page {
   id: root
-  // Defaults match hypr/input.lua (ported from Plasma).
-  function defaultsFor(group) {
-    if (group.startsWith("beken")) return { speed: -0.2, profile: "flat" };
-    if (group.endsWith("-touchpad")) return { speed: 0.2, profile: "adaptive" };
-    if (group.startsWith("pnp0c50")) return { speed: -0.2, profile: "flat" };
-    return { speed: 0, profile: "flat" };
-  }
+  // Defaults match hypr/input.lua: libinput's own.
+  function defaultsFor(group) { return { speed: 0, profile: "adaptive" }; }
   property var hyprNames: []          // every pointer node Hyprland knows
   // One row per physical device: "beken-usb-gaming-mouse-1" joins "beken-usb-gaming-mouse".
   readonly property var groups: [...new Set(hyprNames.map((n) => n.replace(/-\d+$/, "")))].sort()
@@ -47,7 +42,7 @@ Page {
     all[g] = Object.assign(dev(g), fields);
     Settings.set("input.devices", all);
   }
-  readonly property var tp: Object.assign({ tap: true, natural: false, dwt: false }, Settings.value("input.touchpad") ?? {})
+  readonly property var tp: Object.assign({ tap: true, natural: false, dwt: true }, Settings.value("input.touchpad") ?? {})
   readonly property int delay: Settings.value("input.repeatDelay") ?? 600
   readonly property int rate: Settings.value("input.repeatRate") ?? 25
 
@@ -56,7 +51,7 @@ Page {
   function lua() {
     const L = ["-- Written by DATUM Settings > Input. Edit there, or delete this file."];
     const s = Settings.value("input") ?? {};
-    const t = Object.assign({ tap: true, natural: false, dwt: false }, s.touchpad ?? {});
+    const t = Object.assign({ tap: true, natural: false, dwt: true }, s.touchpad ?? {});
     L.push("hl.config({ input = { repeat_delay = " + (s.repeatDelay ?? 600) + ", repeat_rate = " + (s.repeatRate ?? 25)
       + ", touchpad = { tap_to_click = " + t.tap + ", natural_scroll = " + t.natural + ", disable_while_typing = " + t.dwt + " } } })");
     for (const [g, v] of Object.entries(s.devices ?? {}))
@@ -125,11 +120,11 @@ Page {
   SettingRow {
     label: "Layouts"
     hint: root.layouts
-    Button { text: "EDIT ↗"; onClicked: Quickshell.execDetached(["systemsettings", "kcm_keyboard"]) }
+    Button { text: "EDIT ↗"; onClicked: Quickshell.execDetached(["sh", "-c", "systemsettings kcm_keyboard || notify-send 'Keyboard layouts' 'Set input.kb_layout in ~/.config/hypr/hyprland.lua'"]) }
   }
   SettingRow {
     label: "Input method"
     hint: "fcitx5."
-    Button { text: "CONFIGURE ↗"; onClicked: Quickshell.execDetached(["fcitx5-configtool"]) }
+    Button { text: "CONFIGURE ↗"; onClicked: Quickshell.execDetached(["sh", "-c", "fcitx5-configtool || notify-send 'Input method' 'Install fcitx5-configtool first'"]) }
   }
 }

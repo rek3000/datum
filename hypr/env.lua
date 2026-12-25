@@ -1,37 +1,40 @@
 -- Session environment. Session-specific variables live here, never in
--- ~/.config/environment.d, so Plasma sessions are not affected.
+-- ~/.config/environment.d, so other desktop sessions are not affected.
+-- Each group applies only when the software it is for is installed.
+local function exists(path)
+  local f = io.open(path, "r")
+  if f then f:close() end
+  return f ~= nil
+end
 
--- Chromium and Electron scan XDG_CURRENT_DESKTOP left to right, skip
--- "Hyprland", match "KDE", and use kwallet6: the same secrets as in Plasma.
-hl.env("XDG_CURRENT_DESKTOP", "Hyprland:KDE")
-hl.env("KDE_SESSION_VERSION", "6")
-
--- Hyprland warns "XDG_CURRENT_DESKTOP ... seems to be managed externally"
--- whenever the value is not plain "Hyprland". The override above is on
--- purpose (Electron apps without flags need "KDE" to pick kwallet instead of
--- plaintext storage), so turn the check off.
+-- Hyprland warns when XDG_CURRENT_DESKTOP is not plain "Hyprland". The change
+-- below is on purpose, so the check is off.
 hl.config({ misc = { disable_xdg_env_checks = true } })
 
--- Qt apps use Plasma's platform theme, so fonts, icons and colors match
--- whatever is set in Plasma System Settings.
-hl.env("QT_QPA_PLATFORMTHEME", "kde")
+-- With KWallet: Chromium and Electron scan XDG_CURRENT_DESKTOP left to right,
+-- skip "Hyprland", match "KDE", and use kwallet6: the same secrets as in
+-- Plasma. Electron apps without flags would use plaintext storage otherwise.
+if exists("/usr/bin/ksecretd") then
+  hl.env("XDG_CURRENT_DESKTOP", "Hyprland:KDE")
+  hl.env("KDE_SESSION_VERSION", "6")
+end
+
+-- With Plasma: Qt apps use its platform theme, so fonts, icons and colors
+-- match Plasma System Settings.
+if exists("/usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so") then
+  hl.env("QT_QPA_PLATFORMTHEME", "kde")
+end
 
 -- Qt services started by D-Bus (ksecretd's portal, kwalletd6) otherwise try
--- xcb first and crash because libxcb-cursor is not installed.
+-- xcb first and crash when libxcb-cursor is not installed.
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")
 
--- Input method (fcitx5 with Bamboo for Vietnamese). Plasma starts fcitx5
--- through KWin's virtual keyboard setting; Hyprland starts it in autostart.lua.
--- Wayland-native GTK and Qt apps talk to fcitx5 over text-input-v3; these
--- variables cover Qt's fallback, XWayland apps and SDL games. GTK_IM_MODULE is
--- left unset on purpose: on Wayland it would bypass text-input-v3.
-hl.env("QT_IM_MODULES", "wayland;fcitx")
-hl.env("XMODIFIERS", "@im=fcitx")
-hl.env("SDL_IM_MODULE", "fcitx")
-
--- Cursor, as in Plasma (kcminputrc [Mouse]: cursorTheme=Hackneyed,
--- cursorSize=36). Hackneyed is an XCursor theme, so Hyprland and apps load it
--- through the XCURSOR variables.
-hl.env("XCURSOR_THEME", "Hackneyed")
-hl.env("XCURSOR_SIZE", "36")
-hl.env("HYPRCURSOR_SIZE", "36")
+-- With fcitx5 (input method, started in autostart.lua): Wayland-native GTK and
+-- Qt apps talk to it over text-input-v3. These variables cover Qt's fallback,
+-- XWayland apps and SDL games. GTK_IM_MODULE is left unset on purpose: on
+-- Wayland it would bypass text-input-v3.
+if exists("/usr/bin/fcitx5") then
+  hl.env("QT_IM_MODULES", "wayland;fcitx")
+  hl.env("XMODIFIERS", "@im=fcitx")
+  hl.env("SDL_IM_MODULE", "fcitx")
+end

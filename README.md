@@ -8,10 +8,10 @@ light and dark modes.
 
 > **Datum** (n.) a fixed reference point from which measurements are taken.
 
-> [!WARNING]
-> DATUM is a personal project, built for one laptop with two screens. It needs
-> a git build of Hyprland, and some files hold settings for that laptop. Read
-> [Before you install](#before-you-install) first.
+> [!NOTE]
+> DATUM runs on Arch Linux and distributions based on it. It adapts to your
+> screens, graphics card and input devices. It is young: one person uses it daily
+> on one laptop. See [Tested on](#tested-on).
 
 ## What you get
 
@@ -19,22 +19,20 @@ light and dark modes.
 - **Launcher**: apps, files, settings, clipboard history, calculator and shell
   commands in one box.
 - **Panels**: network, audio, calendar, brightness and night filter, displays,
-  battery. Each one opens from its bar readout and answers the keyboard.
+  battery. Each one opens from the bar and works with the keyboard.
 - **Notifications**: actions, history and do not disturb.
-- **Window tabs**: a title tab on each window, drawn by Hyprland itself
-  (optional).
+- **Window tabs** (optional): a title tab on each window, drawn by Hyprland.
 - **Overview**: every workspace at once. Drag a window to move it.
 - **Session menu**: shows how many windows will close, and asks for a second
   press before it closes them.
-- **Lock screen, idle rules, volume pop-up and screenshot tool.**
-- **Settings app**: pages for look, devices, network, shortcuts and more.
-  You can edit DATUM key binds there.
+- **Settings app**: look, devices, network, power, shortcuts and more.
+- Lock screen, idle rules, volume pop-up and screenshot tool.
 
 ## Screenshots
 
-Captured on 2026-12-25 from the real shell in a clean nested Hyprland session.
-The music track, notifications and window contents are samples, and the lock
-screen uses a stand-in user and host name.
+These images show the real shell in a clean nested Hyprland session on
+2026-12-25. The music track, the notifications and the window contents are
+samples. The lock screen shows a stand-in user and host name.
 
 | Light | Dark |
 |---|---|
@@ -85,36 +83,72 @@ screen uses a stand-in user and host name.
 
 ## Install
 
-### Before you install
-
-- **Hyprland:** 0.57 git with Lua config. The window tabs use its
-  `hl.decoration` API. **Quickshell:** 0.3.2.
-- **Tools the shell calls:** PipeWire, NetworkManager (`nmcli`), `fd`,
-  `cliphist`, `wl-clipboard`, `brightnessctl`, `ddcutil`, `libnotify`.
-  `ghostty` and `fcitx5` are used by a few actions.
-  `make`, a C compiler and `pkg-config` build the small night filter tool at the
-  first start.
-- **Fonts:** Geist, Geist Mono and Doto. Sometype Mono is included.
-- **Change these two files for your computer:** `hypr/monitors.lua` (screen
-  names, modes, positions) and `hypr/session-env.sh` (graphics card order).
-
-There is no package. DATUM has been tested on one computer only (Arch-based
-CachyOS, AMD graphics).
-
-### Run it
+DATUM needs Hyprland 0.57.2 or later with the Lua config, and Quickshell 0.3.2.
+Both are in the Arch repos.
 
 ```sh
 git clone https://github.com/rek3000/datum.git
 cd datum
-./install.sh           # link the files and add one block to hyprland.lua
-./install.sh --remove  # undo it
-./scripts/doctor.sh    # check that Plasma and Hyprland can share the computer
+./scripts/deps-arch.sh   # install the packages that are missing
+./install.sh             # link the files and add one block to hyprland.lua
+./scripts/doctor.sh      # check tools, fonts and config
 ```
 
-`install.sh` backs up `hyprland.lua` first, and restores it if the result fails
-`Hyprland --verify-config`. It also adds a small block to `~/.zprofile`. It
-never touches Plasma files. Keep the cloned folder: the installed files are
-links to it.
+Then log out and pick **Hyprland** at the login screen. Do not pick
+**Hyprland (uwsm)**. A short tour opens at the first start.
+
+Keep the cloned folder, because the installed files are links to it. To update,
+run `git pull` in that folder. To remove DATUM, run `./install.sh --remove`.
+
+### What the scripts change
+
+`deps-arch.sh` uses pacman, and the AUR for the two Geist fonts. It shows the
+packages first, and it also updates the system, because Arch does not support
+partial updates.
+
+| Option | Effect |
+|---|---|
+| `--list` | Shows what is missing and changes nothing |
+| `--optional` | Adds ghostty, Bluetooth, power profiles, fcitx5 and Spectacle |
+| `--yes` | Does not ask |
+
+`install.sh` changes these files in your home folder:
+
+- `hyprland.lua`: it makes a backup, then adds one block. If the result fails
+  `Hyprland --verify-config`, it restores the backup. It also comments out the
+  catch-all monitor rule of Hyprland's example config. If you have no
+  `hyprland.lua`, it starts from that example.
+- Your login shell profile (`.zprofile`, `.bash_profile` or `.profile`): it adds
+  one block.
+- It adds links in `~/.config`, `~/.local/bin` and `~/.local/share/fonts`, and a
+  launcher entry for DATUM Settings.
+
+If DATUM and `hyprland.lua` bind the same key, the DATUM bind replaces the other
+one. You can change DATUM keys in Settings > Shortcuts.
+
+### Settings for your computer
+
+Most settings are in the Settings app (`Super+,`), and you need no files. Two
+optional files hold the rest. DATUM never overwrites them.
+
+| File | Example |
+|---|---|
+| `~/.config/datum/local.lua` | `hl.monitor({ output = "DP-1", mode = "2560x1440@144", position = "0x0", scale = 1 })` |
+| `~/.config/datum/session-env.sh` | `export AQ_DRM_DEVICES=/dev/dri/card1` to choose the graphics card |
+
+### Tested on
+
+| Computer | Result |
+|---|---|
+| Laptop with AMD graphics, two screens, CachyOS, Hyprland git build | Daily use |
+| Clean Arch Linux container, Hyprland 0.57.2 | Packages install, and the config passes `Hyprland --verify-config`. A nested session crashed at start. The cause is not known |
+
+Not tested: Intel and NVIDIA graphics, and a second real computer. The window tabs
+need a newer Hyprland than 0.57.2, with `hl.decoration`. Without it, windows keep
+a plain border.
+
+On other distributions, install the packages listed in
+[scripts/deps-arch.sh](scripts/deps-arch.sh) yourself, then run `install.sh`.
 
 ## First keys
 
@@ -130,12 +164,12 @@ links to it.
 | `Super+Escape` | Session menu |
 | `Print` | Screenshot |
 
-The `datum` command does the same from a terminal, for example
-`datum mode dark`, `datum decoration tab` or `datum settings sound`.
+The `datum` command works from a terminal. Examples: `datum mode dark`,
+`datum decoration tab` and `datum settings sound`.
 
 ## Design
 
-DATUM is distinctive through type and structure, not decoration.
+Type and structure give DATUM its look. It uses no decoration.
 
 | Reference | What DATUM takes from it |
 |---|---|
@@ -143,12 +177,12 @@ DATUM is distinctive through type and structure, not decoration.
 | Industrial labels and spec sheets | Thin rules, data blocks, dot-matrix numbers, one signal color |
 | Swiss posters | A strict grid, very large numbers next to small captions, empty space |
 
-Red means "look here" and nothing else. The other colors only mark data. The
-full rules are in [docs/design-system.md](docs/design-system.md), and
+Red means "look here" and nothing else. The other colors only mark data. The full
+rules are in [docs/design-system.md](docs/design-system.md), and
 `scripts/design-lint.sh` checks some of them.
 
-DATUM shares one user account with KDE Plasma. Switching between the two must
-not break logins, secrets, themes or autostarted apps. See
+DATUM can share one user account with KDE Plasma. A change of session must not
+break logins, secrets, themes or autostart. See
 [docs/coexistence.md](docs/coexistence.md).
 
 ## Documents
@@ -166,14 +200,15 @@ not break logins, secrets, themes or autostarted apps. See
 | [Coexistence](docs/coexistence.md) | Sharing one account with Plasma |
 | [Roadmap](docs/roadmap.md) | Done and open work |
 
-`mockups/` holds the HTML design studies made before the shell. They show the
-options that were compared, not how DATUM looks today.
+`mockups/` holds the HTML design studies from before the shell. They show the
+options that we compared. DATUM does not look like that today.
 
 ## Status
 
-In daily use. Next: matching themes for apps. Screen recording is not included.
+DATUM is in daily use. Themes for apps are next. It has no screen recorder.
 
 ## License
 
-DATUM has no license yet, so normal copyright applies. The included Sometype
-Mono font uses the [SIL Open Font License](fonts/OFL-SometypeMono.txt).
+DATUM has no license yet, so normal copyright applies. The fonts in `fonts/` use
+the SIL Open Font License: [Sometype Mono](fonts/OFL-SometypeMono.txt) and
+[Doto](fonts/OFL-Doto.txt).

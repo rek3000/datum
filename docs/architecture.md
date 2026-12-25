@@ -4,23 +4,23 @@
 
 | Layer | Choice | Why |
 |---|---|---|
-| Compositor | Hyprland 0.57, Lua config | Already installed, fast, strong IPC, springs for motion |
-| Session | Plain `Hyprland` session, picked in Ly | No uwsm. Plain Hyprland runs no XDG autostart, so no Plasma entry starts by accident (see coexistence doc) |
-| Shell | Quickshell (QML) | One process for bar, launcher, lock, idle, notifications, widgets, panels. Native Hyprland, PipeWire, UPower, tray, PAM modules |
-| Idle | `shell/idle` (Quickshell IdleMonitor) | Dim 4:30, lock 5:00, screens off 5:30, no idle suspend (Settings > Power). No hypridle |
-| Lock | `shell/lock` (ext-session-lock, PAM `login`) | No hyprlock. Hyprland keeps the session locked if the shell dies. See `docs/lock.md` |
-| Night filter | Per-screen colour matrix (CTM) through `ctm/datum-ctm`, a small Wayland client for `hyprland_ctm_control_manager_v1` (`services/Ctm.qml`) | Applied by the display hardware: no GPU pass, not in screenshots. No hyprsunset |
-| Brightness | brightnessctl (eDP), ddcutil (external) | The IP2407SG ignores DDC writes, so it is dimmed by the same colour matrix, like Plasma software brightness |
-| Screenshots | `shell/shot` run by `shell/screenshot.qml` as a helper process | Spectacle's Print keys, then an options card |
-| Secrets | KWallet, shared with Plasma | See coexistence doc |
+| Compositor | Hyprland 0.57, Lua config | Fast, strong IPC, springs for motion |
+| Session | Plain `Hyprland` session, not uwsm | Plain Hyprland runs no XDG autostart, so no Plasma entry starts by accident. See [coexistence.md](coexistence.md) |
+| Shell | Quickshell (QML) | One process runs the bar, launcher, lock, idle rules, notifications, widgets and panels. It has modules for Hyprland, PipeWire, UPower, the tray and PAM |
+| Idle | `shell/idle` (Quickshell IdleMonitor) | Dims at 4:30, locks at 5:00, turns screens off at 5:30. It does not suspend by default (Settings > Power). DATUM does not use hypridle |
+| Lock | `shell/lock` (ext-session-lock, PAM `login`) | Hyprland keeps the session locked if the shell dies. DATUM does not use hyprlock. See [lock.md](lock.md) |
+| Night filter | A color matrix (CTM) per screen, through `ctm/datum-ctm`, a small Wayland client for `hyprland_ctm_control_manager_v1` (`services/Ctm.qml`) | The display hardware applies it. It needs no GPU pass and does not show in screenshots. DATUM does not use hyprsunset |
+| Brightness | brightnessctl for the laptop panel, ddcutil for external screens | Some screens ignore DDC writes. DATUM dims those with the same color matrix |
+| Screenshots | `shell/shot`, run by `shell/screenshot.qml` as a helper process | Spectacle's Print keys, then an options card |
+| Secrets | KWallet, shared with Plasma, when it is installed | See [coexistence.md](coexistence.md) |
 
 ## Process model
 
 ```mermaid
 flowchart LR
-  LY[Ly on tty2] -->|PAM: pam_kwallet5| H[Hyprland]
+  LY[Login manager] -->|PAM: pam_kwallet5| H[Hyprland]
   H -->|on start| ENV[dbus-update-activation-environment, pam_kwallet_init]
-  H -->|on start| AUX[fcitx5, polkit-kde agent]
+  H -->|on start| AUX[fcitx5, polkit agent]
   H -->|on start| RS[run-shell.sh respawn loop]
   RS --> QS[Quickshell: datum shell]
   QS -->|IPC socket| H
@@ -30,15 +30,31 @@ flowchart LR
   DBUS --- KW[ksecretd / kwalletd6]
 ```
 
-`hypr/autostart.lua` starts everything above. The shell is one Quickshell
-config. `hypr/run-shell.sh` restarts it if it exits, sets
-`QT_QUICK_BACKEND=software`, and builds `ctm/datum-ctm` into
-`~/.cache/datum/` when its source changes. DATUM Settings
-(`shell/settings.qml`) runs as a separate Quickshell process only while open. The lock screen lives in the same process, but
-Hyprland keeps the session locked if it dies (`misc.allow_session_lock_restore`).
+`hypr/autostart.lua` starts all of these. It skips the KWallet helper, fcitx5
+and the polkit agent when they are not installed.
 
-`AQ_DRM_DEVICES` is resolved by PCI path in `hypr/session-env.sh`, sourced from
-`~/.zprofile`, so Hyprland renders on the RX 5500M.
+The shell is one Quickshell config. `hypr/run-shell.sh` does three things:
+
+- It restarts the shell if the shell exits.
+- It sets `QT_QUICK_BACKEND=software`.
+- It builds `ctm/datum-ctm` into `~/.cache/datum/` when the source changes.
+
+DATUM Settings (`shell/settings.qml`) is a separate Quickshell process that
+runs only while its window is open. The lock screen is part of the shell
+process. If that process dies, Hyprland keeps the session locked
+(`misc.allow_session_lock_restore`).
+
+## Settings for one computer
+
+The repo holds no settings for one computer. Two optional files hold them:
+
+| File | Use it for | Read by |
+|---|---|---|
+| `~/.config/datum/local.lua` | Any Hyprland Lua: monitor rules, cursor, extra binds | `hypr/init.lua`, after the DATUM defaults |
+| `~/.config/datum/session-env.sh` | Variables that Hyprland reads before its config, such as `AQ_DRM_DEVICES` (graphics card order) | `hypr/session-env.sh`, from your login shell profile |
+
+Without these files, screens use their preferred mode and Hyprland picks the
+graphics card.
 
 ## Repo layout
 
@@ -47,9 +63,10 @@ datum/
   README.md
   install.sh            symlink install, idempotent, with backup and --remove
   bin/datum             CLI: mode, settings, session, lock
-  ctm/                  datum-ctm, Wayland client for per-screen colour matrices
+  ctm/                  datum-ctm, Wayland client for per-screen color matrices
   docs/                 design, components, architecture, coexistence, roadmap
-  scripts/doctor.sh     coexistence checks
+  scripts/deps-arch.sh  installs the packages on Arch
+  scripts/doctor.sh     checks tools, fonts and coexistence with Plasma
   hypr/                 Hyprland Lua modules (env, monitors, input, look,
                         binds, lock, quiet, autostart), run-shell.sh,
                         session-env.sh
@@ -61,48 +78,59 @@ datum/
     theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
                         MetaBlock, TickScale, Tile, PixelIcon, StateCell,
-                        Ease, Settle (icons.js: 1-bit glyphs)
+                        Ease, Digits (icons.js: 1-bit glyphs)
     services/           Audio, Brightness, Ctm, Displays, Network, Night,
                         Notifs, Power, Settings, ...
     bar/ launcher/ lock/ idle/ notify/ osd/ panels/ session/ desktop/
     shot/ gallery/
-  fonts/                Sometype Mono (OFL), linked to ~/.local/share/fonts/datum
+  fonts/                Sometype Mono and Doto (OFL), linked to
+                        ~/.local/share/fonts/datum
   mockups/              HTML boards, render.sh, PNG renders
 ```
 
 ## Configuration and install
 
-- `install.sh` symlinks `shell/` to `~/.config/quickshell/datum` and `hypr/` to
-  `~/.config/hypr/datum`, and adds one `require` line to `hyprland.lua`. It
-  backs up `hyprland.lua` first and is safe to run twice.
-- Color tokens live in `shell/theme/palettes/*.json`. QML reads them through
+- `install.sh` links `shell/` to `~/.config/quickshell/datum` and `hypr/` to
+  `~/.config/hypr/datum`. It adds one `require` block to `hyprland.lua`. It
+  backs up that file first, and you can run it twice.
+- The catch-all monitor rule in Hyprland's example config beats every later
+  rule. `install.sh` comments it out, and `--remove` restores it.
+- A DATUM key replaces a bind for the same key in `hyprland.lua`
+  (`hypr/keys.lua`).
+- Color tokens are in `shell/theme/palettes/*.json`. QML reads them through
   `Theme.qml`.
-- User settings (look, idle, notifications, primary screen) live in
-  `~/.config/datum/settings.json`. Both the shell and Settings watch it.
-- Runtime state (mode, launcher frequency, night filter, brightness, kept
-  monitor layout, `hypr-*.lua` overrides) lives in `~/.local/state/datum/`.
+- User settings (look, idle, notifications, primary screen) are in
+  `~/.config/datum/settings.json`. The shell and Settings both watch it.
+- Runtime state is in `~/.local/state/datum/`: mode, launcher counts, night
+  filter, brightness, the kept monitor layout and the `hypr-*.lua` overrides.
 
-## Open technical questions
+## Window decoration v3 (title tab)
 
-| Question | How to decide |
-|---|---|
-| Window title overlay (decoration v3) latency | Answered: built with `hl.decoration.register` (Hyprland git, hyprtoolkit), not a Quickshell overlay. The compositor draws the tab in the same pass as the window, so it cannot trail it. Nested test: 60 frames of an animated move, tab and window edge matched in all 60 (31 distinct positions) |
+The tab is off by default. `datum decoration tab` turns it on and
+`datum decoration border` turns it off. Both reload Hyprland. The tab needs a
+Hyprland build with `hl.decoration` and hyprtoolkit. Version 0.57.2 does not
+have them, and there the windows keep the plain border.
 
-## Window decoration v3 (label tab)
-
-- `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge, 18 px,
-  `reserved = true`, so tiled windows leave room for it.
+- `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge. It is
+  18 px high with `reserved = true`, so tiled windows leave room for it.
 - The label is the window title, cut to 60 columns and to the window's width.
-  A window with no title shows its app class. No workspace number: the bar
-  shows it already. Screenshots can therefore hold private titles.
-- Focused window: ink fill, paper text. Others: paper fill, faint outline,
-  muted text. Colours follow `~/.local/state/datum/mode`, read once a second.
-- The tab has no bottom line, and windows with a tab have square corners, so
-  tab and window border read as one shape.
-- Pressing the tab focuses the window and starts `deco:drag()`.
-- Toolkit facts found while building it:
-  - Text must use `:async(false)`. Async text never paints in a decoration.
-  - Elements have no `set_color`. The tab is rebuilt as a new element on change.
-  - `font_size(HT_FONT_ABSOLUTE, n)` is in points: 7.5 pt = 10 px.
-- Off by default. `datum decoration tab` turns it on, `datum decoration border`
-  turns it off. Both reload Hyprland.
+  A window with no title shows its app class. The bar already shows the
+  workspace number, so the tab does not. Screenshots can hold private titles.
+- The focused window has an ink fill and paper text. Other windows have a paper
+  fill, a faint outline and muted text. Colors follow
+  `~/.local/state/datum/mode`, which the tab reads once a second.
+- The tab has no bottom line, and windows with a tab have square corners. The
+  tab and the window border read as one shape.
+- A press on the tab focuses the window and starts `deco:drag()`.
+- The compositor draws the tab in the same pass as the window, so the tab
+  cannot trail it. In a nested test, tab and window edge matched in all 60
+  frames of an animated move (31 distinct positions).
+
+Facts about the toolkit:
+
+- Text must use `:async(false)`. Async text never paints in a decoration.
+- Elements have no `set_color`. DATUM rebuilds the tab as a new element on each
+  change.
+- `font_size(HT_FONT_ABSOLUTE, n)` is in points: 7.5 pt = 10 px.
+- Hyprland 0.57.2 crashes when `hl.timer` runs before its event loop exists.
+  `hypr/repeat_every.lua` waits for the first monitor.

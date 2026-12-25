@@ -1,9 +1,8 @@
 # DATUM design system
 
-This is the rulebook. [design-language.md](design-language.md) says what
-DATUM should feel like and why. This file says what to use and how, so two
-people (or two agents) build the same thing. When the two disagree, this file
-wins and the other gets fixed.
+This file says what to use and how, so that two people (or two agents) build the
+same thing. [design-language.md](design-language.md) says how DATUM should feel,
+and why. If the two files disagree, this one wins. Then correct the other one.
 
 Check a change with `scripts/design-lint.sh` (read-only) and the checklist at
 the end.
@@ -18,8 +17,7 @@ the end.
 | Settings primitives | `shell/settings/` | The Settings app only |
 | Mockup tokens | `mockups/lib/datum.css` | Mirror of the palettes. Change both together |
 
-A value that is not a token is a bug, unless this file lists it as an
-exception.
+A value that is not a token is a bug, unless this file lists it as an exception.
 
 ## 2. Color
 
@@ -40,19 +38,21 @@ exception.
 
 ### Data channels
 
-The three channel colors code a kind of quantity, the way an OP-1 colors
-each knob. A channel color always means the same thing on every surface.
+Each of the three channel colors stands for a kind of quantity, like the colored
+knobs on an OP-1. A channel color means the same thing on every surface.
 
 - Use them only for live data: a figure's caption, a meter fill, a history
   barcode, the live parts of a drawing (charge cells, cables, packets).
-- Never for chrome, buttons, text you read, or attention. Attention is red.
+- Do not use them for the bar frame, buttons, body text or attention. Attention
+  is red.
 - The number itself stays `ink`. The caption and the meter carry the color.
-- Measured on `paper`: every channel is 4.6:1 or more in both modes, so a
-  channel caption is readable text.
+- On `paper`, every channel measures 4.6:1 or more in both modes, so a channel
+  caption is readable text.
 
 ### Measured contrast
 
-Measured with the WCAG formula on `paper`. Re-measure after any palette change.
+These values use the WCAG formula on `paper`. Measure again after each palette
+change.
 
 | Pair | Light | Dark | Needed | Result |
 |---|---|---|---|---|
@@ -62,8 +62,8 @@ Measured with the WCAG formula on `paper`. Re-measure after any palette change.
 | `onSignal` on `signal` (CONFIRM, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
 | `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
 
-Light `inkMuted` was 55% (3.9:1) and light `onSignal` was paper-white (3.6:1).
-Both failed and were changed on 2026-12-24.
+Before 2026-12-24, light `inkMuted` was 55% (3.9:1) and light `onSignal` was
+paper-white (3.6:1). Both failed, so both changed.
 
 ### The red rules
 
@@ -78,7 +78,7 @@ Red (`signal`) means "look here". It comes in two kinds.
   figure (battery at the low threshold, temperature 95 °C or more), hazard
   `Stripes`.
 
-**Lines and marks.** These can appear together because they never compete
+**Lines and marks.** Several can appear together, because they do not compete
 with a fill:
 
 - The keyboard focus ring (`Theme.focusRing`, 2 px).
@@ -114,9 +114,9 @@ Three faces, all OFL: Geist (sans), Geist Mono (mono), Doto (dot matrix).
 | `sizeFigure` | 56 | Sans ExtraLight | Hero figure in a panel (`Figure`) |
 | `sizeFigureL` | 72 | Sans ExtraLight | Hero figure on the desktop |
 
-The hero figure (`primitives/Figure.qml`): the one number a surface is
-about, set thin and large, a channel-colored caption above it and a muted
-unit after it. One or two per surface. Thin weights need size: never set a
+The hero figure (`primitives/Figure.qml`) is the main number of a surface. It is
+thin and large, with a caption in the channel color above it and a muted unit
+after it. Use one or two per surface. Thin weights need size, so never set a
 figure below 40 px.
 
 Rules:
@@ -134,31 +134,34 @@ Rules:
 ## 4. Grid, lines and shape
 
 - Base unit 8 px. Gaps 4, 8, 16, 24, 48 (`gapXs` to `gapXl`).
-- Bar: a 40 px strip along the top (`barHeight`), or a 56 px column on the
-  left (`barWidth`, `bar.side: left`) with 40 px workspace blocks, readouts
-  stacked icon over value, and the clock as thin hours over minutes. Panels
-  open under a readout in the strip and beside it in the column. Code that
-  places things under the bar reads `barTop` and `barInset`.
+- The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
+  left (`barWidth`, `bar.side: left`).
+  - The column has 40 px workspace blocks. Read-outs stack the icon over the
+    value, and the clock is thin hours over minutes.
+  - Panels open under a read-out in the strip, and beside it in the column.
+  - Code that places things under the bar reads `barTop` and `barInset`.
 - Group with space first. The gap between groups is at least twice the gap
-  inside one. A rule only where space cannot carry it.
+  inside one. Add a rule only where space is not enough.
 - Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for
   strong section edges, `focusRing` 2 px for focus.
-- Radius: 0 for chrome, `radiusCell` 2 px for controls, 4 px for tiles and
-  framed groups. Nothing rounder.
-- No shadows, gradients or blur for depth on shell surfaces. A raised thing gets an outline. Hyprland blurs only behind app windows that are translucent by their own choice.
+- Radius is 0 for the bar and panels, `radiusCell` 2 px for controls, and 4 px
+  for tiles and framed groups. Nothing is rounder.
+- Do not use shadows, gradients or blur for depth on shell surfaces. A raised
+  thing gets an outline. Hyprland blurs only behind app windows that are
+  translucent by their own choice.
 
 ### Drawings
 
-A surface about a device draws the device (`shell/drawings/`): battery
-cell, screen layout, uplink path, speaker, sun, turntable, the sun's path.
+A surface about a device shows a drawing of it (`shell/drawings/`): battery cell,
+screen layout, uplink path, speaker, sun, turntable, the sun's path.
 
 - 1 px line art in `ink`. Only the live part takes a channel color (charge
   cells, cables, packets, sound arcs, the record label).
-- Drawings show real state: the screen layout is to scale and where
-  Hyprland has it, the battery fills with the charge, the tonearm follows
-  the track position. Never a decorative picture.
-- Motion only while the surface is visible and only when the thing moves
-  (packets with traffic, the record while playing).
+- Drawings show real state. The screen layout is to scale and matches Hyprland.
+  The battery fills with the charge. The tonearm follows the track position.
+  Never add a decorative picture.
+- A drawing moves only while the surface is visible and the real thing moves
+  (packets with traffic, the record while music plays).
 - A `Leader` (callout line with a dot on the thing) ties a drawing to the
   value that names it.
 
@@ -176,19 +179,19 @@ cell, screen layout, uplink path, speaker, sun, turntable, the sun's path.
 The tile (`primitives/Tile.qml`, `docs/design-v3.md`) is the frame for
 desktop widgets, the Settings page header and Settings groups.
 
-- 1 px ink frame, 4 px corners. Optional head row with a rule under it;
-  `inverse` fills the head with ink for an LCD-style header.
-- Index: the tile's order on its surface (`001`, `01`) in a notch in the top
-  border. It counts as structure. Never use it as a serial number or ID.
-- Crop marks: optional, the hero tile only. The live desktop leaves them
-  out.
-- Stub: a torn-off column of live values, key over value, read across
-  (two columns past two pairs). Never rotate text. Real values only.
-- Keep tiles plain: no value twice on one surface, no decorative glyphs.
+- The frame is 1 px ink with 4 px corners. An optional head row has a rule under
+  it. `inverse` fills the head with ink for an LCD-style header.
+- The index is the order of the tile on its surface (`001`, `01`), in a notch in
+  the top border. It counts as structure. Never use it as a serial number or ID.
+- Crop marks are optional, for the hero tile only. The live desktop has none.
+- The stub is a torn-off column of live values, with the key over the value. More
+  than two pairs make two columns. Never rotate text. Show real values only.
+- Keep tiles plain. Do not show a value twice on one surface, and do not add
+  decorative glyphs.
 - The workspace numeral is a solid tile figure, not an outline.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
   ink. Tray icons are the exception: apps own them, so they keep their
-  own colours (ink silhouettes lost detail at 18 px).
+  own colors (ink silhouettes lost detail at 18 px).
 - The typeface (`look.face`: Geist or Sometype Mono) sets all shell and
   Settings text. Geist pairs Geist (sans) with Geist Mono; Sometype Mono sets
   everything in one mono face. Doto stays for dot-matrix read-outs.
@@ -240,35 +243,37 @@ Shell surfaces use the same ideas with `shell/primitives/`: `Cell`, `Fader`,
 
 ### Sliders
 
-One slider everywhere: `TickScale` ticks with a 3 px fill (levels) or a 2 px
-marker (positions). Settings uses `Level` (240 px, Doto read-out), panels use
-`Fader` at the panel width with the read-out above. The fill is ink unless it
-is the current output (red). While dragging, and until the device confirms,
-the slider shows the pointer's value.
+DATUM has one slider design: `TickScale` ticks with a 3 px fill for levels, or a
+2 px marker for positions. Settings uses `Level` (240 px, Doto read-out). Panels
+use `Fader` at the panel width, with the read-out above. The fill is ink, or red
+for the current output. During a drag, and until the device confirms, the slider
+shows the value under the pointer.
 
 ## 6. Interaction
 
-- **Keyboard parity.** Everything the mouse can do, the keyboard can do.
-  Settings: Tab or ▲ ▼ move between rows, ← → change, Space or Enter press,
-  ESC closes a list, then leaves the rows, then closes the window. Launcher
-  and menus: ▲ ▼, Enter, ESC.
-- **Key hints** (`KeyLegend`) sit at the bottom of every keyboard-driven
-  surface and change with the mode. The key comes first, as a small cap
-  (`KeyCap`), then the action in plain case. A hint is also a button: give it
-  a function and a click does what the key does. Panels always show their two
-  most useful keys, and `?` or a click on More shows the rest.
+- **Keyboard parity.** The keyboard can do everything that the mouse can do.
+  - Settings: Tab or ▲ ▼ move between rows, ← → change the value, and Space or
+    Enter presses. ESC closes a list, then leaves the rows, then closes the
+    window.
+  - Launcher and menus: ▲ ▼, Enter, ESC.
+- **Key hints** (`KeyLegend`) sit at the bottom of every surface that uses the
+  keyboard, and change with the mode. The key comes first, as a small cap
+  (`KeyCap`), then the action in plain case. A hint with a function is also a
+  button, and a click does what the key does. Panels always show their two most
+  useful keys. `?` or a click on More shows the rest.
 - **Hit area.** Buttons take clicks over about 28 px. A cell drawn smaller
   (switches in panels) adds `hitPad`. Key hints also take 28 px. Bar cells
   and calendar days are the dense exceptions.
-- **Clickable or not.** Clickable cells have the hand cursor, a hover tint and
-  a pressed state. Display-only cells set `interactive: false` and have none.
+- **Clickable or not.** Clickable cells have the hand cursor, a hover tint and a
+  pressed state. Cells that only show a value set `interactive: false` and have
+  none of these.
 - **Feedback.** Every change says what happened. Settings writes show
   "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
-- **Risky changes wait.** Display changes go to a draft with DISCARD and
-  SAVE, then revert after 15 s unless kept. Destructive actions need a
-  second click.
-- **Live values.** Volume, brightness, warmth and pointer speed apply while
-  dragging. They never wait for SAVE.
+- **Risky changes wait.** Display changes go to a draft with DISCARD and SAVE.
+  After SAVE they revert in 15 s unless you keep them. Destructive actions need
+  a second click.
+- **Live values.** Volume, brightness, warmth and pointer speed apply during the
+  drag. They never wait for SAVE.
 
 ## 7. Motion
 
@@ -290,10 +295,11 @@ alone: the end state is always visible without it.
 - Plain words, short sentences, STE style. No em dashes.
 - Labels say what the thing is ("Turn screens off"), not how it works.
 - Hints say the consequence or the limit ("Closing the lid still sleeps").
-- Shared with Plasma? Say so in the hint: "Shared with Plasma."
+- If a setting is shared with Plasma, say so in the hint: "Shared with Plasma."
 - Real data only. No invented serials, codes or coordinates.
-- Never show private content: app names only for audio streams, no window
-  titles in screenshots, passwords never on a command line.
+- Never show private content. Audio streams show app names only. Published
+  screenshots show no private window titles. Passwords never go on a command
+  line.
 
 ## 9. Checklist for a UI change
 
@@ -306,7 +312,7 @@ alone: the end state is always visible without it.
 7. A change the user makes shows feedback, and a risky one can be undone.
 8. Docs updated: this file for a rule, `components.md` for a component.
 
-## 10. Known exceptions and debts
+## 10. Known exceptions and open work
 
 - Bar cells are 20 px high (dense chrome).
 - `SettingsWindow.qml` holds two red fills (SAVE and KEEP). They never show

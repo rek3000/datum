@@ -44,7 +44,7 @@ Page {
     v = Math.round(v);
     // Show the new value at once.
     const b = JSON.parse(JSON.stringify(bri));
-    if (output === "eDP-1") b.laptop = v; else if (b.external?.[output]) b.external[output].value = v;
+    if (output === "laptop") b.laptop = v; else if (b.external?.[output]) b.external[output].value = v;
     bri = b; quiet.restart();
     sender.next = [output, String(v)]; flush();
   }
@@ -102,9 +102,9 @@ Page {
   Section { name: "SCREENS" }
   SettingRow {
     visible: root.bri.laptop >= 0
-    label: "eDP-1"
-    hint: "Laptop panel."
-    Bright { output: "eDP-1"; level: root.bri.laptop }
+    label: "Laptop panel"
+    hint: "Hardware backlight."
+    Bright { output: "laptop"; level: root.bri.laptop }
   }
   Repeater {
     model: Object.keys(root.bri.external ?? {})

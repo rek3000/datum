@@ -6,7 +6,7 @@ local keys = require("datum.keys")
 -- cannot happen by accident. (The stock Super+M exit is disabled in hyprland.lua.)
 local logout = [[
 choice=$(hyprland-dialog --title "Log out" --apptitle "Log out of Hyprland?" \
-  --text "Open windows will close. You return to the Ly login screen." \
+  --text "Open windows will close. You return to the login screen." \
   --buttons "Cancel;Log out")
 [ "$choice" = "Log out" ] && hyprctl dispatch 'hl.dsp.exit()'
 ]]

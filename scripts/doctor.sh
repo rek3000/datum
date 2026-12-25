@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# DATUM coexistence doctor: checks that Plasma and Hyprland sessions do not break
-# each other. Safe to run in either session. Read-only.
+# DATUM doctor: checks that DATUM has what it needs, and, when Plasma is
+# installed, that the Plasma and Hyprland sessions do not break each other. Safe to run in either session. Read-only.
 # Exit code: 0 if no FAIL, 1 otherwise.
 
 set -u
@@ -23,6 +23,32 @@ printf 'DATUM DOCTOR / SESSION %s / XDG_CURRENT_DESKTOP=%s\n' "$session" "$deskt
 
 bus_owner() { busctl --user status "$1" 2>/dev/null | sed -n 's/^Comm=//p'; }
 
+section 'NEEDS'
+need() { # need <command> <what stops without it>
+  command -v "$1" >/dev/null && pass "$1" || fail "$1 missing: $2"
+}
+need Hyprland "the compositor"
+need qs "the DATUM shell (quickshell)"
+need nmcli "network panel"
+need wl-copy "clipboard"
+need cliphist "clipboard history"
+need fd "file search"
+need grim "screenshots"
+need jq "window screenshots"
+need notify-send "notices from DATUM"
+need brightnessctl "laptop brightness"
+need make "night filter build"
+need cc "night filter build"
+need pkg-config "night filter build"
+for c in ddcutil:'external screen brightness' ghostty:'commands from the launcher' powerprofilesctl:'power profiles' fcitx5:'input method' spectacle:'annotate a screenshot'; do
+  command -v "${c%%:*}" >/dev/null && pass "${c%%:*}" || warn "${c%%:*} not installed (optional: ${c#*:})"
+done
+for f in Geist 'Geist Mono' Doto; do
+  fc-list -q ":family=$f" && pass "font $f" || fail "font $f missing"
+done
+
+# The checks for sharing one account with Plasma.
+if command -v plasmashell >/dev/null; then
 section 'SECRETS'
 # Display manager PAM stack: pam_kwallet5 must capture the login password.
 dm=$(loginctl show-session "${XDG_SESSION_ID:-auto}" -p Service --value 2>/dev/null)
@@ -59,6 +85,8 @@ hpc="$cfg/xdg-desktop-portal/hyprland-portals.conf"
 if grep -qs '^org.freedesktop.impl.portal.Secret=kwallet' "$hpc"; then pass "Hyprland Secret portal uses kwallet"
 else fail "$hpc does not route Secret to kwallet"; fi
 
+fi
+
 section 'ENVIRONMENT'
 leak=$(grep -hsE '^(HYPR|AQ_|QT_QPA_PLATFORMTHEME|GTK_THEME|XDG_CURRENT_DESKTOP|GTK_IM_MODULE|QT_IM_MODULE|XMODIFIERS)' \
   "$cfg"/environment.d/*.conf 2>/dev/null)
@@ -70,7 +98,8 @@ if grep -qsE '^[^#]*GITHUB_TOKEN|^[^#]*_TOKEN=|^[^#]*API_KEY=' "$cfg"/environmen
 fi
 
 hl="$cfg/hypr/hyprland.lua"
-if grep -qs 'XDG_CURRENT_DESKTOP", "Hyprland:KDE"' "$hl"; then pass "Hyprland advertises Hyprland:KDE (Chromium uses kwallet6)"
+if [ ! -e /usr/bin/ksecretd ]; then pass "no KWallet, XDG_CURRENT_DESKTOP stays Hyprland"
+elif grep -qs 'XDG_CURRENT_DESKTOP", "Hyprland:KDE"' "$hl" "$cfg/hypr/datum/env.lua"; then pass "Hyprland advertises Hyprland:KDE (Chromium uses kwallet6)"
 else fail "$hl does not set XDG_CURRENT_DESKTOP=Hyprland:KDE"; fi
 
 section 'AUTOSTART'
@@ -116,7 +145,7 @@ if [ "$session" = hyprland ]; then
   elif [ -f /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service ]; then
     pass "xdg-desktop-portal-hyprland installed (starts on first use)"
   else fail "xdg-desktop-portal-hyprland not installed (screen sharing breaks)"; fi
-  pgrep -x fcitx5 >/dev/null && pass "fcitx5 running" || warn "fcitx5 not running"
+  if command -v fcitx5 >/dev/null; then pgrep -x fcitx5 >/dev/null && pass "fcitx5 running" || warn "fcitx5 not running"; fi
 fi
 
 section 'DATUM'
@@ -129,11 +158,11 @@ if command -v Hyprland >/dev/null && [ -f "$cfg/hypr/hyprland.lua" ]; then
 fi
 if [ "$session" = hyprland ]; then
   pgrep -f 'quickshell|qs -c datum' >/dev/null && pass "DATUM shell running" || fail "DATUM shell not running (qs -c datum)"
-  want=$(readlink -f /dev/dri/by-path/pci-0000:03:00.0-card 2>/dev/null)
+  want=${AQ_DRM_DEVICES:-}; want=${want%%:*}   # set in ~/.config/datum/session-env.sh, if at all
   log="$XDG_RUNTIME_DIR/hypr/$HYPRLAND_INSTANCE_SIGNATURE/hyprland.log"
   prim=$(sed -n 's/.*gpu \(\/dev\/dri\/card[0-9]*\) becomes primary.*/\1/p' "$log" 2>/dev/null | head -1)
-  if [ -n "$prim" ] && [ "$prim" = "$want" ]; then pass "Hyprland renders on the RX 5500M ($prim)"
-  elif [ -n "$prim" ]; then warn "Hyprland renders on $prim, not the RX 5500M ($want); log out and in after install.sh"
+  if [ -n "$prim" ] && [ "$prim" = "${want:-$prim}" ]; then pass "Hyprland renders on $prim"
+  elif [ -n "$prim" ]; then warn "Hyprland renders on $prim, but AQ_DRM_DEVICES asks for $want"
   fi
   systemd-inhibit --list --no-pager 2>/dev/null | grep -q '^DATUM' && pass "lock-before-sleep inhibitor held" \
     || fail "no DATUM sleep inhibitor (the screen may show unlocked after resume)"

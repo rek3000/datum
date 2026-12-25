@@ -1,6 +1,6 @@
 # Lock screen
 
-How the DATUM lock screen works, and how it fits with logind.
+How the DATUM lock screen works, and how it works with logind.
 
 ## Parts
 
@@ -41,19 +41,22 @@ sequenceDiagram
 | Super+L | `qs -c datum ipc call lock lock` |
 | Idle 5:00 | `IdleMonitor` (respects idle inhibitors) |
 | `loginctl lock-session` | logind `Session.Lock` signal on this session's object path |
-| `loginctl unlock-session` | logind `Session.Unlock` signal. Unlocks without a password. logind has already authorized the caller through polkit |
+| `loginctl unlock-session` | logind `Session.Unlock` signal. It unlocks without a password, because logind has already authorized the caller through polkit |
 | Suspend (lid, idle, menu) | logind `PrepareForSleep(true)`. A delay inhibitor holds the suspend until the lock surface is up |
 
-Only signals for the shell's own session (`GetSessionByPID`) are honored, so
-locking another seat or session does not affect this one.
+The shell obeys signals for its own session only (`GetSessionByPID`). A lock on
+another seat or session does not affect this one.
 
 ## Safety
 
-- **Shell crash while locked.** `ext-session-lock` keeps the screen locked when
-  the locker dies. Hyprland shows its "locker died" screen. The respawn loop in
-  `hypr/run-shell.sh` restarts the shell, it reads the flag file, and locks
-  again (`misc.allow_session_lock_restore`).
-- **Stuck lock.** From a text console (Ctrl+Alt+F3) run
-  `loginctl unlock-session <id>` (find the id with `loginctl list-sessions`).
-- **Failed attempts.** PAM `login` runs `pam_faillock`. On this machine
-  `deny = 0` in `/etc/security/faillock.conf`, so failures never lock the account.
+- **The shell crashes while locked.** `ext-session-lock` keeps the screen
+  locked, and Hyprland shows its "locker died" screen. The loop in
+  `hypr/run-shell.sh` restarts the shell. The shell reads the flag file and
+  locks again (`misc.allow_session_lock_restore`).
+- **The lock is stuck.** Open a text console (Ctrl+Alt+F3). Find the session id
+  with `loginctl list-sessions`. Then run `loginctl unlock-session <id>`.
+- **Wrong passwords.** PAM `login` runs `pam_faillock`. The limit is `deny` in
+  `/etc/security/faillock.conf`. After that many failures, PAM locks the account
+  for a time. `deny = 0` turns the limit off.
+- **Work behind the lock.** The desktop tiles stop their polls and animations
+  while the screen is locked.

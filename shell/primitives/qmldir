@@ -13,7 +13,6 @@ Tile 1.0 Tile.qml
 PixelIcon 1.0 PixelIcon.qml
 StateCell 1.0 StateCell.qml
 Ease 1.0 Ease.qml
-Settle 1.0 Settle.qml
 Figure 1.0 Figure.qml
 Ticks 1.0 Ticks.qml
 Hatch 1.0 Hatch.qml

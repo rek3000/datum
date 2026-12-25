@@ -57,11 +57,11 @@ M.painters = setmetatable({}, { __mode = "k" })
 -- file watch, so one shared timer reads both once a second. It also repaints
 -- a tab whose window changed width (paint() skips tabs that did not change).
 local last_mode, last_face = mode(), face()
-hl.timer(function()
+require("datum.repeat_every")(1000, function()
   local m, fc = mode(), face()
   last_mode, last_face = m, fc
   for _, paint in pairs(M.painters) do paint() end
-end, { timeout = 1000, type = "repeat" })
+end)
 
 -- Columns a code point takes: CJK, Hangul and emoji are two wide, combining
 -- marks and zero-width characters none.

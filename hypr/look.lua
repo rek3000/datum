@@ -37,12 +37,12 @@ hl.config({
 
 -- `datum mode` and DATUM Settings write the mode file. Lua has no file watch,
 -- so a timer reads it once a second and recolours the borders on change.
-hl.timer(function()
+require("datum.repeat_every")(1000, function()
   local m = read_mode()
   if m == border_mode then return end
   border_mode = m
   hl.config({ general = { col = { active_border = BORDER[m].active, inactive_border = BORDER[m].inactive } } })
-end, { timeout = 1000, type = "repeat" })
+end)
 
 -- One motion token: a near-critically damped spring, matching the shell's
 -- Theme.durDefault feel. Damping for critical at k=300, m=1 is about 34.6.

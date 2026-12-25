@@ -21,7 +21,11 @@ function M.bind(keys, action, opts)
   local d = opts and opts.description
   local o = d and overrides[d]
   if o == "" then return end
-  hl.bind(o or keys, action, opts)
+  local combo = o or keys
+  -- hyprland.lua runs first. Hyprland would run both binds of one key, so drop
+  -- the earlier one (the stock file binds Super+1..9, for example).
+  pcall(hl.unbind, combo)
+  hl.bind(combo, action, opts)
 end
 
 return M

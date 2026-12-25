@@ -31,11 +31,12 @@ Singleton {
   }
   Timer { interval: 30000; repeat: true; triggeredOnStart: true; running: root.active; onTriggered: dfProc.running = true }
 
-  // k10temp's hwmon index changes between boots; find it by name once.
+  // CPU sensor by name: AMD, Intel, then ARM and generic. The hwmon index
+  // changes between boots, so look it up once. Empty when there is none.
   property string tempPath: ""
   Process {
     running: true
-    command: ["sh", "-c", "for d in /sys/class/hwmon/hwmon*; do [ \"$(cat $d/name)\" = k10temp ] && echo $d/temp1_input && break; done"]
+    command: ["sh", "-c", "for n in k10temp zenpower coretemp cpu_thermal acpitz; do for d in /sys/class/hwmon/hwmon*; do [ \"$(cat $d/name)\" = $n ] && [ -r $d/temp1_input ] && echo $d/temp1_input && exit; done; done"]
     stdout: StdioCollector { onStreamFinished: root.tempPath = text.trim() }
   }
 

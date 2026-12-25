@@ -1,114 +1,126 @@
 # Coexistence with KDE Plasma
 
-DATUM (Hyprland) and Plasma share one user account, one home directory, one
-KWallet and one set of apps. Switching sessions at the Ly login screen must not log you out of
-anything, change how the other session looks, or start the wrong daemons.
+DATUM (Hyprland) and Plasma can share one user account, one home directory, one
+KWallet and one set of apps. When you change the session at the login screen,
+three things must hold:
+
+- You stay logged in to everything.
+- The other session looks the same as before.
+- No wrong daemon starts.
+
+Without Plasma you can ignore this document. The Plasma parts of DATUM turn on
+only when Plasma or KWallet is installed.
 
 ## The rule
 
-**Shared state lives in shared places. Session-specific state lives only in the
-session that owns it.**
+**Shared state lives in shared places. Session state lives only in the session
+that owns it.**
 
 | Layer | Shared by both | Plasma only | Hyprland only |
 |---|---|---|---|
-| Environment | `~/.config/environment.d/` (keep it neutral) | KWin vars (`KWIN_*`) are harmless elsewhere | `hl.env(...)` in the Hyprland config |
-| Secrets | KWallet (`kwalletd6`, `ksecretd`), unlocked by `pam_kwallet5` in `/etc/pam.d/ly` | | |
+| Environment | `~/.config/environment.d/` (keep it neutral) | KWin variables (`KWIN_*`) are harmless elsewhere | `hl.env(...)` in the Hyprland config |
+| Secrets | KWallet (`kwalletd6`, `ksecretd`), unlocked by `pam_kwallet5` in the PAM file of the login manager | | |
 | Portals | | `kde-portals.conf` | `~/.config/xdg-desktop-portal/hyprland-portals.conf` |
 | Autostart | `~/.config/autostart/` (Plasma runs these) | `OnlyShowIn=KDE` entries | Only what `hypr/autostart.lua` starts. Plain Hyprland does not run XDG autostart |
-| Qt theme | `kdeglobals` via the KDE platform theme (`plasma-integration`) | | `QT_QPA_PLATFORMTHEME=kde` set in `hypr/env.lua` |
-| GTK theme | `gtk-3.0`, `gtk-4.0`, dconf (written by Plasma) | | Overrides through env only, never by writing shared files |
+| Qt theme | `kdeglobals` through the KDE platform theme (`plasma-integration`) | | `QT_QPA_PLATFORMTHEME=kde`, set in `hypr/env.lua` |
+| GTK theme | `gtk-3.0`, `gtk-4.0`, dconf (written by Plasma) | | Overrides through the environment only. DATUM never writes the shared files |
 | Notifications | | plasmashell | DATUM shell |
-| Polkit agent | | Plasma unit | `polkit-kde-authentication-agent-1`, started by DATUM |
+| Polkit agent | | Plasma unit | The first agent that `hypr/autostart.lua` finds |
 | Monitors | | kscreen | `monitor` rules in the Hyprland config |
-| Night light | | KWin Night Light | DATUM night filter (colour matrix, `ctm/datum-ctm`) |
+| Night light | | KWin Night Light | DATUM night filter (color matrix, `ctm/datum-ctm`) |
 | Idle and lock | | kscreenlocker, powerdevil | DATUM shell (`shell/idle`, `shell/lock`) |
-| Input method | fcitx5 config | | `fcitx5 -d` started by `hypr/autostart.lua`, IM env in Hyprland only |
+| Input method | fcitx5 config | | `hypr/autostart.lua` starts `fcitx5 -d`. Its variables are set in Hyprland only |
 
-## Already applied (2026-12-24)
+## Applied on 2026-12-24
 
 ### Secrets and logins
 
-Problem: in Hyprland, Chrome, Electron apps and Surfshark could not read their
-saved keys and logged you out.
-
-Causes:
+In Hyprland, Chrome, Electron apps and Surfshark could not read their saved
+keys, so they logged you out. There were three causes:
 
 1. Chrome keeps its cookie key behind the Secret portal (the `portal` key in
    `Local State`). The Hyprland portal config had no Secret backend.
 2. Chromium and Electron choose their keyring from `XDG_CURRENT_DESKTOP`. In
-   Plasma it is `KDE`, so they use kwallet6. In Hyprland they fell back to
-   libsecret, where the keys do not exist.
+   Plasma the value is `KDE`, so they use kwallet6. In Hyprland they used
+   libsecret, which does not hold the keys.
 3. The system D-Bus activation file for `org.freedesktop.secrets` points to
-   gnome-keyring. If anything asked for secrets before KWallet claimed the name,
-   apps would get an empty keyring.
-
-Fixes:
+   gnome-keyring. An app that asked for secrets before KWallet claimed the name
+   would get an empty keyring.
 
 | File | Change |
 |---|---|
-| `hypr/env.lua` | `XDG_CURRENT_DESKTOP=Hyprland:KDE`, `KDE_SESSION_VERSION=6`, pushed to systemd and D-Bus at start. Chromium skips unknown names and stops at `KDE` |
+| `hypr/env.lua` | Sets `XDG_CURRENT_DESKTOP=Hyprland:KDE` and `KDE_SESSION_VERSION=6`. `hypr/autostart.lua` pushes them to systemd and D-Bus at start. Chromium skips unknown names and stops at `KDE` |
 | `~/.config/xdg-desktop-portal/hyprland-portals.conf` | `org.freedesktop.impl.portal.Secret=kwallet` |
-| `~/.local/share/dbus-1/services/org.freedesktop.secrets.service` | Activates `/usr/bin/ksecretd` instead of gnome-keyring. No effect in Plasma, where ksecretd already owns the name |
+| `~/.local/share/dbus-1/services/org.freedesktop.secrets.service` | Starts `/usr/bin/ksecretd`, not gnome-keyring. It has no effect in Plasma, where ksecretd already owns the name |
 
-The display manager is **Ly** (`ly@tty2`, SDDM is installed but disabled).
-`/etc/pam.d/ly` has `pam_kwallet5` in `auth` and `session` and no
-gnome-keyring, so the login password is captured for any session, as long as
-the wallet password equals the login password. Plasma then opens the wallet
-itself. Hyprland must run `/usr/lib/pam_kwallet_init`, which `hypr/autostart.lua`
-does. `scripts/doctor.sh` checks the PAM file of the active display manager.
+`install.sh` does not create the last two files. `scripts/doctor.sh` tells you
+when they are missing.
 
-Ly remembers the last session per user (`/etc/ly/save.txt`), so after one
-Hyprland login the next boot defaults to Hyprland. Use the arrow keys on the
-session field to switch back.
+### Login manager
+
+The computer that DATUM was built on uses **Ly** (`ly@tty2`). SDDM is installed
+but disabled. `/etc/pam.d/ly` has `pam_kwallet5` in `auth` and `session`, and it
+has no gnome-keyring. PAM captures the login password for each session. This
+works only when the wallet password is the same as the login password.
+
+Plasma then opens the wallet itself. Hyprland must run
+`/usr/lib/pam_kwallet_init`, and `hypr/autostart.lua` does that.
+`scripts/doctor.sh` checks the PAM file of the active login manager.
+
+Ly remembers the last session of each user (`/etc/ly/save.txt`). After one
+Hyprland login, the next boot selects Hyprland. To go back, use the arrow keys
+on the session field.
 
 Pick **Hyprland**, not **Hyprland (uwsm)**. Plain Hyprland does not run XDG
-autostart, so no Plasma autostart entry can start by accident. Under uwsm the
-systemd autostart generator would honor `OnlyShowIn=KDE` (because
-`XDG_CURRENT_DESKTOP` contains `KDE`) and could start Plasma helpers.
+autostart, so no Plasma entry can start by accident. Under uwsm, the systemd
+autostart generator would accept `OnlyShowIn=KDE`, because
+`XDG_CURRENT_DESKTOP` contains `KDE`. It could then start Plasma helpers.
 
-Side effect to watch: with `KDE` in `XDG_CURRENT_DESKTOP`, some KDE apps behave
-as if they run in Plasma. Plain Hyprland starts no XDG autostart entries, so
-Plasma helpers stay off. `scripts/doctor.sh` flags them if they run.
+With `KDE` in `XDG_CURRENT_DESKTOP`, some KDE apps behave as if they run in
+Plasma. `scripts/doctor.sh` fails if a Plasma helper runs in Hyprland.
 
-### Plasma rendering
+### Graphics card
 
-Not a coexistence rule but recorded here because it touches the shared
-environment: `~/.config/systemd/user-environment-generators/60-kwin-primary-gpu`
-sets `KWIN_DRM_DEVICES` so KWin renders on the RX 5500M that drives HDMI.
-Hyprland gets the equivalent `AQ_DRM_DEVICES` from `hypr/session-env.sh`,
-sourced from `~/.zprofile` and resolved by PCI path. It only acts when
-`XDG_SESSION_DESKTOP=Hyprland`, so Plasma is unaffected.
+On a computer with two graphics cards, each session needs its own setting:
+
+- KWin reads `KWIN_DRM_DEVICES`. Set it in
+  `~/.config/systemd/user-environment-generators/`.
+- Hyprland reads `AQ_DRM_DEVICES`. Set it in `~/.config/datum/session-env.sh`.
+  Use PCI paths, because card numbers can change between boots.
+  `hypr/session-env.sh` reads the file only when
+  `XDG_SESSION_DESKTOP=Hyprland`, so Plasma does not change.
 
 ## Rules for future changes
 
-1. Never put Hyprland variables (`HYPR*`, `AQ_*`, `QT_QPA_PLATFORMTHEME`,
-   `GTK_THEME`, `XDG_CURRENT_DESKTOP`, IM vars) in `environment.d`. Those leak
-   into Plasma.
+1. Never put Hyprland variables in `environment.d`, because they leak into
+   Plasma. These are `HYPR*`, `AQ_*`, `QT_QPA_PLATFORMTHEME`, `GTK_THEME`,
+   `XDG_CURRENT_DESKTOP` and the input method variables.
 2. Never let DATUM write `kdeglobals`, `kwinrc`, `plasma*rc`, dconf keys or the
-   shared GTK `settings.ini`. Generated theme files go in DATUM-owned paths
+   shared GTK `settings.ini`. Generated theme files go in paths that DATUM owns
    (`~/.config/qt6ct/`, `~/.config/datum/`, terminal include files).
-3. Hyprland autostart goes in `hypr/autostart.lua`. `~/.config/autostart/` is
-   Plasma's; Hyprland ignores it.
-4. Daemons that own a D-Bus name (notifications, tray watcher, polkit agent,
-   secrets) must have exactly one owner per session. Check with
+3. Put Hyprland autostart in `hypr/autostart.lua`. `~/.config/autostart/`
+   belongs to Plasma, and Hyprland ignores it.
+4. A D-Bus name must have exactly one owner per session. This applies to
+   notifications, the tray watcher, the polkit agent and secrets. Check with
    `busctl --user status <name>`.
-5. Every new rule gets a check in `scripts/doctor.sh`.
+5. Add a check to `scripts/doctor.sh` for each new rule.
 
 ## Known shared hazards
 
-| Hazard | Mitigation |
+| Hazard | What to do |
 |---|---|
-| `org.freedesktop.Notifications` activation file belongs to Plasma (`plasma_waitforname`). An app notifying before the DATUM shell is up just waits, then fails | Start the shell first in the Hyprland autostart, before any app |
+| The `org.freedesktop.Notifications` activation file belongs to Plasma (`plasma_waitforname`). If an app sends a notification before the DATUM shell is up, the call waits and then fails | Start the shell before any app in the Hyprland autostart |
 | Dangling autostart symlinks (`mullvad-vpn.desktop` was one, removed 2026-12-24) | `doctor.sh` fails on any dangling entry |
-| `mimeapps.list` can diverge per desktop (`kde-mimeapps.list`, `hyprland-mimeapps.list`) | Keep defaults in the shared `mimeapps.list` only |
-| GTK dark/light preference is shared through dconf and the Settings portal | Open: share it, or run a Hyprland-only Settings portal backend |
+| `mimeapps.list` can differ per desktop (`kde-mimeapps.list`, `hyprland-mimeapps.list`) | Keep defaults in the shared `mimeapps.list` only |
+| Both sessions share the GTK dark or light preference through dconf and the Settings portal | Open: share it, or run a Settings portal backend for Hyprland only |
 
-## Switching checklist (manual acceptance test)
+## Switching checklist (manual test)
 
-Run after any change that touches sessions:
+Run it after each change that affects sessions:
 
-1. Log into Plasma. Run `scripts/doctor.sh`. All PASS.
-2. Confirm Chrome, Surfshark, Sunbird and KeePassXC are signed in.
-3. Log out, pick Hyprland in Ly. Run `scripts/doctor.sh`. All PASS.
-4. Confirm the same apps are still signed in, and screen sharing works in Chrome.
-5. Log back into Plasma. Confirm theme, panels and fonts are unchanged.
+1. Log in to Plasma. Run `scripts/doctor.sh`. It must show no FAIL.
+2. Make sure that Chrome, Surfshark, Sunbird and KeePassXC are signed in.
+3. Log out and pick Hyprland. Run `scripts/doctor.sh`. It must show no FAIL.
+4. Make sure that the same apps are still signed in, and that screen sharing
+   works in Chrome.
+5. Log in to Plasma again. Make sure that theme, panels and fonts did not change.

@@ -48,7 +48,7 @@ Tile {
           { k: "Memory", v: Stats.mem, u: "%", c: Theme.store, max: 100 },
           { k: "Disk", v: Stats.disk, u: "%", c: Theme.store, max: 100 },
           { k: "Temp", v: Stats.temp, u: "°C", c: Theme.compute, max: 100 },
-        ]
+        ].filter((f) => f.k !== "Temp" || Stats.tempPath !== "")
         Column {
           required property var modelData
           width: (root.body.width) / 4

@@ -65,7 +65,7 @@ Page {
   SettingRow { label: "Hyprland"; value: root.info.hypr ?? "…" }
   SettingRow { label: "Quickshell"; value: root.info.qs ?? "…" }
   SettingRow { label: "Kernel"; value: root.info.kernel ?? "…" }
-  SettingRow { label: "Session"; value: (root.info.session ?? "…") + " · Ly · plain session" }
+  SettingRow { label: "Session"; value: root.info.session ?? "…" }
   SettingRow {
     label: "GPUs"
     hint: "Hyprland draws on the GPU marked renders."
