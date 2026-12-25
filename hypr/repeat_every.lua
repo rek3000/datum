@@ -1,16 +1,15 @@
 -- repeat_every(ms, fn): a repeating timer that is safe to ask for while the
--- config loads. Hyprland 0.57.2 crashes when hl.timer runs before its event
--- loop exists: at first start and in `Hyprland --verify-config`. No monitor is
--- up at that point, so wait for the first one. On a reload the monitors are
--- there and the timer starts at once.
+-- config loads. hl.timer crashes Hyprland before its event loop exists: at
+-- first start and in `Hyprland --verify-config`. So wait for hyprland.start,
+-- which does not come again on a reload. DATUM_STARTED holds the PID of the
+-- running Hyprland (not just 1: --verify-config in a terminal inherits it).
 return function(ms, fn)
-  local started = false
-  local function start()
-    if started then return end
-    started = true
-    hl.timer(fn, { timeout = ms, type = "repeat" })
-  end
-  if #hl.get_monitors() > 0 then start(); return end
-  hl.on("hyprland.start", start)
-  hl.on("monitor.added", start)
+  local f = io.open("/proc/self/stat", "r")
+  local pid = f and f:read("a"):match("^%d+"); if f then f:close() end
+  local function start() hl.timer(fn, { timeout = ms, type = "repeat" }) end
+  if pid and os.getenv("DATUM_STARTED") == pid then start(); return end
+  hl.on("hyprland.start", function()
+    hl.env("DATUM_STARTED", pid or "")
+    start()
+  end)
 end

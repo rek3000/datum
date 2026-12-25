@@ -141,7 +141,7 @@ optional files hold the rest. DATUM never overwrites them.
 | Computer | Result |
 |---|---|
 | Laptop with AMD graphics, two screens, CachyOS, Hyprland git build | Daily use |
-| Clean Arch Linux container, Hyprland 0.57.2 | Packages install, and the config passes `Hyprland --verify-config`. A nested session crashed at start. The cause is not known |
+| Clean Arch Linux container, Hyprland 0.57.2 | Packages install, and the config passes `Hyprland --verify-config`. A full session is not tested there yet: one nested start crashed, and nobody has tried it again since a later fix |
 
 Not tested: Intel and NVIDIA graphics, and a second real computer. The window tabs
 need a newer Hyprland than 0.57.2, with `hl.decoration`. Without it, windows keep

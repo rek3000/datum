@@ -132,5 +132,5 @@ Facts about the toolkit:
 - Elements have no `set_color`. DATUM rebuilds the tab as a new element on each
   change.
 - `font_size(HT_FONT_ABSOLUTE, n)` is in points: 7.5 pt = 10 px.
-- Hyprland 0.57.2 crashes when `hl.timer` runs before its event loop exists.
-  `hypr/repeat_every.lua` waits for the first monitor.
+- Hyprland crashes when `hl.timer` runs before its event loop exists.
+  `hypr/repeat_every.lua` waits for `hyprland.start`.
