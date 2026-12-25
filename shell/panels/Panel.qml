@@ -33,24 +33,13 @@ PopupWindow {
   // ---- keyboard ----
   // Every panel answers the keyboard. The two most useful keys
   // always show at the bottom; `?` shows the rest.
-  // numeric: type a number (up to 3 digits), Enter sets the main value.
   // Other keys go to key(event); set event.accepted to take them.
   property var keyMap: []               // KeyLegend pairs, most useful first
-  property bool numeric: false
-  signal number(int n)
   signal key(var event)
-  property string typed: ""
   property bool legend: false
   function handleKey(e) {
-    if (e.key === Qt.Key_Escape) { if (typed !== "") typed = ""; else close(); return; }
+    if (e.key === Qt.Key_Escape) { close(); return; }
     if (e.text === "?") { legend = !legend; return; }
-    if (numeric && e.text >= "0" && e.text <= "9" && e.text.length === 1) {
-      typed = (typed + e.text).slice(-3); return;
-    }
-    if (numeric && typed !== "" && e.key === Qt.Key_Backspace) { typed = typed.slice(0, -1); return; }
-    if (numeric && typed !== "" && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) {
-      number(parseInt(typed)); typed = ""; Sounds.play("tick"); return;
-    }
     e.accepted = false;
     key(e);
     if (e.accepted) Sounds.play("tick");
@@ -92,7 +81,7 @@ PopupWindow {
     if (Date.now() - closedAt < 250) return;   // this click caused the close
     openUnder(item);
   }
-  onVisibleChanged: if (!visible) { closedAt = Date.now(); typed = ""; legend = false; opener = null; }
+  onVisibleChanged: if (!visible) { closedAt = Date.now(); legend = false; opener = null; }
   // shown, not visible: a panel fading out must not grab again.
   HyprlandFocusGrab {
     active: root.visible && root.shown
@@ -128,12 +117,6 @@ PopupWindow {
     Rectangle { anchors.right: parent.right; width: Theme.hairline; height: card.height; color: Theme.ink }
     Rectangle { anchors.bottom: parent.bottom; width: card.width; height: Theme.hairline; color: Theme.ink }
 
-    // A typed number waits for Enter in the top right corner.
-    Label {
-      visible: root.typed !== ""; z: 2
-      anchors.right: parent.right; anchors.rightMargin: 10; y: 8
-      text: "Set " + root.typed + "_ ↵"; strong: true; size: Theme.sizeCaption
-    }
     Item {
       id: body
       x: card.pad; y: card.pad
@@ -145,7 +128,7 @@ PopupWindow {
       id: legendBox
       anchors.bottom: parent.bottom; anchors.bottomMargin: 1
       x: 1; width: parent.width - 2
-      readonly property var all: root.keyMap.concat(root.numeric ? [["Set", ["0-9", "↵"]]] : []).concat([["Close", "Esc", () => root.close()]])
+      readonly property var all: root.keyMap.concat([["Close", "Esc", () => root.close()]])
       Rule { width: parent.width; faint: true }
       Item {
         width: parent.width; height: 34

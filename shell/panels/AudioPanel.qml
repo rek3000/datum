@@ -8,8 +8,6 @@ import "../drawings"
 // mute it. USE makes another output the default.
 Panel {
   id: root
-  numeric: true
-  onNumber: (n) => Audio.setVolume(Audio.sink, Math.min(100, n))
   keyMap: [["Mute", "M", () => Audio.toggleMute(Audio.sink)]]
   onKey: (e) => { if (e.key === Qt.Key_M) { Audio.toggleMute(Audio.sink); e.accepted = true; } }
   title: "Audio"

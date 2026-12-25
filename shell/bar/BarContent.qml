@@ -96,7 +96,7 @@ Rectangle {
     function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible, battery: batPanel.visible }); }
     function close(): void { netPanel.close(); audioPanel.close(); calPanel.close(); briPanel.close(); dispPanel.close(); batPanel.close(); }
     // Type into an open panel, for scripts and tests: `press battery s`,
-    // `press audio 40\n` (\n is Enter), `press calendar ?`.
+    // `press audio m`, `press calendar ?`.
     function press(name: string, keys: string): void {
       const p = ({ network: netPanel, audio: audioPanel, calendar: calPanel, brightness: briPanel, display: dispPanel, battery: batPanel })[name];
       if (!p?.visible) return;
@@ -166,22 +166,17 @@ Rectangle {
       }
     }
 
-    Row {
+    Text {
       anchors.centerIn: parent
-      spacing: 10
-      visible: Compositor.activeTitle !== "" && opacity > 0
+      visible: text !== "" && opacity > 0
       opacity: root.chrome
-      Label { text: "WIN"; tone: "muted"; anchors.baseline: title.baseline }
-      Text {
-        id: title
-        text: Compositor.activeTitle
-        width: Math.min(implicitWidth, root.width * 0.36)
-        elide: Text.ElideMiddle
-        color: Theme.ink
-        font.family: Theme.sans
-        font.pixelSize: Theme.sizeBody
-        renderType: Text.NativeRendering
-      }
+      text: Compositor.activeTitle
+      width: Math.min(implicitWidth, root.width * 0.36)
+      elide: Text.ElideMiddle
+      color: Theme.ink
+      font.family: Theme.sans
+      font.pixelSize: Theme.sizeBody
+      renderType: Text.NativeRendering
     }
 
     Row {

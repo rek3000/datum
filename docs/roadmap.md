@@ -81,7 +81,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Visual soul: line drawings of the real hardware (battery cell, screen layout, uplink, speaker, sun, turntable, sun path), three data channel colors, thin hero figures, hatch and stripes textures, desktop grid
 - [x] Battery panel: charge meter, time left, draw, energy, power profile
 - [x] One motion language: `Ease` for every animation, `Settle` tick on changed numbers, notification rise, staggered Overview frames
-- [x] Keyboard panels: `?` legend, typed values (`40` then Enter), letter keys, `:vol` and `:bri` in the launcher
+- [x] Keyboard panels: `?` legend, letter keys (typed values removed), `:vol` and `:bri` in the launcher
 - [x] Hover history on `NET` (2 min) and `BAT` (6 h, from UPower)
 - [x] Numbered log in the calendar panel: notifications plus power, network, profile and DND events
 - [x] Optional interface sounds (tick, confirm, error), off by default

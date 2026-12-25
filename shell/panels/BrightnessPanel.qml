@@ -8,8 +8,6 @@ import "../drawings"
 // Laptop panel: backlight. External monitors: DDC/CI (slower, ~1 s to apply).
 Panel {
   id: root
-  numeric: true
-  onNumber: (n) => Brightness.setPrimary(n)
   keyMap: [["Night", "N", () => Night.enabled = !Night.enabled], ["Display", "D", () => { root.close(); Ui.openPanel("display"); }]]
   onKey: (e) => {
     if (e.key === Qt.Key_N) { Night.enabled = !Night.enabled; e.accepted = true; }

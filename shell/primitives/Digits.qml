@@ -25,8 +25,8 @@ Row {
     const dir = isNaN(v) || isNaN(last) ? 0 : v > last ? 1 : v < last ? -1 : 0;
     last = v;
     for (let i = 0; i < rep.count; i++) {
-      const d = rep.itemAt(i);
-      if (d && d.changed) { d.changed = false; if (dir !== 0 && Theme.speed > 0) d.slide(dir > 0 ? distance : -distance); }
+      const d = rep.itemAt(i);   // slide is gone when the item is being removed
+      if (d && d.changed) { d.changed = false; if (dir !== 0 && Theme.speed > 0) d.slide?.(dir > 0 ? distance : -distance); }
     }
   }
   Component.onCompleted: last = Number(value !== undefined ? value : text)

@@ -3,10 +3,9 @@
 -- hl.decoration.register (hyprtoolkit), so it moves with the window in the
 -- same frame. No Quickshell overlay, no IPC round trip.
 --
--- The label is the app class. The workspace number is left out: the bar
--- already shows it, and every visible window shares it. It never shows the
--- window title, because
--- titles can hold private content (browser tabs, file names).
+-- The label is the window title, as the app wrote it, cut to M.MAX columns
+-- and to the window's width. A window with no title shows its app class.
+-- The workspace number is left out: the bar already shows it.
 -- Focused window: ink fill, paper text. Other windows: paper fill, faint
 -- outline, muted text. Pressing the tab and dragging moves the window.
 local ok, ht = pcall(require, "hyprtoolkit")
@@ -20,6 +19,7 @@ local M = {}
 M.HEIGHT = 18
 M.FONT = 7.5 -- hyprtoolkit absolute sizes are points: 7.5 pt = 10 px
 M.PAD = 8
+M.MAX = 60 -- longest label, in columns
 M.mode_file = state_dir() .. "mode" -- tests point this elsewhere
 M.settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
 
@@ -54,23 +54,49 @@ end
 M.painters = setmetatable({}, { __mode = "k" })
 
 -- The mode and face change from DATUM Settings or `datum mode`. Lua has no
--- file watch, so one shared timer reads both once a second and repaints on change.
+-- file watch, so one shared timer reads both once a second. It also repaints
+-- a tab whose window changed width (paint() skips tabs that did not change).
 local last_mode, last_face = mode(), face()
 hl.timer(function()
   local m, fc = mode(), face()
-  if m == last_mode and fc == last_face then return end
   last_mode, last_face = m, fc
   for _, paint in pairs(M.painters) do paint() end
 end, { timeout = 1000, type = "repeat" })
 
-local function label(w)
-  local cls = (w.class ~= "" and w.class) or w.initial_class or "?"
-  cls = cls:gsub("^.*%.", "") -- org.kde.dolphin -> dolphin
-  return (cls:upper())
+-- Columns a code point takes: CJK, Hangul and emoji are two wide, combining
+-- marks and zero-width characters none.
+local function columns(cp)
+  if (cp >= 0x300 and cp <= 0x36F) or (cp >= 0x200B and cp <= 0x200F) or (cp >= 0xFE00 and cp <= 0xFE0F) then return 0 end
+  if (cp >= 0x1100 and cp <= 0x115F) or (cp >= 0x2E80 and cp <= 0xD7A3) or (cp >= 0xF900 and cp <= 0xFAFF)
+    or (cp >= 0xFF00 and cp <= 0xFF60) or cp >= 0x1F300 then return 2 end
+  return 1
 end
 
-local function width(text)
-  return math.floor(#text * FACES[last_face].char + 2 * M.PAD + 0.5)
+-- Cut text to max columns, with an ellipsis. Returns the text and its columns.
+local function fit(text, max)
+  if not utf8.len(text) then text = text:gsub("[\128-\255]", "?") end -- not valid UTF-8
+  local used, keep = 0, 0 -- keep: bytes that still leave room for the ellipsis
+  local keep_used = 0
+  for pos, cp in utf8.codes(text) do
+    used = used + columns(cp)
+    if used <= max - 1 then keep, keep_used = (utf8.offset(text, 2, pos) or #text + 1) - 1, used end
+  end
+  if used <= max then return text, used end
+  return text:sub(1, keep):gsub("%s+$", "") .. "…", keep_used + 1
+end
+
+local function label(w)
+  local text = (w.title or ""):gsub("%c", " ")
+  if not text:find("%S") then
+    local cls = (w.class ~= "" and w.class) or w.initial_class or "?"
+    text = cls:gsub("^.*%.", "") -- org.kde.dolphin -> dolphin
+  end
+  local room = w.size and math.floor((w.size.x - 2 * M.PAD) / FACES[last_face].char) or M.MAX
+  return fit(text, math.max(4, math.min(M.MAX, room)))
+end
+
+local function width(cols)
+  return math.floor(cols * FACES[last_face].char + 2 * M.PAD + 0.5)
 end
 
 function M.register(name, match)
@@ -85,13 +111,13 @@ function M.register(name, match)
 
       -- Builds a fresh tab. rebuild() on a live element does not repaint a
       -- decoration, so a change replaces the whole element instead.
-      local function build(text, active, c)
+      local function build(text, cols, active, c)
         local tab = ht.RectangleBuilder.begin()
           :color(ht.color(active and c.ink or c.paper))
           :border_color(ht.color(active and c.ink or c.faint))
           :border_thickness(1)
           :rounding(2)
-          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(text), 1))
+          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(cols), 1))
           :commence()
         local txt = ht.TextBuilder.begin()
           :text(text)
@@ -117,12 +143,13 @@ function M.register(name, match)
       local function paint()
         local m = last_mode
         local focused = hl.get_active_window()
-        local text, active = label(w), focused ~= nil and focused == w
+        local text, cols = label(w)
+        local active = focused ~= nil and focused == w
         local key = text .. "|" .. tostring(active) .. "|" .. m .. "|" .. last_face
         if key == shown then return end
         shown = key
         deco.root:clear_children()
-        deco.root:add_child(build(text, active, PALETTE[m]))
+        deco.root:add_child(build(text, cols, active, PALETTE[m]))
       end
       local function safe_paint()
         local ok, err = pcall(paint)
@@ -133,6 +160,7 @@ function M.register(name, match)
 
       deco:on("window.active", safe_paint)
       deco:on("window.class", function(x) if x == w then safe_paint() end end)
+      deco:on("window.title", function(x) if x == w then safe_paint() end end)
     end,
   })
   hl.window_rule({ name = name, match = match, decorations = name })

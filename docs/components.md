@@ -9,7 +9,7 @@ Top edge, 32 px, full width, `paper` background with a 1 px `ink` rule on the
 bottom edge. Laid out on a 12-column grid.
 
 ```
- ▚ DATUM │ 01 02 [03] 04 ·· │ WIN  ghostty - ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
+ ▚ DATUM │ 01 02 [03] 04 ·· │      ghostty - ~/Projects/personal      │ ▣ ▣ ▣ │ NET WLAN  VOL 62  BAT 81 │ 24.12.26  12:30
 ```
 
 | Zone | Content |
