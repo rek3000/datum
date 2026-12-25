@@ -1,38 +1,34 @@
 # DATUM
 
-A desktop environment for Hyprland, built with Quickshell.
+A calm, keyboard-friendly desktop shell for [Hyprland](https://hyprland.org),
+built with [Quickshell](https://quickshell.org). One accent color, real data,
+light and dark modes.
+
+![DATUM desktop, dark mode](mockups/png/live/desktop-dark.png)
 
 > **Datum** (n.) a fixed reference point from which measurements are taken.
 
-DATUM is simple the way macOS is simple: few surfaces, calm defaults, nothing
-competing for attention. It is distinctive through typography and structure
-rather than decoration. The visual language borrows from three places:
+> [!WARNING]
+> DATUM is a personal project, built for one laptop with two screens. It needs
+> a git build of Hyprland, and some files hold settings for that laptop. Read
+> [Before you install](#before-you-install) first.
 
-| Reference | What we take |
-|---|---|
-| Terminal menus | Inverse selection bars, `▶` cursors, key hints, monospaced caps |
-| Industrial labels and spec sheets | Hairline rules, metadata blocks, barcodes, checker patterns, dot-matrix numerals, one signal color |
-| Swiss editorial posters | A strict grid, huge numerals next to tiny captions, tick scales, generous whitespace |
+## What you get
 
-DATUM runs next to KDE Plasma on the same user account. Switching between the
-two sessions at the login screen must never break logins, secrets, themes, or
-autostarted apps. That requirement is as important as the visuals and has its
-own document.
-
-## Documents
-
-| Doc | Contents |
-|---|---|
-| [docs/design-system.md](docs/design-system.md) | The rules: tokens, measured contrast, red rules, which control to use, checklist. Lint: `scripts/design-lint.sh` |
-| [docs/design-v3.md](docs/design-v3.md) | Tile primitive, tiled desktop, 1-bit icons, named states, display face, Settings on tiles. Built; boards in `mockups/v3/` |
-| [docs/design-language.md](docs/design-language.md) | The feel and the reasons: principles, type, motion, signature details |
-| [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
-| [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |
-| [docs/settings-app.md](docs/settings-app.md) | DATUM Settings: architecture, storage, pages, phases |
-| [docs/performance.md](docs/performance.md) | CPU and memory budget, how to measure |
-| [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
-| [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
-| [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
+- **Bar and tray**: workspaces per screen, window title, status, clock.
+- **Launcher**: apps, files, settings, clipboard history, calculator and shell
+  commands in one box.
+- **Panels**: network, audio, calendar, brightness and night filter, displays,
+  battery. Each one opens from its bar readout and answers the keyboard.
+- **Notifications**: actions, history and do not disturb.
+- **Window tabs**: a title tab on each window, drawn by Hyprland itself
+  (optional).
+- **Overview**: every workspace at once. Drag a window to move it.
+- **Session menu**: shows how many windows will close, and asks for a second
+  press before it closes them.
+- **Lock screen, idle rules, volume pop-up and screenshot tool.**
+- **Settings app**: pages for look, devices, network, shortcuts and more.
+  You can edit DATUM key binds there.
 
 ## Screenshots
 
@@ -42,91 +38,142 @@ screen uses a stand-in user and host name.
 
 | Light | Dark |
 |---|---|
-| **Desktop** | |
-| ![](mockups/png/live/desktop-light.png) | ![](mockups/png/live/desktop-dark.png) |
 | **Windows with title tabs** | |
-| ![](mockups/png/live/windows-light.png) | ![](mockups/png/live/windows-dark.png) |
+| ![Windows with title tabs, light mode](mockups/png/live/windows-light.png) | ![Windows with title tabs, dark mode](mockups/png/live/windows-dark.png) |
 | **Launcher** | |
-| ![](mockups/png/live/launcher-light.png) | ![](mockups/png/live/launcher-dark.png) |
-| **Launcher, typing** | |
-| ![](mockups/png/live/launcher-search-light.png) | ![](mockups/png/live/launcher-search-dark.png) |
+| ![Launcher, light mode](mockups/png/live/launcher-light.png) | ![Launcher, dark mode](mockups/png/live/launcher-dark.png) |
 | **Session menu, second press** | |
-| ![](mockups/png/live/session-light.png) | ![](mockups/png/live/session-dark.png) |
+| ![Session menu, second press, light mode](mockups/png/live/session-light.png) | ![Session menu, second press, dark mode](mockups/png/live/session-dark.png) |
 | **Overview** | |
-| ![](mockups/png/live/overview-light.png) | ![](mockups/png/live/overview-dark.png) |
+| ![Overview, light mode](mockups/png/live/overview-light.png) | ![Overview, dark mode](mockups/png/live/overview-dark.png) |
 | **Notifications** | |
-| ![](mockups/png/live/notifications-light.png) | ![](mockups/png/live/notifications-dark.png) |
-| **Screenshot card** | |
-| ![](mockups/png/live/screenshot-light.png) | ![](mockups/png/live/screenshot-dark.png) |
+| ![Notifications, light mode](mockups/png/live/notifications-light.png) | ![Notifications, dark mode](mockups/png/live/notifications-dark.png) |
 | **Lock screen** | |
-| ![](mockups/png/shell/lock-light.png) | ![](mockups/png/shell/lock-dark.png) |
+| ![Lock screen, light mode](mockups/png/shell/lock-light.png) | ![Lock screen, dark mode](mockups/png/shell/lock-dark.png) |
 
-### Panels
+<details>
+<summary>More: panels, Settings, screenshot card, primitives</summary>
 
 | Light | Dark |
 |---|---|
+| **Launcher, typing** | |
+| ![Launcher, typing, light mode](mockups/png/live/launcher-search-light.png) | ![Launcher, typing, dark mode](mockups/png/live/launcher-search-dark.png) |
+| **Screenshot card** | |
+| ![Screenshot card, light mode](mockups/png/live/screenshot-light.png) | ![Screenshot card, dark mode](mockups/png/live/screenshot-dark.png) |
 | **Audio** | |
-| ![](mockups/png/live/panel-audio-light.png) | ![](mockups/png/live/panel-audio-dark.png) |
+| ![Audio, light mode](mockups/png/live/panel-audio-light.png) | ![Audio, dark mode](mockups/png/live/panel-audio-dark.png) |
 | **Calendar and log** | |
-| ![](mockups/png/live/panel-calendar-light.png) | ![](mockups/png/live/panel-calendar-dark.png) |
+| ![Calendar and log, light mode](mockups/png/live/panel-calendar-light.png) | ![Calendar and log, dark mode](mockups/png/live/panel-calendar-dark.png) |
 | **Battery** | |
-| ![](mockups/png/live/panel-battery-light.png) | ![](mockups/png/live/panel-battery-dark.png) |
+| ![Battery, light mode](mockups/png/live/panel-battery-light.png) | ![Battery, dark mode](mockups/png/live/panel-battery-dark.png) |
 | **Brightness and night filter** | |
-| ![](mockups/png/live/panel-brightness-light.png) | ![](mockups/png/live/panel-brightness-dark.png) |
+| ![Brightness and night filter, light mode](mockups/png/live/panel-brightness-light.png) | ![Brightness and night filter, dark mode](mockups/png/live/panel-brightness-dark.png) |
 | **Display** | |
-| ![](mockups/png/live/panel-display-light.png) | ![](mockups/png/live/panel-display-dark.png) |
+| ![Display, light mode](mockups/png/live/panel-display-light.png) | ![Display, dark mode](mockups/png/live/panel-display-dark.png) |
 | **Volume and brightness pop-up** | |
-| ![](mockups/png/shell/osd-light.png) | ![](mockups/png/shell/osd-dark.png) |
-
-### Settings
-
-| Light | Dark |
-|---|---|
+| ![Volume and brightness pop-up, light mode](mockups/png/shell/osd-light.png) | ![Volume and brightness pop-up, dark mode](mockups/png/shell/osd-dark.png) |
 | **Appearance** | |
-| ![](mockups/png/live/settings-appearance-light.png) | ![](mockups/png/live/settings-appearance-dark.png) |
+| ![Appearance, light mode](mockups/png/live/settings-appearance-light.png) | ![Appearance, dark mode](mockups/png/live/settings-appearance-dark.png) |
 | **Sound** | |
-| ![](mockups/png/live/settings-sound-light.png) | ![](mockups/png/live/settings-sound-dark.png) |
+| ![Sound, light mode](mockups/png/live/settings-sound-light.png) | ![Sound, dark mode](mockups/png/live/settings-sound-dark.png) |
 | **Shortcuts** | |
-| ![](mockups/png/live/settings-shortcuts-light.png) | ![](mockups/png/live/settings-shortcuts-dark.png) |
-
-### Primitives
-
-Rendered with `DATUM_SNAPSHOT=mockups/png/shell qs -p shell`, which also
-renders the lock screen, the launcher and the volume pop-up.
-
-| Light | Dark |
-|---|---|
+| ![Shortcuts, light mode](mockups/png/live/settings-shortcuts-light.png) | ![Shortcuts, dark mode](mockups/png/live/settings-shortcuts-dark.png) |
 | **Gallery** | |
-| ![](mockups/png/shell/gallery-light.png) | ![](mockups/png/shell/gallery-dark.png) |
+| ![Gallery, light mode](mockups/png/shell/gallery-light.png) | ![Gallery, dark mode](mockups/png/shell/gallery-dark.png) |
 
-## Mockups
-
-HTML design studies, made before the shell was built. They show the options
-that were compared, not how DATUM looks today: `mockups/png/components/`,
-`mockups/png/screens/` and `mockups/png/v3/`. Run `mockups/render.sh` to
-render all pages to PNG (about 30 seconds).
+</details>
 
 ## Install
 
+### Before you install
+
+- **Hyprland:** 0.57 git with Lua config. The window tabs use its
+  `hl.decoration` API. **Quickshell:** 0.3.2.
+- **Tools the shell calls:** PipeWire, NetworkManager (`nmcli`), `fd`,
+  `cliphist`, `wl-clipboard`, `brightnessctl`, `ddcutil`, `libnotify`.
+  `ghostty` and `fcitx5` are used by a few actions.
+  `make`, a C compiler and `pkg-config` build the small night filter tool at the
+  first start.
+- **Fonts:** Geist, Geist Mono and Doto. Sometype Mono is included.
+- **Change these two files for your computer:** `hypr/monitors.lua` (screen
+  names, modes, positions) and `hypr/session-env.sh` (graphics card order).
+
+There is no package. DATUM has been tested on one computer only (Arch-based
+CachyOS, AMD graphics).
+
+### Run it
+
 ```sh
-./install.sh           # links hypr/ and shell/, adds one require line to hyprland.lua
-./install.sh --remove  # undoes it
-./scripts/doctor.sh    # checks Plasma and Hyprland can share the machine
+git clone https://github.com/rek3000/datum.git
+cd datum
+./install.sh           # link the files and add one block to hyprland.lua
+./install.sh --remove  # undo it
+./scripts/doctor.sh    # check that Plasma and Hyprland can share the computer
 ```
 
-`install.sh` backs up `hyprland.lua` first and restores it if the result fails
-`Hyprland --verify-config`. It never touches Plasma files.
+`install.sh` backs up `hyprland.lua` first, and restores it if the result fails
+`Hyprland --verify-config`. It also adds a small block to `~/.zprofile`. It
+never touches Plasma files. Keep the cloned folder: the installed files are
+links to it.
+
+## First keys
+
+| Key | Action |
+|---|---|
+| `Super+Space` | Launcher |
+| `Super+/` | Find files |
+| `Super+;` | Settings and actions in the launcher |
+| `Super+Shift+V` | Clipboard history |
+| `Super+W` | Overview |
+| `Super+,` | Settings app |
+| `Super+L` | Lock |
+| `Super+Escape` | Session menu |
+| `Print` | Screenshot |
+
+The `datum` command does the same from a terminal, for example
+`datum mode dark`, `datum decoration tab` or `datum settings sound`.
+
+## Design
+
+DATUM is distinctive through type and structure, not decoration.
+
+| Reference | What DATUM takes from it |
+|---|---|
+| Terminal menus | Solid selection bars, key hints, monospaced labels |
+| Industrial labels and spec sheets | Thin rules, data blocks, dot-matrix numbers, one signal color |
+| Swiss posters | A strict grid, very large numbers next to small captions, empty space |
+
+Red means "look here" and nothing else. The other colors only mark data. The
+full rules are in [docs/design-system.md](docs/design-system.md), and
+`scripts/design-lint.sh` checks some of them.
+
+DATUM shares one user account with KDE Plasma. Switching between the two must
+not break logins, secrets, themes or autostarted apps. See
+[docs/coexistence.md](docs/coexistence.md).
+
+## Documents
+
+| Document | Contents |
+|---|---|
+| [Components](docs/components.md) | What each part does |
+| [Architecture](docs/architecture.md) | Stack, processes, folders, how files are installed |
+| [Design system](docs/design-system.md) | Colors, type, controls, checklist |
+| [Design language](docs/design-language.md) | The feel, and the reasons |
+| [Design v3](docs/design-v3.md) | Tiles, icons and named states |
+| [Settings app](docs/settings-app.md) | Pages, storage and structure |
+| [Lock and idle](docs/lock.md) | Lock screen, idle rules, crash safety |
+| [Performance](docs/performance.md) | CPU and memory budget, how to measure |
+| [Coexistence](docs/coexistence.md) | Sharing one account with Plasma |
+| [Roadmap](docs/roadmap.md) | Done and open work |
+
+`mockups/` holds the HTML design studies made before the shell. They show the
+options that were compared, not how DATUM looks today.
 
 ## Status
 
-In daily use on Hyprland. Done: bar, tray, notifications (history, do not
-disturb), OSD, launcher, lock, idle, screenshots, desktop widgets, panels
-(network, audio, calendar, brightness and night filter, display), session menu,
-the `datum` CLI and the Settings app (all 13 pages). Also done:
-clipboard history, overview, editing binds in Settings. Next: app theming. See [docs/roadmap.md](docs/roadmap.md).
+In daily use. Next: matching themes for apps. Screen recording is not included.
 
-## Stack
+## License
 
-Hyprland 0.57 (Lua config) · Quickshell (QML) · Ly, plain Hyprland session ·
-PipeWire · NetworkManager · brightnessctl and ddcutil · fcitx5 · KWallet
-(shared with Plasma).
+DATUM has no license yet, so normal copyright applies. The included Sometype
+Mono font uses the [SIL Open Font License](fonts/OFL-SometypeMono.txt).

@@ -130,7 +130,7 @@ Layout follows the editorial poster.
  DATUM / SESSION LOCK          HOST datum          REV 0.1
  ────────────────────────────────────────────────────────
  USER                          DATE
- user                           WED 24 DEC 2026
+ user                          WED 24 DEC 2026
 
                                     12
                                     30

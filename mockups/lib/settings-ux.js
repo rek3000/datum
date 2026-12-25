@@ -102,7 +102,7 @@ function uxNetwork() {
           <span class="row" style="width:340px;height:30px;border:2px solid var(--ink);padding:0 9px"><span style="letter-spacing:3px">••••••••</span><span style="width:1px;height:16px;background:var(--ink);margin-left:2px"></span></span>
           ${UX.button("JOIN", { primary: true })}${UX.button("CANCEL")}</div>
         <div class="sans muted" style="font-size:12.5px;margin-top:8px">The password goes to NetworkManager, as in Plasma.</div></div>`
-    + net("Studio 5G", 25, "WPA2", "")
+    + net("Guest 5G", 25, "WPA2", "")
     + net("Neighbor", 22, "WPA2", "")
     + UX.section("CABLE AND TUNNELS", "10 BRIDGES HIDDEN")
     + UX.row("Ethernet", UX.sw(true), { hint: "enp4s0 · Wired connection 1 · connected" })

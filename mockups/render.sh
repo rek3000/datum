@@ -10,10 +10,12 @@ profile=$(mktemp -d); trap 'rm -rf "$profile"' EXIT
 render() {
   local f=$1 out="png/${1%.html}.png"
   mkdir -p "$(dirname "$out")"
+  rm -f "$out"   # so an old image never passes for a new one
   # headless Chrome often lingers after writing the file, so cap each run
   timeout 25 "$chrome" --headless=new --user-data-dir="$profile/$(basename "$f")" --no-first-run --disable-gpu \
     --hide-scrollbars --force-device-scale-factor=1 --virtual-time-budget=6000 --window-size=1920,1080 \
     --screenshot="$out" "file://$PWD/$f" >/dev/null 2>&1 || true
   [ -s "$out" ] && echo "rendered $out" || echo "FAILED $f"
 }
-for f in "${files[@]}"; do render "$f" & done; wait
+# Six at a time: more at once runs into the time cap.
+n=0; for f in "${files[@]}"; do render "$f" & n=$((n + 1)); [ $((n % 6)) -eq 0 ] && wait; done; wait
