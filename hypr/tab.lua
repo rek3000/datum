@@ -19,9 +19,23 @@ end
 local M = {}
 M.HEIGHT = 18
 M.FONT = 7.5 -- hyprtoolkit absolute sizes are points: 7.5 pt = 10 px
-M.CHAR = 6.0 -- Geist Mono advance at 10 px
 M.PAD = 8
 M.mode_file = state_dir() .. "mode" -- tests point this elsewhere
+M.settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
+
+-- Typeface follows look.face in settings.json, like the shell (Theme.qml).
+-- Advance at 10 px, measured: Geist Mono 6.0, Sometype Mono 5.8.
+local FACES = {
+  geist    = { family = "Geist Mono",    char = 6.0 },
+  sometype = { family = "Sometype Mono", char = 5.8 },
+}
+local function face()
+  local f = io.open(M.settings_file, "r")
+  if not f then return "geist" end
+  local text = f:read("a"); f:close()
+  local v = text:match('"look"%s*:%s*{[^}]-"face"%s*:%s*"(%a+)"')
+  return FACES[v] and v or "geist"
+end
 
 -- Colours mirror shell/theme/palettes/{light,dark}.json.
 local PALETTE = {
@@ -39,13 +53,13 @@ end
 -- Painters of live tabs, keyed weakly so closed windows drop out.
 M.painters = setmetatable({}, { __mode = "k" })
 
--- The mode file changes from DATUM Settings or `datum mode`. Lua has no file
--- watch, so one shared timer reads it once a second and repaints on change.
-local last_mode = mode()
+-- The mode and face change from DATUM Settings or `datum mode`. Lua has no
+-- file watch, so one shared timer reads both once a second and repaints on change.
+local last_mode, last_face = mode(), face()
 hl.timer(function()
-  local m = mode()
-  if m == last_mode then return end
-  last_mode = m
+  local m, fc = mode(), face()
+  if m == last_mode and fc == last_face then return end
+  last_mode, last_face = m, fc
   for _, paint in pairs(M.painters) do paint() end
 end, { timeout = 1000, type = "repeat" })
 
@@ -56,7 +70,7 @@ local function label(w)
 end
 
 local function width(text)
-  return math.floor(#text * M.CHAR + 2 * M.PAD + 0.5)
+  return math.floor(#text * FACES[last_face].char + 2 * M.PAD + 0.5)
 end
 
 function M.register(name, match)
@@ -82,7 +96,7 @@ function M.register(name, match)
         local txt = ht.TextBuilder.begin()
           :text(text)
           :color(ht.color(active and c.paper or c.muted))
-          :font_family("Geist Mono")
+          :font_family(FACES[last_face].family)
           :font_size(ht.font_size(ht.HT_FONT_ABSOLUTE, M.FONT))
           :no_ellipsize(true)
           :async(false) -- async text never paints inside a decoration
@@ -104,7 +118,7 @@ function M.register(name, match)
         local m = last_mode
         local focused = hl.get_active_window()
         local text, active = label(w), focused ~= nil and focused == w
-        local key = text .. "|" .. tostring(active) .. "|" .. m
+        local key = text .. "|" .. tostring(active) .. "|" .. m .. "|" .. last_face
         if key == shown then return end
         shown = key
         deco.root:clear_children()
