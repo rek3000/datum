@@ -1,17 +1,17 @@
 import QtQuick
 import QtQuick.Shapes
 import "../theme"
-import "../primitives"
 
 // Line drawing of a turntable seen from above. The record turns while the
 // player plays (33 rpm, slowed to one turn per 4 s so it reads as motion,
-// not flicker). The tonearm tracks the position: it sits on the outer groove
+// not flicker). The owner drives `angle` in steps, so the record moves on the
+// same frame as the rest of its tile. The tonearm tracks the position: it sits on the outer groove
 // at the start and moves in toward the label as the track runs.
 Item {
   id: root
   property real progress: 0          // 0..1 through the track
   property bool playing: false
-  property bool live: true
+  property real angle: 0             // of the record, in degrees
   implicitWidth: 150; implicitHeight: 120
 
   readonly property real rr: Math.min(height - 16, width - 46) / 2   // record radius
@@ -25,10 +25,7 @@ Item {
     id: disc
     x: root.cx - root.rr; y: root.cy - root.rr
     width: root.rr * 2; height: width
-    RotationAnimation on rotation {
-      running: root.playing && root.live; loops: Animation.Infinite
-      from: 0; to: 360; duration: 4000
-    }
+    rotation: root.angle
     Shape {
       anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
       ShapePath {
@@ -76,5 +73,4 @@ Item {
       PathLine { x: root.sx + 3; y: root.sy + 3 }
     }
   }
-  Behavior on progress { Ease { } }
 }

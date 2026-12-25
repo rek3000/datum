@@ -5,7 +5,7 @@ import "../services"
 import "../drawings"
 
 // 002 NOW PLAYING as a ticket: the stub shows position, length and volume.
-// The barcode is the output level over the last ~3.6 s. Hidden with no
+// The barcode is the output level over the last 6 s. Hidden with no
 // player.
 Tile {
   id: root
@@ -22,7 +22,7 @@ Tile {
     width: 150; height: 124
     progress: Media.length > 0 ? Media.position / Media.length : 0
     playing: Media.playing
-    live: root.live
+    angle: Media.ticks * 7.5 % 360   // one turn in 4 s
   }
   Column {
     x: deck.width + 20

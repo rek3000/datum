@@ -48,8 +48,12 @@ so the budget now tracks private memory.
 
 - Stats (CPU, memory, temperature) poll every 2 s, and only while the desktop
   is visible on the primary screen.
-- The barcode samples PipeWire peaks at 20 Hz, only while a shown player is
-  playing and the desktop is visible.
+- The media tile has one clock: 12 ticks a second, only while a shown player is
+  playing and the desktop is visible. The barcode and the record move on that
+  tick, so each tick is one redraw. Before 2026-12-25 the record redrew on
+  every screen frame and the bars at 20 Hz, even when paused. On the real
+  desktop with music playing, the shell went from 7.8% to 3.8% CPU of one core.
+  About half of the rest is reading the PipeWire level.
 - Network state comes from `nmcli monitor` events. Wi-Fi signal polls every
   5 s only while the network panel is open.
 - Private windows are tracked from Hyprland events, not by polling `hyprctl`.

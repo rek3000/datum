@@ -82,12 +82,16 @@ Singleton {
   PwObjectTracker { objects: [Pipewire.defaultAudioSink] }
   PwNodePeakMonitor { id: peak; node: Pipewire.defaultAudioSink; enabled: root.active && root.playing }
 
+  // One clock for everything that moves in the widget (bars and record), so
+  // a tick costs one redraw. 12 a second, and only while music plays: the
+  // software renderer pays for every frame.
+  property int ticks: 0
   Timer {
-    interval: 50; repeat: true
-    running: root.active && root.present
+    interval: 83; repeat: true
+    running: root.active && root.playing
     onTriggered: {
-      root.position = root.player?.position ?? 0;
-      const raw = root.playing ? peak.peak : 0;
+      root.ticks += 1;
+      const raw = peak.peak;
       root.raw = root.raw.slice(1).concat([raw]);
       // Auto gain over the visible window: loud, compressed music sits in a
       // narrow band (0.28..0.48 at 23 % volume), which drew a flat block.
@@ -99,4 +103,11 @@ Singleton {
     }
   }
   property var raw: new Array(historySize).fill(0)
+  onPlayingChanged: if (!playing) { raw = new Array(historySize).fill(0); levels = raw; }
+  // Position in whole seconds: the read-out shows no more than that.
+  Timer {
+    interval: 1000; repeat: true; triggeredOnStart: true
+    running: root.active && root.present
+    onTriggered: root.position = Math.floor(root.player?.position ?? 0)
+  }
 }
