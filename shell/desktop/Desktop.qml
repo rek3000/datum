@@ -32,25 +32,17 @@ PanelWindow {
   readonly property int colW: Math.min(640, Math.floor((width - left - margin - gutter) * 0.42))
 
   // The grid, shown: a faint cross at every 96 px intersection, like a
-  // drawing board. Static, painted once per size or mode change.
-  Canvas {
-    anchors.fill: parent
-    visible: Settings.value("desktop.grid")
-    property color tone: Theme.inkFaint
-    onToneChanged: requestPaint()
-    onWidthChanged: requestPaint()
-    onHeightChanged: requestPaint()
-    onPaint: {
-      const c = getContext("2d");
-      c.reset();
-      c.strokeStyle = tone; c.lineWidth = 1;
-      c.beginPath();
-      for (let x = root.left; x < width; x += 96)
-        for (let y = root.topY; y < height; y += 96) {
-          c.moveTo(x - 4.5, y + 0.5); c.lineTo(x + 5.5, y + 0.5);
-          c.moveTo(x + 0.5, y - 4.5); c.lineTo(x + 0.5, y + 5.5);
-        }
-      c.stroke();
+  // drawing board. Plain rectangles: a full-screen Canvas held about 38 MB
+  // of image memory on the software renderer.
+  Repeater {
+    model: Settings.value("desktop.grid") ? Math.ceil((root.width - root.left) / 96) * Math.ceil((root.height - root.topY) / 96) : 0
+    Item {
+      required property int index
+      readonly property int cols: Math.ceil((root.width - root.left) / 96)
+      x: root.left + (index % cols) * 96 - 4; y: root.topY + Math.floor(index / cols) * 96 - 4
+      width: 10; height: 10
+      Rectangle { y: 4; width: 10; height: 1; color: Theme.inkFaint }
+      Rectangle { x: 4; width: 1; height: 10; color: Theme.inkFaint }
     }
   }
 
@@ -73,8 +65,9 @@ PanelWindow {
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
       spacing: root.gutter
-      ClockTile { width: root.colW; visible: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing && visible }
-      MediaTile { width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
+      // Each tile exists only while shown, so a hidden tile holds no memory.
+      Loader { active: Settings.clockWidget; sourceComponent: ClockTile { width: root.colW; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing } }
+      Loader { active: Settings.mediaWidget && Media.present; sourceComponent: MediaTile { width: root.colW; live: root.showing } }
     }
   }
 }

@@ -17,6 +17,21 @@ memory 104 MB, so private memory is now 4 MB over budget. In an A/B on one
 nested screen the M7 work adds about 5 MB (70 to 76 MB before, 75 to 82 MB
 after); the rest is the second screen and growth since start.
 
+Re-check on 2026-12-25, later: private memory had grown to about 160 MB.
+Bisecting in the nested rig (one screen, fresh start, RSS):
+
+| Change | RSS |
+|---|---|
+| Bare Quickshell bar, no DATUM code | 105 MB |
+| DATUM, all of it | 198 MB |
+| Without the desktop layer | 144 MB |
+| Desktop without the grid Canvas | 161 MB |
+
+The full-screen grid Canvas held about 38 MB of image memory on the software
+renderer. The grid is now plain rectangles, and desktop tiles are created
+only while they are shown. Canvas is fine for small drawings (pixel icons,
+hatching); never use it full screen.
+
 ## Why the software renderer
 
 A bare Quickshell bar on the GPU path already uses 205 MB RSS, because Qt
