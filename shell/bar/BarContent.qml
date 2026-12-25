@@ -31,7 +31,9 @@ Rectangle {
       spacing: 6
       PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
-      Label { text: ro.value; tone: ro.valueTone; size: Theme.sizeHint; transform: Settle { value: ro.value } }
+      // Only the digits that change move (Digits); the Label lends its font.
+      Label { id: roFont; visible: false; tone: ro.valueTone; size: Theme.sizeHint }
+      Digits { text: ro.value; font: roFont.font; color: roFont.color; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea {
       anchors.fill: parent; anchors.margins: -5
@@ -58,7 +60,8 @@ Rectangle {
       spacing: 4
       PixelIcon { visible: vr.icon !== ""; name: vr.icon; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: vr.icon === ""; text: vr.key; tone: "muted"; size: Theme.sizeCaption; anchors.horizontalCenter: parent.horizontalCenter }
-      Label { text: vr.value; tone: vr.valueTone; size: Theme.sizeHint; anchors.horizontalCenter: parent.horizontalCenter; transform: Settle { value: vr.value } }
+      Label { id: vrFont; visible: false; tone: vr.valueTone; size: Theme.sizeHint }
+      Digits { text: vr.value; font: vrFont.font; color: vrFont.color; anchors.horizontalCenter: parent.horizontalCenter }
     }
     MouseArea {
       anchors.fill: parent

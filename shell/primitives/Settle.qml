@@ -1,7 +1,8 @@
 import QtQuick
 import "../theme"
 
-// The settle tick: when a number changes, it slides in from the side it moved
+// The settle tick (whole item). Numbers use Digits, which moves only the
+// changed characters. When a number changes, it slides in from the side it moved
 // toward (up when it rises, down when it falls) and lands. Used on every live
 // readout so a change is felt without a second indicator.
 //   Text { text: v; transform: Settle { value: v } }

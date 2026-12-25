@@ -33,13 +33,11 @@ Panel {
       Label { anchors.verticalCenter: parent.verticalCenter; text: strip.name }
       Label { anchors.verticalCenter: parent.verticalCenter; x: nameW.width + 10; text: strip.note; tone: "muted"; size: Theme.sizeCaption
               Label { id: nameW; visible: false; text: strip.name } }
-      Text {
+      Digits {
         visible: !strip.hero
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.value < 0 ? "--" : strip.value; color: Theme.ink
-        transform: Settle { value: strip.value }
         font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
-        renderType: Text.NativeRendering
       }
     }
     Fader { width: parent.width; value: Math.max(0, strip.value); accent: false; onMoved: (v) => strip.moved(v) }

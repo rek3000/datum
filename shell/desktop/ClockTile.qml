@@ -21,17 +21,21 @@ Tile {
   Column {
     width: parent.width
     spacing: 12
-    Text {
-      text: Time.time
-      color: Theme.ink
-      // Each new minute lands with the settle tick.
-      transform: Settle { value: Time.now.getHours() * 60 + Time.now.getMinutes(); distance: 10 }
-      font.family: Theme.display; font.weight: Theme.figureWeight
-      font.pixelSize: 150; font.letterSpacing: -150 * (Theme.display === Theme.sans ? 0.045 : 0.06)
-      font.features: { "tnum": 1 }
-      height: 150 * 0.9
-      verticalAlignment: Text.AlignVCenter
-      renderType: Text.NativeRendering
+    // Each new minute lands with the settle tick, on the digits that change.
+    Item {
+      width: clockDigits.width; height: 150 * 0.9
+      Digits {
+        id: clockDigits
+        anchors.verticalCenter: parent.verticalCenter
+        // Minutes since midnight set the direction (09:59 to 10:00 moves up).
+        text: Time.time
+        value: Time.now.getHours() * 60 + Time.now.getMinutes()
+        distance: 10
+        color: Theme.ink
+        font.family: Theme.display; font.weight: Theme.figureWeight
+        font.pixelSize: 150; font.letterSpacing: -150 * (Theme.display === Theme.sans ? 0.045 : 0.06)
+        font.features: { "tnum": 1 }
+      }
     }
     Rule { visible: root.system || sunBlock.visible; width: parent.width }
     // System: four figures, each with its channel color and a small scale.

@@ -18,15 +18,14 @@ Column {
   Label { visible: root.caption !== ""; text: root.caption; color: root.channel; size: Theme.sizeLabel }
   Row {
     spacing: 4
-    Text {
+    Digits {
       id: num
       text: root.value
-      transform: Settle { value: root.value; distance: Math.round(root.size / 8) }
+      distance: Math.round(root.size / 8)
       color: root.critical ? Theme.signal : Theme.ink
       font.family: Theme.sans; font.weight: Theme.figureWeight
       font.pixelSize: root.size; font.letterSpacing: -root.size * 0.03
       font.features: { "tnum": 1 }
-      renderType: Text.NativeRendering
     }
     Label {
       visible: root.unit !== ""

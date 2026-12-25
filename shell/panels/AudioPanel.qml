@@ -34,13 +34,11 @@ Panel {
         tone: strip.muted ? "muted" : "ink"
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(strip.node) }
       }
-      Text {
+      Digits {
         visible: !strip.hero
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.vol; color: strip.muted ? Theme.inkMuted : Theme.ink
-        transform: Settle { value: strip.vol }
         font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
-        renderType: Text.NativeRendering
       }
     }
     Fader {
