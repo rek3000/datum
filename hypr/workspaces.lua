@@ -33,22 +33,24 @@ function M.id(n)
   return (mon and M.slot(mon) or 0) * 10 + n
 end
 
+-- keys.bind: Settings > Shortcuts can change these (hypr/keys.lua).
+local keys = require("datum.keys")
 for n = 1, 9 do
-  hl.bind("SUPER + " .. n, function()
+  keys.bind("SUPER + " .. n, function()
     hl.dispatch(hl.dsp.focus({ workspace = M.id(n), on_current_monitor = true }))
   end, { description = "Workspace " .. n .. " on this monitor" })
-  hl.bind("SUPER + SHIFT + " .. n, function()
+  keys.bind("SUPER + SHIFT + " .. n, function()
     hl.dispatch(hl.dsp.window.move({ workspace = M.id(n), follow = false }))
   end, { description = "Send window to workspace " .. n .. " on this monitor" })
 end
 
-hl.bind("SUPER + Tab", function()
+keys.bind("SUPER + Tab", function()
   local last = hl.get_last_workspace(hl.get_active_monitor())
   if last and last.id and last.id > 0 then
     hl.dispatch(hl.dsp.focus({ workspace = last.id, on_current_monitor = true }))
   end
 end, { description = "Previous workspace on this monitor" })
 
-hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -c datum ipc call overview toggle"), { description = "Overview" })
+keys.bind("SUPER + W", hl.dsp.exec_cmd("qs -c datum ipc call overview toggle"), { description = "Overview" })
 
 return M
