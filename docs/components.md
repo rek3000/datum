@@ -232,9 +232,11 @@ seconds after the first start, and never over a fullscreen window
 
 ## 11. Quick settings panels
 
-Built in `shell/panels/`. Each is a card anchored under its bar readout, with a
-`PANEL / NAME` header and toggles drawn as two-state `Cell`s (`ON` / `OFF`), not
-iOS switches. Click outside or press Esc to close. IPC:
+Built in `shell/panels/`. Each grows out of its bar readout: the readout turns
+into an open tab (panel paper, two side rules, the bar's edge cut away) and the
+card hangs from the bar edge with a matching gap in its border, so they read as
+one shape. No header: the readout is the title. Toggles are two-state `Cell`s
+(`ON` / `OFF`), not iOS switches. Click outside or press Esc to close. IPC:
 `qs -c datum ipc call panel toggle <name>`.
 
 Every panel answers the keyboard. `?` shows its key legend at the bottom.

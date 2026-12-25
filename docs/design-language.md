@@ -140,7 +140,7 @@ Small things that make DATUM recognizable:
 
 - The wallpaper shows the current workspace number as a huge outlined numeral in
   the bottom right, like the `48` poster. It changes on workspace switch.
-- Panels carry a metadata header: `PANEL / NETWORK`, `REV 0.1`, a timestamp.
+- Panels grow out of their bar readout as one shape (tab plus card); no header.
 - The media widget's visualizer is a barcode.
 - The lock screen footer shows coordinates and a session ID like a label.
 - Key legends appear at the bottom of every keyboard-driven surface.
