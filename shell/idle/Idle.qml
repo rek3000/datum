@@ -49,7 +49,8 @@ Scope {
   // logind signals: PrepareForSleep(true/false), and Lock from `loginctl lock-session`.
   Process {
     running: root.active
-    command: ["sh", "-c", "gdbus monitor --system --dest org.freedesktop.login1 & m=$!; tail --pid=" + Quickshell.processId + " -f /dev/null; kill $m"]
+    // setpriv ends the helper with the shell, even after a crash.
+    command: ["setpriv", "--pdeathsig", "TERM", "gdbus", "monitor", "--system", "--dest", "org.freedesktop.login1"]
     stdout: SplitParser {
       onRead: (line) => {
         if (line.includes("PrepareForSleep (true")) {

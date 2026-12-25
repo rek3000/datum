@@ -73,7 +73,8 @@ Singleton {
   Process {
     id: monitor
     running: true
-    command: ["nmcli", "monitor"]
+    // setpriv ends the helper with the shell, even after a crash.
+    command: ["setpriv", "--pdeathsig", "TERM", "nmcli", "monitor"]
     stdout: SplitParser { onRead: debounce.restart() }
     onExited: restartMonitor.start()
   }
