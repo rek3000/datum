@@ -1,9 +1,11 @@
 import QtQuick
+import Quickshell
+import Quickshell.Widgets
 import "../theme"
 import "../primitives"
 import "../services"
 
-// The launcher box: RUN header, prompt, results, key legend.
+// The launcher box: prompt, mode tabs, results with app icons, key hints.
 // Pure view plus keyboard handling; Launcher.qml owns the window.
 Rectangle {
   id: root
@@ -16,9 +18,12 @@ Rectangle {
   Component.onCompleted: if (mode === "Clipboard") Clipboard.refresh()
   // New copies show while the list is open.
   Timer { interval: 1000; repeat: true; running: root.visible && root.mode === "Clipboard"; onTriggered: Clipboard.refresh() }
-  onTextChanged: if (mode === "Files") Search.requestFiles(input.text.replace(/^\s+/, "").slice(1))
+  // Reads the text, not `mode`: mode can still hold the old value here when
+  // the whole text arrives at once (prefilled, or a click on the Files tab).
+  onTextChanged: { const t = input.text.replace(/^\s+/, ""); if (t[0] === "/") Search.requestFiles(t.slice(1)); }
   property int current: 0
   readonly property int visibleRows: 8
+  readonly property int rowH: 36
   readonly property alias listView: list
   // Results also refresh when the app list reloads in the background. Keep the
   // selected item then; only a new query moves the selection back to the top.
@@ -31,86 +36,86 @@ Rectangle {
   property bool userScrolled: false
   function restore() { if (userScrolled) scrollTo(firstRow); else reveal(); }
   onResultsChanged: {
-    if (input.text !== lastText || !(userPicked || userScrolled)) { lastText = input.text; userPicked = false; userScrolled = false; current = 0; scrollTo(0); return; }
+    if (input.text !== lastText || !(userPicked || userScrolled)) { lastText = input.text; userPicked = false; userScrolled = false; current = firstPick(); syncKey(); scrollTo(0); return; }
     const sel = selectedKey;
     const i = results.findIndex((r) => (r.key ?? r.entry?.id ?? r.label) === sel);
     current = i >= 0 ? i : Math.min(current, Math.max(0, results.length - 1));
+    if (!selectable(current)) current = firstPick();
+    syncKey();
     Qt.callLater(restore);
   }
   property string selectedKey: ""
-  onCurrentChanged: { const r = results[current]; selectedKey = r ? (r.key ?? r.entry?.id ?? r.label) : ""; if (!userScrolled) reveal(); Search.armed = ""; }
+  function syncKey() { const r = results[current]; selectedKey = r ? (r.key ?? r.entry?.id ?? r.label) : ""; }
+  onCurrentChanged: { syncKey(); if (!userScrolled) reveal(); Search.armed = ""; }
+  // Section names ("head") and hints are never selected.
+  function selectable(i) { const k = results[i]?.kind; return k !== undefined && k !== "head" && k !== "hint"; }
+  function firstPick() { return Math.max(0, results.findIndex((r) => r.kind !== "head")); }
+  readonly property var picks: results.map((r, i) => i).filter((i) => selectable(i))
 
-  width: 560
-  height: col.implicitHeight + 40
+  width: 600
+  height: col.implicitHeight + 2
   color: Theme.paperRaised
   border.width: Theme.hairline
   border.color: Theme.ink
 
-  function reset() { input.text = ""; current = 0; input.forceActiveFocus(); }
+  function reset() { input.text = ""; current = firstPick(); input.forceActiveFocus(); }
   function activate(i, alt) {
     const item = results[i];
-    if (item && item.kind !== "hint" && (alt ? Search.runAlt(item) : Search.run(item))) close();
+    if (selectable(i) && (alt ? Search.runAlt(item) : Search.run(item))) close();
   }
   // The view shows rows firstRow .. firstRow + visibleRows - 1.
   property int firstRow: 0
   readonly property int maxFirst: Math.max(0, results.length - visibleRows)
-  onFirstRowChanged: list.contentY = firstRow * 28
-  function scrollTo(r) { firstRow = Math.max(0, Math.min(maxFirst, r)); list.contentY = firstRow * 28; }
+  onFirstRowChanged: list.contentY = firstRow * rowH
+  function scrollTo(r) { firstRow = Math.max(0, Math.min(maxFirst, r)); list.contentY = firstRow * rowH; }
   function scrollRows(d) { scrollTo(firstRow + d); }
   // Keep the selected row in view (snap, no slide).
   function reveal() {
-    if (current < firstRow) scrollTo(current);
+    // The first pick brings the section name above it into view.
+    if (current === firstPick()) scrollTo(0);
+    else if (current < firstRow) scrollTo(current);
     else if (current >= firstRow + visibleRows) scrollTo(current - visibleRows + 1);
     else scrollTo(firstRow);
   }
-  function pick(i) { userPicked = true; userScrolled = false; current = i; }
+  function pick(i) { userPicked = true; userScrolled = false; current = i; reveal(); }
   function step(d) {
-    if (results.length === 0) return;
-    userPicked = true; userScrolled = false;
-    if (results.length === 1) reveal();
-    current = (current + d + results.length) % results.length;
+    if (!picks.length) return;
+    const at = picks.indexOf(current);
+    pick(picks[at < 0 ? 0 : (at + d + picks.length) % picks.length]);
+  }
+  // Page keys stop at the ends.
+  function page(d) {
+    if (picks.length) pick(picks[Math.max(0, Math.min(picks.length - 1, picks.indexOf(current) + d * visibleRows))]);
+  }
+  // Mode tabs: swap the prefix, keep what is typed (Calc keeps only a sum).
+  readonly property var modes: [["Apps", ""], ["Files", "/"], ["Settings", ":"], ["Clipboard", "#"], ["Calc", "="], ["Command", ">"]]
+  function setMode(prefix) {
+    const typed = input.text.replace(/^\s*[=>\/:#]?\s*/, "");
+    input.text = prefix + (prefix === "=" && !/^[\d.(-]/.test(typed) ? "" : typed);
+    input.forceActiveFocus();
+  }
+  // Plain text to StyledText, with the typed letters underlined.
+  function marked(label, q) {
+    const esc = (t) => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    const i = q ? label.toLowerCase().indexOf(q) : -1;
+    return i < 0 ? esc(label) : esc(label.slice(0, i)) + "<u>" + esc(label.slice(i, i + q.length)) + "</u>" + esc(label.slice(i + q.length));
   }
 
   Column {
     id: col
-    x: 22; y: 20; width: parent.width - 44
+    x: 1; y: 1; width: parent.width - 2
     spacing: 0
-
-    // ---- RUN ---- header
-    Row {
-      width: parent.width; height: 18; spacing: 14
-      // Dashes fill each side exactly: n dashes of 6 px, gaps stretched so
-      // both ends sit flush with the column and the title gap.
-      component Dash: Item {
-        id: dash
-        width: (col.width - runLabel.width - 28) / 2; height: 18
-        readonly property int n: Math.max(1, Math.floor((width + 4) / 10))
-        Repeater {
-          model: dash.n
-          Rectangle {
-            required property int index
-            x: Math.round(index * (dash.width - 6) / Math.max(1, dash.n - 1))
-            anchors.verticalCenter: parent.verticalCenter
-            width: 6; height: 2; color: Theme.ink
-          }
-        }
-      }
-      Dash {}
-      Label { id: runLabel; text: root.mode; size: Theme.sizeRow; anchors.verticalCenter: parent.verticalCenter }
-      Dash {}
-    }
-    Item { width: 1; height: 16 }
 
     // Prompt
     Item {
-      width: parent.width; height: 32
-      Label { id: caret; width: 22; horizontalAlignment: Text.AlignHCenter; text: "▶"; size: Theme.sizeLabel; anchors.verticalCenter: parent.verticalCenter }
+      width: parent.width; height: 56
       TextInput {
         id: input
-        x: 22; width: parent.width - 22 - count.width - 12
+        x: 22; width: parent.width - 44 - count.width - 12
         anchors.verticalCenter: parent.verticalCenter
+        clip: true
         color: Theme.ink
-        font.family: Theme.mono; font.pixelSize: Theme.sizeReadout
+        font.family: Theme.sans; font.pixelSize: Theme.sizeTitle
         cursorDelegate: Rectangle {
           width: 9; height: 20; color: Theme.ink
           SequentialAnimation on opacity {
@@ -132,8 +137,8 @@ Rectangle {
           if (e.key === Qt.Key_Delete && (e.modifiers & Qt.ShiftModifier) && root.results[root.current]?.kind === "clip") {
             Clipboard.remove(root.results[root.current].clip); e.accepted = true; return;
           }
-          if (e.key === Qt.Key_PageDown) { root.pick(Math.min(root.results.length - 1, root.current + root.visibleRows)); e.accepted = true; return; }
-          if (e.key === Qt.Key_PageUp) { root.pick(Math.max(0, root.current - root.visibleRows)); e.accepted = true; return; }
+          if (e.key === Qt.Key_PageDown) { root.page(1); e.accepted = true; return; }
+          if (e.key === Qt.Key_PageUp) { root.page(-1); e.accepted = true; return; }
           // Ctrl+N / Ctrl+P / Ctrl+J / Ctrl+K like a terminal picker
           if (e.modifiers & Qt.ControlModifier) {
             if (e.key === Qt.Key_N || e.key === Qt.Key_J) { root.step(1); e.accepted = true; }
@@ -141,23 +146,61 @@ Rectangle {
           }
         }
       }
+      // What this mode searches, until something is typed. Files, Calc and
+      // Command say it in the list instead.
+      Text {
+        readonly property string typed: input.text.trim()
+        visible: typed === "" || typed === ":" || typed === "#"
+        x: input.x + input.cursorRectangle.x + 16
+        anchors.verticalCenter: parent.verticalCenter
+        text: typed === ":" ? "Search settings and actions" : typed === "#" ? "Search the clipboard" : "Search apps"
+        color: Theme.inkMuted
+        font.family: Theme.sans; font.pixelSize: Theme.sizeTitle
+        renderType: Text.NativeRendering
+      }
       Label {
         id: count
-        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        text: root.results.length && ["app", "file", "action", "clip"].includes(root.results[0].kind) ? (root.current + 1) + " / " + root.results.length : ""
+        anchors.right: parent.right; anchors.rightMargin: 22; anchors.verticalCenter: parent.verticalCenter
+        text: root.picks.length > 1 ? (root.picks.indexOf(root.current) + 1) + " / " + root.picks.length : ""
         tone: "muted"; size: Theme.sizeCaption
       }
     }
     Rule { width: parent.width; weight: Theme.sectionRule }
-    Item { width: 1; height: 12 }
+
+    // Mode tabs. The cap is the prefix that switches from the keyboard.
+    Item {
+      width: parent.width; height: 44
+      Row {
+        x: 10; anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+        Repeater {
+          model: root.modes
+          Cell {
+            id: modeCell
+            required property var modelData
+            height: 28
+            implicitWidth: tab.implicitWidth + 20
+            kind: root.mode === modelData[0] ? "inverse" : "occupied"
+            onClicked: root.setMode(modelData[1])
+            Row {
+              id: tab
+              spacing: 7
+              KeyCap { visible: text !== ""; text: modeCell.modelData[1]; ink: modeCell.textColor }
+              Label { height: 18; text: modeCell.modelData[0]; caps: false; color: modeCell.textColor }
+            }
+          }
+        }
+      }
+    }
+    Rule { width: parent.width; faint: true }
+    Item { width: 1; height: 8 }
 
     // Results: 8 rows visible. The view moves in whole rows only: the wheel
     // scrolls one row per notch, there is no flick or overshoot, and the
     // scroll bar on the right can be clicked or dragged.
     Item {
-      width: parent.width
-      height: Math.max(rowH, Math.min(root.results.length, root.visibleRows) * rowH)
-      readonly property int rowH: 28
+      x: 10; width: parent.width - 20
+      height: Math.max(1, Math.min(root.results.length, root.visibleRows)) * root.rowH
       readonly property bool scrollable: root.results.length > root.visibleRows
 
       ListView {
@@ -173,42 +216,66 @@ Rectangle {
           id: row
           required property var modelData
           required property int index
-          readonly property bool on: index === root.current && modelData.kind !== "hint"
-          width: list.width; height: 28
-          color: on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
+          readonly property bool head: modelData.kind === "head"
+          readonly property bool on: index === root.current && root.selectable(index)
+          readonly property bool app: modelData.kind === "app"
+          readonly property bool mono: ["cmd", "cmdterm", "clip", "calc"].includes(modelData.kind)
+          width: list.width; height: root.rowH
+          radius: Theme.radiusCell
+          color: on ? Theme.ink : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
           Label {
-            x: 0; width: 22; height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            text: row.on ? "▶" : ""; tone: "paper"; size: Theme.sizeLabel
+            visible: row.head
+            x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
+            text: row.head ? row.modelData.label : ""; tone: "muted"; size: Theme.sizeCaption
           }
-          Label {
-            x: 22; width: parent.width - 22 - kind.width - 16; height: parent.height
+          IconImage {
+            visible: row.app
+            x: 12; anchors.verticalCenter: parent.verticalCenter
+            implicitSize: 22; asynchronous: true
+            source: row.app ? Quickshell.iconPath(row.modelData.entry.icon || "application-x-executable", "application-x-executable") : ""
+          }
+          Text {
+            visible: !row.head
+            x: row.app ? 46 : 12
+            width: parent.width - x - kind.width - (enter.visible ? enter.width + 12 : 0) - 24
+            anchors.verticalCenter: parent.verticalCenter
             elide: Text.ElideRight
-            text: row.modelData.label; size: Theme.sizeBody
-            caps: row.modelData.kind === "app"
-            tone: row.on ? "paper" : row.modelData.kind === "hint" ? "muted" : "ink"
+            textFormat: row.app ? Text.StyledText : Text.PlainText
+            text: row.app ? root.marked(row.modelData.label, row.modelData.match) : row.modelData.label
+            color: row.on ? Theme.paper : row.modelData.kind === "hint" ? Theme.inkMuted : Theme.ink
+            font.family: row.mono ? Theme.mono : Theme.sans
+            font.pixelSize: row.mono ? Theme.sizeBody : Theme.sizeRow
+            renderType: Text.NativeRendering
           }
           Label {
             id: kind
-            anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
-            text: row.modelData.right; size: Theme.sizeCaption
+            anchors.right: enter.visible ? enter.left : parent.right; anchors.rightMargin: 12; height: parent.height
+            text: row.modelData.right
             // File paths keep their tail ("…/datum/shell"), which is the useful part.
             width: Math.min(implicitWidth, parent.width * 0.45)
             elide: row.modelData.kind === "file" ? Text.ElideLeft : Text.ElideRight
-            caps: row.modelData.kind !== "file"
+            caps: false
             tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
+          }
+          KeyCap {
+            id: enter
+            visible: row.on
+            anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
+            text: "↵"; ink: Theme.paper
           }
           // Hover only tints the row; click selects and opens. The keyboard
           // selection never moves under a resting or scrolling pointer.
           MouseArea {
             id: hover
             anchors.fill: parent; hoverEnabled: true
+            enabled: root.selectable(row.index)
+            cursorShape: Qt.PointingHandCursor
             onClicked: { root.pick(row.index); root.activate(row.index); }
           }
         }
         Label {
           visible: root.results.length === 0
-          height: 28; x: 22
+          height: root.rowH; x: 12
           text: "No matches"; tone: "muted"; size: Theme.sizeBody; caps: false
         }
       }
@@ -241,7 +308,7 @@ Rectangle {
           width: parent.width; radius: Theme.radiusCell
           height: Math.max(24, track.height * root.visibleRows / Math.max(1, root.results.length))
           y: (track.height - height) * root.firstRow / Math.max(1, root.results.length - root.visibleRows)
-          color: drag.pressed ? Theme.signal : Theme.ink
+          color: Theme.ink
         }
         MouseArea {
           id: drag
@@ -268,7 +335,7 @@ Rectangle {
       readonly property bool image: Clipboard.isImage(clip)
       onClipChanged: Clipboard.preview(clip)
       visible: clip !== null
-      width: parent.width; height: visible ? 172 : 0
+      x: 22; width: parent.width - 44; height: visible ? 172 : 0
       Ticks { x: 0; y: 12; width: parent.width; height: 160 }
       Image {
         id: shotPrev
@@ -288,19 +355,18 @@ Rectangle {
         renderType: Text.NativeRendering
       }
     }
-    Item { width: 1; height: 12 }
-    Rule { width: parent.width }
     Item { width: 1; height: 10 }
-    KeyLegend {
-      fill: col.width
-      readonly property var select: ["Select", ["▲", "▼"], (i) => root.step(i ? 1 : -1)]
-      readonly property var end: ["Close", "Esc", () => root.close()]
-      function run(label, alt) { return [label, alt ? "⇧ ↵" : "↵", () => root.activate(root.current, alt)]; }
-      function prefix(label, c) { return [label, c, () => { input.text = c; input.forceActiveFocus(); }]; }
-      pairs: root.mode === "Files" ? [run("Open", false), run("Folder", true), select, end]
-           : root.mode === "Settings" ? [run("Run", false), select, end]
-           : root.mode === "Clipboard" ? [run("Copy", false), ["Remove", "⇧ Del", () => { const r = root.results[root.current]; if (r?.kind === "clip") Clipboard.remove(r.clip); }], select, end]
-           : [prefix("Calc", "="), prefix("Command", ">"), prefix("Files", "/"), prefix("Settings", ":"), prefix("Clipboard", "#"), end]
+    Rule { width: parent.width; faint: true }
+    Item {
+      width: parent.width; height: 38
+      KeyLegend {
+        x: 22; anchors.verticalCenter: parent.verticalCenter
+        function run(label, alt) { return [label, alt ? "⇧ ↵" : "↵", () => root.activate(root.current, alt)]; }
+        readonly property var remove: ["Remove", "⇧ Del", () => { const r = root.results[root.current]; if (r?.kind === "clip") Clipboard.remove(r.clip); }]
+        pairs: [run(({ Settings: "Run", Command: "Run", Clipboard: "Copy", Calc: "Copy" })[root.mode] ?? "Open", false)]
+          .concat(root.mode === "Files" ? [run("Folder", true)] : root.mode === "Clipboard" ? [remove] : [],
+                  [["Select", ["▲", "▼"], (i) => root.step(i ? 1 : -1)], ["Close", "Esc", () => root.close()]])
+      }
     }
   }
 }

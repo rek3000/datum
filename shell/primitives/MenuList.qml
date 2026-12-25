@@ -1,7 +1,7 @@
 import QtQuick
 import "../theme"
 
-// Menu list shared by launcher, tray menus and session menu.
+// Menu list shared by the tour, the screenshot card and Settings search.
 // model: array of { label, right } objects, or "-" for a separator.
 // key instead of right draws a shortcut as a key cap.
 // Selection is a snap (no slide), with a ▶ cursor.

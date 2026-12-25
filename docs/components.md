@@ -62,25 +62,32 @@ bottom edge. Laid out on a 12-column grid.
 
 ## 4. Launcher
 
-Styled after the terminal menu reference. Centered, 560 px wide.
+Centered, 600 px wide. Design: option A in `mockups/png/v3/15-launcher.png`.
 
 ```
- -------------- RUN --------------
- ▶ firefox_
- ─────────────────────────────────
- [ FIREFOX                    APP ]
-   FIREFOX DEVELOPER EDITION  APP
-   FILES: firefox-profile     DIR
- ─────────────────────────────────
- SELECT : ▲ ▼    OPEN : ↵    MODE : TAB
+ Search apps                              1 / 157
+ ================================================
+ [Apps] [/] Files  [:] Settings  [#] Clipboard ...
+ ------------------------------------------------
+ USED MOST
+ (icon) Ghostty              Terminal Emulator [↵]
+ (icon) Dolphin                       File Manager
+ ALL APPS
+ (icon) Advanced Network Configuration    Settings
+ ------------------------------------------------
+ [↵] Open   [▲][▼] Select   [ESC] Close
 ```
 
-- Modes by prefix: apps (default), `=` calculator, `>` shell command, `/`
-  files, `:` settings and actions. Super+Space opens it.
+- With nothing typed, the four apps opened most come first, then all apps from
+  A to Z. Typing ranks by match, and the typed letters are underlined.
+- Mode tabs under the prompt. Each cap is the prefix that switches from the
+  keyboard: apps (none), `/` files, `:` settings and actions, `#` clipboard,
+  `=` calculator, `>` shell command. A click swaps the prefix and keeps the
+  text. Super+Space opens the launcher.
+- The mouse wheel scrolls three rows per notch. Hover only tints a row.
 - Data: `DesktopEntries` for apps, `fd` for files.
 - Ranking: match plus launch count, stored in `~/.local/state/datum/`.
-- Built in the shell, not Vicinae, so the MenuList primitive is shared with tray
-  menus and the session menu.
+- Built in the shell, not Vicinae.
 - Clipboard history: `#` mode, see below.
 
 ### Files and settings modes
@@ -214,10 +221,13 @@ warns at 15 %, a critical one at 5 %, once per discharge.
 Built in `shell/session/SessionMenu.qml`. Open it with Super+Escape, a click on
 the DATUM mark, or `datum session`.
 
-A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
-`REBOOT`, `SHUT DOWN`. Every item that closes apps needs a
-second Enter (or click) within 3 s. There is no Switch to Plasma item. The armed row turns `signal` red and shows
-`↵ AGAIN`. Moving the selection disarms it.
+Five large buttons in two groups: "Apps stay open" (Lock, Suspend) and
+"Closes N windows" (Log out, Reboot, Shut down), where N is the real window
+count. Arrows and Enter, a click, or one letter (L S O R P) pick a button.
+Every item that closes apps needs a second press within 3 s: the button turns
+`signal` red, says "Press again" and shows the time left as a bar. Moving the
+selection disarms it, and a held key never confirms. There is no Switch to
+Plasma item. Design: option A in `mockups/png/v3/16-session.png`.
 
 ## 10b. First-run tour
 

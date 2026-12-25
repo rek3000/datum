@@ -202,7 +202,8 @@ Singleton {
     });
   }
 
-  // Returns [{ kind: "app"|"calc"|"cmd"|"file"|"action"|"hint", label, right, ... }]
+  // Returns [{ kind: "app"|"calc"|"cmd"|"file"|"action"|"clip"|"hint"|"head", label, right, ... }]
+  // "head" is a section name: it is never selected.
   function query(text) {
     const t = text.trim();
     if (t.startsWith("/")) return files(t.slice(1));
@@ -215,16 +216,20 @@ Singleton {
                         : [{ kind: "cmd", label: cmd, right: "Run" }, { kind: "cmdterm", label: cmd, right: "Run in ghostty" }];
     }
     const q = t.toLowerCase();
-    const apps = root.apps;
     const seen = new Set();
-    return apps
+    const list = root.apps
       .map((e) => ({ e, s: score(q, e) }))
       .filter((x) => x.s > 0)
-      .map((x) => ({ e: x.e, s: x.s + Math.min(counts[x.e.id] || 0, 50) * (q === "" ? 20 : 4) }))
+      .map((x) => ({ e: x.e, n: counts[x.e.id] || 0, s: x.s + (q === "" ? 0 : Math.min(counts[x.e.id] || 0, 50) * 4) }))
       .sort((a, b) => b.s - a.s || a.e.name.localeCompare(b.e.name))
-      .filter((x) => { const k = x.e.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; })
-      .slice(0, 80)
-      .map((x) => ({ kind: "app", label: x.e.name, right: kindOf(x.e), entry: x.e }));
+      .filter((x) => { const k = x.e.name.toLowerCase(); if (seen.has(k)) return false; seen.add(k); return true; });
+    const item = (x) => ({ kind: "app", label: x.e.name, right: kindOf(x.e), entry: x.e, match: q });
+    if (q !== "") return list.map(item);
+    // Nothing typed: the four apps opened most, then the rest from A to Z.
+    const top = list.filter((x) => x.n > 0).sort((a, b) => b.n - a.n).slice(0, 4);
+    if (!top.length) return list.map(item);
+    return [{ kind: "head", label: "Used most", right: "" }].concat(top.map(item),
+           [{ kind: "head", label: "All apps", right: "" }], list.filter((x) => !top.includes(x)).map(item));
   }
 
   function calc(expr) {

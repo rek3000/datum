@@ -1,4 +1,5 @@
 import QtQuick
+import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -7,27 +8,34 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Session menu, centered on the focused monitor. Open with Super+Escape,
+// Session menu, centered on the focused monitor: five large buttons in two
+// groups, "Apps stay open" and "Closes N windows" (the real count). Arrows
+// and Enter, or one letter, pick a button. Open with Super+Escape,
 // a click on the DATUM mark, or `qs -c datum ipc call session toggle`.
-// Anything that closes your apps needs a second ↵ (or click) within 3 s.
+// Anything that closes your apps turns red and needs a second press within
+// 3 s; the bar in the button shows the time left.
 Scope {
   id: root
   property alias open: state.open
   QtObject { id: state; property bool open: Ui.sessionOpen; onOpenChanged: Ui.sessionOpen = open }
   property int armed: -1
 
+  property int current: 0
+  onCurrentChanged: if (current !== armed) armed = -1
+
+  // icon: line drawing on a 40 px grid.
   readonly property var items: [
-    { label: "Lock", act: "lock" },
-    { label: "Suspend", act: "suspend" },
-    "-",
-    { label: "Log out", act: "logout", confirm: true },
-    "-",
-    { label: "Reboot", act: "reboot", confirm: true },
-    { label: "Shut down", act: "poweroff", confirm: true },
+    { label: "Lock", key: "L", act: "lock", icon: "M9 18H31V34H9Z M13 18V13A7 7 0 0 1 27 13V18 M20 24V29" },
+    { label: "Suspend", key: "S", act: "suspend", icon: "M27 25A12 12 0 1 1 17 9A10 10 0 0 0 27 25Z" },
+    { label: "Log out", key: "O", act: "logout", confirm: true, icon: "M22 7H8V33H22 M16 20H34 M28 14L34 20L28 26" },
+    { label: "Reboot", key: "R", act: "reboot", confirm: true, icon: "M32 20A12 12 0 1 1 28 11 M29 5V12H22" },
+    { label: "Shut down", key: "P", act: "poweroff", confirm: true, icon: "M20 6V20 M12 11A12 12 0 1 0 28 11" },
   ]
+  function step(d) { current = (current + d + items.length) % items.length; }
+  function press(i) { current = i; activate(i); }
 
   function toggle() { open = !open; }
-  onOpenChanged: armed = -1
+  onOpenChanged: { armed = -1; current = 0; }
 
   function activate(i) {
     const it = items[i];
@@ -70,8 +78,8 @@ Scope {
       Rectangle {
         id: box
         anchors.centerIn: parent
-        width: 300
-        height: col.implicitHeight + 32
+        width: 774
+        height: col.implicitHeight + 2
         color: Theme.paperRaised
         border.width: Theme.hairline
         border.color: Theme.ink
@@ -86,40 +94,99 @@ Scope {
           Ease { target: rise; property: "y"; to: 0 }
         }
 
+        focus: true
+        Keys.onPressed: (e) => {
+          const i = root.items.findIndex((it) => it.key === e.text.toUpperCase());
+          if (e.isAutoRepeat) { /* a held key never confirms */ }
+          else if (e.key === Qt.Key_Escape) root.open = false;
+          else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) root.step(-1);
+          else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) root.step(1);
+          else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.activate(root.current);
+          else if (i >= 0 && !(e.modifiers & (Qt.ControlModifier | Qt.AltModifier | Qt.MetaModifier))) root.press(i);
+          else return;
+          e.accepted = true;
+        }
+
+        component Tab: Rectangle {
+          id: tab
+          required property int index
+          readonly property var it: root.items[index]
+          readonly property bool on: root.current === index
+          readonly property bool hot: root.armed === index
+          readonly property color ink: hot ? Theme.onSignal : on ? Theme.paper : Theme.ink
+          width: 138; height: 132
+          radius: Theme.radiusCell
+          color: hot ? Theme.signal : on ? Theme.ink : "transparent"
+          border.width: Theme.hairline; border.color: hot ? Theme.signal : Theme.ink
+          Shape {
+            x: 12; y: 12; width: 40; height: 40
+            preferredRendererType: Shape.CurveRenderer
+            ShapePath { strokeColor: tab.ink; strokeWidth: 1.4; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
+          }
+          KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink }
+          Column {
+            x: 12; width: parent.width - 24
+            anchors.bottom: parent.bottom; anchors.bottomMargin: 12
+            spacing: 8
+            Text {
+              text: tab.hot ? "Press again" : tab.it.label
+              color: tab.ink
+              font.family: Theme.sans; font.pixelSize: Theme.sizeRow; font.weight: Font.Medium
+              renderType: Text.NativeRendering
+            }
+            // Time left to confirm.
+            Rectangle {
+              visible: tab.hot
+              height: 3; color: Theme.onSignal
+              NumberAnimation on width { running: tab.hot; from: tab.width - 24; to: 0; duration: disarm.interval }
+            }
+          }
+          MouseArea {
+            anchors.fill: parent
+            hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+            // Real movement only: a menu that opens under the pointer keeps Lock.
+            onPositionChanged: root.current = tab.index
+            onClicked: root.press(tab.index)
+          }
+        }
+
         Column {
           id: col
-          x: 18; y: 16
-          width: parent.width - 36
-          spacing: 12
-          // ─ ─ SESSION ─ ─  (dashed rules either side)
+          x: 1; y: 1
+          width: parent.width - 2
+          Item {
+            width: parent.width; height: 44
+            Label { x: 17; height: parent.height; text: "Session"; strong: true }
+            Label { anchors.right: parent.right; anchors.rightMargin: 17; height: parent.height; text: "Up " + System.uptime; tone: "muted" }
+          }
+          Rule { width: parent.width; weight: Theme.sectionRule }
+          Item { width: 1; height: 14 }
           Row {
-            width: parent.width; spacing: 12
-            component Dash: Row {
-              width: (col.width - title.width - 24) / 2; spacing: 4; clip: true
-              anchors.verticalCenter: parent.verticalCenter
-              Repeater { model: 30; Rectangle { width: 6; height: 2; color: Theme.ink } }
+            x: 17; spacing: 24
+            Column {
+              spacing: 8
+              Label { text: "Apps stay open"; tone: "muted"; size: Theme.sizeCaption }
+              Row { spacing: 8; Tab { index: 0 } Tab { index: 1 } }
             }
-            Dash {}
-            Label { id: title; text: "Session" }
-            Dash {}
+            Column {
+              spacing: 8
+              Label {
+                readonly property int n: ToplevelManager.toplevels.values.length
+                text: n === 0 ? "No windows open" : "Closes " + n + (n === 1 ? " window" : " windows")
+                tone: "muted"; size: Theme.sizeCaption
+              }
+              Row { spacing: 8; Tab { index: 2 } Tab { index: 3 } Tab { index: 4 } }
+            }
           }
-          MenuList {
-            id: menu
-            width: parent.width
-            textSize: 12
-            focus: true
-            signalIndex: root.armed
-            currentIndex: 0
-            model: root.items.map((it, i) => it === "-" ? "-" : {
-              label: it.label,
-              right: i === root.armed ? "↵ again" : it.confirm ? "↵↵" : ""
-            })
-            onCurrentIndexChanged: if (currentIndex !== root.armed) root.armed = -1
-            onActivated: (i) => root.activate(i)
-            Keys.onEscapePressed: root.open = false
+          Item { width: 1; height: 18 }
+          Rule { width: parent.width; faint: true }
+          Item {
+            width: parent.width; height: 38
+            KeyLegend {
+              x: 17; anchors.verticalCenter: parent.verticalCenter
+              pairs: [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
+            }
           }
-          Rule { width: parent.width }
-          KeyLegend { pairs: [["Select", ["▲", "▼"], (i) => menu.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(menu.currentIndex)], ["Close", "Esc", () => root.open = false]] }
         }
       }
     }
