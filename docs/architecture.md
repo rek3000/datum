@@ -97,6 +97,8 @@ datum/
   shows it already. Screenshots can therefore hold private titles.
 - Focused window: ink fill, paper text. Others: paper fill, faint outline,
   muted text. Colours follow `~/.local/state/datum/mode`, read once a second.
+- The tab has no bottom line, and windows with a tab have square corners, so
+  tab and window border read as one shape.
 - Pressing the tab focuses the window and starts `deco:drag()`.
 - Toolkit facts found while building it:
   - Text must use `:async(false)`. Async text never paints in a decoration.

@@ -112,13 +112,24 @@ function M.register(name, match)
       -- Builds a fresh tab. rebuild() on a live element does not repaint a
       -- decoration, so a change replaces the whole element instead.
       local function build(text, cols, active, c)
-        local tab = ht.RectangleBuilder.begin()
+        local box = ht.RectangleBuilder.begin()
           :color(ht.color(active and c.ink or c.paper))
-          :border_color(ht.color(active and c.ink or c.faint))
-          :border_thickness(1)
-          :rounding(2)
           :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(cols), 1))
           :commence()
+        -- Outline on three sides, drawn as lines. The bottom stays open, so
+        -- the tab stands on the window's own border and reads as one shape.
+        local function line(w_, h_, ...)
+          local l = ht.RectangleBuilder.begin()
+            :color(ht.color(active and c.ink or c.faint))
+            :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, w_, h_))
+            :commence()
+          l:set_position_mode(ht.HT_POSITION_ABSOLUTE)
+          for _, flag in ipairs({ ... }) do l:set_position_flag(flag, true) end
+          box:add_child(l)
+        end
+        line(width(cols), 1, ht.HT_POSITION_FLAG_TOP)
+        line(1, M.HEIGHT - 1, ht.HT_POSITION_FLAG_LEFT, ht.HT_POSITION_FLAG_BOTTOM)
+        line(1, M.HEIGHT - 1, ht.HT_POSITION_FLAG_RIGHT, ht.HT_POSITION_FLAG_BOTTOM)
         local txt = ht.TextBuilder.begin()
           :text(text)
           :color(ht.color(active and c.paper or c.muted))
@@ -129,15 +140,15 @@ function M.register(name, match)
           :commence()
         txt:set_position_mode(ht.HT_POSITION_ABSOLUTE)
         txt:set_position_flag(ht.HT_POSITION_FLAG_CENTER, true)
-        tab:add_child(txt)
-        tab:set_receives_mouse(true)
-        tab:set_mouse_button(function(button, pressed)
+        box:add_child(txt)
+        box:set_receives_mouse(true)
+        box:set_mouse_button(function(button, pressed)
           if pressed and button == ht.MOUSE_BUTTON_LEFT then
             hl.dispatch(hl.dsp.focus({ window = w }))
             deco:drag()
           end
         end)
-        return tab
+        return box
       end
 
       local function paint()
@@ -163,7 +174,8 @@ function M.register(name, match)
       deco:on("window.title", function(x) if x == w then safe_paint() end end)
     end,
   })
-  hl.window_rule({ name = name, match = match, decorations = name })
+  -- Square window corners: a rounded one leaves a notch at the tab's foot.
+  hl.window_rule({ name = name, match = match, decorations = name, rounding = 0 })
 end
 
 return M
