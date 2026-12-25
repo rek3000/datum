@@ -4,6 +4,8 @@ A calm, keyboard-friendly desktop shell for [Hyprland](https://hyprland.org),
 built with [Quickshell](https://quickshell.org). One accent color, real data,
 light and dark modes.
 
+Website: <https://datum.ratbase.workers.dev>
+
 ![DATUM desktop, dark mode](mockups/png/live/desktop-dark.png)
 
 > **Datum** (n.) a fixed reference point from which measurements are taken.
@@ -199,6 +201,7 @@ break logins, secrets, themes or autostart. See
 | [Performance](docs/performance.md) | CPU and memory budget, how to measure |
 | [Coexistence](docs/coexistence.md) | Sharing one account with Plasma |
 | [Roadmap](docs/roadmap.md) | Done and open work |
+| [Website](docs/website.md) | How to change and deploy the website |
 
 `mockups/` holds the HTML design studies from before the shell. They show the
 options that we compared. DATUM does not look like that today.
@@ -209,6 +212,6 @@ DATUM is in daily use. Themes for apps are next. It has no screen recorder.
 
 ## License
 
-DATUM has no license yet, so normal copyright applies. The fonts in `fonts/` use
-the SIL Open Font License: [Sometype Mono](fonts/OFL-SometypeMono.txt) and
-[Doto](fonts/OFL-Doto.txt).
+DATUM uses the [MIT license](LICENSE). The fonts use the SIL Open Font License:
+[Sometype Mono](fonts/OFL-SometypeMono.txt), [Doto](fonts/OFL-Doto.txt) and, on
+the website, [Geist](site/fonts/OFL-Geist.txt).

@@ -1,0 +1,12 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  // The DATUM website: static files only, no Worker script.
+  // Deploy: wrangler deploy
+  "name": "datum",
+  // The ratbase account. Pinned, because the login can see several accounts.
+  "account_id": "22e141dc8f8bb89a0e96f1422b9dab28",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "preview_urls": false,
+  "assets": { "directory": "./site" }
+}

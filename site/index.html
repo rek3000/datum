@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DATUM: a calm desktop shell for Hyprland</title>
+<meta name="description" content="DATUM is a keyboard-friendly desktop shell for Hyprland on Arch Linux, built with Quickshell. Bar, launcher, panels, overview, lock screen and settings in one design.">
+<link rel="canonical" href="https://datum.ratbase.workers.dev/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="DATUM: a calm desktop shell for Hyprland">
+<meta property="og:description" content="Bar, launcher, panels, overview, lock screen and settings in one design. For Arch Linux.">
+<meta property="og:url" content="https://datum.ratbase.workers.dev/">
+<meta property="og:image" content="https://datum.ratbase.workers.dev/img/og.png">
+<meta property="og:image:alt" content="The DATUM desktop with a clock, system read-outs, a music tile and the workspace number">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="preload" href="/fonts/Geist-Medium.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/datum.css">
+<script src="/datum.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="/" aria-label="DATUM, home">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h7v7H0zM9 9h7v7H9z" fill="currentColor"/><path d="M9.5.5h6v6h-6zM.5 9.5h6v6h-6z" fill="none" stroke="currentColor"/></svg>
+    DATUM
+  </a>
+  <nav aria-label="Main">
+    <a href="#tour">Tour</a>
+    <a href="#install">Install</a>
+    <a href="https://github.com/rek3000/datum">GitHub</a>
+  </nav>
+  <button class="mode" type="button" id="mode" hidden>Dark mode</button>
+</header>
+
+<main id="main">
+  <section class="hero">
+    <h1>A calm desktop shell for Hyprland</h1>
+    <div class="lede">
+      <p>DATUM gives Hyprland a bar, launcher, panels, notifications, overview, lock screen and settings app. They share one design, in light and dark. You can use it with the mouse or the keyboard.</p>
+      <p class="actions">
+        <a class="btn main" href="#install">Install on Arch</a>
+        <a class="btn" href="https://github.com/rek3000/datum">View source</a>
+      </p>
+    </div>
+    <figure class="shot wide">
+      <img class="on-light" src="/img/desktop-light.webp" srcset="/img/desktop-light-960.webp 960w, /img/desktop-light.webp 1920w" sizes="(min-width: 1400px) 1304px, 94vw" width="1920" height="1080" loading="lazy" alt="Empty desktop: clock and system read-outs, a music tile with a turntable, and a very large workspace number">
+      <img class="on-dark" src="/img/desktop-dark.webp" srcset="/img/desktop-dark-960.webp 960w, /img/desktop-dark.webp 1920w" sizes="(min-width: 1400px) 1304px, 94vw" width="1920" height="1080" loading="lazy" alt="Empty desktop: clock and system read-outs, a music tile with a turntable, and a very large workspace number">
+    </figure>
+  </section>
+
+  <section id="tour" class="tour" aria-label="Tour">
+    <article class="tile split">
+      <div class="text">
+        <h2>One box finds everything</h2>
+        <p>The launcher opens apps, files, settings and clipboard history. It also calculates and runs shell commands. One character changes the mode.</p>
+        <p class="keys"><kbd>Super</kbd><kbd>Space</kbd></p>
+      </div>
+      <div class="pic">
+        <img class="on-light" src="/img/launcher-search-light.webp" width="640" height="520" loading="lazy" alt="Launcher with search results and the typed letters underlined">
+        <img class="on-dark" src="/img/launcher-search-dark.webp" width="640" height="520" loading="lazy" alt="Launcher with search results and the typed letters underlined">
+      </div>
+    </article>
+
+    <article class="tile">
+      <div class="text across">
+        <h2>Panels grow out of the bar</h2>
+        <p>Click a read-out and its panel opens as part of it. Each panel shows its most useful keys at the bottom, and every key hint is also a button.</p>
+      </div>
+      <div class="row" tabindex="0" role="group" aria-label="Three panels">
+        <img class="on-light" src="/img/panel-calendar-light.webp" width="520" height="620" loading="lazy" alt="Calendar panel with a month grid and the log">
+        <img class="on-dark" src="/img/panel-calendar-dark.webp" width="520" height="620" loading="lazy" alt="Calendar panel with a month grid and the log">
+        <img class="on-light" src="/img/panel-audio-light.webp" width="520" height="620" loading="lazy" alt="Audio panel with output volume and a drawing of a speaker">
+        <img class="on-dark" src="/img/panel-audio-dark.webp" width="520" height="620" loading="lazy" alt="Audio panel with output volume and a drawing of a speaker">
+        <img class="on-light" src="/img/panel-battery-light.webp" width="520" height="620" loading="lazy" alt="Battery panel with charge, health and power profile">
+        <img class="on-dark" src="/img/panel-battery-dark.webp" width="520" height="620" loading="lazy" alt="Battery panel with charge, health and power profile">
+      </div>
+    </article>
+
+    <article class="tile">
+      <div class="text across">
+        <h2>Every workspace at once</h2>
+        <p>The overview shows live windows in numbered frames. Drag a window to another frame to move it there.</p>
+        <p class="keys"><kbd>Super</kbd><kbd>W</kbd></p>
+      </div>
+      <div class="full">
+        <img class="on-light" src="/img/overview-light.webp" srcset="/img/overview-light-960.webp 960w, /img/overview-light.webp 1920w" sizes="(min-width: 1400px) 1302px, 94vw" width="1920" height="1080" loading="lazy" alt="Overview with each workspace as a numbered frame">
+        <img class="on-dark" src="/img/overview-dark.webp" srcset="/img/overview-dark-960.webp 960w, /img/overview-dark.webp 1920w" sizes="(min-width: 1400px) 1302px, 94vw" width="1920" height="1080" loading="lazy" alt="Overview with each workspace as a numbered frame">
+      </div>
+    </article>
+
+    <article class="tile split flip">
+      <div class="text">
+        <h2>It asks before it closes your work</h2>
+        <p>The session menu counts the windows that will close. Log out, reboot and shut down need a second press within three seconds.</p>
+        <p class="keys"><kbd>Super</kbd><kbd>Esc</kbd></p>
+      </div>
+      <div class="pic">
+        <img class="on-light" src="/img/session-light.webp" width="800" height="340" loading="lazy" alt="Session menu with one button in red that says Press again">
+        <img class="on-dark" src="/img/session-dark.webp" width="800" height="340" loading="lazy" alt="Session menu with one button in red that says Press again">
+      </div>
+    </article>
+
+    <article class="tile split">
+      <div class="text">
+        <h2>Settings without config files</h2>
+        <p>Change displays, sound, network, input, power and shortcuts in one app. Most changes apply at once, with undo. A display change reverts after 15 seconds unless you keep it.</p>
+        <p class="keys"><kbd>Super</kbd><kbd>,</kbd></p>
+      </div>
+      <div class="pic">
+        <img class="on-light" src="/img/settings-appearance-light.webp" width="1240" height="916" loading="lazy" alt="Settings app, Appearance page">
+        <img class="on-dark" src="/img/settings-appearance-dark.webp" width="1240" height="916" loading="lazy" alt="Settings app, Appearance page">
+      </div>
+    </article>
+
+    <article class="tile">
+      <div class="text across">
+        <h2>Titles on tabs</h2>
+        <p>Hyprland itself draws an optional title tab on each window, so the tab moves with the window. This needs a Hyprland build newer than 0.57.2.</p>
+      </div>
+      <div class="full">
+        <img class="on-light" src="/img/windows-light.webp" srcset="/img/windows-light-960.webp 960w, /img/windows-light.webp 1920w" sizes="(min-width: 1400px) 1302px, 94vw" width="1920" height="1080" loading="lazy" alt="Three tiled windows, each with a small title tab on its top edge">
+        <img class="on-dark" src="/img/windows-dark.webp" srcset="/img/windows-dark-960.webp 960w, /img/windows-dark.webp 1920w" sizes="(min-width: 1400px) 1302px, 94vw" width="1920" height="1080" loading="lazy" alt="Three tiled windows, each with a small title tab on its top edge">
+      </div>
+    </article>
+  </section>
+
+  <section id="install" class="install">
+    <h2>Install</h2>
+    <div class="cols">
+      <div>
+        <div class="code">
+          <pre tabindex="0" aria-label="Install commands"><code id="cmd">git clone https://github.com/rek3000/datum.git
+cd datum
+./scripts/deps-arch.sh
+./install.sh</code></pre>
+          <button class="btn" type="button" id="copy" hidden>Copy</button>
+        </div>
+        <p>Then log out and pick <strong>Hyprland</strong> at the login screen, not <strong>Hyprland (uwsm)</strong>. Keep the cloned folder, because the installed files are links to it.</p>
+        <p>The first script installs the missing packages and updates the system. The second one links the files and backs up your <code>hyprland.lua</code> first. To undo it, run <code>./install.sh --remove</code>.</p>
+      </div>
+      <dl>
+        <div><dt>System</dt><dd>Arch Linux or a distribution based on it</dd></div>
+        <div><dt>Compositor</dt><dd>Hyprland 0.57.2 or later, with the Lua config</dd></div>
+        <div><dt>Shell</dt><dd>Quickshell 0.3.2</dd></div>
+        <div><dt>In daily use on</dt><dd>One laptop with AMD graphics and two screens</dd></div>
+        <div><dt>Not tested</dt><dd>Intel and NVIDIA graphics, and a full session on Hyprland 0.57.2</dd></div>
+      </dl>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <p>MIT license. The screenshots show the real shell with sample content.</p>
+  <p><a href="https://github.com/rek3000/datum#readme">Read the docs</a> <a href="https://github.com/rek3000/datum/issues">Report a problem</a></p>
+</footer>
+</body>
+</html>

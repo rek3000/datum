@@ -1,4 +1,6 @@
 local.lua
 fonts/.uuid
 *.bak*
+.wrangler/
+node_modules/
 .qmlls.ini
