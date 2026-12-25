@@ -90,7 +90,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] First-run tour (`:tour` replays it)
 - [ ] Check on the real machine: hover history with a mouse, sounds on speakers, quiet fade, tour keys
 - [x] Re-measure: CPU 0.50 %, private memory 104 MB (4 MB over budget, see `docs/performance.md`)
-- [ ] Bring private memory back under 100 MB
+- [x] Bring private memory back under 100 MB (95 MB fresh after the grid fix; watch growth over a day)
 
 ## S. Settings app
 
@@ -107,5 +107,9 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 - [x] DDC/CI brightness streams while dragging
 - [x] Idle suspend off by default (`power.suspend` = 0)
 - [x] Launcher `:` action to restart fcitx5
-- [ ] Edit DATUM binds from the Shortcuts page
+- [x] Edit DATUM binds from the Shortcuts page (`binds.json`, `hypr/keys.lua`)
+- [x] Hero figures and drawings in page headers (Appearance preview, Power, Sound, Brightness, Network, About)
+- [x] Time and place page: clock, date, week start, week numbers, time zone, place; night filter at sunset
+- [x] Notifications page: send a test, app icons
+- [x] Red dot on pages that need attention (battery, network, key conflicts, display KEEP)
 - [x] S5. Default apps, Startup, performance check (about 135 MB RSS while open, 0 when closed)
