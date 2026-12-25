@@ -201,6 +201,7 @@ Rectangle {
         onClicked: calPanel.toggle(clock)
         Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
         Label { text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
+        Label { visible: Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter }
       }
     }
   }

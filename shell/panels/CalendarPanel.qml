@@ -30,7 +30,10 @@ Panel {
   property date sel: dayOf(new Date())
   onVisibleChanged: if (visible) sel = dayOf(today)
   readonly property date first: new Date(sel.getFullYear(), sel.getMonth(), 1)
-  readonly property int lead: (first.getDay() + 6) % 7          // Monday first
+  // Week start and week numbers follow Settings > Time and place.
+  readonly property int lead: (first.getDay() - Time.weekStart + 7) % 7
+  readonly property bool wkOn: Time.weekNumbers
+  readonly property int cols: wkOn ? 8 : 7
   readonly property int days: new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
   readonly property int weeks: Math.ceil((lead + days) / 7)
 
@@ -49,7 +52,7 @@ Panel {
   }
   readonly property int yearDays: new Date(today.getFullYear(), 1, 29).getDate() === 29 ? 366 : 365
   readonly property int dayOfYear: Math.round((dayOf(today) - new Date(today.getFullYear(), 0, 1)) / 86400000) + 1
-  // Days from today to the selected day.
+  // Days from today to the selected day (whole local days, DST-safe).
   readonly property int delta: Math.round((sel - dayOf(today)) / 86400000)
   readonly property string deltaText: delta === 0 ? "Today" : delta === 1 ? "Tomorrow" : delta === -1 ? "Yesterday"
                                     : delta > 0 ? "In " + delta + " days" : -delta + " days ago"
@@ -120,27 +123,28 @@ Panel {
     Item { width: 1; height: 6 }
     Grid {
       id: grid
-      columns: 8
+      columns: root.cols
       width: parent.width
-      readonly property real wk: 30
+      readonly property real wk: root.wkOn ? 30 : 0
       readonly property real cw: (width - wk) / 7
-      Label { width: grid.wk; height: 20; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
+      Label { visible: root.wkOn; width: grid.wk; height: 20; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
-        model: ["M", "T", "W", "T", "F", "S", "S"]
+        // Sunday is day 0; weekends (0, 6) are faint.
+        model: [0, 1, 2, 3, 4, 5, 6].map((i) => (i + Time.weekStart) % 7)
         Label {
-          required property string modelData
-          required property int index
+          required property int modelData
           width: grid.cw; height: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-          text: modelData; tone: index >= 5 ? "faint" : "muted"; size: Theme.sizeCaption
+          text: "SMTWTFS"[modelData]; tone: modelData === 0 || modelData === 6 ? "faint" : "muted"; size: Theme.sizeCaption
         }
       }
       Repeater {
-        model: root.weeks * 8
+        model: root.weeks * root.cols
         Item {
           id: slot
           required property int index
-          readonly property int col: index % 8
-          readonly property int row: Math.floor(index / 8)
+          // col 0 is the week number when shown; days are 1..7.
+          readonly property int col: root.wkOn ? index % 8 : index % 7 + 1
+          readonly property int row: Math.floor(index / root.cols)
           readonly property date date: new Date(root.first.getFullYear(), root.first.getMonth(), row * 7 + col - root.lead)
           readonly property bool inMonth: date.getMonth() === root.first.getMonth()
           readonly property bool isToday: root.same(date, root.today)
@@ -150,7 +154,8 @@ Panel {
           Label {
             visible: slot.col === 0
             anchors.verticalCenter: parent.verticalCenter
-            text: String(root.isoWeek(new Date(root.first.getFullYear(), root.first.getMonth(), slot.row * 7 + 1 - root.lead))).padStart(2, "0")
+            // ISO week of the row's Monday (the second cell when Sunday starts).
+            text: String(root.isoWeek(new Date(root.first.getFullYear(), root.first.getMonth(), slot.row * 7 + 1 - root.lead + (Time.weekStart === 0 ? 1 : 0)))).padStart(2, "0")
             tone: "faint"; size: Theme.sizeCaption
           }
           Cell {

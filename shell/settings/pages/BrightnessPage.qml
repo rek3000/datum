@@ -4,6 +4,7 @@ import Quickshell.Io
 import "../../theme"
 import "../../primitives"
 import ".."
+import "../../services"
 
 // Brightness per screen and the night filter. The shell owns the hardware
 // (backlight, DDC/CI, colour matrix), so this page talks to it over IPC and
@@ -53,7 +54,15 @@ Page {
   // night.json has no "active": work it out the way the shell does.
   property date now: new Date()
   Timer { interval: 30000; running: true; repeat: true; onTriggered: root.now = new Date() }
-  function toMin(t) { const p = String(t).split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]); }
+  // "sunset" and "sunrise" follow the sun (Settings > Time and place).
+  function toMin(t) {
+    if (t === "sunset") return Sun.set >= 0 ? Sun.set : 19 * 60;
+    if (t === "sunrise") return Sun.rise >= 0 ? Sun.rise : 7 * 60;
+    const p = String(t).split(":"); return parseInt(p[0]) * 60 + parseInt(p[1]);
+  }
+  function timeText(t) { return t === "sunset" || t === "sunrise" ? (t === "sunset" ? "Sunset " : "Sunrise ") + Sun.hm(toMin(t)) : t; }
+  readonly property var fromOptions: ["sunset"].concat(halfHours)
+  readonly property var toOptions: ["sunrise"].concat(halfHours)
   readonly property bool nightActive: {
     const m = now.getHours() * 60 + now.getMinutes(), f = toMin(night.from), t = toMin(night.to);
     return night.enabled || (night.scheduled && (f <= t ? (m >= f && m < t) : (m >= f || m < t)));
@@ -64,7 +73,8 @@ Page {
   }
   readonly property var halfHours: Array.from({ length: 48 }, (_, i) => String(Math.floor(i / 2)).padStart(2, "0") + (i % 2 ? ":30" : ":00"))
   function shiftTime(t, d) {
-    const p = t.split(":"); let m = (parseInt(p[0]) * 60 + parseInt(p[1]) + d + 1440) % 1440;
+    // From sunset or sunrise, step to the nearest half hour.
+    let m = t.includes(":") ? (toMin(t) + d + 1440) % 1440 : Math.round(toMin(t) / 30) * 30 % 1440;
     return String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
   }
 
@@ -106,20 +116,20 @@ Page {
   }
   SettingRow {
     label: "Schedule"
-    hint: "On every day between the two times."
+    hint: "On every day between the two times. Sunset and sunrise follow the sun at your place."
     Toggle { checked: root.night.scheduled; onToggled: (c) => { root.setNight("scheduled", c); Status.show("Schedule · " + (c ? "on" : "off"), () => root.setNight("scheduled", !c)); } }
   }
   SettingRow {
     label: "From"
     dim: !root.night.scheduled
-    Stepper { textWidth: 110; text: root.night.from; options: root.halfHours; index: root.halfHours.indexOf(text)
-      onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)); onPicked: (i) => root.setNight("from", root.halfHours[i]) }
+    Stepper { textWidth: 150; text: root.timeText(root.night.from); options: root.fromOptions.map(root.timeText); index: root.fromOptions.indexOf(root.night.from)
+      onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)); onPicked: (i) => root.setNight("from", root.fromOptions[i]) }
   }
   SettingRow {
     label: "To"
     dim: !root.night.scheduled
-    Stepper { textWidth: 110; text: root.night.to; options: root.halfHours; index: root.halfHours.indexOf(text)
-      onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)); onPicked: (i) => root.setNight("to", root.halfHours[i]) }
+    Stepper { textWidth: 150; text: root.timeText(root.night.to); options: root.toOptions.map(root.timeText); index: root.toOptions.indexOf(root.night.to)
+      onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)); onPicked: (i) => root.setNight("to", root.toOptions[i]) }
   }
   SettingRow {
     label: "Warmth"

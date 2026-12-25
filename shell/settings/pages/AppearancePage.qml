@@ -55,7 +55,7 @@ Page {
   }
   SettingRow {
     label: "Sun path"
-    hint: "The sun's path from sunrise to sunset, for your time zone's city."
+    hint: "The sun's path from sunrise to sunset, at the place in Time and place."
     Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
   }
   SettingRow {

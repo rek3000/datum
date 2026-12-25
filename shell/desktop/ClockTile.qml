@@ -16,7 +16,7 @@ Tile {
   onPollingChanged: Stats.active = polling
   Component.onCompleted: Stats.active = polling
   Component.onDestruction: Stats.active = false
-  index: "001"; title: Qt.formatDateTime(Time.now, "dddd d MMMM") + (Time.now.getDay() === 1 ? "  ·  Week " + Time.week : ""); meta: Time.tz
+  index: "001"; title: Qt.formatDateTime(Time.now, "dddd d MMMM") + (Time.now.getDay() === 1 ? "  ·  Week " + Time.week : ""); meta: Time.tz + (Time.ampm ? "  ·  " + Time.ampm : "")
   pad: 20
   Column {
     width: parent.width

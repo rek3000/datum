@@ -5,7 +5,9 @@ import Quickshell.Io
 
 // Night filter, like Plasma's Night Light: warms every screen through the
 // colour matrix in services/Ctm.qml. On by hand, or on a schedule
-// (default 19:00 to 07:00). Settings live in ~/.local/state/datum/night.json.
+// (default 19:00 to 07:00). `from` and `to` may be "sunset" and "sunrise",
+// which follow the sun at the place in Settings > Time and place.
+// Settings live in ~/.local/state/datum/night.json.
 Singleton {
   id: root
   property bool enabled: false        // on now, by hand
@@ -20,7 +22,11 @@ Singleton {
     return f <= t ? (m >= f && m < t) : (m >= f || m < t);
   }
   readonly property bool active: enabled || (scheduled && inWindow)
-  function toMin(s) { const p = s.split(":"); return parseInt(p[0]) * 60 + parseInt(p[1] || 0); }
+  function toMin(s) {
+    if (s === "sunset") return Sun.set >= 0 ? Sun.set : 19 * 60;
+    if (s === "sunrise") return Sun.rise >= 0 ? Sun.rise : 7 * 60;
+    const p = s.split(":"); return parseInt(p[0]) * 60 + parseInt(p[1] || 0);
+  }
 
   // ---- persistence ----
   readonly property string stateFile: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum/night.json"

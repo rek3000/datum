@@ -27,7 +27,8 @@ FloatingWindow {
     { id: "input", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
     { id: "network", group: "CONNECT", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
     { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
-    { id: "notifications", group: "SYSTEM", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
+    { id: "time", group: "SYSTEM", title: "Time and place", summary: "Clock, calendar, time zone and the place for the sun.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
+    { id: "notifications", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
     { id: "power", title: "Power", summary: "Idle timers, battery warnings and power profile.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
     { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser terminal mime default open with" },
@@ -59,6 +60,12 @@ FloatingWindow {
     { page: "sound", label: "Interface sounds", keys: "click tick beep ui feedback confirm error" },
     { page: "network", label: "Wi-Fi", keys: "wireless radio join password" },
     { page: "bluetooth", label: "Scan for devices", keys: "pair discover headphones" },
+    { page: "time", label: "Clock", keys: "12 24 hour am pm" },
+    { page: "time", label: "Date", keys: "format order" },
+    { page: "time", label: "Week starts on", keys: "monday sunday calendar" },
+    { page: "time", label: "Week numbers", keys: "iso calendar" },
+    { page: "time", label: "Time zone", keys: "timezone zone utc" },
+    { page: "time", label: "Place", keys: "location city latitude longitude sun" },
     { page: "notifications", label: "Do not disturb", keys: "dnd quiet focus" },
     { page: "notifications", label: "On a schedule", keys: "dnd night time" },
     { page: "notifications", label: "History size", keys: "notifications kept" },
@@ -248,7 +255,7 @@ FloatingWindow {
       anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
       readonly property var page: root.pages[root.current]
       anchors.bottomMargin: statusBar.height
-      sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, notifications, power, shortcuts, apps, startup, about })[page.id] ?? null
+      sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, time, notifications, power, shortcuts, apps, startup, about })[page.id] ?? null
     }
     Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: brightness; BrightnessPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
@@ -256,6 +263,7 @@ FloatingWindow {
     Component { id: network; NetworkPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: bluetooth; BluetoothPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: input; InputPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
+    Component { id: time; TimePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: notifications; NotificationsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: power; PowerPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: shortcuts; ShortcutsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }

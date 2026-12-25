@@ -38,7 +38,7 @@ Rectangle {
     // so hour and minute stack about one stroke apart, as in the mockup.
     spacing: -root.height * 0.34 * 0.42
     Repeater {
-      model: [Time.time.slice(0, 2), Time.time.slice(3, 5)]
+      model: Time.time.split(":")
       Text {
         required property string modelData
         anchors.right: parent.right

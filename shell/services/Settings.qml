@@ -23,6 +23,11 @@ Singleton {
       muted: [],                  // app names whose popups go straight to history
     },
     sound: { ui: false },             // interface sounds (tick, confirm, error)
+    // Clock "24" | "12"; date order; week start "monday" | "sunday".
+    time: { clock: "24", date: "dd.MM.yy", weekStart: "monday", weekNumbers: true },
+    // Place for the sun path, calendar daylight and night schedule:
+    // "zone" uses the time zone's reference city; "manual" uses lat, lon.
+    place: { mode: "zone", lat: 0, lon: 0, name: "" },
     power: { dim: 270, lock: 300, off: 330, suspend: 0, low: 15, critical: 5 },   // seconds, 0 = never (no idle sleep)
   })
   property var data: ({})
