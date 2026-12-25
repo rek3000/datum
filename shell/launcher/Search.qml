@@ -139,6 +139,8 @@ Singleton {
       run: () => Audio.toggleMute(Audio.sink) },
     { id: "mic", label: "Mute microphone", keys: "input mic record", state: () => Audio.source?.audio?.muted ?? false,
       run: () => Audio.toggleMute(Audio.source) },
+    { id: "focus", label: "Focus mode", keys: "quiet calm concentrate distraction", state: () => Ui.focusMode,
+      run: () => { Ui.focusMode = !Ui.focusMode; } },
     { id: "dnd", label: "Do not disturb", keys: "notifications quiet focus silence", state: () => Notifs.dnd,
       run: () => { Notifs.dnd = !Notifs.dnd; } },
     { id: "clear", label: "Clear notification history", keys: "notifications", right: "System", run: () => Notifs.clearHistory() },

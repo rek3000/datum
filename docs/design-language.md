@@ -110,6 +110,17 @@ speed factor. In QML every animation is `Ease {}` (`primitives/Ease.qml`): the
 default duration on the emphasized curve. Closing motions pass
 `duration: Theme.durClose`.
 
+## Quiet
+
+After a minute without input, or while focus mode is on, the screen goes
+quiet. The bar keeps only the mark, the current workspace number (the one red)
+and the time. The desktop tiles fade to 12 %. Idle quiet fades in over 4 s;
+focus mode and any input bring everything back in 220 ms. Nothing sleeps.
+Focus mode also holds notifications, like do not disturb (auto reason
+"Focus"), and the bar shows `FOCUS` before the time. Turn it on with `:focus`
+in the launcher or `qs -c datum ipc call ui focus toggle`. Idle inhibitors
+(games, video) keep the screen from going quiet.
+
 ## Sound
 
 Off by default (Settings > Sound > Interface sounds). Three sounds only, pure

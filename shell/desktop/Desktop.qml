@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Wayland
 import "../theme"
+import "../primitives"
 import "../services"
 
 // Background layer for one screen (design v3, desktop A: tile grid).
@@ -41,6 +42,9 @@ PanelWindow {
   Loader {
     active: root.primary
     x: root.margin; y: root.topY
+    // Quiet: the tiles fade back slowly (4 s, like the idle dim) and return fast.
+    opacity: Ui.quiet ? 0.12 : 1
+    Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
       spacing: root.gutter
       ClockTile { width: root.colW; visible: Settings.clockWidget; system: Settings.systemWidget; live: root.showing && visible }

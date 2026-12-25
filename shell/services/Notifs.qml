@@ -18,7 +18,8 @@ Singleton {
   // a fullscreen window is focused, the screen is shared, or screens mirror.
   // Each rule can be turned off in Settings > Notifications, and a daily
   // schedule can turn do not disturb on (settings.json notifications.*).
-  readonly property string autoReason: Compositor.screencasting && Settings.value("notifications.auto.sharing") ? "Screen sharing"
+  readonly property string autoReason: Ui.focusMode ? "Focus"
+                                     : Compositor.screencasting && Settings.value("notifications.auto.sharing") ? "Screen sharing"
                                      : Compositor.mirrored && Settings.value("notifications.auto.mirror") ? "Screens mirrored"
                                      : Compositor.fullscreenFocused && Settings.value("notifications.auto.fullscreen") ? "Fullscreen"
                                      : inSchedule ? "Schedule" : ""

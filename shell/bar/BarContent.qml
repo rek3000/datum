@@ -80,6 +80,10 @@ Rectangle {
     enabled: root.showTray
     function onOpenPanel(name) { panelIpc.toggle(name); }
   }
+  // Quiet (Ui.quiet): everything but the mark, the workspace number and the
+  // time fades out, slowly (4 s) when idle, at once for focus mode.
+  property real chrome: Ui.quiet ? 0 : 1
+  Behavior on chrome { Ease { duration: Ui.focusMode || !Ui.quiet ? Theme.durDefault : Theme.durDim } }
   NetworkPanel { id: netPanel }
   BrightnessPanel { id: briPanel }
   DisplayPanel { id: dispPanel }
@@ -95,16 +99,25 @@ Rectangle {
     Clickable {
       onClicked: Ui.sessionOpen = !Ui.sessionOpen
       Mark { anchors.verticalCenter: parent.verticalCenter }
-      Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
     }
-    Sep {}
-    Workspaces { anchors.verticalCenter: parent.verticalCenter }
+    Sep { opacity: root.chrome; visible: opacity > 0 }
+    Workspaces { anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+    // Quiet: the current workspace number alone, the one red on the bar.
+    Cell {
+      visible: root.chrome < 1
+      opacity: 1 - root.chrome
+      anchors.verticalCenter: parent.verticalCenter
+      kind: "active"; interactive: false
+      text: String(Compositor.activeWorkspace).padStart(2, "0")
+    }
   }
 
   Row {
     anchors.centerIn: parent
     spacing: 10
-    visible: Compositor.activeTitle !== ""
+    visible: Compositor.activeTitle !== "" && opacity > 0
+    opacity: root.chrome
     Label { text: "WIN"; tone: "muted"; anchors.baseline: title.baseline }
     Text {
       id: title
@@ -121,6 +134,11 @@ Rectangle {
   Row {
     anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
     spacing: 14
+    Row {
+    spacing: 14
+    anchors.verticalCenter: parent.verticalCenter
+    opacity: root.chrome
+    visible: opacity > 0
     Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
     Sep { visible: root.showTray }
     Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
@@ -142,10 +160,12 @@ Rectangle {
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}
+    }
+    Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter }
     Clickable {
       id: clock
       onClicked: calPanel.toggle(clock)
-      Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; Label { text: Time.day; tone: "muted" } Label { text: Time.date } }
+      Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0; Label { text: Time.day; tone: "muted" } Label { text: Time.date } }
       Label { text: Time.time; strong: true; anchors.verticalCenter: parent.verticalCenter }
     }
   }
