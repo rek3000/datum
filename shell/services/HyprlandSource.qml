@@ -84,6 +84,21 @@ Scope {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;
   }
+  // Focus the newest window of an app (notification click). Names are
+  // matched against the window class, case-insensitive: desktop entry
+  // first, then the app name. Returns false when no window matches.
+  function focusApp(names) {
+    const want = names.filter((n) => !!n).map((n) => String(n).toLowerCase().replace(/\.desktop$/, ""));
+    const cls = (t) => String(t.wayland?.appId ?? t.lastIpcObject?.class ?? "").toLowerCase();
+    for (const n of want) {
+      const hits = Hyprland.toplevels.values.filter((t) => { const c = cls(t); return c && (c === n || c.endsWith("." + n) || c.includes(n)); });
+      if (hits.length) {
+        Hyprland.dispatch('hl.dsp.focus({ window = "address:0x' + String(hits[hits.length - 1].address).replace(/^0x/, "") + '" })');
+        return true;
+      }
+    }
+    return false;
+  }
   function dpms(on) { Hyprland.dispatch('hl.dsp.dpms("' + (on ? "on" : "off") + '")'); }
   function cycleWorkspace(delta) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "m+1" : "m-1") + '" })'); }
 }

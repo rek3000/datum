@@ -21,6 +21,7 @@ Singleton {
   function focusWorkspace(id) { src.item?.focusWorkspace(id); }
   function cycleWorkspace(delta) { src.item?.cycleWorkspace(delta); }
   function dpms(on) { src.item?.dpms(on); }
+  function focusApp(names) { return src.item?.focusApp(names) ?? false; }
   // Active workspace shown on a given screen (1 outside Hyprland).
   function workspaceOn(screen) { return src.item?.workspaceOn(screen) ?? 1; }
   // This screen's own workspaces, [{ id, label, active, urgent }].

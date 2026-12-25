@@ -4,15 +4,25 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Ticket card (normal), red header (critical). Click to dismiss.
+// Notification ticket. Header: log number, app, time, close. Body: the
+// app's image (avatar, cover) when it sends one, summary, body. Extra
+// actions sit in a row below; the default action has no button, because
+// clicking the ticket runs it. A click also brings the app's window
+// forward, so a chat message opens the chat instead of only marking the
+// workspace. The ink line along the bottom is the time left; hovering
+// holds it. Critical tickets have a red header and stay until closed.
 Rectangle {
   id: root
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
   readonly property string shownAt: Qt.formatTime(new Date(), "HH:mm")   // fixed when the ticket appears
   property int no: 0                  // log number, fixed when the ticket appears
+  readonly property var defaultAction: modelData.actions.find((a) => a.identifier === "default") ?? null
+  readonly property var extraActions: modelData.actions.filter((a) => a.identifier !== "default")
+  readonly property int timeout: modelData.expireTimeout > 0 ? modelData.expireTimeout : 6000
+  readonly property bool held: hover.hovered
   width: 340
-  height: col.implicitHeight
+  height: Math.ceil(col.implicitHeight)   // whole pixels, so the window never cuts the bottom border
   color: Theme.paperRaised
   border.width: Theme.hairline
   border.color: Theme.ink
@@ -27,48 +37,130 @@ Rectangle {
     Ease { target: rise; property: "y"; to: 0 }
   }
 
-  Timer {   // critical stays until dismissed
+  // Time left, 1 to 0. Runs only while the pointer is away.
+  property real remain: 1
+  NumberAnimation on remain {
+    id: life
     running: !root.critical
-    interval: root.modelData.expireTimeout > 0 ? root.modelData.expireTimeout : 6000
-    onTriggered: root.modelData.expire()
+    paused: running && root.held
+    from: 1; to: 0; duration: root.timeout
+    onFinished: root.modelData.expire()
   }
+
+  function open() {
+    const n = modelData;
+    const names = [n.desktopEntry, n.appName];
+    const resident = n.resident;
+    if (defaultAction) defaultAction.invoke();
+    Compositor.focusApp(names);
+    // invoke() may already close it (non-resident apps); dismiss only if alive.
+    if (!resident && root.modelData) root.modelData.dismiss();
+  }
+
+  HoverHandler { id: hover }
+  MouseArea { anchors.fill: parent; z: -1; onClicked: root.open() }
 
   Column {
     id: col
     width: parent.width
+
+    // Header: 014  DISCORD .............. 13:18  ×
     Rectangle {
       width: parent.width; height: 26
       color: root.critical ? Theme.signal : "transparent"
-      Label { x: 10; height: parent.height; text: String(root.no).padStart(3, "0") + "  " + (root.modelData.appName || "notification"); tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption }
-      Label { anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption }
+      Label {
+        x: 10; height: parent.height
+        text: String(root.no).padStart(3, "0") + "  " + (root.modelData.appName || "Notification")
+        tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption
+      }
+      Label {
+        anchors.right: close.left; anchors.rightMargin: 6; height: parent.height
+        text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption
+      }
+      Rectangle {
+        id: close
+        anchors.right: parent.right; width: 26; height: parent.height
+        color: closeHov.hovered ? (root.critical ? Theme.paper : Theme.ink) : "transparent"
+        PixelIcon {
+          anchors.centerIn: parent; name: "cross"
+          color: closeHov.hovered ? (root.critical ? Theme.signal : Theme.paper) : (root.critical ? Theme.paper : Theme.inkMuted)
+        }
+        MouseArea { id: closeHov; readonly property bool hovered: containsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.modelData.dismiss() }
+      }
       Rule { anchors.bottom: parent.bottom; width: parent.width }
     }
+
+    // Body: image left when sent, text right.
     Item {
-      width: parent.width; height: body.implicitHeight + 20
+      width: parent.width
+      height: Math.ceil(Math.max(body.implicitHeight, pic.visible ? pic.height : 0)) + 24
+      Rectangle {
+        id: pic
+        readonly property string src: { const i = root.modelData.image || ""; return i.startsWith("/") ? "file://" + i : i; }
+        visible: src !== "" && img.status !== Image.Error
+        x: root.critical ? 18 : 12; y: 12; width: 44; height: 44
+        color: "transparent"; border.width: Theme.hairline; border.color: Theme.inkFaint
+        Image {
+          id: img
+          anchors.fill: parent; anchors.margins: Theme.hairline
+          source: pic.src; fillMode: Image.PreserveAspectCrop
+          sourceSize: Qt.size(88, 88); asynchronous: true; smooth: true
+        }
+      }
       Column {
         id: body
-        x: root.critical ? 16 : 10; y: 10; width: parent.width - x - 10; spacing: 4
-        Text { width: parent.width; text: root.modelData.summary; color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
-        Text { visible: text !== ""; width: parent.width; text: root.modelData.body; color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
+        x: pic.visible ? pic.x + pic.width + 12 : (root.critical ? 18 : 12)
+        y: 12; width: parent.width - x - 12; spacing: 4
+        Text {
+          width: parent.width; text: root.modelData.summary
+          color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium
+          wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; textFormat: Text.PlainText
+        }
+        Text {
+          visible: text !== ""; width: parent.width; text: root.modelData.body
+          color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint
+          wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText
+          lineHeight: 1.15
+        }
       }
     }
+
+    // Extra actions: one cell each, split by hairlines.
+    Rule { visible: root.extraActions.length > 0; width: parent.width }
     Row {
-      visible: root.modelData.actions.length > 0
+      visible: root.extraActions.length > 0
       width: parent.width
       Repeater {
-        model: root.modelData.actions
+        model: root.extraActions
         Rectangle {
+          id: act
           required property var modelData
-          width: col.width / root.modelData.actions.length; height: 26
-          color: hov.containsMouse ? Theme.ink : "transparent"
-          border.width: Theme.hairline; border.color: Theme.ink
-          Label { anchors.centerIn: parent; text: modelData.text; tone: hov.containsMouse ? "paper" : "ink"; size: Theme.sizeCaption }
-          MouseArea { id: hov; anchors.fill: parent; hoverEnabled: true; onClicked: modelData.invoke() }
+          required property int index
+          width: col.width / root.extraActions.length; height: 30
+          color: actHov.hovered ? Theme.ink : "transparent"
+          Rectangle { visible: act.index > 0; width: Theme.hairline; height: parent.height; color: Theme.ink }
+          Label {
+            anchors.centerIn: parent; width: parent.width - 16; horizontalAlignment: Text.AlignHCenter
+            elide: Text.ElideRight; text: act.modelData.text
+            tone: actHov.hovered ? "paper" : "ink"; size: Theme.sizeCaption
+          }
+          MouseArea {
+            id: actHov; readonly property bool hovered: containsMouse
+            anchors.fill: parent; hoverEnabled: true
+            onClicked: { const n = root.modelData; act.modelData.invoke(); if (n && !n.resident) n.dismiss(); }
+          }
         }
       }
     }
   }
-  MouseArea { anchors.fill: col; z: -1; onClicked: root.modelData.dismiss() }
+
+  // Time left: ink line on the bottom edge.
+  Rectangle {
+    visible: !root.critical
+    anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.hairline; x: Theme.hairline
+    width: (parent.width - 2 * Theme.hairline) * root.remain; height: 2
+    color: Theme.ink; opacity: root.held ? 0.4 : 1
+  }
   // Critical: hazard stripes down the left edge, under the red header.
   Stripes { visible: root.critical; x: 1; y: 26; width: 6; height: root.height - 27; band: 3 }
 }
