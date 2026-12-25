@@ -11,6 +11,7 @@ Rectangle {
   property bool showTray: false
   property var screen: null           // the bar's screen, for its own workspaces
   implicitHeight: Theme.barHeight
+  implicitWidth: Theme.barWidth
   color: Theme.paper
 
   component Sep: Rectangle { width: 1; height: 14; color: Theme.inkFaint; anchors.verticalCenter: parent?.verticalCenter }
@@ -29,8 +30,8 @@ Rectangle {
       id: kv
       spacing: 6
       PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
-      Label { visible: ro.icon === ""; text: ro.key; tone: "muted" }
-      Label { text: ro.value; tone: ro.valueTone; transform: Settle { value: ro.value } }
+      Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
+      Label { text: ro.value; tone: ro.valueTone; size: Theme.sizeHint; transform: Settle { value: ro.value } }
     }
     MouseArea {
       anchors.fill: parent; anchors.margins: -5
@@ -40,6 +41,33 @@ Rectangle {
       onExited: tip.leave()
       onClicked: { tip.leave(); ro.clicked(); }
       onWheel: (w) => ro.wheel(w.angleDelta.y > 0 ? 1 : -1)
+    }
+  }
+  // The same readout stacked for the left bar: icon (or key) over value.
+  component VReadout: Item {
+    id: vr
+    property string key; property string value
+    property string icon: ""
+    property string valueTone: "ink"
+    property string history: ""
+    signal clicked()
+    signal wheel(int steps)
+    width: Theme.barWidth; height: 40
+    Column {
+      anchors.centerIn: parent
+      spacing: 4
+      PixelIcon { visible: vr.icon !== ""; name: vr.icon; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
+      Label { visible: vr.icon === ""; text: vr.key; tone: "muted"; size: Theme.sizeCaption; anchors.horizontalCenter: parent.horizontalCenter }
+      Label { text: vr.value; tone: vr.valueTone; size: Theme.sizeHint; anchors.horizontalCenter: parent.horizontalCenter; transform: Settle { value: vr.value } }
+    }
+    MouseArea {
+      anchors.fill: parent
+      cursorShape: Qt.PointingHandCursor
+      hoverEnabled: vr.history !== ""
+      onEntered: tip.hover(vr.history, vr)
+      onExited: tip.leave()
+      onClicked: { tip.leave(); vr.clicked(); }
+      onWheel: (w) => vr.wheel(w.angleDelta.y > 0 ? 1 : -1)
     }
   }
   // Wraps a row of items in one click target.
@@ -58,7 +86,8 @@ Rectangle {
     target: "panel"
     enabled: root.showTray
     function toggle(name: string): void {
-      const p = ({ network: [netPanel, net], audio: [audioPanel, vol], calendar: [calPanel, clock], brightness: [briPanel, bri], display: [dispPanel, bri], battery: [batPanel, bat] })[name];
+      const L = Theme.barLeft;
+      const p = ({ network: [netPanel, L ? vNet : net], audio: [audioPanel, L ? vVol : vol], calendar: [calPanel, L ? vClock : clock], brightness: [briPanel, L ? vBri : bri], display: [dispPanel, L ? vBri : bri], battery: [batPanel, L ? vBat : bat] })[name];
       if (p) p[0].toggle(p[1]);
     }
     function status(): string { return JSON.stringify({ network: netPanel.visible, audio: audioPanel.visible, calendar: calPanel.visible, brightness: briPanel.visible, display: dispPanel.visible, battery: batPanel.visible }); }
@@ -93,83 +122,152 @@ Rectangle {
   BatteryPanel { id: batPanel }
   HistoryTip { id: tip }
 
-  Row {
-    anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
-    spacing: 14
-    // The mark opens the session menu.
-    Clickable {
-      onClicked: Ui.sessionOpen = !Ui.sessionOpen
-      Mark { anchors.verticalCenter: parent.verticalCenter }
-      Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
-    }
-    Sep { opacity: root.chrome; visible: opacity > 0 }
-    Workspaces { screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
-    // Quiet: the current workspace number alone, the one red on the bar.
-    Cell {
-      visible: root.chrome < 1
-      opacity: 1 - root.chrome
-      anchors.verticalCenter: parent.verticalCenter
-      kind: "active"; interactive: false
-      text: String(Compositor.workspaceOn(root.screen) % 10 || Compositor.workspaceOn(root.screen)).padStart(2, "0")
-    }
-  }
-
-  Row {
-    anchors.centerIn: parent
-    spacing: 10
-    visible: Compositor.activeTitle !== "" && opacity > 0
-    opacity: root.chrome
-    Label { text: "WIN"; tone: "muted"; anchors.baseline: title.baseline }
-    Text {
-      id: title
-      text: Compositor.activeTitle
-      width: Math.min(implicitWidth, root.width * 0.36)
-      elide: Text.ElideMiddle
-      color: Theme.ink
-      font.family: Theme.sans
-      font.pixelSize: Theme.sizeHint
-      renderType: Text.NativeRendering
-    }
-  }
-
-  Row {
-    anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
-    spacing: 14
+  // ---- top strip ----
+  Item {
+    anchors.fill: parent
+    visible: !Theme.barLeft
     Row {
-    spacing: 14
-    anchors.verticalCenter: parent.verticalCenter
-    opacity: root.chrome
-    visible: opacity > 0
-    Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
-    Sep { visible: root.showTray }
-    Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
-    Readout {
-      id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
-      value: Audio.muted ? "MUTE" : Audio.volume
-      onClicked: audioPanel.toggle(vol)
-      onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
+      anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
+      spacing: 14
+      // The mark opens the session menu.
+      Clickable {
+        onClicked: Ui.sessionOpen = !Ui.sessionOpen
+        Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
+        Label { text: "DATUM"; strong: true; size: Theme.sizeHint; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+      }
+      Sep { opacity: root.chrome; visible: opacity > 0 }
+      Workspaces { screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+      // Quiet: the current workspace number alone, the one red on the bar.
+      Cell {
+        visible: root.chrome < 1
+        opacity: 1 - root.chrome
+        anchors.verticalCenter: parent.verticalCenter
+        kind: "active"; interactive: false
+        text: String(Compositor.workspaceOn(root.screen) % 10 || Compositor.workspaceOn(root.screen)).padStart(2, "0")
+      }
     }
-    // Battery value turns signal red when low and not charging.
-    // Brightness of the primary screen (DDC/CI or backlight).
-    Readout {
-      id: bri; key: Night.active ? "NIGHT" : "BRI"; icon: Night.active ? "moon" : "sun"
-      value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
-      onClicked: briPanel.toggle(bri)
-      onWheel: (s) => Brightness.nudgePrimary(5 * s)
+
+    Row {
+      anchors.centerIn: parent
+      spacing: 10
+      visible: Compositor.activeTitle !== "" && opacity > 0
+      opacity: root.chrome
+      Label { text: "WIN"; tone: "muted"; anchors.baseline: title.baseline }
+      Text {
+        id: title
+        text: Compositor.activeTitle
+        width: Math.min(implicitWidth, root.width * 0.36)
+        elide: Text.ElideMiddle
+        color: Theme.ink
+        font.family: Theme.sans
+        font.pixelSize: Theme.sizeBody
+        renderType: Text.NativeRendering
+      }
     }
-    Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
-    // Do not disturb is on: say so, so silence is never a surprise.
-    Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
-    Sep {}
-    }
-    Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter }
-    Clickable {
-      id: clock
-      onClicked: calPanel.toggle(clock)
-      Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0; Label { text: Time.day; tone: "muted" } Label { text: Time.date } }
-      Label { text: Time.time; strong: true; anchors.verticalCenter: parent.verticalCenter }
+
+    Row {
+      anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
+      spacing: 14
+      Row {
+      spacing: 14
+      anchors.verticalCenter: parent.verticalCenter
+      opacity: root.chrome
+      visible: opacity > 0
+      Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
+      Sep { visible: root.showTray }
+      Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
+      Readout {
+        id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
+        value: Audio.muted ? "MUTE" : Audio.volume
+        onClicked: audioPanel.toggle(vol)
+        onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
+      }
+      // Battery value turns signal red when low and not charging.
+      // Brightness of the primary screen (DDC/CI or backlight).
+      Readout {
+        id: bri; key: Night.active ? "NIGHT" : "BRI"; icon: Night.active ? "moon" : "sun"
+        value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
+        onClicked: briPanel.toggle(bri)
+        onWheel: (s) => Brightness.nudgePrimary(5 * s)
+      }
+      Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
+      // Do not disturb is on: say so, so silence is never a surprise.
+      Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+      Sep {}
+      }
+      Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter }
+      Clickable {
+        id: clock
+        onClicked: calPanel.toggle(clock)
+        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
+        Label { text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
+      }
     }
   }
 
-  Rule { anchors.bottom: parent.bottom; width: parent.width }
+  // ---- left column ----
+  Item {
+    anchors.fill: parent
+    visible: Theme.barLeft
+    Column {
+      id: vTop
+      width: parent.width
+      topPadding: 14
+      spacing: 12
+      Item {
+        width: parent.width; height: 20
+        Mark { anchors.centerIn: parent; size: 8 }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.sessionOpen = !Ui.sessionOpen }
+      }
+      Rule { x: 10; width: parent.width - 20; faint: true }
+      Workspaces { anchors.horizontalCenter: parent.horizontalCenter; screen: root.screen; vertical: true }
+    }
+    Column {
+      anchors.bottom: parent.bottom; anchors.bottomMargin: 12
+      width: parent.width
+      spacing: 6
+      Column {
+        width: parent.width
+        spacing: 6
+        opacity: root.chrome
+        visible: opacity > 0
+        Tray { visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
+        Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
+        VReadout { id: vNet; key: "NET"; icon: net.icon; value: Network.summary; history: "net"; onClicked: netPanel.toggle(vNet) }
+        VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s) }
+        VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => Brightness.nudgePrimary(5 * s) }
+        VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }
+        Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.horizontalCenter: parent.horizontalCenter }
+        Rule { x: 10; width: parent.width - 20; faint: true }
+      }
+      // Clock: hours over minutes, big, then the date.
+      Item {
+        id: vClock
+        width: parent.width; height: clockCol.height
+        Column {
+          id: clockCol
+          anchors.horizontalCenter: parent.horizontalCenter
+          Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Time.time.split(":")[0]; color: Theme.ink
+            font.family: Theme.sans; font.weight: Theme.figureWeight; font.pixelSize: 26
+            font.features: { "tnum": 1 }
+            renderType: Text.NativeRendering
+          }
+          Text {
+            anchors.horizontalCenter: parent.horizontalCenter
+            text: Time.time.split(":")[1]; color: Theme.ink
+            font.family: Theme.sans; font.weight: Theme.figureWeight; font.pixelSize: 26
+            font.features: { "tnum": 1 }
+            renderType: Text.NativeRendering
+          }
+          Label { anchors.horizontalCenter: parent.horizontalCenter; topPadding: 4; text: Time.day; tone: "muted"; size: Theme.sizeCaption; opacity: root.chrome }
+        }
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: calPanel.toggle(vClock) }
+      }
+    }
+  }
+
+  Rule { visible: !Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width }
+  Rectangle { visible: Theme.barLeft; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
 }

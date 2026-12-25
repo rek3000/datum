@@ -48,8 +48,9 @@ PopupWindow {
     hideTimer.stop();
     shown = false;
     anchor.item = item;
-    anchor.rect.x = Math.round(item.width / 2 - panelWidth / 2);
-    anchor.rect.y = item.height + 7;
+    // Under the readout in the top strip, beside it in the left column.
+    anchor.rect.x = Theme.barLeft ? item.width + 7 : Math.round(item.width / 2 - panelWidth / 2);
+    anchor.rect.y = Theme.barLeft ? 0 : item.height + 7;
     visible = true;
     shown = true;
   }

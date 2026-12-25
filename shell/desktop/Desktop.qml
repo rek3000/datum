@@ -24,9 +24,10 @@ PanelWindow {
   readonly property bool showing: primary && Compositor.emptyOn(modelData)
 
   readonly property int margin: Theme.gapXl
+  readonly property int left: Theme.barInset + margin    // past a left bar
   readonly property int gutter: Theme.gapL
-  readonly property int topY: Theme.barHeight + 40
-  readonly property int colW: Math.min(640, Math.floor((width - margin * 2 - gutter) * 0.42))
+  readonly property int topY: Theme.barTop + 40
+  readonly property int colW: Math.min(640, Math.floor((width - left - margin - gutter) * 0.42))
 
   // The grid, shown: a faint cross at every 96 px intersection, like a
   // drawing board. Static, painted once per size or mode change.
@@ -42,8 +43,8 @@ PanelWindow {
       c.reset();
       c.strokeStyle = tone; c.lineWidth = 1;
       c.beginPath();
-      for (let x = root.margin; x < width; x += 96)
-        for (let y = Theme.barHeight + 40; y < height; y += 96) {
+      for (let x = root.left; x < width; x += 96)
+        for (let y = root.topY; y < height; y += 96) {
           c.moveTo(x - 4.5, y + 0.5); c.lineTo(x + 5.5, y + 0.5);
           c.moveTo(x + 0.5, y - 4.5); c.lineTo(x + 0.5, y + 5.5);
         }
@@ -54,7 +55,7 @@ PanelWindow {
   NumeralTile {
     visible: Settings.numeral
     ws: Compositor.workspaceOn(root.modelData) % 10 || Compositor.workspaceOn(root.modelData)   // 11-19 show as 1-9
-    x: root.primary ? root.margin + root.colW + root.gutter : root.margin
+    x: root.primary ? root.left + root.colW + root.gutter : root.left
     y: root.topY
     width: root.width - x - root.margin
     height: root.height - root.topY - root.margin
@@ -64,7 +65,7 @@ PanelWindow {
   // singletons, and a hidden copy would switch their polling off.
   Loader {
     active: root.primary
-    x: root.margin; y: root.topY
+    x: root.left; y: root.topY
     // Quiet: the tiles fade back slowly (4 s, like the idle dim) and return fast.
     opacity: Ui.quiet ? 0.12 : 1
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }

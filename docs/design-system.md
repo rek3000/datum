@@ -134,6 +134,11 @@ Rules:
 ## 4. Grid, lines and shape
 
 - Base unit 8 px. Gaps 4, 8, 16, 24, 48 (`gapXs` to `gapXl`).
+- Bar: a 40 px strip along the top (`barHeight`), or a 56 px column on the
+  left (`barWidth`, `bar.side: left`) with 40 px workspace blocks, readouts
+  stacked icon over value, and the clock as thin hours over minutes. Panels
+  open under a readout in the strip and beside it in the column. Code that
+  places things under the bar reads `barTop` and `barInset`.
 - Group with space first. The gap between groups is at least twice the gap
   inside one. A rule only where space cannot carry it.
 - Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for

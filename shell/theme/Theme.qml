@@ -69,7 +69,13 @@ Singleton {
     watchChanges: true
     printErrors: false
     onFileChanged: reload()
-    onLoaded: { try { root.lookFace = JSON.parse(text())?.look?.face ?? "geist"; } catch (e) {} }
+    onLoaded: {
+      try {
+        const d = JSON.parse(text());
+        root.lookFace = d?.look?.face ?? "geist";
+        root.barSide = d?.bar?.side === "left" ? "left" : "top";
+      } catch (e) {}
+    }
   }
   readonly property real tracking: 0.04   // em, for caps labels
   readonly property int sizeCaption: 10
@@ -94,7 +100,15 @@ Singleton {
   readonly property int gapM: 16
   readonly property int gapL: 24
   readonly property int gapXl: 48
-  readonly property int barHeight: 32
+  // Bar: a 40 px strip along the top, or a 56 px column on the left with
+  // big workspace blocks (bar.side in settings.json, Appearance page).
+  property string barSide: "top"
+  readonly property bool barLeft: barSide === "left"
+  readonly property int barHeight: 40
+  readonly property int barWidth: 56
+  // Space the bar takes from the top and the left edge of a screen.
+  readonly property int barTop: barLeft ? 0 : barHeight
+  readonly property int barInset: barLeft ? barWidth : 0
   readonly property int hairline: 1
   readonly property int sectionRule: 2
   readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)

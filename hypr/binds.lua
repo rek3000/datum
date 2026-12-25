@@ -33,3 +33,6 @@ hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("qs -c datum ipc call launcher quer
 
 -- DATUM Settings app (one window; a second press switches to it).
 hl.bind("SUPER + comma", hl.dsp.exec_cmd(os.getenv("HOME") .. "/.local/bin/datum settings"), { description = "DATUM Settings" })
+
+-- Power profile: Saver, Balanced, Performance in turn. The OSD shows which.
+hl.bind("SUPER + B", hl.dsp.exec_cmd("qs -c datum ipc call osd profile"), { description = "Next power profile" })

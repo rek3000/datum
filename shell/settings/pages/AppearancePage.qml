@@ -28,6 +28,15 @@ Page {
       onPicked: (v) => Settings.set("look.face", v)
     }
   }
+  SettingRow {
+    label: "Bar"
+    hint: "A strip along the top, or a column on the left with big workspace blocks."
+    Choice {
+      options: [{ label: "TOP", value: "top" }, { label: "LEFT", value: "left" }]
+      current: Theme.barSide
+      onPicked: (v) => Settings.set("bar.side", v)
+    }
+  }
 
   Section { name: "DESKTOP"; note: "EMPTY WORKSPACES" }
   SettingRow {

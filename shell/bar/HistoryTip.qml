@@ -22,8 +22,8 @@ PopupWindow {
   function leave() { want = false; openTimer.stop(); visible = false; }
   Timer { id: openTimer; interval: 450; onTriggered: if (root.want) { root.place(); root.visible = true; } }
   function place() {
-    anchor.rect.x = Math.round(anchor.item.width / 2 - implicitWidth / 2);
-    anchor.rect.y = anchor.item.height + 7;
+    anchor.rect.x = Theme.barLeft ? anchor.item.width + 7 : Math.round(anchor.item.width / 2 - implicitWidth / 2);
+    anchor.rect.y = Theme.barLeft ? 0 : anchor.item.height + 7;
   }
 
   readonly property var series: kind === "net" ? History.netRx.map((v, i) => v + (History.netTx[i] ?? 0)) : History.battery

@@ -9,7 +9,7 @@ PanelWindow {
   required property var screenRef
   screen: screenRef
   anchors { top: true; right: true }
-  margins { top: Theme.barHeight + Theme.gapS; right: Theme.gapS }
+  margins { top: Theme.barTop + Theme.gapS; right: Theme.gapS }
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "datum-notifications"

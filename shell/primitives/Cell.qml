@@ -8,6 +8,7 @@ Rectangle {
   property string text: ""
   property string kind: "occupied"
   property bool interactive: true
+  property int textSize: Theme.sizeLabel
   default property alias content: inner.data
   signal clicked(var mouse)
   signal wheel(var wheel)
@@ -28,6 +29,7 @@ Rectangle {
     anchors.centerIn: parent
     visible: cell.text !== ""
     text: cell.text
+    size: cell.textSize
     tone: cell.kind === "active" ? "onSignal" : cell.kind === "inverse" ? "paper" : cell.kind === "empty" ? "faint" : "ink"
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }

@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
+import Quickshell.Services.UPower
 import "../theme"
 import "../primitives"
 import "../services"
@@ -40,6 +41,13 @@ Scope {
     target: "osd"
     function brightness(): void { root.pendingBrightness = true; Brightness.refresh(); }
     function volume(): void { root.show("volume"); }
+    // Super+B: next power profile (Saver, Balanced, Performance if the
+    // hardware has it), then the OSD shows the three with the new one filled.
+    function profile(): void {
+      const order = [PowerProfile.PowerSaver, PowerProfile.Balanced].concat(PowerProfiles.hasPerformanceProfile ? [PowerProfile.Performance] : []);
+      PowerProfiles.profile = order[(order.indexOf(PowerProfiles.profile) + 1) % order.length];
+      root.show("profile");
+    }
   }
 
   LazyLoader {
@@ -58,6 +66,7 @@ Scope {
       color: "transparent"
 
       OsdBox {
+        visible: root.kind !== "profile"
         anchors.fill: parent
         label: root.kind === "volume" ? (root.muted ? "Muted" : "Volume") : "Brightness"
         kind: root.kind
@@ -65,6 +74,30 @@ Scope {
         muted: root.muted
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
+      }
+      // Power profile: three cells, the current one filled.
+      Rectangle {
+        visible: root.kind === "profile"
+        anchors.fill: parent
+        color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
+        opacity: root.shown ? 1 : 0
+        Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
+        Label { x: 14; y: 12; text: "Power profile"; color: Theme.compute }
+        Row {
+          x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
+          spacing: 4
+          Repeater {
+            model: [{ label: "Saver", value: PowerProfile.PowerSaver }, { label: "Balanced", value: PowerProfile.Balanced },
+                    { label: "Performance", value: PowerProfile.Performance }].filter((p) => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+            Cell {
+              required property var modelData
+              width: (300 - 28 - 8) / 3; height: 40
+              interactive: false
+              text: modelData.label
+              kind: PowerProfiles.profile === modelData.value ? "inverse" : "outline"
+            }
+          }
+        }
       }
     }
   }

@@ -9,8 +9,10 @@ import "../primitives"
 // StatusNotifier tray. Using SystemTray makes this shell the tray watcher.
 // Left click activates, right click (or a menu-only item) opens the app menu.
 // Menus are drawn by TrayMenu.qml in DATUM style.
-Row {
+Grid {
   id: root
+  property bool vertical: false
+  columns: vertical ? 1 : 99
   spacing: 2
   TrayMenu { id: trayMenu; anchor.window: QsWindow.window }
 
@@ -31,11 +33,12 @@ Row {
     Cell {
       id: cell
       required property var modelData
-      implicitWidth: 22
+      implicitWidth: 28
+      implicitHeight: 26
       // Fixed-size box: Cell sizes its content box from childrenRect, so
       // children must not anchor to that box (binding loop).
       Item {
-        width: 14; height: 14
+        width: 18; height: 18
         // App icons are drawn as ink silhouettes (design v3): the shape stays
         // recognisable, the colour goes. Canvas does the masking because the
         // shell runs on the software renderer, which has no shader effects.
@@ -92,7 +95,7 @@ Row {
         }
         Rectangle {   // attention dot
           visible: cell.modelData.status === Status.NeedsAttention
-          x: 12; y: -3; width: 4; height: 4; color: Theme.signal
+          x: 16; y: -3; width: 4; height: 4; color: Theme.signal
         }
       }
       onClicked: (m) => {

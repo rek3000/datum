@@ -14,6 +14,7 @@ Singleton {
     version: 1,
     desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
     look: { face: "geist" },           // typeface for all shell text: geist | sometype
+    bar: { side: "top" },              // top | left
     displays: { primary: "" },
     notifications: {
       auto: { fullscreen: true, sharing: true, mirror: true },

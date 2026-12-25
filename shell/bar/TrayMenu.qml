@@ -19,7 +19,8 @@ PopupWindow {
     stack = [item.menu];
     current = -1;
     anchor.item = anchorItem;
-    anchor.rect.y = anchorItem.height + 6;
+    anchor.rect.x = Theme.barLeft ? anchorItem.width + 6 : 0;
+    anchor.rect.y = Theme.barLeft ? 0 : anchorItem.height + 6;
     visible = true;
   }
   function close() { visible = false; stack = []; trayItem = null; }
@@ -42,11 +43,18 @@ PopupWindow {
 
   // Close on any click outside (Hyprland focus grab; Qt's popup grab is
   // dropped when another window maps).
-  HyprlandFocusGrab { active: root.visible; windows: [root]; onCleared: root.close() }
+  // The grab starts a frame after the popup maps: a grab asked for before
+  // the surface exists is dropped, and the menu then ignores outside clicks.
+  property bool grabbing: false
+  Timer { id: grabLater; interval: 50; onTriggered: root.grabbing = root.visible }
+  HyprlandFocusGrab { active: root.grabbing; windows: [root]; onCleared: root.close() }
   color: "transparent"
   implicitWidth: 280
   implicitHeight: box.height
-  onVisibleChanged: if (!visible) { stack = []; trayItem = null; }
+  onVisibleChanged: {
+    if (visible) grabLater.restart();
+    else { grabbing = false; stack = []; trayItem = null; }
+  }
 
   QsMenuOpener { id: opener; menu: root.handle }
 
