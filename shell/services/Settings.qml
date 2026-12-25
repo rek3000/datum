@@ -12,7 +12,7 @@ Singleton {
   readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum"
   readonly property var defaults: ({
     version: 1,
-    desktop: { numeral: true, clock: true, system: true, media: true },
+    desktop: { numeral: true, clock: true, system: true, sun: true, media: true },
     look: { face: "geist" },           // display face for big numerals: geist | sometype
     displays: { primary: "" },
     notifications: {
@@ -49,6 +49,7 @@ Singleton {
   readonly property bool numeral: value("desktop.numeral")
   readonly property bool clockWidget: value("desktop.clock")
   readonly property bool systemWidget: value("desktop.system")
+  readonly property bool sunWidget: value("desktop.sun")
   readonly property bool mediaWidget: value("desktop.media")
 
   FileView {

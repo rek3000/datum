@@ -46,6 +46,11 @@ Page {
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
+    label: "Sun line"
+    hint: "Sunrise, sunset and daylight left, for your time zone's city."
+    Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
+  }
+  SettingRow {
     label: "Now playing"
     hint: "Private and incognito players are never shown."
     Toggle { checked: Settings.mediaWidget; onToggled: (c) => Settings.set("desktop.media", c) }

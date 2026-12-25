@@ -47,7 +47,7 @@ PanelWindow {
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
       spacing: root.gutter
-      ClockTile { width: root.colW; visible: Settings.clockWidget; system: Settings.systemWidget; live: root.showing && visible }
+      ClockTile { width: root.colW; visible: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing && visible }
       MediaTile { width: root.colW; visible: Settings.mediaWidget && Media.present; live: root.showing && Settings.mediaWidget }
     }
   }

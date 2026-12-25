@@ -45,6 +45,10 @@ Accepted and built. `design-system.md` now carries them.
    (only while a player runs) and the workspace numeral. After review the
    gauges, the system grid, the month strip, crop marks, uptime and the
    rotated workspace list were cut as clutter.
+   Later the Today tile gained a sun line (sunrise, sunset, daylight left,
+   for the time zone's city from `zone1970.tab`, `services/Sun.qml`) and the
+   week number in its header on Mondays. Both are real data; the palette
+   never changes with the time of day.
 3. Pixel icon set in `primitives/icons.js` (`PixelIcon.qml`) and tray icons
    mapped to ink in `bar/Tray.qml`.
 4. `StateCell.qml` with the eight states, used by the Settings status line.

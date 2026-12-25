@@ -19,3 +19,4 @@ singleton Settings 1.0 Settings.qml
 singleton Clipboard 1.0 Clipboard.qml
 singleton History 1.0 History.qml
 singleton Sounds 1.0 Sounds.qml
+singleton Sun 1.0 Sun.qml
