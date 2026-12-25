@@ -111,5 +111,6 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 - [x] Hero figures and drawings in page headers (Appearance preview, Power, Sound, Brightness, Network, About)
 - [x] Time and place page: clock, date, week start, week numbers, time zone, place; night filter at sunset
 - [x] Notifications page: send a test, app icons
+- [x] Buttons and key hints: pressed state, filled main action, 28 px targets, clickable key caps everywhere
 - [x] Red dot on pages that need attention (battery, network, key conflicts, display KEEP)
 - [x] S5. Default apps, Startup, performance check (about 135 MB RSS while open, 0 when closed)

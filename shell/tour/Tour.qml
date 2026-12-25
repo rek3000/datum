@@ -147,8 +147,8 @@ Scope {
               Row {
                 required property var modelData
                 width: (col.width - 24) / 2
-                Label { width: parent.width - keyL.width; text: modelData[0]; tone: "muted" }
-                Label { id: keyL; text: modelData[1]; strong: true }
+                Label { width: parent.width - keyL.width; height: 18; text: modelData[0]; tone: "muted" }
+                KeyCap { id: keyL; text: modelData[1] }
               }
             }
           }
@@ -170,7 +170,7 @@ Scope {
             Connections { target: root; function onStepChanged() { menu.currentIndex = 0; } }
           }
           Rule { width: parent.width; faint: true }
-          KeyLegend { pairs: [["Select", "▲ ▼"], ["Choose", "↵"], ["Step", "◀ ▶"], ["Skip", "Esc"]] }
+          KeyLegend { pairs: [["Select", ["▲", "▼"], (i) => menu.step(i ? 1 : -1)], ["Choose", "↵", () => root.rows[menu.currentIndex]?.run()], ["Step", ["◀", "▶"], (i) => root.go(i ? 1 : -1)], ["Skip", "Esc", () => root.finish()]] }
         }
       }
     }

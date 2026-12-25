@@ -92,6 +92,6 @@ Rectangle {
       Label { text: root.ctx.status; tone: root.ctx.failed ? "signal" : "muted"; anchors.verticalCenter: parent.verticalCenter }
     }
     Rule { y: 50; width: parent.width; faint: true }
-    KeyLegend { y: 60; pairs: [["Unlock", "↵"], ["Clear", "Esc"]] }
+    KeyLegend { y: 60; pairs: [["Unlock", "↵", () => root.ctx.submit()], ["Clear", "Esc", () => { if (!root.ctx.busy) root.ctx.password = ""; }]] }
   }
 }

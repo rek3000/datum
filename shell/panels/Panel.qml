@@ -31,10 +31,11 @@ PopupWindow {
   property real closedAt: 0
 
   // ---- keyboard ----
-  // Every panel answers the keyboard. `?` shows its key legend at the bottom.
+  // Every panel answers the keyboard. The two most useful keys
+  // always show at the bottom; `?` shows the rest.
   // numeric: type a number (up to 3 digits), Enter sets the main value.
   // Other keys go to key(event); set event.accepted to take them.
-  property var keyMap: []               // [[action, key], ...] for the legend
+  property var keyMap: []               // KeyLegend pairs, most useful first
   property bool numeric: false
   signal number(int n)
   signal key(var event)
@@ -106,7 +107,7 @@ PopupWindow {
   Rectangle {
     id: card
     width: parent.width
-    height: body.childrenRect.height + 2 * pad + (legendBox.visible ? legendBox.height : 0)
+    height: body.childrenRect.height + 2 * pad + legendBox.height
     readonly property int pad: 14
     color: Theme.paperRaised
     focus: true
@@ -138,24 +139,31 @@ PopupWindow {
       x: card.pad; y: card.pad
       width: parent.width - 2 * card.pad
     }
-    // Key legend, shown with `?`.
+    // Key hints: the panel's two most useful keys always show; ? (or a
+    // click on More) lists the rest.
     Column {
       id: legendBox
-      visible: root.legend
       anchors.bottom: parent.bottom; anchors.bottomMargin: 1
       x: 1; width: parent.width - 2
-      Rule { width: parent.width }
+      readonly property var all: root.keyMap.concat(root.numeric ? [["Set", ["0-9", "↵"]]] : []).concat([["Close", "Esc", () => root.close()]])
+      Rule { width: parent.width; faint: true }
+      Item {
+        width: parent.width; height: 34
+        KeyLegend { x: card.pad - 1; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, 2) }
+        KeyLegend {
+          visible: legendBox.all.length > 2
+          anchors.right: parent.right; anchors.rightMargin: card.pad - 1; anchors.verticalCenter: parent.verticalCenter
+          pairs: [[root.legend ? "Less" : "More", "?", () => root.legend = !root.legend]]
+        }
+      }
       Flow {
-        x: 10; width: parent.width - 20
-        topPadding: 8; bottomPadding: 8
-        spacing: 16
+        visible: root.legend && legendBox.all.length > 2
+        x: card.pad - 1; width: parent.width - 2 * x
+        bottomPadding: 10
+        spacing: 12
         Repeater {
-          model: root.keyMap.concat(root.numeric ? [["Set", "0-9 ↵"]] : []).concat([["Close", "Esc"]])
-          Row {
-            required property var modelData
-            Label { text: modelData[0] + " : "; size: Theme.sizeCaption; tone: "muted" }
-            Label { text: modelData[1]; size: Theme.sizeCaption; strong: true }
-          }
+          model: legendBox.all.slice(2)
+          KeyLegend { required property var modelData; pairs: [modelData] }
         }
       }
     }

@@ -145,7 +145,7 @@ Rectangle {
                   { label: "Reboot", right: "↵↵" }, { label: "Shut down", right: "↵↵" }]
         }
         Rule { id: r; faint: true; x: 10; width: parent.width - 20; anchors.top: menu.bottom; anchors.topMargin: 6 }
-        KeyLegend { id: legend; x: 10; anchors.top: r.bottom; anchors.topMargin: 8; pairs: [["Select", "▲ ▼"], ["Confirm", "↵"]] }
+        KeyLegend { id: legend; x: 10; anchors.top: r.bottom; anchors.topMargin: 8; pairs: [["Select", ["▲", "▼"], () => {}], ["Confirm", "↵", () => {}]] }
       }
       MenuList {
         width: 300

@@ -13,7 +13,8 @@ Panel {
   id: root
   title: "Calendar"
   panelWidth: 320
-  keyMap: [["Day", "◀ ▶"], ["Week", "▲ ▼"], ["Month", "PgUp PgDn"], ["Today", "T"]]
+  keyMap: [["Day", ["◀", "▶"], (i) => move(i ? 1 : -1)], ["Today", "T", () => sel = dayOf(today)],
+           ["Week", ["▲", "▼"], (i) => move(i ? 7 : -7)], ["Month", ["PgUp", "PgDn"], (i) => month(i ? 1 : -1)]]
   onKey: (e) => {
     if (e.key === Qt.Key_Left) move(-1);
     else if (e.key === Qt.Key_Right) move(1);
@@ -107,8 +108,8 @@ Panel {
 
     // ---- month ----
     Item {
-      width: parent.width; height: 20
-      Cell { width: 24; height: 20; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
+      width: parent.width; height: 24
+      Cell { width: 28; height: 24; hitPad: 2; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
       Label {
         anchors.centerIn: parent
         text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
@@ -116,8 +117,8 @@ Panel {
       Row {
         anchors.right: parent.right
         spacing: 4
-        Cell { visible: !root.same(root.sel, root.today); height: 20; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
-        Cell { width: 24; height: 20; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
+        Cell { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
+        Cell { width: 28; height: 24; hitPad: 2; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
       }
     }
     Item { width: 1; height: 4 }
@@ -161,7 +162,7 @@ Panel {
           Cell {
             visible: slot.col > 0
             anchors.centerIn: parent
-            width: grid.cw - 4; height: 20
+            width: grid.cw - 4; height: 20; hitPad: 2
             text: String(slot.date.getDate()).padStart(2, "0")
             kind: slot.isToday ? "inverse" : slot.isSel ? "outline" : slot.inMonth ? "occupied" : "empty"
             opacity: slot.inMonth || slot.isToday || slot.isSel ? 1 : 0.6
@@ -208,15 +209,15 @@ Panel {
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         spacing: 10
-        Label {
+        Cell {
           anchors.verticalCenter: parent.verticalCenter
           visible: Notifs.history.length > 0
-          text: "Clear"; tone: "muted"; size: Theme.sizeCaption
-          MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clearHistory() }
+          height: 22; hitPad: 3; kind: "outline"; text: "Clear"
+          onClicked: Notifs.clearHistory()
         }
         Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
         Cell {
-          width: 34; height: 18
+          width: 40; height: 22; hitPad: 3
           text: Notifs.dnd ? "ON" : "OFF"
           kind: Notifs.dnd ? "inverse" : "outline"
           onClicked: Notifs.dnd = !Notifs.dnd

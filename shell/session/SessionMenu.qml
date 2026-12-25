@@ -119,7 +119,7 @@ Scope {
             Keys.onEscapePressed: root.open = false
           }
           Rule { width: parent.width }
-          KeyLegend { pairs: [["Select", "▲ ▼"], ["Confirm", "↵"], ["Close", "Esc"]] }
+          KeyLegend { pairs: [["Select", ["▲", "▼"], (i) => menu.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(menu.currentIndex)], ["Close", "Esc", () => root.open = false]] }
         }
       }
     }

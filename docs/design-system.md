@@ -59,7 +59,7 @@ Measured with the WCAG formula on `paper`. Re-measure after any palette change.
 | `ink` on `paper` | 15.7 | 15.3 | 4.5 | Pass |
 | `inkMuted` on `paper` | 4.9 | 5.2 | 4.5 (text) | Pass |
 | `signal` on `paper` (rings, ticks) | 3.4 | 5.7 | 3.0 (UI) | Pass |
-| `onSignal` on `signal` (KEEP, SAVE, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
+| `onSignal` on `signal` (CONFIRM, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
 | `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
 
 Light `inkMuted` was 55% (3.9:1) and light `onSignal` was paper-white (3.6:1).
@@ -72,8 +72,8 @@ Red (`signal`) means "look here". It comes in two kinds.
 **Fills.** At most one red fill is visible on a surface at a time:
 
 - The active workspace cell in the bar.
-- The one action that commits or confirms: KEEP (Displays), SAVE (Displays
-  draft), CONFIRM (an armed destructive button).
+- CONFIRM, the armed second step of a destructive button. A main action
+  (SAVE, KEEP, JOIN) is ink filled, not red.
 - A critical state: low-battery OSD, a critical notification, a critical
   figure (battery at the low threshold, temperature 95 °C or more), hazard
   `Stripes`.
@@ -217,19 +217,21 @@ desktop widgets, the Settings page header and Settings groups.
 | 3 to 7 short values | `Choice` / `Segmented` | `settings/Segmented.qml` |
 | More than 7 values, or long names | `Stepper` (a dropdown) | `settings/Stepper.qml` |
 | A continuous value | `Level` (Fader plus read-out) | `settings/Level.qml` |
-| An action | `Button` | `settings/Button.qml` |
+| An action | `Button`; `primary: true` for the one main action of a surface | `settings/Button.qml` |
 | An action that cannot be undone | `ConfirmButton` (two clicks, 3 s) | `settings/ConfirmButton.qml` |
 | A fact | `SettingRow { value: ... }` with no control | `settings/SettingRow.qml` |
 
 Shell surfaces use the same ideas with `shell/primitives/`: `Cell`, `Fader`,
-`TickScale`, `MenuList`, `KeyLegend`, `Label`, `Rule`, `MetaBlock`, `Mark`.
+`TickScale`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
 
 ### States every control has
 
 | State | Look |
 |---|---|
 | Rest | Ink outline, ink text |
-| Hover | `inkFaint` tint. Never red |
+| Hover | `inkFaint` tint and a hand cursor. Never red |
+| Pressed | The cell flips: an outline fills with ink, a filled cell opens |
+| Main action | Ink fill, one per surface |
 | Selected / on | Ink fill, paper text |
 | Keyboard focus | 2 px `signal` ring on the row |
 | Open (dropdown) | 2 px `signal` border, list over everything |
@@ -250,10 +252,16 @@ the slider shows the pointer's value.
   Settings: Tab or ▲ ▼ move between rows, ← → change, Space or Enter press,
   ESC closes a list, then leaves the rows, then closes the window. Launcher
   and menus: ▲ ▼, Enter, ESC.
-- **Key legends** sit at the bottom of every keyboard-driven surface and
-  change with the mode (rows focused or not).
-- **Hit area.** Settings controls are 26 to 28 px high. Bar cells are 20 px
-  inside the 32 px bar, which is the one dense exception.
+- **Key hints** (`KeyLegend`) sit at the bottom of every keyboard-driven
+  surface and change with the mode. The key comes first, as a small cap
+  (`KeyCap`), then the action in plain case. A hint is also a button: give it
+  a function and a click does what the key does. Panels always show their two
+  most useful keys, and `?` or a click on More shows the rest.
+- **Hit area.** Buttons take clicks over about 28 px. A cell drawn smaller
+  (switches in panels) adds `hitPad`. Key hints also take 28 px. Bar cells
+  and calendar days are the dense exceptions.
+- **Clickable or not.** Clickable cells have the hand cursor, a hover tint and
+  a pressed state. Display-only cells set `interactive: false` and have none.
 - **Feedback.** Every change says what happened. Settings writes show
   "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
 - **Risky changes wait.** Display changes go to a draft with DISCARD and

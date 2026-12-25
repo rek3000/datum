@@ -299,7 +299,7 @@ FloatingWindow {
 
     // Status line: the last change with UNDO, progress, and the keys.
     // Display changes take it over: they wait for KEEP and revert on their
-    // own after 15 s. KEEP is this window's one red element.
+    // own after 15 s. SAVE and KEEP are the filled (primary) buttons.
     Rectangle {
       id: statusBar
       anchors { left: side.right; right: parent.right; bottom: parent.bottom }
@@ -324,7 +324,7 @@ FloatingWindow {
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         Button { text: "DISCARD"; onClicked: Status.draft?.discard() }
-        Button { text: "SAVE"; accent: true; onClicked: Status.draft?.save() }
+        Button { text: "SAVE"; primary: true; onClicked: Status.draft?.save() }
       }
       Row {
         visible: !Status.draft && !Displays.pendingConfirm
@@ -350,9 +350,11 @@ FloatingWindow {
       KeyLegend {
         visible: !Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
-        spacing: 18
-        pairs: root.focusRow ? [["CHANGE", "← →"], ["PRESS", "SPACE"], ["ROW", "TAB ▲ ▼"], ["DONE", "ESC"]]
-                             : [["PAGE", "▲ ▼"], ["ROWS", "TAB"], ["FIND", "/"], ["CLOSE", "ESC"]]
+        pairs: root.focusRow
+          ? [["Change", ["◀", "▶"], (i) => root.focusRow?.kbStep(i ? 1 : -1)], ["Press", "Space", () => root.focusRow?.kbActivate()],
+             ["Row", ["▲", "▼"], (i) => root.moveFocus(i ? 1 : -1)], ["Done", "Esc", () => root.clearFocus()]]
+          : [["Page", ["▲", "▼"], (i) => root.current = (root.current + (i ? 1 : -1) + root.pages.length) % root.pages.length],
+             ["Rows", "Tab", () => root.moveFocus(1)], ["Find", "/", () => search.forceActiveFocus()], ["Close", "Esc", () => root.closeRequested()]]
       }
       Row {
         visible: Displays.pendingConfirm
@@ -362,7 +364,7 @@ FloatingWindow {
         Label { anchors.verticalCenter: parent.verticalCenter; text: "REVERTS IN"; tone: "muted" }
         Label { anchors.verticalCenter: parent.verticalCenter; width: 32; text: Displays.countdown + " S"; strong: true }
         Button { text: "REVERT"; onClicked: Displays.revert() }
-        Button { text: "KEEP"; accent: true; onClicked: Displays.keep() }
+        Button { text: "KEEP"; primary: true; onClicked: Displays.keep() }
       }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }

@@ -284,10 +284,14 @@ Rectangle {
     Item { width: 1; height: 10 }
     KeyLegend {
       fill: col.width
-      pairs: root.mode === "Files" ? [["Open", "↵"], ["Folder", "⇧ ↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
-           : root.mode === "Settings" ? [["Run", "↵"], ["Select", "▲ ▼"], ["End", "Esc"]]
-           : root.mode === "Clipboard" ? [["Copy", "↵"], ["Remove", "⇧ Del"], ["Select", "▲ ▼"], ["End", "Esc"]]
-           : [["Calc", "="], ["Command", ">"], ["Files", "/"], ["Settings", ":"], ["Clipboard", "#"], ["End", "Esc"]]
+      readonly property var select: ["Select", ["▲", "▼"], (i) => root.step(i ? 1 : -1)]
+      readonly property var end: ["Close", "Esc", () => root.close()]
+      function run(label, alt) { return [label, alt ? "⇧ ↵" : "↵", () => root.activate(root.current, alt)]; }
+      function prefix(label, c) { return [label, c, () => { input.text = c; input.forceActiveFocus(); }]; }
+      pairs: root.mode === "Files" ? [run("Open", false), run("Folder", true), select, end]
+           : root.mode === "Settings" ? [run("Run", false), select, end]
+           : root.mode === "Clipboard" ? [run("Copy", false), ["Remove", "⇧ Del", () => { const r = root.results[root.current]; if (r?.kind === "clip") Clipboard.remove(r.clip); }], select, end]
+           : [prefix("Calc", "="), prefix("Command", ">"), prefix("Files", "/"), prefix("Settings", ":"), prefix("Clipboard", "#"), end]
     }
   }
 }

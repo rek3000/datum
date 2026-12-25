@@ -11,7 +11,7 @@ Panel {
   id: root
   title: "Network"
   panelWidth: 340
-  keyMap: [["Wi-Fi", "W"]]
+  keyMap: [["Wi-Fi", "W", () => Network.setWifi(!Network.wifiEnabled)]]
   onKey: (e) => { if (e.key === Qt.Key_W) { Network.setWifi(!Network.wifiEnabled); e.accepted = true; } }
   onVisibleChanged: { Network.watching = visible; if (visible) Network.refresh(); }
 
@@ -58,7 +58,7 @@ Panel {
             width: Math.min(implicitWidth, 150); elide: Text.ElideRight
           }
           Cell {
-            width: 34; height: 18
+            width: 40; height: 22; hitPad: 3
             text: parent.parent.on ? "ON" : "OFF"
             kind: parent.parent.on ? "inverse" : "outline"
             interactive: parent.parent.switchable

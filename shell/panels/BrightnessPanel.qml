@@ -10,7 +10,7 @@ Panel {
   id: root
   numeric: true
   onNumber: (n) => Brightness.setPrimary(n)
-  keyMap: [["Night", "N"], ["Display", "D"]]
+  keyMap: [["Night", "N", () => Night.enabled = !Night.enabled], ["Display", "D", () => { root.close(); Ui.openPanel("display"); }]]
   onKey: (e) => {
     if (e.key === Qt.Key_N) { Night.enabled = !Night.enabled; e.accepted = true; }
     else if (e.key === Qt.Key_D) { close(); Ui.openPanel("display"); e.accepted = true; }
@@ -78,22 +78,22 @@ Panel {
 
     // Night filter
     Item {
-      width: parent.width; height: 22
+      width: parent.width; height: 28
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Night filter" }
       Cell {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 34; height: 18
+        width: 40; height: 22; hitPad: 3
         text: Night.enabled ? "ON" : "OFF"
         kind: Night.enabled ? "inverse" : "outline"
         onClicked: Night.enabled = !Night.enabled
       }
     }
     Item {
-      width: parent.width; height: 22
+      width: parent.width; height: 28
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Schedule " + Night.from + "–" + Night.to; tone: "muted" }
       Cell {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 34; height: 18
+        width: 40; height: 22; hitPad: 3
         text: Night.scheduled ? "ON" : "OFF"
         kind: Night.scheduled ? "inverse" : "outline"
         onClicked: Night.scheduled = !Night.scheduled
@@ -119,13 +119,7 @@ Panel {
     }
     Item { width: 1; height: 12 }
     Rule { width: parent.width; faint: true }
-    Item {
-      width: parent.width; height: 26
-      Label {
-        anchors.verticalCenter: parent.verticalCenter
-        text: "Display settings ▸"
-        MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: { root.close(); Ui.openPanel("display"); } }
-      }
-    }
+    Item { width: 1; height: 10 }
+    Cell { width: parent.width; height: 28; kind: "outline"; text: "Display settings ▸"; onClicked: { root.close(); Ui.openPanel("display"); } }
   }
 }

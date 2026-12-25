@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../theme"
 import "../primitives"
 import "../services"
@@ -10,6 +11,16 @@ Panel {
   id: root
   title: "Display"
   panelWidth: 360
+  function settings() { close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "displays"]); }
+  keyMap: Displays.pendingConfirm ? [["Keep", "K", () => Displays.keep()], ["Revert", "R", () => Displays.revert()]]
+                                  : [["Settings", "S", () => settings()]]
+  onKey: (e) => {
+    if (Displays.pendingConfirm && e.key === Qt.Key_K) Displays.keep();
+    else if (Displays.pendingConfirm && e.key === Qt.Key_R) Displays.revert();
+    else if (!Displays.pendingConfirm && e.key === Qt.Key_S) settings();
+    else return;
+    e.accepted = true;
+  }
   onVisibleChanged: if (visible) Displays.refresh()
 
   readonly property var scales: [1, 1.25, 1.5, 2]
@@ -29,8 +40,8 @@ Panel {
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Cell { text: "REVERT"; kind: "outline"; onClicked: Displays.revert() }
-        Cell { text: "KEEP"; kind: "inverse"; onClicked: Displays.keep() }
+        Cell { height: 24; hitPad: 2; text: "REVERT"; kind: "outline"; onClicked: Displays.revert() }
+        Cell { height: 24; hitPad: 2; text: "KEEP"; kind: "inverse"; onClicked: Displays.keep() }
       }
     }
     Item { visible: Displays.pendingConfirm; width: 1; height: 10 }
@@ -59,7 +70,7 @@ Panel {
 
         Rule { visible: mon.index > 0; width: parent.width; faint: true }
         Item {
-          width: parent.width; height: 22
+          width: parent.width; height: 28
           Column {
             anchors.verticalCenter: parent.verticalCenter
             Label { text: mon.modelData.name; strong: true }
@@ -71,7 +82,7 @@ Panel {
           }
           Cell {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            width: 34; height: 18
+            width: 40; height: 22; hitPad: 3
             text: mon.modelData.disabled ? "OFF" : "ON"
             kind: mon.modelData.disabled ? "outline" : "inverse"
             onClicked: Displays.change(mon.modelData.name, { disabled: !mon.modelData.disabled })
@@ -80,20 +91,20 @@ Panel {
         // Mode: ◀ 1920 × 1080 @ 100 ▶
         Item {
           visible: !mon.modelData.disabled
-          width: parent.width; height: 20
+          width: parent.width; height: 28
           Label { anchors.verticalCenter: parent.verticalCenter; text: "Mode"; tone: "muted" }
           Row {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             spacing: 10
-            Label { text: "◀"; tone: "muted"; MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: mon.setMode(mon.modeIndex + 1) } }
-            Label { text: root.currentMode(mon.modelData); width: 150; horizontalAlignment: Text.AlignHCenter }
-            Label { text: "▶"; tone: "muted"; MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: mon.setMode(mon.modeIndex - 1) } }
+            Cell { width: 24; height: 24; hitPad: 2; text: "◀"; onClicked: mon.setMode(mon.modeIndex + 1) }
+            Label { text: root.currentMode(mon.modelData); width: 150; height: 24; horizontalAlignment: Text.AlignHCenter }
+            Cell { width: 24; height: 24; hitPad: 2; text: "▶"; onClicked: mon.setMode(mon.modeIndex - 1) }
           }
         }
         // Scale: 1  1.25  1.5  2
         Item {
           visible: !mon.modelData.disabled
-          width: parent.width; height: 20
+          width: parent.width; height: 28
           Label { anchors.verticalCenter: parent.verticalCenter; text: "Scale"; tone: "muted" }
           Row {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -102,6 +113,7 @@ Panel {
               model: root.scales
               Cell {
                 required property var modelData
+                height: 24; hitPad: 2
                 text: String(modelData)
                 kind: Math.abs(mon.modelData.scale - modelData) < 0.01 ? "inverse" : "occupied"
                 onClicked: Displays.change(mon.modelData.name, { scale: modelData })

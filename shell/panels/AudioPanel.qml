@@ -5,12 +5,12 @@ import "../services"
 import "../drawings"
 
 // Output device and each playing app, each with a fader. Click a name to
-// mute it. Click another output to make it the default.
+// mute it. USE makes another output the default.
 Panel {
   id: root
   numeric: true
   onNumber: (n) => Audio.setVolume(Audio.sink, Math.min(100, n))
-  keyMap: [["Mute", "M"]]
+  keyMap: [["Mute", "M", () => Audio.toggleMute(Audio.sink)]]
   onKey: (e) => { if (e.key === Qt.Key_M) { Audio.toggleMute(Audio.sink); e.accepted = true; } }
   title: "Audio"
 
@@ -32,7 +32,8 @@ Panel {
         width: parent.width - 60; elide: Text.ElideRight
         text: strip.name + (strip.muted ? " · muted" : "")
         tone: strip.muted ? "muted" : "ink"
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(strip.node) }
+        font.underline: nameHov.containsMouse
+        MouseArea { id: nameHov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(strip.node) }
       }
       Digits {
         visible: !strip.hero
@@ -80,25 +81,23 @@ Panel {
       model: Audio.sinks.filter((n) => n !== Audio.sink)
       Item {
         required property var modelData
-        width: parent.width; height: 22
-        Label { anchors.verticalCenter: parent.verticalCenter; text: "Output"; tone: "muted" }
-        Label {
+        width: parent.width; height: 28
+        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted" }
+        Cell {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-          width: Math.min(implicitWidth, parent.width - 70); elide: Text.ElideRight
-          text: Audio.nodeName(modelData)
-          MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.setDefault(modelData) }
+          width: 52; height: 22; hitPad: 3; kind: "outline"; text: "Use"
+          onClicked: Audio.setDefault(modelData)
         }
       }
     }
     Item {
-      width: parent.width; height: 22
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Input"; tone: "muted" }
-      Label {
+      width: parent.width; height: 28
+      readonly property bool off: Audio.source?.audio?.muted ?? false
+      Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: "Input " + Audio.nodeName(Audio.source); tone: parent.off ? "muted" : "ink" }
+      Cell {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: Math.min(implicitWidth, parent.width - 70); elide: Text.ElideRight
-        text: Audio.nodeName(Audio.source) + ((Audio.source?.audio?.muted ?? false) ? " · muted" : "")
-        tone: (Audio.source?.audio?.muted ?? false) ? "muted" : "ink"
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(Audio.source) }
+        width: 52; height: 22; hitPad: 3; kind: parent.off ? "inverse" : "outline"; text: parent.off ? "Muted" : "Mute"
+        onClicked: Audio.toggleMute(Audio.source)
       }
     }
   }

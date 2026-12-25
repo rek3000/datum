@@ -10,7 +10,8 @@ import "../drawings"
 // All values come from UPower and power-profiles-daemon (shared with Plasma).
 Panel {
   id: root
-  keyMap: [["Profile", "S B P"]]
+  keyMap: [["Profile", PowerProfiles.hasPerformanceProfile ? ["S", "B", "P"] : ["S", "B"],
+            (i) => PowerProfiles.profile = [PowerProfile.PowerSaver, PowerProfile.Balanced, PowerProfile.Performance][i]]]
   onKey: (e) => {
     const p = ({ [Qt.Key_S]: PowerProfile.PowerSaver, [Qt.Key_B]: PowerProfile.Balanced, [Qt.Key_P]: PowerProfile.Performance })[e.key];
     if (p === undefined || (p === PowerProfile.Performance && !PowerProfiles.hasPerformanceProfile)) return;
@@ -102,7 +103,7 @@ Panel {
         ].filter((p) => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
         Cell {
           required property var modelData
-          width: (parent.width - 8) / 3; height: 22
+          width: (parent.width - 8) / 3; height: 28
           text: modelData.label
           kind: PowerProfiles.profile === modelData.value ? "inverse" : "outline"
           onClicked: PowerProfiles.profile = modelData.value
@@ -112,16 +113,10 @@ Panel {
 
     Item { width: 1; height: 12 }
     Rule { width: parent.width; faint: true }
-    Item {
-      width: parent.width; height: 26
-      Label {
-        anchors.verticalCenter: parent.verticalCenter
-        text: "Power settings ▸"
-        MouseArea {
-          anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor
-          onClicked: { root.close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "power"]); }
-        }
-      }
+    Item { width: 1; height: 10 }
+    Cell {
+      width: parent.width; height: 28; kind: "outline"; text: "Power settings ▸"
+      onClicked: { root.close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "power"]); }
     }
   }
 }

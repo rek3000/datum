@@ -3,6 +3,7 @@ import "../theme"
 
 // Menu list shared by launcher, tray menus and session menu.
 // model: array of { label, right } objects, or "-" for a separator.
+// key instead of right draws a shortcut as a key cap.
 // Selection is a snap (no slide), with a ▶ cursor.
 FocusScope {
   id: root
@@ -66,9 +67,15 @@ FocusScope {
             text: row.sep ? "" : (row.modelData.right ?? "")
             tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1; size: root.textSize
           }
+          Loader {
+            active: !row.sep && !!row.modelData.key
+            anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
+            sourceComponent: KeyCap { text: row.modelData.key; ink: row.on ? Theme.paper : Theme.inkMuted }
+          }
           MouseArea {
             anchors.fill: parent
             hoverEnabled: true
+            cursorShape: Qt.PointingHandCursor
             onEntered: root.currentIndex = row.index
             onClicked: root.activated(row.index)
           }

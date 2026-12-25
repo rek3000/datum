@@ -39,7 +39,7 @@ Page {
       onMoved: (v) => Audio.setVolume(lv.node, v)
       onNudged: (d) => Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5)))
     }
-    Cell { anchors.verticalCenter: parent.verticalCenter; implicitWidth: 64; implicitHeight: 26; kind: lv.muted ? "inverse" : "outline"; text: lv.muted ? "MUTED" : "MUTE"; onClicked: Audio.toggleMute(lv.node)
+    Cell { anchors.verticalCenter: parent.verticalCenter; implicitWidth: 64; implicitHeight: 28; kind: lv.muted ? "inverse" : "outline"; text: lv.muted ? "MUTED" : "MUTE"; onClicked: Audio.toggleMute(lv.node)
       function kbActivate() { Audio.toggleMute(lv.node); } }
   }
 
@@ -56,7 +56,7 @@ Page {
       required property var modelData
       readonly property bool isDefault: modelData === Audio.sink
       label: Audio.nodeName(modelData)
-      Cell { implicitWidth: 80; implicitHeight: 26; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefault(modelData); function kbActivate() { Audio.setDefault(modelData); } }
+      Cell { implicitWidth: 80; implicitHeight: 28; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefault(modelData); function kbActivate() { Audio.setDefault(modelData); } }
     }
   }
 
@@ -73,7 +73,7 @@ Page {
       required property var modelData
       readonly property bool isDefault: modelData === Audio.source
       label: Audio.nodeName(modelData)
-      Cell { implicitWidth: 80; implicitHeight: 26; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefaultSource(modelData); function kbActivate() { Audio.setDefaultSource(modelData); } }
+      Cell { implicitWidth: 80; implicitHeight: 28; kind: dev.isDefault ? "inverse" : "outline"; text: dev.isDefault ? "IN USE" : "USE"; onClicked: Audio.setDefaultSource(modelData); function kbActivate() { Audio.setDefaultSource(modelData); } }
     }
   }
 

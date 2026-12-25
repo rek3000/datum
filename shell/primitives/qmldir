@@ -5,6 +5,7 @@ Cell 1.0 Cell.qml
 Mark 1.0 Mark.qml
 MenuList 1.0 MenuList.qml
 KeyLegend 1.0 KeyLegend.qml
+KeyCap 1.0 KeyCap.qml
 MetaBlock 1.0 MetaBlock.qml
 TickScale 1.0 TickScale.qml
 Fader 1.0 Fader.qml

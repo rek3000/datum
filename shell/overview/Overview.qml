@@ -269,7 +269,8 @@ Scope {
       KeyLegend {
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height - win.margin
-        pairs: [["Focus", "↵"], ["Select", "← → ▲ ▼"], ["Workspace", "1-9"], ["Move", "drag"], ["Close", "Esc"]]
+        pairs: [["Focus", "↵", () => win.selected ? win.focusWindow(win.selected) : win.goTo(win.activeWs)], ["Select", ["◀", "▶"], (i) => win.step(i ? 1 : -1)],
+                ["Workspace", "1-9"], ["Move", "Drag"], ["Close", "Esc", () => root.open = false]]
       }
 
       Item {

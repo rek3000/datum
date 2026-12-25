@@ -2,11 +2,13 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// Outlined text button. accent: the one red element of the window.
+// Text button. Outlined by default; primary: ink filled, for the one main
+// action of a surface (SAVE, KEEP, JOIN). Red is only for the armed second
+// step of ConfirmButton.
 Cell {
-  property bool accent: false
-  implicitHeight: 26
+  property bool primary: false
+  implicitHeight: 28
   implicitWidth: Math.max(72, text.length * 7.5 + 24)
-  kind: accent ? "active" : "outline"
+  kind: primary ? "inverse" : "outline"
   function kbActivate() { clicked(null); }
 }

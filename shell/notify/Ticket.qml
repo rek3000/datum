@@ -58,7 +58,7 @@ Rectangle {
   }
 
   HoverHandler { id: hover }
-  MouseArea { anchors.fill: parent; z: -1; onClicked: root.open() }
+  MouseArea { anchors.fill: parent; z: -1; cursorShape: Qt.PointingHandCursor; onClicked: root.open() }
 
   Column {
     id: col
@@ -85,7 +85,7 @@ Rectangle {
           anchors.centerIn: parent; name: "cross"
           color: closeHov.hovered ? (root.critical ? Theme.signal : Theme.paper) : (root.critical ? Theme.paper : Theme.inkMuted)
         }
-        MouseArea { id: closeHov; readonly property bool hovered: containsMouse; anchors.fill: parent; hoverEnabled: true; onClicked: root.modelData.dismiss() }
+        MouseArea { id: closeHov; readonly property bool hovered: containsMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.modelData.dismiss() }
       }
       Rule { anchors.bottom: parent.bottom; width: parent.width }
     }
@@ -137,16 +137,16 @@ Rectangle {
           required property var modelData
           required property int index
           width: col.width / root.extraActions.length; height: 30
-          color: actHov.hovered ? Theme.ink : "transparent"
+          color: actHov.pressed ? Theme.ink : actHov.hovered ? Theme.inkFaint : "transparent"
           Rectangle { visible: act.index > 0; width: Theme.hairline; height: parent.height; color: Theme.ink }
           Label {
             anchors.centerIn: parent; width: parent.width - 16; horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight; text: act.modelData.text
-            tone: actHov.hovered ? "paper" : "ink"; size: Theme.sizeCaption
+            tone: actHov.pressed ? "paper" : "ink"; size: Theme.sizeCaption
           }
           MouseArea {
             id: actHov; readonly property bool hovered: containsMouse
-            anchors.fill: parent; hoverEnabled: true
+            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
             onClicked: { const n = root.modelData; act.modelData.invoke(); if (n && !n.resident) n.dismiss(); }
           }
         }

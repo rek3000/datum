@@ -175,7 +175,7 @@ Page {
               }
             }
           }
-          Button { height: 30; text: "JOIN"; kind: "inverse"; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
+          Button { height: 30; text: "JOIN"; primary: true; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
           Button { height: 30; text: "CANCEL"; onClicked: { pw.text = ""; root.joining = ""; } }
         }
         Text {

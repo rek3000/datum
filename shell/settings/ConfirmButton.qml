@@ -10,7 +10,7 @@ Cell {
   property bool armed: false
   signal confirmed()
   text: armed ? "CONFIRM" : label
-  implicitHeight: 26
+  implicitHeight: 28
   implicitWidth: Math.max(72, text.length * 7.5 + 24)
   kind: armed ? "active" : "outline"
   onClicked: kbActivate()

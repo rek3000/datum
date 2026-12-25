@@ -251,7 +251,7 @@ Scope {
           visible: root.mode === "pick" && sel.w === 0
           anchors.horizontalCenter: parent.horizontalCenter
           y: parent.height * 0.08
-          width: bar.implicitWidth + 24; height: 64
+          width: bar.implicitWidth + 24; height: bar.implicitHeight + 24
           color: Theme.paperRaised; border.width: 1; border.color: Theme.ink
           Column {
             id: bar
@@ -259,16 +259,16 @@ Scope {
             spacing: 8
             Row {
               spacing: 4
-              Cell { text: "REGION · DRAG"; kind: "inverse"; height: 24; interactive: false }
-              Cell { text: "WINDOW · W"; kind: "outline"; height: 24; onClicked: win.pick("window") }
-              Cell { text: "UNDER POINTER · U"; kind: "outline"; height: 24; onClicked: win.pick("cursor") }
-              Cell { text: "SCREEN · S"; kind: "outline"; height: 24; onClicked: win.pick("screen") }
-              Cell { text: "ALL · A"; kind: "outline"; height: 24; onClicked: win.pick("all") }
+              Cell { key: "Drag"; text: "REGION"; kind: "inverse"; height: 28; interactive: false }
+              Cell { key: "W"; text: "WINDOW"; kind: "outline"; height: 28; onClicked: win.pick("window") }
+              Cell { key: "U"; text: "UNDER POINTER"; kind: "outline"; height: 28; onClicked: win.pick("cursor") }
+              Cell { key: "S"; text: "SCREEN"; kind: "outline"; height: 28; onClicked: win.pick("screen") }
+              Cell { key: "A"; text: "ALL"; kind: "outline"; height: 28; onClicked: win.pick("all") }
               Item { width: 12; height: 1 }
-              Cell { text: "DELAY " + root.delay + " S · D"; kind: root.delay > 0 ? "inverse" : "outline"; height: 24
+              Cell { key: "D"; text: "DELAY " + root.delay + " S"; kind: root.delay > 0 ? "inverse" : "outline"; height: 28
                      onClicked: root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4] }
             }
-            KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: [["Whole screen", "↵"], ["Cancel", "Esc"]] }
+            KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: [["Whole screen", "↵", () => win.capture(0, 0, win.width, win.height)], ["Cancel", "Esc", () => root.quit()]] }
           }
         }
       }
@@ -289,16 +289,16 @@ Scope {
       color: Qt.alpha(Theme.paper, 0.6)
 
       readonly property var actions: [
-        { id: "save", label: "Save", right: "Ctrl+S" },
-        { id: "saveas", label: "Save as…", right: "Ctrl+Shift+S" },
-        { id: "copy", label: "Copy image", right: "Ctrl+C" },
-        { id: "copypath", label: "Copy path", right: "Ctrl+Shift+C" },
+        { id: "save", label: "Save", key: "Ctrl+S" },
+        { id: "saveas", label: "Save as…", key: "Ctrl+Shift+S" },
+        { id: "copy", label: "Copy image", key: "Ctrl+C" },
+        { id: "copypath", label: "Copy path", key: "Ctrl+Shift+C" },
         "-",
-        { id: "annotate", label: "Annotate", right: "Ctrl+E" },
-        { id: "open", label: "Open", right: "Ctrl+O" },
+        { id: "annotate", label: "Annotate", key: "Ctrl+E" },
+        { id: "open", label: "Open", key: "Ctrl+O" },
         "-",
-        { id: "new", label: "New screenshot", right: "Ctrl+N" },
-        { id: "discard", label: "Discard", right: "Esc" },
+        { id: "new", label: "New screenshot", key: "Ctrl+N" },
+        { id: "discard", label: "Discard", key: "Esc" },
       ]
       MouseArea { anchors.fill: parent }   // clicks outside the card do nothing
 

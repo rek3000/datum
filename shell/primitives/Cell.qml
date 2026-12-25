@@ -1,44 +1,65 @@
 import QtQuick
 import "../theme"
 
-// Small labelled cell used by workspaces, tray and toggles.
+// Small labelled cell used by workspaces, tray, buttons and toggles.
 // kind: "empty" | "occupied" | "active" (signal fill) | "inverse" (ink fill) | "outline"
+// Clickable cells show a hand cursor, a faint tint on hover, and flip while
+// pressed: outline turns ink, a filled cell opens to an outline.
+// interactive: false is for display only, and gives none of these.
 Rectangle {
   id: cell
   property string text: ""
+  property string key: ""               // shortcut, drawn as a cap before the text
   property string kind: "occupied"
   property bool interactive: true
   property int textSize: Theme.sizeLabel
+  property int hitPad: 0                // extra clickable pixels around a small cell
   default property alias content: inner.data
   signal clicked(var mouse)
   signal wheel(var wheel)
 
   readonly property bool hovered: mouse.containsMouse
+  readonly property bool down: interactive && mouse.pressed
+  readonly property bool filled: kind === "active" || kind === "inverse"
+  readonly property color textColor: down ? (filled ? Theme.ink : Theme.paper)
+    : kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
+    : kind === "empty" ? Theme.inkFaint : Theme.ink
   implicitHeight: 20
-  implicitWidth: Math.max(26, (label.visible ? label.implicitWidth : inner.childrenRect.width) + 12)
+  implicitWidth: Math.max(26, (text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
   radius: Theme.radiusCell
-  color: kind === "active" ? Theme.signal
-       : kind === "inverse" ? Theme.ink
+  color: down ? (filled ? Theme.paper : Theme.ink)
+       : kind === "active" ? Theme.signal
+       : kind === "inverse" ? (hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
        : hovered && interactive ? Theme.inkFaint : "transparent"
-  border.width: kind === "outline" ? Theme.hairline : 0
+  border.width: kind === "outline" || (down && filled) ? Theme.hairline : 0
   border.color: Theme.ink
-  Behavior on color { ColorAnimation { duration: Theme.durClose } }
+  Behavior on color { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }
 
-  Label {
-    id: label
+  Row {
+    id: line
     anchors.centerIn: parent
     visible: cell.text !== ""
-    text: cell.text
-    size: cell.textSize
-    tone: cell.kind === "active" ? "onSignal" : cell.kind === "inverse" ? "paper" : cell.kind === "empty" ? "faint" : "ink"
+    spacing: 7
+    Loader {
+      active: cell.key !== ""; visible: active
+      anchors.verticalCenter: parent.verticalCenter
+      sourceComponent: KeyCap { text: cell.key; ink: cell.textColor }
+    }
+    Label {
+      anchors.verticalCenter: parent.verticalCenter
+      text: cell.text
+      size: cell.textSize
+      color: cell.textColor
+    }
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
 
   MouseArea {
     id: mouse
-    anchors.fill: parent
+    anchors.fill: parent; anchors.margins: -cell.hitPad
     enabled: cell.interactive
     hoverEnabled: true
+    cursorShape: cell.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     onClicked: (m) => cell.clicked(m)
     onWheel: (w) => cell.wheel(w)
