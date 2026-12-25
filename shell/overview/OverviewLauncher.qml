@@ -4,7 +4,7 @@ import Quickshell.Io
 
 // Starts and stops the overview process (shell/overview.qml) for the shell.
 // That process renders on the GPU, so window captures draw; it uses no
-// memory while closed. Super+Tab runs `qs -c datum ipc call overview toggle`.
+// memory while closed. Super+0 runs `qs -c datum ipc call overview toggle`.
 Scope {
   id: root
   readonly property string app: Quickshell.shellDir + "/overview.qml"

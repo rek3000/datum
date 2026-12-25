@@ -54,6 +54,7 @@ FloatingWindow {
     { page: "brightness", label: "Schedule", keys: "night time sunset" },
     { page: "brightness", label: "Warmth", keys: "night temperature kelvin" },
     { page: "sound", label: "Volume", keys: "loud speaker output" },
+    { page: "sound", label: "Interface sounds", keys: "click tick beep ui feedback confirm error" },
     { page: "network", label: "Wi-Fi", keys: "wireless radio join password" },
     { page: "bluetooth", label: "Scan for devices", keys: "pair discover headphones" },
     { page: "notifications", label: "Do not disturb", keys: "dnd quiet focus" },

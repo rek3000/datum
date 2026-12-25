@@ -56,7 +56,7 @@ Scope {
     ["Desktop", "What the desktop shows."],
     ["Keys", ""],
   ]
-  readonly property var keys: [["Launcher", "Super+R"], ["Overview", "Super+Tab"], ["Clipboard", "Super+Shift+V"],
+  readonly property var keys: [["Launcher", "Super+R"], ["Overview", "Super+0"], ["Clipboard", "Super+Shift+V"],
                                ["Panel keys", "?"], ["Set a value", ":vol 40"], ["Focus mode", ":focus"]]
 
   LazyLoader {

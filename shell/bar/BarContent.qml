@@ -9,6 +9,7 @@ import "../panels"
 Rectangle {
   id: root
   property bool showTray: false
+  property var screen: null           // the bar's screen, for its own workspaces
   implicitHeight: Theme.barHeight
   color: Theme.paper
 
@@ -102,14 +103,14 @@ Rectangle {
       Label { text: "DATUM"; strong: true; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
     }
     Sep { opacity: root.chrome; visible: opacity > 0 }
-    Workspaces { anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+    Workspaces { screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
     // Quiet: the current workspace number alone, the one red on the bar.
     Cell {
       visible: root.chrome < 1
       opacity: 1 - root.chrome
       anchors.verticalCenter: parent.verticalCenter
       kind: "active"; interactive: false
-      text: String(Compositor.activeWorkspace).padStart(2, "0")
+      text: String(Compositor.workspaceOn(root.screen) % 10 || Compositor.workspaceOn(root.screen)).padStart(2, "0")
     }
   }
 

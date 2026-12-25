@@ -9,6 +9,7 @@ require("datum.autostart")
 require("datum.input")
 require("datum.look")
 require("datum.binds")
+require("datum.workspaces")
 require("datum.lock")
 require("datum.idle")
 

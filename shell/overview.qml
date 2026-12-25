@@ -6,7 +6,7 @@ import "overview"
 // DATUM overview as its own process. The shell renders with Qt Quick's
 // software backend to save memory, and that backend draws window captures
 // blank, so the overview runs GPU-rendered here and only while open.
-// OverviewLauncher in the shell starts it (Super+Tab) and closes it.
+// OverviewLauncher in the shell starts it (Super+0) and closes it.
 ShellRoot {
   Overview {
     open: true

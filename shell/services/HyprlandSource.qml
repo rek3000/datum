@@ -49,6 +49,19 @@ Scope {
     return list.sort((a, b) => a.id - b.id);
   }
 
+  // dwm style (hypr/workspaces.lua): each screen lists only its own
+  // workspaces, labelled 1-9 (11-19 on the second screen show as 1-9 too).
+  function workspacesOn(screen) {
+    const mon = Hyprland.monitorFor(screen);
+    if (!mon) return workspaces;
+    const shown = mon.activeWorkspace?.id ?? 0;
+    const list = Hyprland.workspaces.values
+      .filter((w) => w.id > 0 && w.monitor === mon)
+      .map((w) => ({ id: w.id, label: w.id % 10 || w.id, active: w.id === shown, urgent: w.urgent ?? false }));
+    if (shown > 0 && !list.some((w) => w.active)) list.push({ id: shown, label: shown % 10 || shown, active: true, urgent: false });
+    return list.sort((a, b) => a.id - b.id);
+  }
+
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).
   function focusWorkspace(id) { Hyprland.dispatch("hl.dsp.focus({ workspace = " + Number(id) + " })"); }
   function workspaceOn(screen) { return Hyprland.monitorFor(screen)?.activeWorkspace?.id ?? activeWorkspace; }
@@ -66,5 +79,5 @@ Scope {
     return !w || w.toplevels.values.length === 0;
   }
   function dpms(on) { Hyprland.dispatch('hl.dsp.dpms("' + (on ? "on" : "off") + '")'); }
-  function cycleWorkspace(delta) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "e+1" : "e-1") + '" })'); }
+  function cycleWorkspace(delta) { Hyprland.dispatch('hl.dsp.focus({ workspace = "' + (delta > 0 ? "m+1" : "m-1") + '" })'); }
 }

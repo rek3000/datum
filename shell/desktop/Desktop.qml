@@ -30,7 +30,7 @@ PanelWindow {
 
   NumeralTile {
     visible: Settings.numeral
-    ws: Compositor.workspaceOn(root.modelData)
+    ws: Compositor.workspaceOn(root.modelData) % 10 || Compositor.workspaceOn(root.modelData)   // 11-19 show as 1-9
     x: root.primary ? root.margin + root.colW + root.gutter : root.margin
     y: root.topY
     width: root.width - x - root.margin

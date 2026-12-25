@@ -11,7 +11,7 @@ import "../services"
 // contact sheet (docs/components.md). Windows sit at their real place and
 // size as live captures, with the class on a tab (titles are never shown).
 // Runs in its own GPU-rendered process (shell/overview.qml), started by
-// OverviewLauncher in the shell: Super+Tab or `qs -c datum ipc call overview
+// OverviewLauncher in the shell: Super+0 or `qs -c datum ipc call overview
 // toggle`. The shell itself renders in software, which cannot draw captures.
 //   click or ↵    focus that window
 //   click a frame go to that workspace
@@ -148,9 +148,11 @@ Scope {
             width: win.frameW + 2
             height: win.frameH + win.headH + 2
             pad: 0
-            index: String(modelData.id).padStart(2, "0")
+            index: String(modelData.id % 10 || modelData.id).padStart(2, "0")   // dwm style: 1-9 per screen
             title: modelData.windows.length ? modelData.windows.length + (modelData.windows.length === 1 ? " window" : " windows") : "Empty"
-            meta: modelData.id === win.activeWs ? "Now" : ""
+            // With two screens, say which one: 1-9 repeat per screen.
+            readonly property string monName: Hyprland.monitors.values.length > 1 ? (Hyprland.monitors.values.find((m) => m.id === modelData.monitor)?.name ?? "") : ""
+            meta: [modelData.id === win.activeWs ? "Now" : "", monName].filter((x) => x).join(" · ")
             inverse: modelData.id === win.activeWs
             ink: hot ? Theme.signal : Theme.ink
 
@@ -277,7 +279,7 @@ Scope {
           else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (win.selected) win.focusWindow(win.selected); else win.goTo(win.activeWs); }
           else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) win.step(1);
           else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) win.step(-1);
-          else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(e.key - Qt.Key_0);
+          else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(Math.floor(win.activeWs / 10) * 10 + e.key - Qt.Key_0);   // this screen's N
           else return;
           e.accepted = true;
         }

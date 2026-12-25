@@ -11,5 +11,5 @@ PanelWindow {
   implicitHeight: Theme.barHeight
   color: "transparent"
   // Tray (and the panel IPC) only on the primary screen.
-  BarContent { anchors.fill: parent; showTray: Screens.isPrimary(modelData) }
+  BarContent { anchors.fill: parent; screen: modelData; showTray: Screens.isPrimary(modelData) }
 }
