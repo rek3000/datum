@@ -110,6 +110,21 @@ speed factor. In QML every animation is `Ease {}` (`primitives/Ease.qml`): the
 default duration on the emphasized curve. Closing motions pass
 `duration: Theme.durClose`.
 
+## Sound
+
+Off by default (Settings > Sound > Interface sounds). Three sounds only, pure
+tones with a fast decay like a switch on a machine, built by
+`scripts/make-sounds.sh` into `shell/sounds/`:
+
+| Sound | When |
+|---|---|
+| `tick` | A panel value or toggle set from the keyboard |
+| `confirm` | An action that needed a second Enter runs (session menu, clear clipboard) |
+| `error` | A critical notification arrives |
+
+Never while do not disturb is on, and never two within 60 ms.
+`services/Sounds.qml` plays them with `pw-play`.
+
 ## Signature details
 
 Small things that make DATUM recognizable:

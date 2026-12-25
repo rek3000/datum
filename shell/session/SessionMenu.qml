@@ -32,6 +32,7 @@ Scope {
   function activate(i) {
     const it = items[i];
     if (it.confirm && armed !== i) { armed = i; disarm.restart(); return; }
+    if (it.confirm) Sounds.play("confirm");
     open = false;
     switch (it.act) {
     case "lock": run(["loginctl", "lock-session"]); break;

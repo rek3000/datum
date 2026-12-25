@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
+import "../services"
 
 // Card that drops under a bar readout: "PANEL / NAME" header, ink border.
 // Click outside or Esc closes it. Clicking the same readout again closes it
@@ -36,10 +37,11 @@ PopupWindow {
     }
     if (numeric && typed !== "" && e.key === Qt.Key_Backspace) { typed = typed.slice(0, -1); return; }
     if (numeric && typed !== "" && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) {
-      number(parseInt(typed)); typed = ""; return;
+      number(parseInt(typed)); typed = ""; Sounds.play("tick"); return;
     }
     e.accepted = false;
     key(e);
+    if (e.accepted) Sounds.play("tick");
   }
 
   function openUnder(item) {

@@ -248,6 +248,7 @@ Singleton {
     case "file": Quickshell.execDetached(["xdg-open", item.value]); return true;
     case "action":
       if (item.action.confirm && armed !== item.action.id) { armed = item.action.id; return false; }
+      if (item.action.confirm) Sounds.play("confirm");
       armed = ""; item.action.run(); return true;
     case "clip": Clipboard.copy(item.clip); return true;
     }

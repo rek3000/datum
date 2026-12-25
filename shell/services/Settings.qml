@@ -21,6 +21,7 @@ Singleton {
       history: 50,
       muted: [],                  // app names whose popups go straight to history
     },
+    sound: { ui: false },             // interface sounds (tick, confirm, error)
     power: { dim: 270, lock: 300, off: 330, suspend: 0, low: 15, critical: 5 },   // seconds, 0 = never (no idle sleep)
   })
   property var data: ({})

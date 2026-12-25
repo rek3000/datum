@@ -90,6 +90,7 @@ Singleton {
       root.history = [{ no: root.seq, app: n.appName || "Notification", summary: n.summary || "", body: n.body || "",
                         time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
       // Untracked notifications are closed at once, so they never pop up.
+      if (critical) Sounds.play("error");
       n.tracked = critical || (!root.quiet && !root.muted.includes(n.appName || "Notification"));
     }
   }

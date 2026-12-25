@@ -63,6 +63,22 @@ Page {
     }
   }
 
+  Section { name: "INTERFACE" }
+  SettingRow {
+    label: "Interface sounds"
+    hint: "A tick, a confirm and an error. Quiet during do not disturb."
+    Toggle { checked: Settings.value("sound.ui"); onToggled: (c) => { Settings.set("sound.ui", c); if (c) Sounds.preview("confirm"); } }
+  }
+  SettingRow {
+    label: "Hear them"
+    Row {
+      spacing: 8
+      Button { text: "TICK"; onClicked: Sounds.preview("tick") }
+      Button { text: "CONFIRM"; onClicked: Sounds.preview("confirm") }
+      Button { text: "ERROR"; onClicked: Sounds.preview("error") }
+    }
+  }
+
   Section { name: "APPS"; note: Audio.streams.length ? "" : "NOTHING PLAYING" }
   Repeater {
     model: Audio.streams
