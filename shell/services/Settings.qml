@@ -12,7 +12,7 @@ Singleton {
   readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum"
   readonly property var defaults: ({
     version: 1,
-    desktop: { numeral: true, clock: true, system: true, sun: true, media: true },
+    desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
     look: { face: "geist" },           // typeface for all shell text: geist | sometype
     displays: { primary: "" },
     notifications: {

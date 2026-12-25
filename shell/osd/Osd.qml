@@ -54,12 +54,13 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       mask: Region {}
       implicitWidth: 300
-      implicitHeight: 74
+      implicitHeight: 104
       color: "transparent"
 
       OsdBox {
         anchors.fill: parent
-        label: root.kind === "volume" ? (root.muted ? "Volume · muted" : "Volume") : "Brightness"
+        label: root.kind === "volume" ? (root.muted ? "Muted" : "Volume") : "Brightness"
+        kind: root.kind
         value: root.value
         muted: root.muted
         opacity: root.shown ? 1 : 0

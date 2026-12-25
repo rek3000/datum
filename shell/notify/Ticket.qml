@@ -47,7 +47,7 @@ Rectangle {
       width: parent.width; height: body.implicitHeight + 20
       Column {
         id: body
-        x: 10; y: 10; width: parent.width - 20; spacing: 4
+        x: root.critical ? 16 : 10; y: 10; width: parent.width - x - 10; spacing: 4
         Text { width: parent.width; text: root.modelData.summary; color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium; wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight }
         Text { visible: text !== ""; width: parent.width; text: root.modelData.body; color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText }
       }
@@ -69,4 +69,6 @@ Rectangle {
     }
   }
   MouseArea { anchors.fill: col; z: -1; onClicked: root.modelData.dismiss() }
+  // Critical: hazard stripes down the left edge, under the red header.
+  Stripes { visible: root.critical; x: 1; y: 26; width: 6; height: root.height - 27; band: 3 }
 }

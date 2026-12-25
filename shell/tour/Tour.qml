@@ -43,7 +43,7 @@ Scope {
                                                   run: () => Quickshell.execDetached(["datum", "mode", m]) }));
     case 2: return [["geist", "Geist"], ["sometype", "Sometype Mono"]].map((f) => ({ label: f[1], right: Theme.lookFace === f[0] ? "In use" : "",
                                                   run: () => Settings.set("look.face", f[0]) }));
-    case 3: return [["desktop.clock", "Time"], ["desktop.sun", "Sun line"], ["desktop.system", "System line"],
+    case 3: return [["desktop.clock", "Time"], ["desktop.sun", "Sun path"], ["desktop.system", "System"],
                     ["desktop.media", "Now playing"], ["desktop.numeral", "Workspace numeral"]]
                     .map((t) => ({ label: t[1], right: on(Settings.value(t[0])), run: () => Settings.set(t[0], !Settings.value(t[0])) }));
     default: return [{ label: "Finish", right: "↵", run: () => finish() }];

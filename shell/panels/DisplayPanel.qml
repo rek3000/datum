@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Screens: on/off, mode (resolution and refresh), scale. Every change
 // applies at once and reverts after 15 s unless you press KEEP.
@@ -34,6 +35,12 @@ Panel {
       }
     }
     Item { visible: Displays.pendingConfirm; width: 1; height: 10 }
+
+    // The layout as drawn hardware, to scale.
+    Screens { width: parent.width; height: 150; monitors: Displays.monitors }
+    Item { width: 1; height: 10 }
+    Rule { width: parent.width }
+    Item { width: 1; height: 10 }
 
     Repeater {
       model: Displays.monitors

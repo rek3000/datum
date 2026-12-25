@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // 002 NOW PLAYING as a ticket: the stub shows position, length and volume.
 // The barcode is the output level over the last ~3.6 s. Hidden with no
@@ -15,8 +16,17 @@ Tile {
   Component.onDestruction: Media.active = false
   index: "002"; title: "Now playing"
   stub: [["Time", Media.fmt(Media.position) + " / " + Media.fmt(Media.length)], ["Volume", Audio.muted ? "Muted" : Audio.volume + " %"]]
+  // The turntable on the left turns while playing; the arm tracks position.
+  Turntable {
+    id: deck
+    width: 150; height: 124
+    progress: Media.length > 0 ? Media.position / Media.length : 0
+    playing: Media.playing
+    live: root.live
+  }
   Column {
-    width: parent.width
+    x: deck.width + 20
+    width: parent.width - x
     Text {
       width: parent.width; elide: Text.ElideRight
       text: Media.title; color: Theme.ink
@@ -42,7 +52,7 @@ Tile {
           width: index % 4 === 0 ? 3 : 1
           height: Math.max(2, 40 * (0.08 + 0.92 * Media.levels[index]))
           y: code.height - height
-          color: Theme.ink
+          color: Theme.link
         }
       }
     }

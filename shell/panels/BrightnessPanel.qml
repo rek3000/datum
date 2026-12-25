@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Brightness per screen and the night filter.
 // Laptop panel: backlight. External monitors: DDC/CI (slower, ~1 s to apply).
@@ -23,6 +24,7 @@ Panel {
     property string name
     property string note
     property int value
+    property bool hero: false           // the figure above already shows the number
     signal moved(int v)
     width: parent.width
     spacing: 4
@@ -33,6 +35,7 @@ Panel {
       Label { anchors.verticalCenter: parent.verticalCenter; x: nameW.width + 10; text: strip.note; tone: "muted"; size: Theme.sizeCaption
               Label { id: nameW; visible: false; text: strip.name } }
       Text {
+        visible: !strip.hero
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.value < 0 ? "--" : strip.value; color: Theme.ink
         transform: Settle { value: strip.value }
@@ -45,6 +48,13 @@ Panel {
 
   Column {
     width: parent.width
+    // The main screen's brightness as a hero, with a sun whose rays follow it.
+    Item {
+      visible: Brightness.primaryValue >= 0
+      width: parent.width; height: visible ? bri.height + 6 : 0
+      Figure { id: bri; caption: "Brightness"; value: Brightness.primaryValue; unit: "%" }
+      Sun { anchors.right: parent.right; anchors.bottom: bri.bottom; anchors.bottomMargin: 4; level: Brightness.primaryValue; night: Night.active }
+    }
     // One strip per enabled screen that we can control.
     Repeater {
       model: Displays.monitors.filter((m) => !m.disabled)
@@ -54,6 +64,7 @@ Panel {
         readonly property var ddc: Brightness.external[modelData.name]
         visible: laptop ? Brightness.percent >= 0 : !!ddc
         name: modelData.name
+        hero: modelData.name === (Screens.primary?.name ?? "")
         note: laptop ? "Backlight" : ddc?.soft ? "Software" : "DDC/CI"
         value: laptop ? Brightness.percent : (ddc?.value ?? -1)
         onMoved: (v) => laptop ? Brightness.set(v) : Brightness.setExternal(modelData.name, v)

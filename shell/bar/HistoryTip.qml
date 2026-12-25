@@ -5,7 +5,8 @@ import "../primitives"
 import "../services"
 
 // Hover card under a bar readout: what the number did recently, drawn as a
-// barcode (one bar per sample, ink, no fill colour). Opens after 450 ms of
+// barcode (one bar per sample, in the data channel color: link for the
+// network, store for the battery). Opens after 450 ms of
 // hover, closes on leave or click. kind: "net" | "battery".
 PopupWindow {
   id: root
@@ -65,7 +66,7 @@ PopupWindow {
               width: root.kind === "net" ? 2.6 : 7.4
               height: modelData < 0 ? 1 : Math.max(1, 40 * modelData / (root.kind === "net" ? root.peak : 100))
               anchors.bottom: parent.bottom
-              color: modelData < 0 ? Theme.inkFaint : Theme.ink
+              color: modelData < 0 ? Theme.inkFaint : root.kind === "net" ? Theme.link : Theme.store
             }
           }
         }

@@ -8,7 +8,8 @@ Item {
   property real value: 50
   property string mode: "fill"
   property int divisions: 40
-  property bool accent: true           // red signal; one red per surface
+  property bool accent: true           // colored; red signal unless tint is set
+  property color tint: Theme.signal    // a data channel color (Theme.link, ...) for data levels
   // While dragging (Fader), draw the pointer's value at once, not animated
   // and not waiting for the service to echo it back.
   property bool live: false
@@ -36,14 +37,14 @@ Item {
     anchors.bottom: parent.bottom
     height: 3
     width: root.width * Math.max(0, Math.min(100, root.shown)) / 100
-    color: root.accent ? Theme.signal : Theme.ink
+    color: root.accent ? root.tint : Theme.ink
     Behavior on width { enabled: !root.live; Ease { } }
   }
   Rectangle {
     visible: root.mode === "marker"
     x: root.width * Math.max(0, Math.min(100, root.shown)) / 100 - 1
     width: 2; height: root.height
-    color: root.accent ? Theme.signal : Theme.ink
+    color: root.accent ? root.tint : Theme.ink
     Behavior on x { enabled: !root.live; Ease { } }
   }
 }

@@ -28,6 +28,29 @@ PanelWindow {
   readonly property int topY: Theme.barHeight + 40
   readonly property int colW: Math.min(640, Math.floor((width - margin * 2 - gutter) * 0.42))
 
+  // The grid, shown: a faint cross at every 96 px intersection, like a
+  // drawing board. Static, painted once per size or mode change.
+  Canvas {
+    anchors.fill: parent
+    visible: Settings.value("desktop.grid")
+    property color tone: Theme.inkFaint
+    onToneChanged: requestPaint()
+    onWidthChanged: requestPaint()
+    onHeightChanged: requestPaint()
+    onPaint: {
+      const c = getContext("2d");
+      c.reset();
+      c.strokeStyle = tone; c.lineWidth = 1;
+      c.beginPath();
+      for (let x = root.margin; x < width; x += 96)
+        for (let y = Theme.barHeight + 40; y < height; y += 96) {
+          c.moveTo(x - 4.5, y + 0.5); c.lineTo(x + 5.5, y + 0.5);
+          c.moveTo(x + 0.5, y - 4.5); c.lineTo(x + 0.5, y + 5.5);
+        }
+      c.stroke();
+    }
+  }
+
   NumeralTile {
     visible: Settings.numeral
     ws: Compositor.workspaceOn(root.modelData) % 10 || Compositor.workspaceOn(root.modelData)   // 11-19 show as 1-9

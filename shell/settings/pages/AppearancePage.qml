@@ -40,14 +40,19 @@ Page {
     Toggle { checked: Settings.clockWidget; onToggled: (c) => Settings.set("desktop.clock", c) }
   }
   SettingRow {
-    label: "System line"
+    label: "System"
     hint: "CPU, memory, disk and temperature under the time."
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
-    label: "Sun line"
-    hint: "Sunrise, sunset and daylight left, for your time zone's city."
+    label: "Sun path"
+    hint: "The sun's path from sunrise to sunset, for your time zone's city."
     Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
+  }
+  SettingRow {
+    label: "Grid"
+    hint: "Faint crosses on the desktop every 96 px."
+    Toggle { checked: Settings.value("desktop.grid"); onToggled: (c) => Settings.set("desktop.grid", c) }
   }
   SettingRow {
     label: "Now playing"

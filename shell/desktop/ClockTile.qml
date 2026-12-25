@@ -2,9 +2,10 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
-// 001 TODAY: the time, the date, and under a rule the sun line (sunrise,
-// sunset, daylight left) and one line of system values. The system line polls
+// 001 TODAY: the time, the date, and under a rule four system figures and
+// the day drawn as the sun's path. The system line polls
 // only while live. On Mondays the header carries the week number.
 Tile {
   id: root
@@ -25,29 +26,52 @@ Tile {
       color: Theme.ink
       // Each new minute lands with the settle tick.
       transform: Settle { value: Time.now.getHours() * 60 + Time.now.getMinutes(); distance: 10 }
-      font.family: Theme.display; font.weight: Font.Medium
+      font.family: Theme.display; font.weight: Theme.figureWeight
       font.pixelSize: 150; font.letterSpacing: -150 * (Theme.display === Theme.sans ? 0.045 : 0.06)
       font.features: { "tnum": 1 }
       height: 150 * 0.9
       verticalAlignment: Text.AlignVCenter
       renderType: Text.NativeRendering
     }
-    Rule { visible: root.system || sunLine.visible; width: parent.width }
-    // Daylight left counts down until sunset, then the line shows tomorrow's
-    // sunrise is next. Place: the time zone's city.
-    Label {
-      id: sunLine
+    Rule { visible: root.system || sunBlock.visible; width: parent.width }
+    // System: four figures, each with its channel color and a small scale.
+    Row {
+      visible: root.system
+      spacing: 0
+      Repeater {
+        model: [
+          { k: "CPU", v: Stats.cpu, u: "%", c: Theme.compute, max: 100 },
+          { k: "Memory", v: Stats.mem, u: "%", c: Theme.store, max: 100 },
+          { k: "Disk", v: Stats.disk, u: "%", c: Theme.store, max: 100 },
+          { k: "Temp", v: Stats.temp, u: "°C", c: Theme.compute, max: 100 },
+        ]
+        Column {
+          required property var modelData
+          width: (root.body.width) / 4
+          spacing: 6
+          Figure { caption: modelData.k; value: modelData.v; unit: modelData.u; channel: modelData.c; size: 40; critical: modelData.k === "Temp" && modelData.v >= 95 }
+          TickScale { width: parent.width - 24; height: 10; divisions: 20; value: modelData.v * 100 / modelData.max; tint: modelData.c }
+        }
+      }
+    }
+    // The day: sun path from sunrise to sunset, and where the sun is now.
+    // Light left counts down until sunset. Place: the time zone's city.
+    Column {
+      id: sunBlock
       visible: root.sun && Sun.ready && Sun.rise >= 0
+      width: parent.width
+      spacing: 4
       readonly property int nowMin: Time.now.getHours() * 60 + Time.now.getMinutes()
       readonly property int remain: Sun.set - nowMin
-      text: "Sunrise " + Sun.hm(Sun.rise) + "   Sunset " + Sun.hm(Sun.set) + "   "
-          + (nowMin < Sun.rise ? "Dark" : remain > 0 ? "Light " + Math.floor(remain / 60) + " h " + String(remain % 60).padStart(2, "0") : "Dark") + "   " + Sun.place
-      tone: "muted"
-    }
-    Label {
-      visible: root.system
-      text: "CPU " + Stats.cpu + " %   Memory " + Stats.mem + " %   Disk " + Stats.disk + " %   " + Stats.temp + " °C"
-      tone: "muted"
+      Label {
+        text: (sunBlock.nowMin < Sun.rise ? "Dark" : sunBlock.remain > 0 ? "Light left " + Math.floor(sunBlock.remain / 60) + " h " + String(sunBlock.remain % 60).padStart(2, "0") : "Dark") + "   " + Sun.place
+        tone: "muted"
+      }
+      SunArc {
+        width: parent.width; height: 56
+        rise: Sun.rise; set: Sun.set; now: sunBlock.nowMin
+        riseText: "Sunrise " + Sun.hm(Sun.rise); setText: "Sunset " + Sun.hm(Sun.set)
+      }
     }
   }
 }
