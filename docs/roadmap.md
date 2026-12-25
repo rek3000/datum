@@ -76,6 +76,21 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Live screenshots in the README
 - [ ] Short design reel
 
+## M7. Signature experience
+
+- [x] Battery panel: charge meter, time left, draw, energy, power profile
+- [x] One motion language: `Ease` for every animation, `Settle` tick on changed numbers, notification rise, staggered Overview frames
+- [x] Keyboard panels: `?` legend, typed values (`40` then Enter), letter keys, `:vol` and `:bri` in the launcher
+- [x] Hover history on `NET` (2 min) and `BAT` (6 h, from UPower)
+- [x] Numbered log in the calendar panel: notifications plus power, network, profile and DND events
+- [x] Optional interface sounds (tick, confirm, error), off by default
+- [x] Quiet state after 1 min idle or in focus mode (`:focus`)
+- [x] Sun line and Monday week number in the Today tile
+- [x] First-run tour (`:tour` replays it)
+- [ ] Check on the real machine: hover history with a mouse, sounds on speakers, quiet fade, tour keys
+- [x] Re-measure: CPU 0.50 %, private memory 104 MB (4 MB over budget, see `docs/performance.md`)
+- [ ] Bring private memory back under 100 MB
+
 ## S. Settings app
 
 Plan and acceptance criteria in [settings-app.md](settings-app.md).

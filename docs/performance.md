@@ -11,6 +11,12 @@ ticks per second.
 | RSS | under 200 MB | 329 MB | 174 MB |
 | Private (anonymous) memory | under 100 MB | 186 MB | 71 MB |
 
+Re-check on 2026-12-25, after the M7 features (battery panel, motion,
+history, log, quiet, tour): CPU 0.50 % on the desktop, RSS 195 MB, private
+memory 104 MB, so private memory is now 4 MB over budget. In an A/B on one
+nested screen the M7 work adds about 5 MB (70 to 76 MB before, 75 to 82 MB
+after); the rest is the second screen and growth since start.
+
 ## Why the software renderer
 
 A bare Quickshell bar on the GPU path already uses 205 MB RSS, because Qt
