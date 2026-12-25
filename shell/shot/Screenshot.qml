@@ -1,14 +1,25 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
 import "../services"
 
-// Screenshots without extra packages: Quickshell's ScreencopyView freezes the
-// screen, you drag a rectangle, and the crop is saved to
-// ~/Pictures/Screenshots and copied to the clipboard.
+// Screenshots, Spectacle style: capture, then an options card (save, save
+// as, copy, copy path, annotate, open, new, discard). The image is copied
+// to the clipboard as soon as it is taken, like Spectacle's "copy image"
+// after-capture setting.
+//
+// Modes (keys are Spectacle's defaults, hypr/binds.lua):
+//   pick     Print          frozen screen with a mode bar: drag a region, or
+//                           pick Window, Screen, All; a delay (0, 3, 5, 10 s)
+//   region   Meta+Shift+Print
+//   window   Meta+Print     the active window
+//   cursor   Meta+Ctrl+Print the window under the pointer
+//   screen   Alt+Print      the focused monitor
+//   all      Shift+Print    every monitor in one image (grim)
 //
 // Runs as its own short-lived process (screenshot.qml), started by the main
 // shell's `screenshot` IPC. Inside the main shell the capture never starts
@@ -16,27 +27,111 @@ import "../services"
 // process captures reliably and keeps the GPU path out of the main shell.
 Scope {
   id: root
-  property string mode: ""                 // "" | "region" | "screen"
+  property string mode: ""                 // see above; "" = idle
+  property string phase: "idle"            // idle | wait | frozen | result
+  property int delay: 0                    // seconds before the capture
+  property var rect: null                  // window modes: {x, y, w, h} in layout pixels
+  property string temp: ""                 // the capture, in $XDG_RUNTIME_DIR
+  property size pixels: Qt.size(0, 0)    // last crop, in device pixels
   readonly property string dir: (Quickshell.env("XDG_PICTURES_DIR") || Quickshell.env("HOME") + "/Pictures") + "/Screenshots"
+  readonly property string runDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
   readonly property var focusedScreen: Quickshell.screens.find((s) => s.name === (Compositor.isHyprland ? Hyprland.focusedMonitor?.name : "")) ?? Quickshell.screens[0]
 
   signal done()
-  onModeChanged: if (mode === "") done()
+  function quit() { phase = "idle"; mode = ""; done(); }
 
-  function fileName() { return root.dir + "/Screenshot_" + Qt.formatDateTime(new Date(), "yyyyMMdd_HHmmss") + ".png"; }
-  // Save, copy, tell the user. Runs after the overlay is gone.
-  function save(grab) {
-    const path = fileName();
-    Quickshell.execDetached(["mkdir", "-p", root.dir]);
-    if (!grab.saveToFile(path)) { Quickshell.execDetached(["notify-send", "-a", "Screenshot", "Screenshot failed", "Could not write " + path]); return; }
-    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", path]);
-    Quickshell.execDetached(["notify-send", "-a", "Screenshot", "-i", path, "Screenshot saved", path.replace(Quickshell.env("HOME"), "~") + " · copied"]);
+  function fileName() { return "Screenshot_" + Qt.formatDateTime(new Date(), "yyyyMMdd_HHmmss") + ".png"; }
+
+  // ---- capture ----
+  function start(m) {
+    mode = m; rect = null;
+    if (delay > 0 && m !== "pick") { phase = "wait"; waitTimer.restart(); return; }
+    begin();
   }
+  Timer { id: waitTimer; interval: root.delay * 1000; onTriggered: root.begin() }
+  function begin() {
+    if (mode === "all") { phase = "wait"; grimAll.running = true; return; }
+    if (mode === "window" || mode === "cursor") { phase = "wait"; findWindow.running = true; return; }
+    phase = "frozen";
+  }
+  // Every monitor in one image: grim composes the outputs the way Hyprland
+  // lays them out. Without grim, the focused monitor.
+  Process {
+    id: grimAll
+    command: ["sh", "-c", 'command -v grim >/dev/null && grim "$1" && echo ok', "sh", root.runDir + "/datum-shot.png"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        if (text.trim() === "ok") root.showResult(root.runDir + "/datum-shot.png");
+        else { root.mode = "screen"; root.phase = "frozen"; }
+      }
+    }
+  }
+  // Window geometry from Hyprland. cursor: the topmost window under the
+  // pointer on a visible workspace.
+  Process {
+    id: findWindow
+    command: ["sh", "-c", root.mode === "window"
+      ? "hyprctl -j activewindow | jq -c '{x: .at[0], y: .at[1], w: .size[0], h: .size[1]}'"
+      : "c=$(hyprctl -j cursorpos); ws=$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]'); hyprctl -j clients | jq -c --argjson c \"$c\" --argjson ws \"$ws\" '[.[] | select(.mapped and .hidden == false and (.workspace.id as $w | $ws | index($w)) and $c.x >= .at[0] and $c.x < .at[0] + .size[0] and $c.y >= .at[1] and $c.y < .at[1] + .size[1])] | sort_by(.focusHistoryID) | .[0] | {x: .at[0], y: .at[1], w: .size[0], h: .size[1]}'"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        try { const r = JSON.parse(text); if (r && r.w > 0) root.rect = r; } catch (e) {}
+        if (!root.rect) root.mode = "screen";   // no window there: take the monitor
+        root.phase = "frozen";
+      }
+    }
+  }
+  readonly property var rectScreen: rect ? (Quickshell.screens.find((s) => rect.x + rect.w / 2 >= s.x && rect.x + rect.w / 2 < s.x + s.width && rect.y + rect.h / 2 >= s.y && rect.y + rect.h / 2 < s.y + s.height) ?? focusedScreen) : null
+  readonly property var targets: phase !== "frozen" ? []
+    : mode === "pick" || mode === "region" ? Quickshell.screens
+    : rect ? [rectScreen] : [focusedScreen]
 
-  // One overlay per screen in region mode (you can drag on any screen);
-  // only the focused screen in screen mode.
+  // After a capture: write the temp file, copy it, show the options.
+  function captured(grab) {
+    const path = runDir + "/datum-shot.png";
+    if (!grab.saveToFile(path)) { notify("Screenshot failed", "Could not write " + path); quit(); return; }
+    showResult(path);
+  }
+  function showResult(path) {
+    temp = path;
+    Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", path]);
+    phase = "result";
+  }
+  function notify(title, body) { Quickshell.execDetached(["notify-send", "-a", "Screenshot", "-i", temp, title, body]); }
+
+  // ---- actions ----
+  function saveTo(path, then) {
+    run(["sh", "-c", 'mkdir -p "$(dirname "$2")" && cp "$1" "$2" && echo ok', "sh", temp, path], (out) => {
+      if (out.trim() !== "ok") { notify("Screenshot failed", "Could not write " + path); return; }
+      then(path);
+    });
+  }
+  function act(name) {
+    const target = dir + "/" + fileName();
+    const pretty = (p) => p.replace(Quickshell.env("HOME"), "~");
+    if (name === "save") saveTo(target, (p) => { notify("Screenshot saved", pretty(p)); quit(); });
+    else if (name === "saveas")
+      run(["sh", "-c", 'kdialog --getsavefilename "$1" "image/png" 2>/dev/null || zenity --file-selection --save --filename="$1" 2>/dev/null', "sh", target], (out) => {
+        const p = out.trim();
+        if (p) saveTo(p, (q) => { notify("Screenshot saved", pretty(q)); quit(); });
+      });
+    else if (name === "copy") { Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", temp]); quit(); }
+    else if (name === "copypath") saveTo(target, (p) => { Quickshell.execDetached(["wl-copy", p]); notify("Screenshot saved", pretty(p) + " · path copied"); quit(); });
+    else if (name === "annotate") saveTo(target, (p) => { Quickshell.execDetached(["spectacle", "--edit-existing", p]); quit(); });
+    else if (name === "open") saveTo(target, (p) => { Quickshell.execDetached(["xdg-open", p]); quit(); });
+    else if (name === "new") { temp = ""; start("pick"); }
+    else if (name === "discard") quit();
+  }
+  // One process at a time is enough: each action ends the run.
+  property var pending: null
+  // Scripts and tests: `qs -p shell/screenshot.qml ipc call shot act save`.
+  IpcHandler { target: "shot"; function act(name: string): void { if (root.phase === "result") root.act(name); } }
+  function run(cmd, cb) { pending = cb; runner.command = cmd; runner.running = true; }
+  Process { id: runner; stdout: StdioCollector { onStreamFinished: { const cb = root.pending; root.pending = null; if (cb) cb(text); } } }
+
+  // ---- frozen overlays ----
   Variants {
-    model: root.mode === "" ? [] : root.mode === "region" ? Quickshell.screens : [root.focusedScreen]
+    model: root.targets
     PanelWindow {
       id: win
       required property var modelData
@@ -45,8 +140,9 @@ Scope {
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "datum-screenshot"
-      WlrLayershell.keyboardFocus: root.mode === "region" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
+      WlrLayershell.keyboardFocus: root.mode === "pick" || root.mode === "region" ? WlrKeyboardFocus.Exclusive : WlrKeyboardFocus.None
       color: "transparent"
+      readonly property bool interactive: root.mode === "pick" || root.mode === "region"
 
       // Frozen copy of this screen, taken before anything is drawn on top.
       Item {
@@ -56,10 +152,15 @@ Scope {
           id: view
           anchors.fill: parent
           captureSource: win.modelData
-          // Live until the first frame arrives, then frozen.
           live: !hasContent
-          onHasContentChanged: if (hasContent && root.mode === "screen") Qt.callLater(() => win.capture(0, 0, width, height))
+          onHasContentChanged: if (hasContent && !win.interactive) Qt.callLater(win.auto)
         }
+      }
+      // Screen and window modes crop at once, no UI.
+      function auto() {
+        if (!root.rect) { capture(0, 0, width, height); return; }
+        const x = Math.max(0, root.rect.x - modelData.x), y = Math.max(0, root.rect.y - modelData.y);
+        capture(x, y, Math.min(width - x, root.rect.w), Math.min(height - y, root.rect.h));
       }
 
       // Crop by grabbing an item the size of the selection that shows the
@@ -74,18 +175,33 @@ Scope {
       function capture(x, y, w, h) {
         crop.sx = x; crop.sy = y; crop.width = w; crop.height = h;
         const k = win.modelData.devicePixelRatio || 1;
+        root.pixels = Qt.size(Math.round(w * k), Math.round(h * k));
         crop.visible = true;
-        crop.grabToImage((r) => { root.save(r); root.mode = ""; }, Qt.size(Math.round(w * k), Math.round(h * k)));
+        crop.grabToImage((r) => root.captured(r), root.pixels);
+      }
+      // A mode picked from the bar: crop the frozen frame (no delay), or
+      // start over after the delay so the screen can change first.
+      function pick(m) {
+        if (root.delay > 0) { root.start(m); return; }
+        if (m === "screen") capture(0, 0, width, height);
+        else root.start(m);
       }
 
-      // ---- region selection (region mode only) ----
+      // ---- region selection and the mode bar ----
       Item {
         anchors.fill: parent
-        visible: root.mode === "region"
+        visible: win.interactive
         focus: true
-        Keys.onEscapePressed: root.mode = ""
+        Keys.onEscapePressed: root.quit()
         // Enter with no selection takes the whole screen.
         Keys.onReturnPressed: sel.w > 0 ? win.capture(sel.x, sel.y, sel.w, sel.h) : win.capture(0, 0, width, height)
+        Keys.onPressed: (e) => {
+          if (e.key === Qt.Key_W) win.pick("window");
+          else if (e.key === Qt.Key_S) win.pick("screen");
+          else if (e.key === Qt.Key_A) win.pick("all");
+          else if (e.key === Qt.Key_U) win.pick("cursor");
+          else if (e.key === Qt.Key_D) root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4];
+        }
 
         QtObject { id: sel; property real x0; property real y0; property real x; property real y; property real w; property real h }
 
@@ -99,6 +215,7 @@ Scope {
           visible: sel.w > 0
           color: "transparent"; border.width: 1; border.color: Theme.signal
         }
+        Ticks { visible: sel.w > 24; x: sel.x - 5; y: sel.y - 5; width: sel.w + 10; height: sel.h + 10; color: Theme.ink }
         // Size readout, pixel units, under the selection.
         Rectangle {
           visible: sel.w > 0
@@ -107,15 +224,6 @@ Scope {
           color: Theme.ink
           Label { id: dims; anchors.centerIn: parent; tone: "paper"; size: Theme.sizeCaption
                   text: Math.round(sel.w * (win.modelData.devicePixelRatio || 1)) + " × " + Math.round(sel.h * (win.modelData.devicePixelRatio || 1)) }
-        }
-        // Legend while nothing is selected.
-        Rectangle {
-          visible: sel.w === 0
-          anchors.horizontalCenter: parent.horizontalCenter
-          y: parent.height * 0.12
-          width: legend.implicitWidth + 24; height: 30
-          color: Theme.paperRaised; border.width: 1; border.color: Theme.ink
-          KeyLegend { id: legend; anchors.centerIn: parent; pairs: [["Select", "Drag"], ["Whole screen", "↵"], ["Cancel", "Esc"]] }
         }
 
         MouseArea {
@@ -126,7 +234,116 @@ Scope {
             sel.x = Math.min(sel.x0, m.x); sel.y = Math.min(sel.y0, m.y);
             sel.w = Math.abs(m.x - sel.x0); sel.h = Math.abs(m.y - sel.y0);
           }
-          onReleased: if (sel.w > 3 && sel.h > 3) win.capture(sel.x, sel.y, sel.w, sel.h)
+          onReleased: {
+            if (sel.w <= 3 || sel.h <= 3) { sel.w = 0; sel.h = 0; return; }
+            if (root.delay > 0) { root.start("region"); return; }   // the region is redrawn after the wait
+            win.capture(sel.x, sel.y, sel.w, sel.h);
+          }
+        }
+
+        // Mode bar (pick only): the Spectacle mode list and delay, as cells.
+        Rectangle {
+          visible: root.mode === "pick" && sel.w === 0
+          anchors.horizontalCenter: parent.horizontalCenter
+          y: parent.height * 0.08
+          width: bar.implicitWidth + 24; height: 64
+          color: Theme.paperRaised; border.width: 1; border.color: Theme.ink
+          Column {
+            id: bar
+            anchors.centerIn: parent
+            spacing: 8
+            Row {
+              spacing: 4
+              Cell { text: "REGION · DRAG"; kind: "inverse"; height: 24; interactive: false }
+              Cell { text: "WINDOW · W"; kind: "outline"; height: 24; onClicked: win.pick("window") }
+              Cell { text: "UNDER POINTER · U"; kind: "outline"; height: 24; onClicked: win.pick("cursor") }
+              Cell { text: "SCREEN · S"; kind: "outline"; height: 24; onClicked: win.pick("screen") }
+              Cell { text: "ALL · A"; kind: "outline"; height: 24; onClicked: win.pick("all") }
+              Item { width: 12; height: 1 }
+              Cell { text: "DELAY " + root.delay + " S · D"; kind: root.delay > 0 ? "inverse" : "outline"; height: 24
+                     onClicked: root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4] }
+            }
+            KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: [["Whole screen", "↵"], ["Cancel", "Esc"]] }
+          }
+        }
+      }
+    }
+  }
+
+  // ---- options card ----
+  LazyLoader {
+    active: root.phase === "result"
+    PanelWindow {
+      id: res
+      screen: root.focusedScreen
+      anchors { top: true; bottom: true; left: true; right: true }
+      exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "datum-screenshot-result"
+      WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
+      color: Qt.alpha(Theme.paper, 0.6)
+
+      readonly property var actions: [
+        { id: "save", label: "Save", right: "Ctrl+S" },
+        { id: "saveas", label: "Save as…", right: "Ctrl+Shift+S" },
+        { id: "copy", label: "Copy image", right: "Ctrl+C" },
+        { id: "copypath", label: "Copy path", right: "Ctrl+Shift+C" },
+        "-",
+        { id: "annotate", label: "Annotate", right: "Ctrl+E" },
+        { id: "open", label: "Open", right: "Ctrl+O" },
+        "-",
+        { id: "new", label: "New screenshot", right: "Ctrl+N" },
+        { id: "discard", label: "Discard", right: "Esc" },
+      ]
+      MouseArea { anchors.fill: parent }   // clicks outside the card do nothing
+
+      Rectangle {
+        id: card
+        anchors.centerIn: parent
+        width: 760; height: head.height + body.height + 2
+        color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
+        focus: true
+        Keys.onEscapePressed: root.act("discard")
+        Keys.onPressed: (e) => {
+          const ctrl = e.modifiers & Qt.ControlModifier, shift = e.modifiers & Qt.ShiftModifier;
+          if (!ctrl) return;
+          const a = ({ [Qt.Key_S]: shift ? "saveas" : "save", [Qt.Key_C]: shift ? "copypath" : "copy",
+                       [Qt.Key_E]: "annotate", [Qt.Key_O]: "open", [Qt.Key_N]: "new" })[e.key];
+          if (a) { root.act(a); e.accepted = true; }
+        }
+        Item {
+          id: head
+          x: 1; y: 1; width: parent.width - 2; height: 30
+          Label { x: 12; height: parent.height; text: "Screenshot / " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
+          Label { anchors.right: parent.right; anchors.rightMargin: 12; height: parent.height; text: "Copied to clipboard"; tone: "muted"; size: Theme.sizeCaption }
+          Rule { anchors.bottom: parent.bottom; width: parent.width }
+        }
+        Item {
+          id: body
+          x: 1; y: head.height + 1; width: parent.width - 2; height: 320
+          // Preview, fitted, inside open corner ticks.
+          Item {
+            id: pv
+            x: 16; y: 16; width: 460; height: parent.height - 32
+            Ticks { anchors.fill: parent }
+            Image {
+              id: prev
+              anchors.fill: parent; anchors.margins: 10
+              source: root.temp ? "file://" + root.temp : ""
+              fillMode: Image.PreserveAspectFit
+              cache: false; asynchronous: true; smooth: true
+            }
+          }
+          Rectangle { x: pv.x + pv.width + 16; width: 1; height: parent.height; color: Theme.inkFaint }
+          MenuList {
+            id: menu
+            x: pv.x + pv.width + 32; y: 16
+            width: parent.width - x - 16
+            focus: true
+            model: res.actions
+            currentIndex: 0
+            onActivated: (i) => root.act(res.actions[i].id)
+          }
         }
       }
     }

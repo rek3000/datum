@@ -54,7 +54,7 @@ ShellRoot {
     }
   }
 
-  // Screenshot tool (Print / Shift+Print).
+  // Screenshot tool (Spectacle's Print keys, hypr/binds.lua).
   LazyLoader { active: !root.galleryMode; Launch {} }
 
   // Notifications on the primary screen.

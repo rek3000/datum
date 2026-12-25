@@ -11,7 +11,7 @@
 | Lock | `shell/lock` (ext-session-lock, PAM `login`) | No hyprlock. Hyprland keeps the session locked if the shell dies. See `docs/lock.md` |
 | Night filter | Per-screen colour matrix (CTM) through `ctm/datum-ctm`, a small Wayland client for `hyprland_ctm_control_manager_v1` (`services/Ctm.qml`) | Applied by the display hardware: no GPU pass, not in screenshots. No hyprsunset |
 | Brightness | brightnessctl (eDP), ddcutil (external) | The IP2407SG ignores DDC writes, so it is dimmed by the same colour matrix, like Plasma software brightness |
-| Screenshots | `shell/shot` run by `shell/screenshot.qml` as a helper process | Print and Shift+Print. No grim or slurp |
+| Screenshots | `shell/shot` run by `shell/screenshot.qml` as a helper process | Spectacle's Print keys, then an options card |
 | Secrets | KWallet, shared with Plasma | See coexistence doc |
 
 ## Process model

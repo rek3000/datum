@@ -183,13 +183,26 @@ Shows a `TickScale` and the value in Doto. Never steals focus.
 
 ## Screenshots
 
-`shell/shot/`. Print freezes the screen and you drag a rectangle (the size
-shows in pixels, Enter takes the whole screen, Esc cancels). Shift+Print takes
-the focused monitor at once. Files go to `~/Pictures/Screenshots`
-(`Screenshot_YYYYMMDD_HHMMSS.png`), are copied to the clipboard, and a
-notification shows the path. Runs as a short-lived second Quickshell process
-(`shell/screenshot.qml`), because inside the main shell the capture never
-starts under the software renderer. No grim or slurp needed.
+`shell/shot/`, with Spectacle's shortcuts:
+
+| Key | Takes |
+|---|---|
+| Print | Frozen screen with a mode bar: drag a region, or W window, U window under the pointer, S screen, A all; D sets a delay (0, 3, 5, 10 s) |
+| Meta+Shift+Print | A region |
+| Meta+Print | The active window |
+| Meta+Ctrl+Print | The window under the pointer |
+| Alt+Print | The current monitor |
+| Shift+Print | All monitors in one image (grim; without it, the current monitor) |
+
+The image goes to the clipboard at once (like Spectacle's "copy image"
+setting), then an options card shows a preview and: Save (Ctrl+S, to
+`~/Pictures/Screenshots/Screenshot_YYYYMMDD_HHMMSS.png`), Save as
+(Ctrl+Shift+S, kdialog or zenity), Copy image (Ctrl+C), Copy path
+(Ctrl+Shift+C), Annotate (Ctrl+E, opens Spectacle's editor), Open (Ctrl+O),
+New screenshot (Ctrl+N), Discard (Esc). Runs as a short-lived second
+Quickshell process (`shell/screenshot.qml`), because inside the main shell
+the capture never starts under the software renderer. Region, window and
+screen captures need no extra tools.
 
 ## Battery
 

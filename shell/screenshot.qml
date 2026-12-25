@@ -2,10 +2,14 @@ import QtQuick
 import Quickshell
 import "shot"
 
-// Screenshot helper process (a second, short-lived Quickshell instance). DATUM_SHOT=region|screen. Quits when done.
+// Screenshot helper process (a second, short-lived Quickshell instance).
+// DATUM_SHOT=pick|region|window|cursor|screen|all. Quits when done.
 ShellRoot {
   Screenshot {
-    Component.onCompleted: mode = Quickshell.env("DATUM_SHOT") === "screen" ? "screen" : "region"
+    Component.onCompleted: {
+      const m = Quickshell.env("DATUM_SHOT") ?? "";
+      start(["pick", "region", "window", "cursor", "screen", "all"].includes(m) ? m : "pick");
+    }
     onDone: Qt.callLater(Qt.quit)
   }
 }

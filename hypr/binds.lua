@@ -17,10 +17,16 @@ hl.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"), { descri
 
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
 hl.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"), { description = "DATUM launcher" })
--- Screenshots (shell/shot/): Print drags a region, Shift+Print takes the
--- focused monitor. Saved to ~/Pictures/Screenshots and copied.
-hl.bind("Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot region"), { description = "Screenshot of a region" })
-hl.bind("SHIFT + Print", hl.dsp.exec_cmd("qs -c datum ipc call screenshot screen"), { description = "Screenshot of the focused screen" })
+-- Screenshots (shell/shot/), with Spectacle's keys. After a capture an
+-- options card offers save, save as, copy, copy path, annotate and open;
+-- the image is already on the clipboard.
+local shot = function(mode) return hl.dsp.exec_cmd("qs -c datum ipc call screenshot " .. mode) end
+hl.bind("Print", shot("pick"), { description = "Screenshot: choose region, window or screen" })
+hl.bind("SUPER + SHIFT + Print", shot("region"), { description = "Screenshot of a region" })
+hl.bind("SUPER + Print", shot("window"), { description = "Screenshot of the active window" })
+hl.bind("SUPER + CTRL + Print", shot("cursor"), { description = "Screenshot of the window under the pointer" })
+hl.bind("ALT + Print", shot("screen"), { description = "Screenshot of the current monitor" })
+hl.bind("SHIFT + Print", shot("all"), { description = "Screenshot of all monitors" })
 
 -- Launcher straight into a mode: files (/), settings (:), clipboard (#).
 hl.bind("SUPER + slash", hl.dsp.exec_cmd("qs -c datum ipc call launcher query /"), { description = "Launcher: search files" })
