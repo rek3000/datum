@@ -28,7 +28,10 @@ hl.config({
   decoration = {
     rounding = 2,
     shadow   = { enabled = false },
-    blur     = { enabled = false },
+    -- Blur shows only behind windows that ask for it with their own
+    -- transparency (for example ghostty background-opacity). DATUM shell
+    -- layers have no blur layer rule, so the bar and panels stay flat.
+    blur     = { enabled = true, size = 6, passes = 2, vibrancy = 0.17 },
   },
 })
 

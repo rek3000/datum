@@ -117,7 +117,7 @@ Rules:
   strong section edges, `focusRing` 2 px for focus.
 - Radius: 0 for chrome, `radiusCell` 2 px for controls, 4 px for tiles and
   framed groups. Nothing rounder.
-- No shadows, gradients or blur for depth. A raised thing gets an outline.
+- No shadows, gradients or blur for depth on shell surfaces. A raised thing gets an outline. Hyprland blurs only behind app windows that are translucent by their own choice.
 
 ### Tiles (v3)
 
