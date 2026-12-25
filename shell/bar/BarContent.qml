@@ -95,7 +95,7 @@ Rectangle {
   Row {
     anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
     spacing: 14
-    // The mark opens the session menu (lock, log out, switch to Plasma...).
+    // The mark opens the session menu.
     Clickable {
       onClicked: Ui.sessionOpen = !Ui.sessionOpen
       Mark { anchors.verticalCenter: parent.verticalCenter }

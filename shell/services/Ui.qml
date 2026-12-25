@@ -13,10 +13,8 @@ Singleton {
   signal openPanel(string name)
 
   // ---- quiet ----
-  // The screen goes quiet after a minute without input, or while focus mode
-  // is on: the bar keeps the mark, the workspace number (the one red) and the
-  // time, and the desktop tiles fade back. Nothing sleeps; this is visual only.
-  // Focus mode also holds notifications, like do not disturb.
+  // After a minute idle, or in focus mode, the bar keeps only the mark,
+  // workspace and time, and the tiles fade. Visual only; nothing sleeps.
   property bool focusMode: false
   readonly property bool idle: idleMon.isIdle
   readonly property bool quiet: focusMode || idle

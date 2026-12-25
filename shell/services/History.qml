@@ -6,7 +6,6 @@ import Quickshell.Io
 // Short history behind the bar readouts, shown when you hover them.
 //   net: bytes per second down and up, one sample every 2 s, last 2 minutes.
 //   battery: charge over the last 6 hours, from UPower's own history file.
-// Values only explain the readout; the readout itself never changes.
 Singleton {
   id: root
   readonly property int netSamples: 60

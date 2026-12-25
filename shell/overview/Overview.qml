@@ -27,14 +27,9 @@ Scope {
     function toggle(): void { root.toggle(); }
     function open(): void { root.open = true; }
     function close(): void { root.open = false; }
-    // Capture health per window: class, handle present, content, buffer size.
-    // No titles, so it is safe to run with private windows open.
-    function status(): string { return JSON.stringify(Object.values(root.captures)); }
   }
-  property var captures: ({})
   signal closed()
-  function report(key, info) { const c = Object.assign({}, captures); c[key] = info; captures = c; }
-  onOpenChanged: if (open) captures = ({}); else closed()
+  onOpenChanged: if (!open) closed()
 
   LazyLoader {
     active: root.open && Compositor.isHyprland
@@ -197,8 +192,6 @@ Scope {
                   // hidden workspace can hold an older, smaller buffer.
                   ScreencopyView {
                     id: cap
-                    onHasContentChanged: root.report(String(shot.modelData.address), { cls: shot.o.class, handle: !!shot.modelData.wayland, content: hasContent, w: sourceSize.width, h: sourceSize.height })
-                    Component.onCompleted: root.report(String(shot.modelData.address), { cls: shot.o.class, handle: !!shot.modelData.wayland, content: hasContent, w: sourceSize.width, h: sourceSize.height })
                     width: hasContent ? Math.min(parent.width, sourceSize.width * frame.s) : parent.width
                     height: hasContent ? Math.min(parent.height, sourceSize.height * frame.s) : parent.height
                     captureSource: shot.modelData.wayland
