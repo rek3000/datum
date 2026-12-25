@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../theme"
 import "../primitives"
 import "../services"
@@ -82,6 +83,28 @@ FloatingWindow {
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
   ]
+
+  // Pages that need attention get a red dot in the list (no values there):
+  // battery low and draining, no network, keys bound twice, a display
+  // change waiting for KEEP. Checked every 15 s while the window is open.
+  property var alerts: ({})
+  readonly property var attention: Object.assign({}, alerts, Displays.pendingConfirm ? { displays: true } : {})
+  Process {
+    id: checks
+    running: true
+    command: ["sh", "-c", `
+      low=$1
+      for b in /sys/class/power_supply/BAT*; do
+        [ -r "$b/capacity" ] || continue
+        [ "$(cat $b/status)" = Discharging ] && [ "$(cat $b/capacity)" -le "$low" ] && echo power
+        break
+      done
+      nmcli -t -f STATE general 2>/dev/null | grep -q '^connected' || echo network
+      hyprctl binds -j 2>/dev/null | jq -r '.[] | select(.key != "") | "\\(.modmask) \\(.key)"' | sort | uniq -d | grep -q . && echo shortcuts
+      true`, "sh", String(Settings.value("power.low"))]
+    stdout: StdioCollector { onStreamFinished: { const a = {}; for (const l of text.split("\n")) if (l) a[l] = true; root.alerts = a; } }
+  }
+  Timer { interval: 15000; running: root.visible; repeat: true; onTriggered: checks.running = true }
 
   property string query: ""
   readonly property var results: {
@@ -232,6 +255,11 @@ FloatingWindow {
                 text: item.modelData.title
                 font.family: Theme.sans; font.pixelSize: Theme.sizeBody
                 color: item.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
+              }
+              Rectangle {   // needs attention
+                visible: !!root.attention[item.modelData.id]
+                anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
+                width: 6; height: 6; color: Theme.signal
               }
               MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.current = item.index; keys.forceActiveFocus(); } }
             }
