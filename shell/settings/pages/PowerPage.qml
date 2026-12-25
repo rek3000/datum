@@ -88,7 +88,6 @@ Page {
   Section { name: "PROFILE AND LID" }
   SettingRow {
     label: "Power profile"
-    hint: "Shared with Plasma."
     dim: !root.profiles.length
     Choice {
       options: root.profiles.map((p) => ({ label: p === "power-saver" ? "SAVER" : p.toUpperCase(), value: p }))

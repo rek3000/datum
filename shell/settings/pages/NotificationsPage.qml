@@ -75,7 +75,7 @@ Page {
   Section { name: "HISTORY"; note: "MEMORY ONLY" }
   SettingRow {
     label: "History size"
-    hint: "Kept in memory, never on disk. Cleared when the shell restarts."
+    hint: "Memory only. Cleared on restart."
     Choice { options: [20, 50, 100].map((v) => ({ label: String(v), value: v })); current: Settings.value("notifications.history"); onPicked: (v) => Settings.set("notifications.history", v) }
   }
   SettingRow {

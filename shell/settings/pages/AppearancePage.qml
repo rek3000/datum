@@ -16,7 +16,6 @@ Page {
   Section { name: "STYLE"; note: "SHELL ONLY" }
   SettingRow {
     label: "Mode"
-    hint: "Also from the launcher: type : dark or : light."
     Choice { options: ["LIGHT", "DARK"]; current: Theme.themeName.toUpperCase(); onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
   }
   SettingRow {

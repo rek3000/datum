@@ -54,7 +54,7 @@ Page {
   SettingRow {
     visible: root.conflicts.length > 0
     label: "Conflicts"
-    hint: "The same keys bound more than once. Hyprland runs every match."
+    hint: "Keys bound more than once."
     value: root.conflicts.join("\n")
   }
 

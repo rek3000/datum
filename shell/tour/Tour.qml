@@ -50,11 +50,11 @@ Scope {
     }
   }
   readonly property var copy: [
-    ["DATUM", "A desktop that reads like an instrument. Five steps. Every choice applies at once and can change later in Settings."],
-    ["Mode", "Light or dark. Nothing in between."],
-    ["Face", "The face for big numbers: the clock, the lock screen, page titles."],
-    ["Desktop", "What the desktop shows. Real values only."],
-    ["Keys", "Most things answer the keyboard."],
+    ["DATUM", "Five steps. Each choice applies at once."],
+    ["Mode", ""],
+    ["Face", "For big numbers."],
+    ["Desktop", "What the desktop shows."],
+    ["Keys", ""],
   ]
   readonly property var keys: [["Launcher", "Super+R"], ["Overview", "Super+Tab"], ["Clipboard", "Super+Shift+V"],
                                ["Panel keys", "?"], ["Set a value", ":vol 40"], ["Focus mode", ":focus"]]
@@ -121,6 +121,7 @@ Scope {
             renderType: Text.NativeRendering
           }
           Text {
+            visible: text !== ""
             width: parent.width
             text: root.copy[root.step][1]
             color: Theme.inkMuted

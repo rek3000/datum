@@ -27,7 +27,6 @@ Page {
   Section { name: "BUILT IN" }
   SettingRow {
     label: "Session services"
-    hint: "Started by hypr/autostart.lua. Plasma's autostart folder is never read here."
   }
 
   Section { name: "YOUR APPS"; note: root.list.length ? "" : "NONE YET" }

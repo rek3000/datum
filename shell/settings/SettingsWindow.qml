@@ -6,8 +6,7 @@ import "../services"
 import "pages"
 
 // DATUM Settings window: page list and search on the left, the page on the
-// right. Pages that are not built yet say which phase brings them and offer
-// the shell panel that covers them today.
+// right.
 FloatingWindow {
   id: root
   title: "DATUM Settings"
@@ -22,18 +21,18 @@ FloatingWindow {
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
     { id: "appearance", group: "LOOK", title: "Appearance", summary: "Mode, typeface and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, set mode and scale. Changes wait for SAVE and revert after 15 s unless you keep them.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for SAVE.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
-    { id: "input", title: "Input", summary: "Pointer speed, touchpad and keyboard. Plasma keeps its own mouse settings.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "input", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
     { id: "network", group: "CONNECT", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
     { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
     { id: "notifications", group: "SYSTEM", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
     { id: "power", title: "Power", summary: "Idle timers, battery warnings and power profile.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list, shared with Plasma", keys: "browser terminal mime default open with" },
-    { id: "startup", title: "Startup", summary: "Apps that start at login. Plasma autostart is not used.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
-    { id: "about", title: "About", summary: "Versions, resources and the coexistence check.", keys: "version hyprland quickshell kernel gpu memory doctor about" },
+    { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser terminal mime default open with" },
+    { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
+    { id: "about", title: "About", summary: "Versions, resources and files.", keys: "version hyprland quickshell kernel gpu memory files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
@@ -73,7 +72,6 @@ FloatingWindow {
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
     { page: "about", label: "Shell memory", keys: "ram rss" },
-    { page: "about", label: "Coexistence check", keys: "doctor plasma kde" },
   ]
 
   property string query: ""
@@ -247,7 +245,7 @@ FloatingWindow {
       anchors { left: side.right; right: parent.right; top: parent.top; bottom: parent.bottom }
       readonly property var page: root.pages[root.current]
       anchors.bottomMargin: statusBar.height
-      sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, notifications, power, shortcuts, apps, startup, about })[page.id] ?? pending
+      sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, notifications, power, shortcuts, apps, startup, about })[page.id] ?? null
     }
     Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: brightness; BrightnessPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
@@ -331,7 +329,6 @@ FloatingWindow {
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: about; AboutPage { page: pageLoader.page; files: root.pages.filter((p) => p.writes) } }
-    Component { id: pending; PendingPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
   
     // Dropdown lists open here, over everything. A click or wheel outside
     // the list closes it.

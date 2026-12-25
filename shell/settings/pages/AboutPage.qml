@@ -5,12 +5,11 @@ import "../../theme"
 import "../../primitives"
 import ".."
 
-// Versions, GPUs, the shell's own memory and CPU, and doctor.sh results.
+// Versions, GPUs, the shell's own memory and CPU, and the files Settings writes.
 Page {
   id: root
   property var info: ({})
   property var files: []         // set by the window: pages and the file each writes
-  property var doctor: ({ pass: 0, warn: 0, fail: 0, lines: [], ran: false })
 
   Process {
     running: true
@@ -46,24 +45,6 @@ Page {
     return short + " · " + pci.replace(/^0000:/, "") + (pci === renderPci ? " · renders" : "");
   })
 
-  Process {
-    id: doc
-    running: true
-    command: ["sh", "-c", 'd=$(readlink -f "$1"); "$d/../scripts/doctor.sh"', "sh", Quickshell.shellDir]
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const lines = text.split("\n").map((l) => l.trim()).filter((l) => /^(PASS|WARN|FAIL)\s/.test(l));
-        root.doctor = {
-          ran: true,
-          pass: lines.filter((l) => l.startsWith("PASS")).length,
-          warn: lines.filter((l) => l.startsWith("WARN")).length,
-          fail: lines.filter((l) => l.startsWith("FAIL")).length,
-          lines: lines.filter((l) => !l.startsWith("PASS")),
-        };
-      }
-    }
-  }
-
   Section { name: "SYSTEM" }
   SettingRow { label: "Hyprland"; value: root.info.hypr ?? "…" }
   SettingRow { label: "Quickshell"; value: root.info.qs ?? "…" }
@@ -71,7 +52,7 @@ Page {
   SettingRow { label: "Session"; value: (root.info.session ?? "…") + " · Ly · plain session" }
   SettingRow {
     label: "GPUs"
-    hint: "Hyprland renders on the first device in AQ_DRM_DEVICES."
+    hint: "Hyprland draws on the GPU marked renders."
     value: root.gpuRows.join("\n") || "…"
   }
 
@@ -79,26 +60,6 @@ Page {
   SettingRow { label: "Shell memory"; value: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…" }
   SettingRow { label: "Shell CPU"; hint: "Average since the shell started."; value: root.info.cpu ? root.info.cpu + " %" : "…" }
   SettingRow { label: "Renderer"; value: root.info.backend === "software" ? "Software (Qt Quick)" : root.info.rss ? "GPU" : "…" }
-
-  Section {
-    name: "COEXISTENCE"
-    note: root.doctor.ran ? root.doctor.pass + " PASS · " + root.doctor.warn + " WARN · " + root.doctor.fail + " FAIL" : "RUNNING…"
-  }
-  SettingRow {
-    label: "Coexistence check"
-    hint: "scripts/doctor.sh: checks that Plasma and Hyprland do not break each other. Read-only."
-    value: !root.doctor.ran ? "Running …" : root.doctor.fail ? "Failed" : "OK"
-    Button { text: "RUN AGAIN"; onClicked: { root.doctor = Object.assign({}, root.doctor, { ran: false }); doc.running = true; } }
-  }
-  Repeater {
-    model: root.doctor.lines
-    SettingRow {
-      required property string modelData
-      label: modelData.slice(4).trim()
-      mono: true
-      value: modelData.slice(0, 4)
-    }
-  }
 
   Section { name: "FILES" }
   Repeater {

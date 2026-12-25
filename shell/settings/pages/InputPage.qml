@@ -124,8 +124,8 @@ Page {
   }
   SettingRow {
     label: "Layouts"
-    hint: (root.layouts ? root.layouts + ". " : "") + "Shared with Plasma. Change them in Plasma's keyboard settings; both sessions follow."
-    Button { text: "PLASMA KEYBOARD ↗"; onClicked: Quickshell.execDetached(["systemsettings", "kcm_keyboard"]) }
+    hint: root.layouts
+    Button { text: "EDIT ↗"; onClicked: Quickshell.execDetached(["systemsettings", "kcm_keyboard"]) }
   }
   SettingRow {
     label: "Input method"

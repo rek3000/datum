@@ -153,7 +153,7 @@ Page {
           Button { height: 30; text: "CANCEL"; onClicked: { pw.text = ""; root.joining = ""; } }
         }
         Text {
-          text: "The password goes to NetworkManager, as in Plasma."
+          text: "The password goes to NetworkManager."
           font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: Theme.inkMuted; renderType: Text.NativeRendering
         }
         Item { width: 1; height: 8 }

@@ -87,7 +87,7 @@ Page {
   }
   SettingRow {
     label: "Terminal"
-    hint: "Super+Q runs the first terminal found by hyprland.lua (ghostty first)."
+    hint: "Opened by Super+Q."
     value: "Ghostty"
   }
 }

@@ -92,7 +92,7 @@ Page {
       required property string modelData
       readonly property var e: root.bri.external[modelData]
       label: modelData
-      hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software, like Plasma." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
+      hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
       Bright { output: modelData; level: e.value ?? -1 }
     }
   }
@@ -100,7 +100,7 @@ Page {
   Section { name: "NIGHT FILTER" }
   SettingRow {
     label: "Night filter"
-    hint: "Warms every screen. Applied by the display hardware, never in screenshots."
+    hint: "Warms every screen."
     value: !root.night.enabled && root.nightActive ? "On now by schedule" : ""
     Toggle { checked: root.night.enabled; onToggled: (c) => { root.setNight("enabled", c); Status.show("Night filter · " + (c ? "on" : "off"), () => root.setNight("enabled", !c)); } }
   }
