@@ -11,7 +11,8 @@ Row {
   property string text: ""        // number shown, "--" when unknown
   property string unit: ""        // small caps after the number: "%", "K"
   property string mode: "fill"
-  property bool accent: false     // red: the selected output, the night marker
+  property bool accent: false     // colored fill: the selected output, the night marker
+  property color tint: Theme.signal   // Theme.link for volume (data channel)
   property bool muted: false
   property int faderWidth: 240
   signal moved(real value)
@@ -20,7 +21,7 @@ Row {
   spacing: 14
   Fader {
     width: root.faderWidth; anchors.verticalCenter: parent.verticalCenter
-    value: root.value; mode: root.mode; accent: root.accent && !root.muted
+    value: root.value; mode: root.mode; accent: root.accent && !root.muted; tint: root.tint
     onMoved: (v) => root.moved(v)
   }
   Row {

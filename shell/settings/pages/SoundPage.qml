@@ -21,7 +21,7 @@ Page {
     Level {
       anchors.verticalCenter: parent.verticalCenter
       faderWidth: 200
-      value: lv.vol; text: lv.vol; muted: lv.muted; accent: lv.accent
+      value: lv.vol; text: lv.vol; muted: lv.muted; accent: lv.accent; tint: Theme.link
       onMoved: (v) => Audio.setVolume(lv.node, v)
       onNudged: (d) => Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5)))
     }

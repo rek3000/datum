@@ -34,6 +34,21 @@ exception.
 | `inkFaint` | ink at 14% | ink at 14% | Hover tint, row separators, inactive ticks. Never text |
 | `signal` | `#F2361D` | `#FF4B2B` | Attention. See the red rules below |
 | `onSignal` | `#141414` | `#111111` | Text on a `signal` fill |
+| `compute` | `#2B4FCC` | `#7C97FF` | Data channel: processor and power (CPU, temperature, watts) |
+| `store` | `#0F7A45` | `#4CCF88` | Data channel: things that fill (memory, disk, battery charge) |
+| `link` | `#7139C9` | `#B68CFF` | Data channel: things that flow (network, audio, display cables) |
+
+### Data channels
+
+The three channel colors code a kind of quantity, the way an OP-1 colors
+each knob. A channel color always means the same thing on every surface.
+
+- Use them only for live data: a figure's caption, a meter fill, a history
+  barcode, the live parts of a drawing (charge cells, cables, packets).
+- Never for chrome, buttons, text you read, or attention. Attention is red.
+- The number itself stays `ink`. The caption and the meter carry the color.
+- Measured on `paper`: every channel is 4.6:1 or more in both modes, so a
+  channel caption is readable text.
 
 ### Measured contrast
 
@@ -59,8 +74,9 @@ Red (`signal`) means "look here". It comes in two kinds.
 - The active workspace cell in the bar.
 - The one action that commits or confirms: KEEP (Displays), SAVE (Displays
   draft), CONFIRM (an armed destructive button).
-- A critical state: low-battery OSD, a critical notification.
-- A level that is "the current one": the default output's volume fill.
+- A critical state: low-battery OSD, a critical notification, a critical
+  figure (battery at the low threshold, temperature 95 °C or more), hazard
+  `Stripes`.
 
 **Lines and marks.** These can appear together because they never compete
 with a fill:
@@ -94,7 +110,14 @@ Three faces, all OFL: Geist (sans), Geist Mono (mono), Doto (dot matrix).
 | `sizeReadout` | 18 | Doto Black | Meter read-outs in panels and Settings sliders |
 | `sizeTitle` | 20 | Sans 500 | Panel and window titles |
 | `sizePage` | 32 | Sans 500, -0.6 px | Settings page titles |
-| `sizeDisplay` | 160 | Sans 500 | Clock, workspace numeral |
+| `sizeDisplay` | 160 | Sans 500 | Workspace numeral (the clock is a figure, thin) |
+| `sizeFigure` | 56 | Sans ExtraLight | Hero figure in a panel (`Figure`) |
+| `sizeFigureL` | 72 | Sans ExtraLight | Hero figure on the desktop |
+
+The hero figure (`primitives/Figure.qml`): the one number a surface is
+about, set thin and large, a channel-colored caption above it and a muted
+unit after it. One or two per surface. Thin weights need size: never set a
+figure below 40 px.
 
 Rules:
 
@@ -118,6 +141,30 @@ Rules:
 - Radius: 0 for chrome, `radiusCell` 2 px for controls, 4 px for tiles and
   framed groups. Nothing rounder.
 - No shadows, gradients or blur for depth on shell surfaces. A raised thing gets an outline. Hyprland blurs only behind app windows that are translucent by their own choice.
+
+### Drawings
+
+A surface about a device draws the device (`shell/drawings/`): battery
+cell, screen layout, uplink path, speaker, sun, turntable, the sun's path.
+
+- 1 px line art in `ink`. Only the live part takes a channel color (charge
+  cells, cables, packets, sound arcs, the record label).
+- Drawings show real state: the screen layout is to scale and where
+  Hyprland has it, the battery fills with the charge, the tonearm follows
+  the track position. Never a decorative picture.
+- Motion only while the surface is visible and only when the thing moves
+  (packets with traffic, the record while playing).
+- A `Leader` (callout line with a dot on the thing) ties a drawing to the
+  value that names it.
+
+### Texture and the open grid
+
+| Primitive | Means | Use |
+|---|---|---|
+| `Hatch` | Empty, off, not available | Empty battery cells, an off screen, a missing network hop |
+| `Stripes` | Critical | Battery critical, a critical notification edge. Counts as the red fill |
+| `Ticks` | A framed area without a full box | Open frames inside a surface |
+| Desktop grid | The board everything sits on | Faint crosses every 96 px (`desktop.grid`) |
 
 ### Tiles (v3)
 

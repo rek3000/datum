@@ -78,6 +78,7 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 
 ## M7. Signature experience
 
+- [x] Visual soul: line drawings of the real hardware (battery cell, screen layout, uplink, speaker, sun, turntable, sun path), three data channel colors, thin hero figures, hatch and stripes textures, desktop grid
 - [x] Battery panel: charge meter, time left, draw, energy, power profile
 - [x] One motion language: `Ease` for every animation, `Settle` tick on changed numbers, notification rise, staggered Overview frames
 - [x] Keyboard panels: `?` legend, typed values (`40` then Enter), letter keys, `:vol` and `:bri` in the launcher
