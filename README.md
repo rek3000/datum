@@ -1,8 +1,7 @@
 # DATUM
 
-A calm, keyboard-friendly desktop shell for [Hyprland](https://hyprland.org),
-built with [Quickshell](https://quickshell.org). One accent color, real data,
-light and dark modes.
+A desktop shell for [Hyprland](https://hyprland.org), built with
+[Quickshell](https://quickshell.org).
 
 Website: <https://datum.ratbase.workers.dev>
 
@@ -11,9 +10,8 @@ Website: <https://datum.ratbase.workers.dev>
 > **Datum** (n.) a fixed reference point from which measurements are taken.
 
 > [!NOTE]
-> DATUM runs on Arch Linux and distributions based on it. It adapts to your
-> screens, graphics card and input devices. It is young: one person uses it daily
-> on one laptop. See [Tested on](#tested-on).
+> DATUM runs on Arch Linux and distributions based on it. It is young: one person
+> uses it daily on one laptop. See [Tested on](#tested-on).
 
 ## What you get
 
