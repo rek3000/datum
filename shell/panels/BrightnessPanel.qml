@@ -16,7 +16,6 @@ Panel {
     else if (e.key === Qt.Key_D) { close(); Ui.openPanel("display"); e.accepted = true; }
   }
   title: "Brightness"
-  right: Night.active ? "Night " + Night.temperature + " K" : ""
   onVisibleChanged: if (visible) { Brightness.refresh(); Displays.refresh(); }
 
   component Strip: Column {

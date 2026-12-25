@@ -5,16 +5,27 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Card that drops under a bar readout: "PANEL / NAME" header, ink border.
-// Click outside or Esc closes it. Clicking the same readout again closes it
+// Card that grows out of a bar readout: the bar draws the readout as an
+// open tab (BarContent, `opener`), and the card hangs from the bar's edge
+// with a gap in its border where the tab meets it, so tab and card read as
+// one shape. No header: the readout is the title. Click outside or Esc
+// closes it. Clicking the same readout again closes it
 // too (the outside click already closed it, so toggle() ignores that click).
 // Outside clicks come from a Hyprland focus grab, which works however the
 // panel was opened (click, launcher or IPC). Qt's popup grab only works
 // right after a click on the bar.
 PopupWindow {
   id: root
-  property string title: ""
-  property string right: ""
+  property string title: ""             // for IPC and tests; not drawn
+  property string right: ""             // unused, kept for old panels
+  // The readout this panel hangs from, while open (the bar draws its tab).
+  property Item opener: null
+  // The tab's span along the card's top (or left) edge, in card pixels.
+  property real tabFrom: 0
+  property real tabTo: 0
+  // The same span in the bar window's coordinates, for the bar's tab.
+  property rect tabWin: Qt.rect(0, 0, 0, 0)
+  readonly property int tabPad: 8
   property int panelWidth: 320
   default property alias content: body.data
   property real closedAt: 0
@@ -48,9 +59,26 @@ PopupWindow {
     hideTimer.stop();
     shown = false;
     anchor.item = item;
-    // Under the readout in the top strip, beside it in the left column.
-    anchor.rect.x = Theme.barLeft ? item.width + 7 : Math.round(item.width / 2 - panelWidth / 2);
-    anchor.rect.y = Theme.barLeft ? 0 : item.height + 7;
+    // The card's edge sits on the bar's outer edge; it is centred on the
+    // readout and kept on screen here, so the compositor never slides it
+    // away from its tab.
+    const win = item.Window.window, p = item.mapToItem(null, 0, 0);
+    const W = win?.width ?? 1920, H = win?.screen?.height ?? 1080;
+    if (Theme.barLeft) {
+      const top = Math.max(Theme.gapS, Math.min(H - card.height - Theme.gapS, p.y + item.height / 2 - 40));
+      anchor.rect.x = Theme.barWidth - p.x;
+      anchor.rect.y = top - p.y;
+      tabFrom = Math.max(0, p.y - top); tabTo = Math.min(card.height, p.y - top + item.height);
+      tabWin = Qt.rect(0, top + tabFrom, Theme.barWidth, tabTo - tabFrom);
+    } else {
+      const left = Math.max(Theme.gapS, Math.min(W - panelWidth - Theme.gapS, Math.round(p.x + item.width / 2 - panelWidth / 2)));
+      anchor.rect.x = left - p.x;
+      anchor.rect.y = Theme.barHeight - p.y;
+      // The tab never runs past the card's ends.
+      tabFrom = Math.max(0, p.x - tabPad - left); tabTo = Math.min(panelWidth, p.x + item.width + tabPad - left);
+      tabWin = Qt.rect(left + tabFrom, 0, tabTo - tabFrom, Theme.barHeight);
+    }
+    opener = item;
     visible = true;
     shown = true;
   }
@@ -63,7 +91,7 @@ PopupWindow {
     if (Date.now() - closedAt < 250) return;   // this click caused the close
     openUnder(item);
   }
-  onVisibleChanged: if (!visible) { closedAt = Date.now(); typed = ""; legend = false; }
+  onVisibleChanged: if (!visible) { closedAt = Date.now(); typed = ""; legend = false; opener = null; }
   // shown, not visible: a panel fading out must not grab again.
   HyprlandFocusGrab {
     active: root.visible && root.shown
@@ -78,31 +106,37 @@ PopupWindow {
   Rectangle {
     id: card
     width: parent.width
-    height: head.height + body.childrenRect.height + 2 * Theme.gapS + 10 + 2 + (legendBox.visible ? legendBox.height : 0)
+    height: body.childrenRect.height + 2 * pad + (legendBox.visible ? legendBox.height : 0)
+    readonly property int pad: 14
     color: Theme.paperRaised
-    border.width: Theme.hairline
-    border.color: Theme.ink
     focus: true
     Keys.onPressed: (e) => root.handleKey(e)
-    // Open: 220 ms fade plus an 8 px slide down from the bar. Close: fade only.
+    // Open: 220 ms fade, attached to the tab (no slide). Close: fade only.
     opacity: root.shown ? 1 : 0
-    y: root.shown ? 0 : -Theme.slideOpen
     Behavior on opacity { Ease { duration: root.shown ? Theme.durDefault : Theme.durClose } }
-    Behavior on y { enabled: root.shown; Ease { } }
 
-    Item {
-      id: head
-      x: 1; y: 1; width: parent.width - 2; height: 28
-      Label { x: 10; height: parent.height; text: "Panel / " + root.title; size: Theme.sizeCaption }
-      Label { visible: root.typed === ""; anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: root.right; tone: "muted"; size: Theme.sizeCaption }
-      // A typed number waits here for Enter.
-      Label { visible: root.typed !== ""; anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: "Set " + root.typed + "_ ↵"; strong: true; size: Theme.sizeCaption }
-      Rule { anchors.bottom: parent.bottom; width: parent.width }
+    // Border with a gap where the tab joins: the edge against the bar is
+    // drawn in two parts, around the tab.
+    readonly property bool side: Theme.barLeft
+    Rectangle { visible: !card.side; width: Math.max(0, root.tabFrom); height: Theme.hairline; color: Theme.ink }
+    Rectangle { visible: !card.side; x: Math.min(card.width, root.tabTo); width: Math.max(0, card.width - x); height: Theme.hairline; color: Theme.ink }
+    Rectangle { visible: card.side; width: Theme.hairline; height: Math.max(0, root.tabFrom); color: Theme.ink }
+    Rectangle { visible: card.side; y: Math.min(card.height, root.tabTo); width: Theme.hairline; height: Math.max(0, card.height - y); color: Theme.ink }
+    Rectangle { visible: card.side; width: card.width; height: Theme.hairline; color: Theme.ink }
+    Rectangle { visible: !card.side; width: Theme.hairline; height: card.height; color: Theme.ink }
+    Rectangle { anchors.right: parent.right; width: Theme.hairline; height: card.height; color: Theme.ink }
+    Rectangle { anchors.bottom: parent.bottom; width: card.width; height: Theme.hairline; color: Theme.ink }
+
+    // A typed number waits for Enter in the top right corner.
+    Label {
+      visible: root.typed !== ""; z: 2
+      anchors.right: parent.right; anchors.rightMargin: 10; y: 8
+      text: "Set " + root.typed + "_ ↵"; strong: true; size: Theme.sizeCaption
     }
     Item {
       id: body
-      x: 10; y: head.height + 1 + Theme.gapS + 2
-      width: parent.width - 20
+      x: card.pad; y: card.pad
+      width: parent.width - 2 * card.pad
     }
     // Key legend, shown with `?`.
     Column {

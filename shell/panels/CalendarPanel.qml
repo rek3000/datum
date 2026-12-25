@@ -12,7 +12,7 @@ import "../services"
 Panel {
   id: root
   title: "Calendar"
-  panelWidth: 340
+  panelWidth: 320
   keyMap: [["Day", "◀ ▶"], ["Week", "▲ ▼"], ["Month", "PgUp PgDn"], ["Today", "T"]]
   onKey: (e) => {
     if (e.key === Qt.Key_Left) move(-1);
@@ -67,19 +67,19 @@ Panel {
     // ---- today ----
     Item {
       width: parent.width; height: hero.height
-      Figure { id: hero; caption: Qt.formatDate(root.today, "dddd"); value: Qt.formatDate(root.today, "dd") }
+      Figure { id: hero; size: 44; caption: Qt.formatDate(root.today, "dddd"); value: Qt.formatDate(root.today, "dd") }
       Column {
-        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
         spacing: 6
         Label { anchors.right: parent.right; text: "Week " + root.isoWeek(root.today) }
         Label { anchors.right: parent.right; text: "Day " + root.dayOfYear + " / " + root.yearDays; tone: "muted"; size: Theme.sizeCaption }
       }
     }
-    Item { width: 1; height: 8 }
+    Item { width: 1; height: 6 }
     // The year: one bar per month, width by its length, filled to today.
     Row {
       id: year
-      width: parent.width; height: 18
+      width: parent.width; height: 16
       spacing: 2
       readonly property real unit: (width - 11 * spacing) / root.yearDays
       Repeater {
@@ -94,21 +94,21 @@ Panel {
           Rectangle { width: parent.width; height: 4; color: Theme.inkFaint }
           Rectangle { width: parent.width * mo.fill; height: 4; color: Theme.ink }
           Label {
-            y: 7; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
+            y: 6; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
             tone: mo.shown ? "ink" : "faint"; strong: mo.shown
           }
           MouseArea { anchors.fill: parent; anchors.topMargin: -4; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
         }
       }
     }
-    Item { width: 1; height: 14 }
-    Rule { width: parent.width }
     Item { width: 1; height: 10 }
+    Rule { width: parent.width }
+    Item { width: 1; height: 8 }
 
     // ---- month ----
     Item {
-      width: parent.width; height: 22
-      Cell { width: 26; height: 22; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
+      width: parent.width; height: 20
+      Cell { width: 24; height: 20; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
       Label {
         anchors.centerIn: parent
         text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
@@ -116,24 +116,24 @@ Panel {
       Row {
         anchors.right: parent.right
         spacing: 4
-        Cell { visible: !root.same(root.sel, root.today); height: 22; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
-        Cell { width: 26; height: 22; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
+        Cell { visible: !root.same(root.sel, root.today); height: 20; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
+        Cell { width: 24; height: 20; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
       }
     }
-    Item { width: 1; height: 6 }
+    Item { width: 1; height: 4 }
     Grid {
       id: grid
       columns: root.cols
       width: parent.width
       readonly property real wk: root.wkOn ? 30 : 0
       readonly property real cw: (width - wk) / 7
-      Label { visible: root.wkOn; width: grid.wk; height: 20; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
+      Label { visible: root.wkOn; width: grid.wk; height: 18; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
         // Sunday is day 0; weekends (0, 6) are faint.
         model: [0, 1, 2, 3, 4, 5, 6].map((i) => (i + Time.weekStart) % 7)
         Label {
           required property int modelData
-          width: grid.cw; height: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+          width: grid.cw; height: 18; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
           text: "SMTWTFS"[modelData]; tone: modelData === 0 || modelData === 6 ? "faint" : "muted"; size: Theme.sizeCaption
         }
       }
@@ -149,7 +149,7 @@ Panel {
           readonly property bool inMonth: date.getMonth() === root.first.getMonth()
           readonly property bool isToday: root.same(date, root.today)
           readonly property bool isSel: root.same(date, root.sel)
-          width: col === 0 ? grid.wk : grid.cw; height: 28
+          width: col === 0 ? grid.wk : grid.cw; height: 24
           // Week number, from the row's Monday.
           Label {
             visible: slot.col === 0
@@ -161,7 +161,7 @@ Panel {
           Cell {
             visible: slot.col > 0
             anchors.centerIn: parent
-            width: grid.cw - 4; height: 24
+            width: grid.cw - 4; height: 20
             text: String(slot.date.getDate()).padStart(2, "0")
             kind: slot.isToday ? "inverse" : slot.isSel ? "outline" : slot.inMonth ? "occupied" : "empty"
             opacity: slot.inMonth || slot.isToday || slot.isSel ? 1 : 0.6
@@ -170,10 +170,10 @@ Panel {
         }
       }
     }
-    Item { width: 1; height: 6 }
+    Item { width: 1; height: 4 }
     // The selected day: date and distance left, daylight right.
     Item {
-      width: parent.width; height: 22
+      width: parent.width; height: 20
       Label {
         anchors.verticalCenter: parent.verticalCenter
         text: root.delta === 0 ? root.deltaText : Qt.formatDate(root.sel, "ddd dd.MM") + "  ·  " + root.deltaText; caps: false
@@ -194,24 +194,27 @@ Panel {
   }
 
   // ---- log ----
+  // Newest first. Each entry: what happened on top, in body text; source,
+  // time and log number under it. System events (power, network, profile)
+  // are muted; critical ones have a red source.
   Column {
-    y: calCol.height + 14
+    y: calCol.height + 10
     width: parent.width
-    spacing: 6
+    spacing: 0
     Rule { width: parent.width }
     Item {
-      width: parent.width; height: 22
+      width: parent.width; height: 30
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Log" }
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        spacing: 8
+        spacing: 10
         Label {
           anchors.verticalCenter: parent.verticalCenter
           visible: Notifs.history.length > 0
           text: "Clear"; tone: "muted"; size: Theme.sizeCaption
           MouseArea { anchors.fill: parent; anchors.margins: -4; cursorShape: Qt.PointingHandCursor; onClicked: Notifs.clearHistory() }
         }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · auto: " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
         Cell {
           width: 34; height: 18
           text: Notifs.dnd ? "ON" : "OFF"
@@ -222,31 +225,42 @@ Panel {
     }
     Label {
       visible: Notifs.history.length === 0
-      text: "Nothing yet"; tone: "faint"; size: Theme.sizeCaption
+      height: 22
+      text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint; caps: false
     }
-    // The day's log: one line per entry, number, time, source, what happened.
-    // System events (power, network, profile) are muted; notifications ink.
     Repeater {
-      model: Notifs.history.slice(0, 8)
+      model: Notifs.history.slice(0, 5)
       Item {
+        id: entry
         required property var modelData
-        width: parent.width; height: 16
-        Label { text: String(modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "faint" }
-        Label { x: 30; text: Qt.formatTime(modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
-        Label { x: 70; width: 62; elide: Text.ElideRight; text: modelData.app; size: Theme.sizeCaption; tone: modelData.critical ? "signal" : "muted" }
-        Text {
-          x: 138; width: parent.width - 138; elide: Text.ElideRight
-          anchors.verticalCenter: parent.verticalCenter
-          text: modelData.summary
-          color: modelData.system ? Theme.inkMuted : Theme.ink
-          font.family: Theme.sans; font.pixelSize: Theme.sizeHint
-          renderType: Text.NativeRendering
+        required property int index
+        width: parent.width; height: lines.height + 12
+        Rule { visible: entry.index > 0; width: parent.width; faint: true }
+        Column {
+          id: lines
+          y: 6; width: parent.width
+          spacing: 2
+          Text {
+            width: parent.width; elide: Text.ElideRight
+            text: entry.modelData.summary || entry.modelData.app
+            color: entry.modelData.system ? Theme.inkMuted : Theme.ink
+            font.family: Theme.sans; font.pixelSize: Theme.sizeBody
+            font.weight: entry.modelData.system ? Font.Normal : Font.Medium
+            textFormat: Text.PlainText; renderType: Text.NativeRendering
+          }
+          Row {
+            spacing: 8
+            Label { text: entry.modelData.app; size: Theme.sizeCaption; tone: entry.modelData.critical ? "signal" : "muted" }
+            Label { text: Time.h12 ? ((entry.modelData.time.getHours() + 11) % 12 + 1) + ":" + String(entry.modelData.time.getMinutes()).padStart(2, "0") : Qt.formatTime(entry.modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
+            Label { text: String(entry.modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "faint" }
+          }
         }
       }
     }
     Label {
-      visible: Notifs.history.length > 8
-      text: "+" + (Notifs.history.length - 8) + " older"; tone: "faint"; size: Theme.sizeCaption
+      visible: Notifs.history.length > 5
+      height: 20; verticalAlignment: Text.AlignVCenter
+      text: "+" + (Notifs.history.length - 5) + " older"; tone: "muted"; size: Theme.sizeCaption
     }
   }
 

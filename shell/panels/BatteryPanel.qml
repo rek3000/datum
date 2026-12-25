@@ -17,7 +17,6 @@ Panel {
     PowerProfiles.profile = p; e.accepted = true;
   }
   title: "Battery"
-  right: Power.stateText
 
   readonly property var dev: Power.dev
   panelWidth: 340
@@ -48,7 +47,7 @@ Panel {
       width: parent.width; height: charge.height
       Figure {
         id: charge
-        caption: "Charge"; value: Power.percent; unit: "%"
+        caption: Power.stateText || "Charge"; value: Power.percent; unit: "%"
         channel: Theme.store; critical: Power.low
       }
       Figure {

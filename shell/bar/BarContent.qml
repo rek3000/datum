@@ -122,6 +122,22 @@ Rectangle {
   BatteryPanel { id: batPanel }
   HistoryTip { id: tip }
 
+  // Open tab: the readout whose panel is open gets the panel's paper and two
+  // side rules, and the bar's edge under it is cut away, so readout and
+  // panel read as one shape (Panel.qml draws the matching gap).
+  readonly property var openPanel: [netPanel, briPanel, dispPanel, audioPanel, calPanel, batPanel].find((p) => p.visible && p.opener) ?? null
+  readonly property Item opener: openPanel?.opener ?? null
+  readonly property rect tab: openPanel?.tabWin ?? Qt.rect(0, 0, 0, 0)
+  Item {
+    visible: root.opener !== null
+    x: root.tab.x; y: root.tab.y; width: root.tab.width; height: root.tab.height
+    Rectangle { anchors.fill: parent; color: Theme.paperRaised }
+    Rectangle { visible: !Theme.barLeft; width: Theme.hairline; height: parent.height; color: Theme.ink }
+    Rectangle { visible: !Theme.barLeft; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
+    Rectangle { visible: Theme.barLeft; width: parent.width; height: Theme.hairline; color: Theme.ink }
+    Rectangle { visible: Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.ink }
+  }
+
   // ---- top strip ----
   Item {
     anchors.fill: parent
@@ -271,4 +287,13 @@ Rectangle {
 
   Rule { visible: !Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width }
   Rectangle { visible: Theme.barLeft; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
+  // The bar's edge is open under the tab (inside its two side rules).
+  Rectangle {
+    visible: root.opener !== null
+    x: Theme.barLeft ? root.width - Theme.hairline : root.tab.x + Theme.hairline
+    y: Theme.barLeft ? root.tab.y + Theme.hairline : root.height - Theme.hairline
+    width: Theme.barLeft ? Theme.hairline : root.tab.width - 2 * Theme.hairline
+    height: Theme.barLeft ? root.tab.height - 2 * Theme.hairline : Theme.hairline
+    color: Theme.paperRaised
+  }
 }

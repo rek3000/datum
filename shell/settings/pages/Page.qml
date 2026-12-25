@@ -92,6 +92,7 @@ Flickable {
     x: 64; y: 40
     width: Math.min(720, root.width - 128)
     PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub; hero: root.hero }
-    Column { id: body; width: parent.width; onHeightChanged: relayout.restart() }
+    // Frames move when rows change height or the header grows (a hero loads).
+    Column { id: body; width: parent.width; onHeightChanged: relayout.restart(); onYChanged: relayout.restart() }
   }
 }

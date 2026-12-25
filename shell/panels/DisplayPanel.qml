@@ -10,7 +10,6 @@ Panel {
   id: root
   title: "Display"
   panelWidth: 360
-  right: Displays.monitors.filter((m) => !m.disabled).length + " on"
   onVisibleChanged: if (visible) Displays.refresh()
 
   readonly property var scales: [1, 1.25, 1.5, 2]

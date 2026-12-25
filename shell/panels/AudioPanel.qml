@@ -13,7 +13,6 @@ Panel {
   keyMap: [["Mute", "M"]]
   onKey: (e) => { if (e.key === Qt.Key_M) { Audio.toggleMute(Audio.sink); e.accepted = true; } }
   title: "Audio"
-  right: Audio.streams.length + (Audio.streams.length === 1 ? " stream" : " streams")
 
   component Strip: Column {
     id: strip
