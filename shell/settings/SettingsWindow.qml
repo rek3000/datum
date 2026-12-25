@@ -33,7 +33,7 @@ FloatingWindow {
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
     { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser terminal mime default open with" },
     { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
-    { id: "about", title: "About", summary: "Versions, resources and files.", keys: "version hyprland quickshell kernel gpu memory files about" },
+    { id: "about", title: "About", summary: "Versions, resources and files.", keys: "version hyprland quickshell kernel gpu memory ram rss shell files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
@@ -81,7 +81,6 @@ FloatingWindow {
     { page: "apps", label: "File manager", keys: "default folder directory" },
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
-    { page: "about", label: "Shell memory", keys: "ram rss" },
   ]
 
   property string query: ""

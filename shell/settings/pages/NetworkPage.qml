@@ -5,13 +5,39 @@ import "../../theme"
 import "../../primitives"
 import "../../services"
 import ".."
+import "../../drawings"
 
 // Wi-Fi list with join and forget, wired and tunnel devices, and VPNs.
 // Passwords go to nmcli on stdin (--ask), never on the command line, and
 // NetworkManager stores them. DATUM keeps no secrets.
 Page {
   id: root
-  stub: [["LINK", Network.summary], ["RADIO", Network.wifiEnabled ? "ON" : "OFF"], ["NEARBY", String(root.nets.length)]]
+  stub: [["RADIO", Network.wifiEnabled ? "ON" : "OFF"], ["NEARBY", String(root.nets.length)]]
+  // Rates and the path out, as in the Network panel.
+  readonly property var uplink: Network.devices.find((d) => d.up && d.type === "ethernet") ?? Network.devices.find((d) => d.up && d.type === "wifi")
+  readonly property real down: History.netRx.length ? History.netRx[History.netRx.length - 1] : 0
+  readonly property real up: History.netTx.length ? History.netTx[History.netTx.length - 1] : 0
+  function split(b) { const r = History.rate(b).split(" "); return { v: r[0], u: r[1] }; }
+  hero: heroC
+  Component {
+    id: heroC
+    Column {
+      width: parent?.width ?? 0
+      spacing: 10
+      Item {
+        width: parent.width; height: dn.height
+        Figure { id: dn; caption: "Down"; value: root.split(root.down).v; unit: root.split(root.down).u; channel: Theme.link }
+        Figure { x: 200; caption: "Up"; value: root.split(root.up).v; unit: root.split(root.up).u; channel: Theme.link }
+      }
+      Uplink {
+        width: Math.min(parent.width, 520)
+        via: root.uplink?.type ?? ""
+        viaName: root.uplink ? (root.uplink.type === "wifi" ? Network.ssid : root.uplink.connection) : ""
+        signal: Network.signal
+        down: root.down; up: root.up
+      }
+    }
+  }
   property var nets: []          // [{ ssid, signal, security, inUse }]
   property var saved: []         // saved Wi-Fi connection names
   property var vpns: []          // [{ name, type, active }]

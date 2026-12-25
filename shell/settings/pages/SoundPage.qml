@@ -4,11 +4,25 @@ import "../../theme"
 import "../../primitives"
 import "../../services"
 import ".."
+import "../../drawings"
 
 // Output and input devices, their volume, and each app that plays.
 Page {
   id: root
-  stub: [["VOLUME", Audio.ready ? Audio.volume + " %" : "…"], ["MUTE", Audio.muted ? "ON" : "OFF"]]
+  stub: [["OUTPUT", (Audio.name || "…").toUpperCase()]]
+  hero: Audio.ready ? heroC : null
+  Component {
+    id: heroC
+    Item {
+      width: parent?.width ?? 0; height: fig.height
+      Figure { id: fig; caption: Audio.muted ? "Muted" : "Volume"; value: Audio.volume; unit: "%"; channel: Theme.link }
+      Speaker {
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
+        level: Audio.volume; muted: Audio.muted
+        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(Audio.sink) }
+      }
+    }
+  }
   // Same slider and read-out as the bar's Audio panel. The default output
   // is red there and here.
   component Vol: Row {

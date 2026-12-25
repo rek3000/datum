@@ -4,6 +4,7 @@ import Quickshell.Io
 import "../../theme"
 import "../../primitives"
 import ".."
+import "../../drawings" as Draw
 import "../../services"
 
 // Brightness per screen and the night filter. The shell owns the hardware
@@ -11,7 +12,16 @@ import "../../services"
 // never drives a screen itself.
 Page {
   id: root
-  stub: [["SCREEN", root.bri.laptop >= 0 ? root.bri.laptop + " %" : "EXT"], ["NIGHT", root.nightActive ? "ON" : "OFF"]]
+  stub: [["NIGHT", root.nightActive ? "ON" : "OFF"], ["WARMTH", root.night.temperature + " K"]]
+  hero: root.bri.laptop >= 0 ? heroC : null
+  Component {
+    id: heroC
+    Item {
+      width: parent?.width ?? 0; height: fig.height
+      Figure { id: fig; caption: "Brightness"; value: root.bri.laptop; unit: "%" }
+      Draw.Sun { anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 4; level: root.bri.laptop; night: root.nightActive }
+    }
+  }
   property var bri: ({ laptop: -1, external: {} })
   property var night: ({ enabled: false, scheduled: false, from: "19:00", to: "07:00", temperature: 4000 })
 

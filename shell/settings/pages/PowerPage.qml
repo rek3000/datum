@@ -5,14 +5,29 @@ import "../../theme"
 import "../../primitives"
 import "../../services"
 import ".."
+import "../../drawings"
 
 // Idle timers, battery warnings (settings.json power.*, the shell follows
 // at once), power profile (power-profiles-daemon), and the lid action
 // (logind, read-only here: it needs root and is shared with Plasma).
 Page {
   id: root
+  readonly property int charge: root.battery ? parseInt(root.battery) : -1
+  hero: charge >= 0 ? heroC : null
+  Component {
+    id: heroC
+    Item {
+      width: parent?.width ?? 0; height: fig.height
+      Figure { id: fig; caption: "Charge"; value: root.charge; unit: "%"; channel: Theme.store; critical: root.charge <= Settings.value("power.low") && root.battery.includes("DISCHARGING") }
+      BatteryCell {
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 6
+        width: Math.min(300, parent.width - fig.width - 40); height: 40
+        level: root.charge; charging: root.battery.includes(" · CHARGING")
+        low: root.charge <= Settings.value("power.low"); critical: root.charge <= Settings.value("power.critical")
+      }
+    }
+  }
   stub: [
-    ["BATTERY", root.battery ? root.battery.split(" · ")[0] : "NONE"],
     ["STATE", root.battery.split(" · ")[1] ?? "AC"],
     ["PROFILE", root.profile === "power-saver" ? "SAVER" : root.profile.toUpperCase() || "…"],
     ["LOCK", Settings.value("power.lock") ? Math.round(Settings.value("power.lock") / 60) + " MIN" : "NEVER"],

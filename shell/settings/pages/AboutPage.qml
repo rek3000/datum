@@ -10,6 +10,21 @@ Page {
   id: root
   property var info: ({})
   property var files: []         // set by the window: pages and the file each writes
+  // The shell's memory against its budget (docs/roadmap.md). The ruler
+  // runs to twice the budget, so the budget sits at its middle tick.
+  readonly property int budget: 100
+  readonly property int mb: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) : -1
+  stub: [["RENDERER", root.info.backend === "software" ? "SOFTWARE" : root.info.rss ? "GPU" : "…"], ["CPU", root.info.cpu ? root.info.cpu + " %" : "…"]]
+  hero: mb >= 0 ? heroC : null
+  Component {
+    id: heroC
+    Column {
+      width: parent?.width ?? 0
+      spacing: 6
+      Figure { caption: "Shell memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute; critical: root.mb > root.budget }
+      TickScale { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: root.mb > root.budget ? Theme.signal : Theme.compute }
+    }
+  }
 
   Process {
     running: true
@@ -55,11 +70,6 @@ Page {
     hint: "Hyprland draws on the GPU marked renders."
     value: root.gpuRows.join("\n") || "…"
   }
-
-  Section { name: "SHELL" }
-  SettingRow { label: "Shell memory"; value: root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…" }
-  SettingRow { label: "Shell CPU"; hint: "Average since the shell started."; value: root.info.cpu ? root.info.cpu + " %" : "…" }
-  SettingRow { label: "Renderer"; value: root.info.backend === "software" ? "Software (Qt Quick)" : root.info.rss ? "GPU" : "…" }
 
   Section { name: "FILES" }
   Repeater {

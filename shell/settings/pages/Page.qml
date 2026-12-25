@@ -13,6 +13,8 @@ Flickable {
   property var page: ({})
   // Live values for the header's stub: [[key, value], ...].
   property var stub: []
+  // Hero figure and drawing in the header (PageHeader.hero).
+  property Component hero: null
   default property alias rows: body.data
   property Item footer: null
   anchors.fill: parent
@@ -89,7 +91,7 @@ Flickable {
     id: col
     x: 64; y: 40
     width: Math.min(720, root.width - 128)
-    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub }
+    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub; hero: root.hero }
     Column { id: body; width: parent.width; onHeightChanged: relayout.restart() }
   }
 }
