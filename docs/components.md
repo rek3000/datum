@@ -214,6 +214,12 @@ Enter sets it, Esc clears it. Letters: `M` mute (VOL), `N` night filter and
 `T` (calendar). Scripts can type too: `qs -c datum ipc call panel press battery s`.
 The launcher's `:` mode sets numbers directly: `:vol 40`, `:bri 60`.
 
+Hover `NET` or `BAT` for 450 ms to see what the number did recently, drawn as
+a barcode with the newest sample on the right (`bar/HistoryTip.qml`,
+`services/History.qml`). `NET`: down plus up every 2 s for 2 minutes, read
+from `/proc/net/dev`. `BAT`: charge in 15 minute steps over 6 hours, from
+UPower's own history file, so it has data from before the shell started.
+
 | Readout | Panel |
 |---|---|
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |

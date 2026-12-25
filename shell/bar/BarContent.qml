@@ -19,6 +19,7 @@ Rectangle {
     property string key; property string value
     property string icon: ""          // pixel icon name; replaces the key text
     property string valueTone: "ink"
+    property string history: ""       // "net" | "battery": hover shows recent values
     signal clicked()
     signal wheel(int steps)
     implicitWidth: kv.implicitWidth; implicitHeight: kv.implicitHeight
@@ -33,7 +34,10 @@ Rectangle {
     MouseArea {
       anchors.fill: parent; anchors.margins: -5
       cursorShape: Qt.PointingHandCursor
-      onClicked: ro.clicked()
+      hoverEnabled: ro.history !== ""
+      onEntered: tip.hover(ro.history, ro)
+      onExited: tip.leave()
+      onClicked: { tip.leave(); ro.clicked(); }
       onWheel: (w) => ro.wheel(w.angleDelta.y > 0 ? 1 : -1)
     }
   }
@@ -82,6 +86,7 @@ Rectangle {
   AudioPanel { id: audioPanel }
   CalendarPanel { id: calPanel }
   BatteryPanel { id: batPanel }
+  HistoryTip { id: tip }
 
   Row {
     anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
@@ -118,7 +123,7 @@ Rectangle {
     spacing: 14
     Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
     Sep { visible: root.showTray }
-    Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; onClicked: netPanel.toggle(net) }
+    Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
     Readout {
       id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
       value: Audio.muted ? "MUTE" : Audio.volume
@@ -133,7 +138,7 @@ Rectangle {
       onClicked: briPanel.toggle(bri)
       onWheel: (s) => Brightness.nudgePrimary(5 * s)
     }
-    Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; onClicked: batPanel.toggle(bat) }
+    Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
     // Do not disturb is on: say so, so silence is never a surprise.
     Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
     Sep {}
