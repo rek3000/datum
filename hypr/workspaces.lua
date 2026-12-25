@@ -3,7 +3,7 @@
 --   Super+1..9         show workspace N on this monitor
 --   Super+Shift+1..9   send the focused window to N on this monitor
 --   Super+Tab          back to the previous workspace on this monitor (dwm Mod+Tab)
---   Super+0            Overview, every workspace at once (dwm Mod+0 "view all")
+--   Super+W            Overview, every workspace at once
 -- Monitor slots: external screens first (by name), the laptop panel last.
 -- Slot 0 owns workspaces 1-9, slot 1 owns 11-19, and so on. The bar shows
 -- each monitor's own workspaces as 1-9.
@@ -49,6 +49,6 @@ hl.bind("SUPER + Tab", function()
   end
 end, { description = "Previous workspace on this monitor" })
 
-hl.bind("SUPER + 0", hl.dsp.exec_cmd("qs -c datum ipc call overview toggle"), { description = "Overview" })
+hl.bind("SUPER + W", hl.dsp.exec_cmd("qs -c datum ipc call overview toggle"), { description = "Overview" })
 
 return M

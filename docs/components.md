@@ -43,12 +43,12 @@ bottom edge. Laid out on a 12-column grid.
 - dwm style (`hypr/workspaces.lua`): every screen has its own 1-9 and each bar
   shows only its screen's workspaces. Super+1..9 shows N on the screen you are
   on, Super+Shift+1..9 sends the window there without following, Super+Tab
-  goes back to the previous workspace on that screen, Super+0 opens the
+  goes back to the previous workspace on that screen, Super+W opens the
   Overview. External screens own 1-9 (then 11-19, ...); the laptop panel
   comes last. Wheel on the cells cycles this screen's workspaces only.
 - Hover a cell to see a tooltip `MetaBlock` listing its windows by class.
 - Wallpaper numeral mirrors the active workspace (see Widgets).
-- Overview (Super+0, `shell/overview/Overview.qml`), laid out like a
+- Overview (Super+W, `shell/overview/Overview.qml`), laid out like a
   contact sheet: each workspace in use is a numbered frame (tile index = the
   workspace number, the current one has the inverse head). Windows sit at
   their real place and size as live captures, with the class on a

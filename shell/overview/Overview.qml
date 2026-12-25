@@ -11,7 +11,7 @@ import "../services"
 // contact sheet (docs/components.md). Windows sit at their real place and
 // size as live captures, with the class on a tab (titles are never shown).
 // Runs in its own GPU-rendered process (shell/overview.qml), started by
-// OverviewLauncher in the shell: Super+0 or `qs -c datum ipc call overview
+// OverviewLauncher in the shell: Super+W or `qs -c datum ipc call overview
 // toggle`. The shell itself renders in software, which cannot draw captures.
 //   click or ↵    focus that window
 //   click a frame go to that workspace

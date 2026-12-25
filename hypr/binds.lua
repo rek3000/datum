@@ -28,7 +28,7 @@ hl.bind("SUPER + semicolon", hl.dsp.exec_cmd("qs -c datum ipc call launcher quer
 -- Super+V stays the user's float toggle (hyprland.lua), so history is Super+Shift+V.
 hl.bind("SUPER + SHIFT + V", hl.dsp.exec_cmd("qs -c datum ipc call launcher query '#'"), { description = "Clipboard history" })
 
--- Overview is Super+0 and Super+Tab is the previous workspace, as in dwm
+-- Overview is Super+W and Super+Tab is the previous workspace, as in dwm
 -- (hypr/workspaces.lua).
 
 -- DATUM Settings app (one window; a second press switches to it).
