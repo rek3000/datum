@@ -34,15 +34,20 @@ PanelWindow {
   // The grid, shown: a faint cross at every 96 px intersection, like a
   // drawing board. Plain rectangles: a full-screen Canvas held about 38 MB
   // of image memory on the software renderer.
-  Repeater {
-    model: Settings.value("desktop.grid") ? Math.ceil((root.width - root.left) / 96) * Math.ceil((root.height - root.topY) / 96) : 0
-    Item {
-      required property int index
-      readonly property int cols: Math.ceil((root.width - root.left) / 96)
-      x: root.left + (index % cols) * 96 - 4; y: root.topY + Math.floor(index / cols) * 96 - 4
-      width: 10; height: 10
-      Rectangle { y: 4; width: 10; height: 1; color: Theme.inkFaint }
-      Rectangle { x: 4; width: 1; height: 10; color: Theme.inkFaint }
+  // In its own layer item: Repeater delegates join the parent last, which
+  // would draw the crosses over the tiles.
+  Item {
+    anchors.fill: parent
+    Repeater {
+      model: Settings.value("desktop.grid") ? Math.ceil((root.width - root.left) / 96) * Math.ceil((root.height - root.topY) / 96) : 0
+      Item {
+        required property int index
+        readonly property int cols: Math.ceil((root.width - root.left) / 96)
+        x: root.left + (index % cols) * 96 - 4; y: root.topY + Math.floor(index / cols) * 96 - 4
+        width: 10; height: 10
+        Rectangle { y: 4; width: 10; height: 1; color: Theme.inkFaint }
+        Rectangle { x: 4; width: 1; height: 10; color: Theme.inkFaint }
+      }
     }
   }
 

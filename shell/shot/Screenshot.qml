@@ -44,10 +44,15 @@ Scope {
 
   // ---- capture ----
   function start(m) {
+    const overlayShown = phase === "frozen" || phase === "result";
     mode = m; rect = null;
     if (delay > 0 && m !== "pick") { phase = "wait"; waitTimer.restart(); return; }
+    // From the pick overlay: let it unmap first (Hyprland fades layers
+    // out), or the next frame still shows the mode bar faintly.
+    if (overlayShown) { phase = "wait"; settleTimer.restart(); return; }
     begin();
   }
+  Timer { id: settleTimer; interval: 400; onTriggered: root.begin() }
   Timer { id: waitTimer; interval: root.delay * 1000; onTriggered: root.begin() }
   function begin() {
     if (mode === "all") { phase = "wait"; grimAll.running = true; return; }

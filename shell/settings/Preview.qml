@@ -60,60 +60,80 @@ Rectangle {
     }
   }
 
-  // Workspace numeral, right of the tiles.
-  Item {
+  // A tile frame: ink border and a header strip with a short title line,
+  // like Tile.qml (33 px header at full size).
+  component Frame: Rectangle {
+    color: Theme.paper; border.width: Theme.hairline; border.color: Theme.ink
+    readonly property real head: Math.round(33 * root.k)
+    Rectangle { x: 3; y: Math.round(parent.head / 2); width: 22; height: 1; color: Theme.ink }
+    Rectangle { y: parent.head; width: parent.width; height: Theme.hairline; color: Theme.ink }
+  }
+
+  // Workspace numeral, right of the tiles: same size rule as NumeralTile.
+  Frame {
+    id: num
     visible: Settings.numeral
     x: root.x0 + root.colW + root.gutter; y: root.y0
     width: root.width - x - root.margin; height: root.height - y - root.margin
-    Rectangle { anchors.fill: parent; color: "transparent"; border.width: Theme.hairline; border.color: Theme.inkFaint }
-    Text {
-      anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.rightMargin: 4; anchors.bottomMargin: -14
-      text: "1"; color: Theme.ink; font.family: Theme.display; font.weight: Font.Bold; font.pixelSize: 120
+    Item {
+      id: area
+      y: num.head + 1; width: parent.width; height: parent.height - num.head - 2
+      clip: true
+      Text {
+        readonly property real px: Math.min(area.height * 0.72, area.width * 0.78)
+        text: "01"; color: Theme.ink
+        font.family: Theme.display; font.weight: Font.Medium
+        font.pixelSize: px; font.letterSpacing: -px * 0.06
+        x: -px * 0.03; y: area.height - height * 0.86
+      }
     }
   }
 
-  // Tiles: clock (with system and sun), then now playing.
+  // Tiles at their real sizes (scaled): the clock tile is 202 px, plus
+  // 110 for System and 88 for Sun path; Now playing is 205 px and shows
+  // only while something plays.
   Column {
     x: root.x0; y: root.y0; spacing: root.gutter
-    Rectangle {
+    Frame {
+      id: clock
       visible: Settings.clockWidget
-      width: root.colW; height: clockCol.height + 12
-      color: Theme.paper; border.width: Theme.hairline; border.color: Theme.ink
-      Column {
-        id: clockCol
-        x: 6; y: 6; width: parent.width - 12; spacing: 4
-        Text {
-          text: Time.time; color: Theme.ink
-          font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 30; font.letterSpacing: -1
-        }
-        Row {
-          visible: Settings.systemWidget
-          spacing: 8
-          Repeater {
-            model: [Theme.compute, Theme.store, Theme.store, Theme.ink]
-            Column {
-              required property color modelData
-              spacing: 2
-              Rectangle { width: 18; height: 2; color: modelData }
-              Rectangle { width: 18; height: 6; color: Theme.inkFaint }
-            }
+      width: root.colW; height: Math.round((202 + (Settings.systemWidget ? 110 : 0) + (Settings.sunWidget ? 88 : 0)) * root.k)
+      Text {
+        x: 4; y: clock.head + 3
+        text: Time.time; color: Theme.ink
+        font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 30; font.letterSpacing: -1.5
+      }
+      Row {
+        visible: Settings.systemWidget
+        x: 4; y: clock.head + Math.round(200 * root.k)
+        spacing: Math.round(28 * root.k)
+        Repeater {
+          model: [Theme.compute, Theme.store, Theme.store, Theme.compute]
+          Column {
+            required property color modelData
+            spacing: 3
+            Rectangle { width: 6; height: 1; color: modelData }
+            Rectangle { width: 10; height: 6; color: Theme.inkMuted }
+            Rectangle { width: Math.round(126 * root.k); height: 1; color: modelData }
           }
         }
-        Item {
-          visible: Settings.sunWidget
-          width: parent.width; height: 14
-          Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.ink }
-          Rectangle { x: parent.width * 0.45; y: 2; width: 5; height: 5; radius: 3; color: Theme.ink }
-        }
+      }
+      Item {
+        visible: Settings.sunWidget
+        x: 4; width: parent.width - 8; height: 14
+        y: parent.height - height - 4
+        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.inkMuted }
+        Rectangle { x: parent.width * 0.62; y: 2; width: 4; height: 4; radius: 2; color: Theme.ink }
       }
     }
-    Rectangle {
+    Frame {
+      id: media
       visible: Settings.mediaWidget
-      width: root.colW; height: 34
-      color: Theme.paper; border.width: Theme.hairline; border.color: Theme.ink
-      Rectangle { x: 6; anchors.verticalCenter: parent.verticalCenter; width: 22; height: 22; radius: 11; color: "transparent"; border.width: 1; border.color: Theme.ink }
-      Rectangle { x: 34; y: 10; width: 50; height: 3; color: Theme.ink }
-      Rectangle { x: 34; y: 18; width: 32; height: 3; color: Theme.inkFaint }
+      width: root.colW; height: Math.round(205 * root.k)
+      Rectangle { x: Math.round(16 * root.k); y: media.head + 3; width: Math.round(150 * root.k); height: Math.round(124 * root.k); color: "transparent"; border.width: 1; border.color: Theme.ink }
+      Rectangle { x: Math.round(187 * root.k); y: media.head + 5; width: 24; height: 3; color: Theme.ink }
+      Rectangle { x: Math.round(187 * root.k); y: media.height - 9; width: Math.round(285 * root.k); height: 2; color: Theme.link }
+      Rectangle { x: Math.round(490 * root.k); y: 1; width: 1; height: parent.height - 2; color: Theme.inkMuted }
     }
   }
 }
