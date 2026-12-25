@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell.Services.Notifications
 import "../theme"
 import "../primitives"
+import "../services"
 
 // Ticket card (normal), red header (critical). Click to dismiss.
 Rectangle {
@@ -9,6 +10,7 @@ Rectangle {
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
   readonly property string shownAt: Qt.formatTime(new Date(), "HH:mm")   // fixed when the ticket appears
+  property int no: 0                  // log number, fixed when the ticket appears
   width: 340
   height: col.implicitHeight
   color: Theme.paperRaised
@@ -18,7 +20,7 @@ Rectangle {
   // Rise in under the bar: the panel motion (fade plus 8 px slide down).
   opacity: 0
   transform: Translate { id: rise; y: -Theme.slideOpen }
-  Component.onCompleted: { inAnim.start(); }
+  Component.onCompleted: { no = Notifs.seq; inAnim.start(); }
   ParallelAnimation {
     id: inAnim
     Ease { target: root; property: "opacity"; to: 1 }
@@ -37,7 +39,7 @@ Rectangle {
     Rectangle {
       width: parent.width; height: 26
       color: root.critical ? Theme.signal : "transparent"
-      Label { x: 10; height: parent.height; text: root.modelData.appName || "notification"; tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption }
+      Label { x: 10; height: parent.height; text: String(root.no).padStart(3, "0") + "  " + (root.modelData.appName || "notification"); tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption }
       Label { anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height; text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption }
       Rule { anchors.bottom: parent.bottom; width: parent.width }
     }

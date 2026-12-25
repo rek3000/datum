@@ -3,6 +3,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Io
+import Quickshell.Services.UPower
 
 // Notification server (org.freedesktop.Notifications). Only one owner per
 // session: plasmashell in Plasma, this shell in Hyprland.
@@ -29,7 +30,37 @@ Singleton {
     return f <= e ? (m >= f && m < e) : (m >= f || m < e);
   }
   readonly property bool quiet: dnd || autoReason !== ""
-  property var history: []           // [{ app, summary, body, time, critical }]
+  // The day's log, newest first: notifications plus system events (power,
+  // network, profile, do not disturb). Each entry has a running number for
+  // the session, shown as 001, 002... on tickets and in the calendar panel.
+  property var history: []           // [{ no, app, summary, body, time, critical, system }]
+  property int seq: 0
+  // System events go to the log only; they never pop up. The first seconds
+  // after start are skipped, so initial values are not logged as changes.
+  property bool started: false
+  Timer { interval: 4000; running: true; onTriggered: root.started = true }
+  function record(app, summary) {
+    if (!started) return;
+    root.seq += 1;
+    root.history = [{ no: root.seq, app, summary, body: "", time: new Date(), critical: false, system: true }]
+      .concat(root.history).slice(0, root.historyMax);
+  }
+  onDndChanged: record("System", dnd ? "Do not disturb on" : "Do not disturb off")
+  Connections {
+    target: Power
+    function onDischargingChanged() { if (Power.present) root.record("Power", Power.discharging ? "On battery" : "Plugged in"); }
+  }
+  Connections {
+    target: PowerProfiles
+    function onProfileChanged() {
+      const p = PowerProfiles.profile;
+      root.record("Power", "Profile " + (p === PowerProfile.PowerSaver ? "Saver" : p === PowerProfile.Performance ? "Performance" : "Balanced"));
+    }
+  }
+  Connections {
+    target: Network
+    function onSummaryChanged() { root.record("Network", Network.summary === "OFF" || Network.summary === "" ? "Offline" : "Connected · " + Network.summary); }
+  }
   readonly property int historyMax: Settings.value("notifications.history")
   readonly property var muted: Settings.value("notifications.muted") ?? []
   onHistoryMaxChanged: if (history.length > historyMax) history = history.slice(0, historyMax)
@@ -43,7 +74,9 @@ Singleton {
     function dnd(state: string): void { root.dnd = state === "toggle" ? !root.dnd : state === "on"; }
     function clear(): void { root.clearHistory(); }
     // App names seen in history, for Settings > Notifications.
-    function apps(): string { return JSON.stringify([...new Set(root.history.map((h) => h.app))]); }
+    function apps(): string { return JSON.stringify([...new Set(root.history.filter((h) => !h.system).map((h) => h.app))]); }
+    // The log as text, newest first: "014 22:41 Power  On battery".
+    function log(): string { return root.history.map((h) => String(h.no).padStart(3, "0") + " " + Qt.formatTime(h.time, "HH:mm") + " " + h.app + "  " + h.summary).join("\n"); }
   }
 
   NotificationServer {
@@ -53,8 +86,9 @@ Singleton {
     bodySupported: true
     onNotification: (n) => {
       const critical = n.urgency === NotificationUrgency.Critical;
-      root.history = [{ app: n.appName || "Notification", summary: n.summary || "", body: n.body || "",
-                        time: new Date(), critical }].concat(root.history).slice(0, root.historyMax);
+      root.seq += 1;
+      root.history = [{ no: root.seq, app: n.appName || "Notification", summary: n.summary || "", body: n.body || "",
+                        time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
       // Untracked notifications are closed at once, so they never pop up.
       n.tracked = critical || (!root.quiet && !root.muted.includes(n.appName || "Notification"));
     }

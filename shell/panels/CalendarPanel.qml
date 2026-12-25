@@ -84,7 +84,7 @@ Panel {
     Rule { width: parent.width }
     Item {
       width: parent.width; height: 22
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Notifications" }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Log" }
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         spacing: 8
@@ -107,28 +107,29 @@ Panel {
       visible: Notifs.history.length === 0
       text: "Nothing yet"; tone: "faint"; size: Theme.sizeCaption
     }
+    // The day's log: one line per entry, number, time, source, what happened.
+    // System events (power, network, profile) are muted; notifications ink.
     Repeater {
-      model: Notifs.history.slice(0, 6)
-      Column {
+      model: Notifs.history.slice(0, 8)
+      Item {
         required property var modelData
-        width: parent.width
-        spacing: 1
-        Item {
-          width: parent.width; height: 14
-          Label { text: modelData.app; size: Theme.sizeCaption; tone: modelData.critical ? "signal" : "muted"; width: parent.width - 50; elide: Text.ElideRight }
-          Label { anchors.right: parent.right; text: Qt.formatTime(modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
-        }
+        width: parent.width; height: 16
+        Label { text: String(modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "faint" }
+        Label { x: 30; text: Qt.formatTime(modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
+        Label { x: 70; width: 62; elide: Text.ElideRight; text: modelData.app; size: Theme.sizeCaption; tone: modelData.critical ? "signal" : "muted" }
         Text {
-          width: parent.width; elide: Text.ElideRight
-          text: modelData.summary; color: Theme.ink
+          x: 138; width: parent.width - 138; elide: Text.ElideRight
+          anchors.verticalCenter: parent.verticalCenter
+          text: modelData.summary
+          color: modelData.system ? Theme.inkMuted : Theme.ink
           font.family: Theme.sans; font.pixelSize: Theme.sizeHint
           renderType: Text.NativeRendering
         }
       }
     }
     Label {
-      visible: Notifs.history.length > 6
-      text: "+" + (Notifs.history.length - 6) + " older"; tone: "faint"; size: Theme.sizeCaption
+      visible: Notifs.history.length > 8
+      text: "+" + (Notifs.history.length - 8) + " older"; tone: "faint"; size: Theme.sizeCaption
     }
   }
 
