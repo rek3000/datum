@@ -228,10 +228,12 @@ Rectangle {
             x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
             text: row.head ? row.modelData.label : ""; tone: "muted"; size: Theme.sizeCaption
           }
+          // Not asynchronous: after a config reload the new loader thread
+          // draws theme icons blank until the shell restarts.
           IconImage {
             visible: row.app
             x: 12; anchors.verticalCenter: parent.verticalCenter
-            implicitSize: 22; asynchronous: true
+            implicitSize: 22
             source: row.app ? Quickshell.iconPath(row.modelData.entry.icon || "application-x-executable", "application-x-executable") : ""
           }
           Text {

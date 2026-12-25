@@ -41,12 +41,12 @@ Grid {
         width: 18; height: 18
         // App icons keep their own colours (user choice: ink silhouettes
         // lost detail and read poorly at 18 px).
+        // Not asynchronous: see the icon in LauncherPanel.qml.
         IconImage {
           anchors.fill: parent
           source: cell.modelData.icon
           implicitSize: 18
           mipmap: true
-          asynchronous: true
         }
         Rectangle {   // attention dot
           visible: cell.modelData.status === Status.NeedsAttention

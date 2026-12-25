@@ -66,7 +66,8 @@ Item {
     width: parent.width - (root.hasControl ? slot.width + 24 : valueText.implicitWidth > 0 ? Math.min(valueText.implicitWidth, parent.width / 2) + 24 : 0)
     spacing: 10
     Bars { visible: root.bars >= 0; signal: root.bars; anchors.top: parent.top; anchors.topMargin: 4 }
-    IconImage { visible: root.icon !== ""; source: root.icon; implicitSize: 20; anchors.verticalCenter: parent.verticalCenter; asynchronous: true }
+    // Not asynchronous: see the icon in LauncherPanel.qml.
+    IconImage { visible: root.icon !== ""; source: root.icon; implicitSize: 20; anchors.verticalCenter: parent.verticalCenter }
     Column {
       width: parent.width - (root.bars >= 0 ? 24 : 0) - (root.icon !== "" ? 30 : 0)
       spacing: 3
