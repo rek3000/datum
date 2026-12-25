@@ -7,6 +7,8 @@ import ".."
 
 Page {
   id: root
+  // The desktop drawn small; it follows every setting on this page.
+  hero: Component { Preview {} }
   stub: [["MODE", Theme.themeName.toUpperCase()], ["FACE", Settings.value("look.face") === "sometype" ? "SOMETYPE" : "GEIST"]]
   function setMode(m) {
     const dir = (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum";
