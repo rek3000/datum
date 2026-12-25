@@ -20,8 +20,10 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Background
   WlrLayershell.namespace: "datum-desktop"
   color: Theme.paper
-  // Poll stats and audio levels only while the desktop can be seen.
-  readonly property bool showing: primary && Compositor.emptyOn(modelData)
+  // Poll stats and audio levels while the desktop can be seen: on an empty
+  // workspace, and behind translucent (blurred) windows too, so only a
+  // fullscreen window pauses them.
+  readonly property bool showing: primary && !Compositor.coveredOn(modelData)
 
   readonly property int margin: Theme.gapXl
   readonly property int left: Theme.barInset + margin    // past a left bar

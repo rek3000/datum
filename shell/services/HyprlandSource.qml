@@ -39,7 +39,7 @@ Scope {
     }
   }
   // lastIpcObject (fullscreen state) only updates on refresh; events come in bursts.
-  Timer { id: refreshSoon; interval: 50; onTriggered: Hyprland.refreshToplevels() }
+  Timer { id: refreshSoon; interval: 50; onTriggered: { Hyprland.refreshToplevels(); Hyprland.refreshWorkspaces(); } }
 
   readonly property var workspaces: {
     const list = Hyprland.workspaces.values
@@ -74,6 +74,12 @@ Scope {
   onPidsMissingChanged: if (pidsMissing) Hyprland.refreshToplevels()
   Component.onCompleted: Hyprland.refreshToplevels()
 
+  // A fullscreen window covers the screen's active workspace (games,
+  // video). Workspace IPC data refreshes on the fullscreen event.
+  function coveredOn(screen) {
+    const w = Hyprland.monitorFor(screen)?.activeWorkspace;
+    return !!w && (w.lastIpcObject?.hasfullscreen ?? false);
+  }
   function emptyOn(screen) {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;
