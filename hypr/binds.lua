@@ -19,6 +19,9 @@ keys.bind("SUPER + Escape", hl.dsp.exec_cmd("qs -c datum ipc call session toggle
 
 keys.bind("SUPER + L", hl.dsp.exec_cmd("qs -c datum ipc call lock lock"), { description = "Lock the screen" })
 
+-- Real fullscreen, over the bar. Press again to go back.
+keys.bind("SUPER + F", hl.dsp.window.fullscreen({ mode = "fullscreen", action = "toggle" }), { description = "Fullscreen the active window" })
+
 -- Launcher, macOS Spotlight style. Super+R (in hyprland.lua) opens it too.
 keys.bind("SUPER + Space", hl.dsp.exec_cmd("qs -c datum ipc call launcher toggle"), { description = "DATUM launcher" })
 -- Screenshots (shell/shot/), with Spectacle's keys. After a capture an

@@ -159,6 +159,7 @@ On other distributions, install the packages listed in
 | `Super+;` | Settings and actions in the launcher |
 | `Super+Shift+V` | Clipboard history |
 | `Super+W` | Overview |
+| `Super+F` | Fullscreen on or off |
 | `Super+,` | Settings app |
 | `Super+L` | Lock |
 | `Super+Escape` | Session menu |
