@@ -236,7 +236,7 @@ UPower's own history file, so it has data from before the shell started.
 | `NET` | Wi-Fi, Ethernet and VPN interfaces from NetworkManager. Wi-Fi toggles the radio, Ethernet connects or disconnects. VPN tunnels are shown only. Wi-Fi signal as a marker. Bridges and veth links are counted, not listed |
 | `VOL` | Output device and each playing app with a `Fader` (click, drag or wheel). Click a name to mute. Click another output to make it the default. Wheel on `VOL` changes volume |
 | Clock | Month grid with ISO week, today inverse. Wheel or arrows change month. Below it the log and do not disturb. The log is one line per entry, `014  22:41  POWER  On battery`: notifications plus system events (plugged in or on battery, power profile, network up or down, do not disturb). Every entry has a running number for the session, and the same number heads its notification ticket. `qs -c datum ipc call notifs log` prints it |
-| `BRI` | Brightness per screen: laptop backlight (brightnessctl) and external monitors over DDC/CI (ddcutil, VCP 0x10). DDC writes stream while you drag, one at a time with the newest value (about 0.1 s each). Screens that answer DDC reads but ignore writes (the IP2407SG in its default OSD mode) are dimmed in software through a colour matrix, as Plasma does. This is found on the first write of each session. Night filter: on by hand or on a schedule (19:00 to 07:00), warmth 2500 to 6500 K. Wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
+| `BRI` | Brightness per screen: backlight on the laptop, DDC/CI on monitors, software dimming where DDC/CI writes are ignored (details in `services/Brightness.qml`). Night filter on by hand or on a schedule, 2500 to 6500 K. Wheel on `BRI` changes the primary screen; the key reads `NIGHT` while the filter is on |
 | `BAT` / `CHG` | Charge as a number and a 20-step meter (red when low on battery), state in the header. Time left or time to full, power draw, energy now and full, health when UPower knows it. Power profile Saver / Balanced / Performance through power-profiles-daemon, the same setting Plasma uses. A link opens Settings > Power |
 | Display (from the brightness panel or `:`) | Each screen: on or off, mode (resolution and refresh) with ◀ ▶ or a full list, scale 1 / 1.25 / 1.5 / 2. Every change applies at once and reverts after 15 s unless you press `KEEP`, like Plasma. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
@@ -256,7 +256,7 @@ There is no Bluetooth panel. Bluetooth is a page in the Settings app.
 `: settings`) opens `shell/settings.qml` as its own Quickshell process. A
 second call switches the page of the open window over IPC. Hyprland floats
 and centers it at 1200×860 (rule `datum-settings` in `hypr/look.lua`).
-The UX is described in [settings-ux.md](settings-ux.md) ("As built").
+The UX is described in [settings-app.md](settings-app.md).
 
 - Left: page list in groups (LOOK, DEVICES, CONNECT, SYSTEM and more). ▲ ▼
   or click to switch. Hover never switches pages. Search (`/`) matches pages
@@ -271,7 +271,7 @@ The UX is described in [settings-ux.md](settings-ux.md) ("As built").
 - Pages: Appearance, Displays, Brightness and night, Sound, Network,
   Bluetooth, Input, Notifications, Power, Shortcuts, Default apps, Startup,
   About (versions, GPUs and which one renders, shell memory and CPU,
-  doctor.sh, where settings live).
+  where settings live).
 - Displays: a canvas at true logical sizes. Drag a screen and it snaps to
   the nearest edge of another (edges align when within 1/8 of its size).
   Mode, scale, rotation, VRR, primary, mirror and on/off per screen. Edits

@@ -1,6 +1,6 @@
 # Design v3 proposal: frames and tiles
 
-Status: proposal, not built. Review of 2026-12-24 against six references:
+Status: built. Review of 2026-12-24 against six references:
 a stamp sheet, a sheet of state animations, a flight instrument panel, the
 Monorama ticket set, LCD pedal screens and specimen cards.
 

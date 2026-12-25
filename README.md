@@ -29,19 +29,16 @@ own document.
 | [docs/components.md](docs/components.md) | Bar, systray, workspaces, launcher, window decoration, lock screen, widgets, notifications, OSD, panels, session menu |
 | [docs/lock.md](docs/lock.md) | Lock screen, idle triggers, crash safety |
 | [docs/settings-app.md](docs/settings-app.md) | DATUM Settings: architecture, storage, pages, phases |
-| [docs/settings-ux.md](docs/settings-ux.md) | Settings UX v2: layout, controls, keyboard, as built |
 | [docs/performance.md](docs/performance.md) | CPU and memory budget, how to measure |
 | [docs/architecture.md](docs/architecture.md) | Stack, process model, repo layout, how config is installed |
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
-| [docs/component-research.md](docs/component-research.md) | Variants tested per component, platform limits, verdicts |
-| [docs/type-research.md](docs/type-research.md) | Geist and its relatives: free alternatives and the final font stack |
 
 ## Mockups
 
 HTML mockups built from one component library (`mockups/lib/components.js`) and
 the real tokens. Every component was tested in light and dark with 2 to 4
-variants. Verdicts and reasons: [docs/component-research.md](docs/component-research.md).
+variants.
 Run `mockups/render.sh` to render all pages to PNG (about 30 seconds).
 
 ### Full views (picked variants only)

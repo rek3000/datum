@@ -85,7 +85,7 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 - [x] S2. Displays, Brightness and night, Sound
 - [x] S3. Network, Bluetooth, Notifications
 - [x] S4. Input, Power, Shortcuts (view, filter, conflicts; editing binds is still open)
-- [x] Settings UX v2 ([settings-ux.md](settings-ux.md)): grouped page list, two-column rows,
+- [x] Settings UX v2 ([settings-app.md](settings-app.md)): grouped page list, two-column rows,
       status line with UNDO, keyboard path, Displays draft with SAVE then 15 s KEEP
 - [x] Night filter and software brightness through one colour matrix per screen (`ctm/datum-ctm`)
 - [x] DDC/CI brightness streams while dragging

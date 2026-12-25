@@ -65,51 +65,60 @@ per session and goes to `hypr-input.lua`).
 | Shortcuts | All binds from `hyprctl binds`, filter, conflict check. Editing is not built | none yet |
 | Default apps | Browser, terminal, file manager, mail, image and video viewers | mimeapps.list (shared on purpose) |
 | Startup | Apps started with the Hyprland session (DATUM's own list, never Plasma autostart) | settings.json, hypr-startup.lua |
-| About | Versions (Hyprland, Quickshell, kernel), GPU in use, `doctor.sh` results, memory and CPU of the shell | none |
+| About | Versions (Hyprland, Quickshell, kernel), GPU in use, memory and CPU of the shell, the files Settings writes | none |
 
 ## Layout
 
 A grouped page list on the left with search, the page on the right. Each
 page has a header and a one-line summary. Rows have two columns: label and
-hint, then the control. Details in [settings-ux.md](settings-ux.md).
+hint, then the control. Labels and hints are Geist sans in sentence case;
+section names, key legends and control text stay mono caps. One red fill
+per window: KEEP on Displays, CONFIRM on an armed destructive button.
+
+## How it works
+
+- Primitives in `shell/settings/`: `Segmented` (choices, and `Choice` is an
+  alias), `Toggle` (`OFF │ ON` on top of `Segmented`), `Stepper` (◀ value ▶,
+  with a full list on click when it has `options`), `Level` (a Fader with a
+  dot-matrix value, as in the bar panels), `Bars`, `Status`
+  (singleton for the status line). `SettingRow` is the two-column grid; it
+  shows `value` as plain text when the row has no control, and adds it to
+  the hint otherwise.
+- Status line: every `settings.json` write from the app shows
+  "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes). A drag
+  that writes many times undoes to where it started. Pages that write
+  elsewhere (theme mode, power profile, default apps, Wi-Fi, DND, night
+  filter) post their own line, with UNDO where it can be reversed.
+- Input and Startup rewrite their `hypr-*.lua` files on every write to
+  their keys, so UNDO applies to Hyprland too.
+- Keyboard: Tab, Shift+Tab, ▲ ▼ move between rows once a row has focus;
+  ← → (or h l) change; Space or Enter press; ESC closes an open list, then
+  leaves the rows, then closes the window.
+- Idle times, battery levels, history size and key repeat are choices. Times
+  of day (night filter, DND schedule), display modes and default apps are
+  dropdowns: a box with ▼ that opens the whole list (over everything, closes
+  on a click outside). On a focused row, ← → still pick the next value
+  directly; Space opens the list, ▲ ▼ move, Enter picks.
+- Accent: red lines mark attention (focus ring, focused text field, open
+  dropdown, current page bar, a 16 px tick on each section rule, a dot on a
+  fresh status line). Fills stay ink; KEEP and CONFIRM stay the only red
+  fills.
+- Notifications has a separate section, "Turns on by itself", for the
+  automatic rules and the schedule.
+- About lists "Where settings live" (the file each page writes).
+- Displays edits wait in a draft: the canvas and rows show them, the status
+  bar says what changed with DISCARD and SAVE (red). SAVE applies all of
+  them at once and starts the 15 s KEEP / REVERT. Leaving the page drops
+  the draft. The new primary screen is saved with the rest. The shell's
+  display panel still applies at once.
+- Sliders keep showing the dragged value after release until the device
+  reports it (up to 2.5 s), and Brightness shows a new value at once and
+  pauses its 2 s poll, so a slider never jumps back.
 
 ## Status
 
-All pages are built (S0 to S5). Still open: editing binds from the
-Shortcuts page, and keyboard layouts (they open Plasma's page, since
-`kxkbrc` is shared).
-
-## Phases
-
-| Phase | Scope | Done when |
-|---|---|---|
-| S0 | Mockups of the shell window, Displays and Input pages in light and dark | Boards reviewed |
-| S1 | Window, page list, search, Appearance, About; `datum settings`; desktop entry | Opens from the launcher, mode change shows live in the shell |
-| S2 | Displays (drag layout), Brightness and night, Sound | Feature parity with the panels plus layout and schedules |
-| S3 | Network (Wi-Fi connect), Bluetooth, Notifications | Can join a new Wi-Fi network and pair a device without a terminal |
-| S4 | Input, Power, Shortcuts | Mouse and idle settings survive a re-login; binds editable |
-| S5 | Default apps, Startup, polish, performance check | Every page tested in light and dark; Plasma checklist passes |
-
-## S0 mockups
-
-Source: `mockups/settings/*.html` and `mockups/lib/settings.js`. Render with
-`mockups/render.sh settings/*.html`. Data is this machine's real setup.
-
-| Page | Light | Dark |
-|---|---|---|
-| Displays | ![](../mockups/png/settings/displays-light.png) | ![](../mockups/png/settings/displays-dark.png) |
-| Input | ![](../mockups/png/settings/input-light.png) | ![](../mockups/png/settings/input-dark.png) |
-
-These v1 boards are superseded by the v2 layout in
-[settings-ux.md](settings-ux.md), which is what the app now builds. Kept
-from v1:
-- One red element per window: KEEP in the Displays revert bar, CONFIRM on
-  an armed destructive button.
-- Displays: a layout canvas at true logical sizes (eDP-1 at scale 1.5 is
-  1280×720), screen tabs, then rows. Screen-level changes use the 15 s revert.
-- Input: one row per physical device (USB receivers that expose two nodes
-  show once). Pointer changes apply live with no revert. Keyboard layout
-  says "Also changes Plasma".
+All 13 pages are built. Still open: editing binds from the Shortcuts page.
+Keyboard layouts open the system keyboard settings.
 
 ## Risks
 

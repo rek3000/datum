@@ -37,8 +37,7 @@ measured contrast: [design-system.md](design-system.md#2-color).
 
 Size tokens and where each is used: [design-system.md](design-system.md#3-type).
 
-All faces are OFL licensed so the repo can ship or install them. See
-[type-research.md](type-research.md) for the alternatives we compared.
+All faces are OFL licensed so the repo can ship or install them.
 
 | Role | Face | Notes |
 |---|---|---|
@@ -76,8 +75,7 @@ the system consistent.
 | `KeyLegend` | Footer row of `ACTION : KEY` pairs, aligned on the colon |
 | `MetaBlock` | Two-line caption block: small title over value, like `PARAMETER / 394.41` |
 | `TickScale` | Ruler with major and minor ticks and a marker. Used for volume, brightness, progress |
-| `Barcode` | Not built yet. Vertical bars of varying width, planned for the audio visualizer |
-| `Checker` | Not built yet. Small checker pattern for status or loading |
+| `Barcode` | Not a primitive. Vertical bars, drawn in place by the media tile and the hover history |
 | `Numeral` | Not a primitive. The clock and workspace numeral set it in place |
 
 ## Iconography

@@ -60,8 +60,8 @@ datum/
     settings/           Settings window, row controls, pages/
     theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
-                        MetaBlock, TickScale, Tile, Gauge, PixelIcon,
-                        StateCell, BigReadout (icons.js: 1-bit glyphs)
+                        MetaBlock, TickScale, Tile, PixelIcon, StateCell,
+                        Ease, Settle (icons.js: 1-bit glyphs)
     services/           Audio, Brightness, Ctm, Displays, Network, Night,
                         Notifs, Power, Settings, ...
     bar/ launcher/ lock/ idle/ notify/ osd/ panels/ session/ desktop/
