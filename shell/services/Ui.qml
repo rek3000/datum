@@ -8,6 +8,7 @@ import Quickshell.Wayland
 Singleton {
   id: root
   property bool sessionOpen: false
+  property bool tourOpen: false       // first-run tour (tour/Tour.qml)
   // Ask the primary bar to open a panel: "network" | "audio" | "calendar" | "brightness" | "display" | "battery".
   signal openPanel(string name)
 

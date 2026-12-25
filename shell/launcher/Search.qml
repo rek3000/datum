@@ -147,6 +147,7 @@ Singleton {
     { id: "clipwipe", label: "Clear clipboard history", keys: "clipboard copy paste history cliphist", right: "System", confirm: true, run: () => Clipboard.wipe() },
     { id: "night", label: "Night filter", keys: "night light warm color temperature blue", state: () => Night.enabled,
       run: () => { Night.enabled = !Night.enabled; } },
+    { id: "tour", label: "Show the first-run tour", keys: "welcome intro help keys setup", right: "Help", run: () => { Ui.tourOpen = true; } },
     { id: "settings", label: "DATUM Settings", keys: "preferences appearance configure options", right: "App", run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]) },
     { id: "bri", label: "Brightness panel", keys: "backlight screen dim night", right: "Panel", run: () => Ui.openPanel("brightness") },
     { id: "disp", label: "Display panel", keys: "monitor screen resolution refresh scale", right: "Panel", run: () => Ui.openPanel("display") },

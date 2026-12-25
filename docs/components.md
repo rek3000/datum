@@ -200,6 +200,17 @@ A `MenuList` in the terminal style: `LOCK`, `SUSPEND`, `LOG OUT`,
 second Enter (or click) within 3 s. There is no Switch to Plasma item. The armed row turns `signal` red and shows
 `↵ AGAIN`. Moving the selection disarms it.
 
+## 10b. First-run tour
+
+Built in `shell/tour/Tour.qml`. Five steps in the terminal-menu style:
+welcome, mode (light or dark), face (Geist or Sometype Mono, with the clock
+as a preview), desktop tiles, and the keys to know. Each choice applies at
+once, so the desktop behind is the preview. A track of five cells shows the
+step. Enter chooses, arrows or Tab step, Esc skips. It opens once, a few
+seconds after the first start, and never over a fullscreen window
+(`settings.json` `tour.done`). Replay with `:tour` in the launcher or
+`qs -c datum ipc call tour open`.
+
 ## 11. Quick settings panels
 
 Built in `shell/panels/`. Each is a card anchored under its bar readout, with a
