@@ -3,80 +3,192 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Month grid with ISO week numbers. Today is an inverse cell. Wheel or the
-// arrows change the month; clicking the header returns to today.
-// Below it: notification history and the do-not-disturb switch.
+// Calendar. Top: today as a hero figure, and the year as twelve month
+// bars filled up to today. Then the month grid with ISO week numbers;
+// days of the next and previous months fill the gaps, faint. Today is an
+// inverse cell; the selected day has an outline, and the line under the
+// grid gives its distance from today and its daylight (sunrise, sunset,
+// length) when a location is set. Below: the day's log and do not disturb.
 Panel {
   id: root
   title: "Calendar"
-  panelWidth: 300
-  property int offset: 0                // months from the current one
-  onVisibleChanged: if (visible) offset = 0
-  keyMap: [["Month", "◀ ▶"], ["Today", "T"]]
+  panelWidth: 340
+  keyMap: [["Day", "◀ ▶"], ["Week", "▲ ▼"], ["Month", "PgUp PgDn"], ["Today", "T"]]
   onKey: (e) => {
-    if (e.key === Qt.Key_Left || e.key === Qt.Key_Up) offset -= 1;
-    else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down) offset += 1;
-    else if (e.key === Qt.Key_T || e.key === Qt.Key_Home) offset = 0;
+    if (e.key === Qt.Key_Left) move(-1);
+    else if (e.key === Qt.Key_Right) move(1);
+    else if (e.key === Qt.Key_Up) move(-7);
+    else if (e.key === Qt.Key_Down) move(7);
+    else if (e.key === Qt.Key_PageUp) month(-1);
+    else if (e.key === Qt.Key_PageDown) month(1);
+    else if (e.key === Qt.Key_T || e.key === Qt.Key_Home) sel = dayOf(today);
     else return;
     e.accepted = true;
   }
 
   readonly property date today: Time.now
-  readonly property date first: new Date(today.getFullYear(), today.getMonth() + offset, 1)
+  property date sel: dayOf(new Date())
+  onVisibleChanged: if (visible) sel = dayOf(today)
+  readonly property date first: new Date(sel.getFullYear(), sel.getMonth(), 1)
   readonly property int lead: (first.getDay() + 6) % 7          // Monday first
   readonly property int days: new Date(first.getFullYear(), first.getMonth() + 1, 0).getDate()
-  right: "Week " + isoWeek(today)
+  readonly property int weeks: Math.ceil((lead + days) / 7)
 
+  function dayOf(d) { return new Date(d.getFullYear(), d.getMonth(), d.getDate()); }
+  function same(a, b) { return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate(); }
+  function move(n) { sel = new Date(sel.getFullYear(), sel.getMonth(), sel.getDate() + n); }
+  // Same day in another month, clamped to its length (31 Jan + 1 = 28 Feb).
+  function month(n) {
+    const last = new Date(sel.getFullYear(), sel.getMonth() + n + 1, 0).getDate();
+    sel = new Date(sel.getFullYear(), sel.getMonth() + n, Math.min(sel.getDate(), last));
+  }
   function isoWeek(d) {
     const t = new Date(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()));
     t.setUTCDate(t.getUTCDate() + 4 - (t.getUTCDay() || 7));
     return Math.ceil(((t - Date.UTC(t.getUTCFullYear(), 0, 1)) / 86400000 + 1) / 7);
   }
+  readonly property int yearDays: new Date(today.getFullYear(), 1, 29).getDate() === 29 ? 366 : 365
+  readonly property int dayOfYear: Math.round((dayOf(today) - new Date(today.getFullYear(), 0, 1)) / 86400000) + 1
+  // Days from today to the selected day.
+  readonly property int delta: Math.round((sel - dayOf(today)) / 86400000)
+  readonly property string deltaText: delta === 0 ? "Today" : delta === 1 ? "Tomorrow" : delta === -1 ? "Yesterday"
+                                    : delta > 0 ? "In " + delta + " days" : -delta + " days ago"
+  readonly property int rise: Sun.ready ? Math.round(Sun.event(sel, true)) : -1
+  readonly property int set: Sun.ready ? Math.round(Sun.event(sel, false)) : -1
 
   Column {
     id: calCol
     width: parent.width
-    spacing: 8
+    spacing: 0
+
+    // ---- today ----
     Item {
-      width: parent.width; height: 18
-      Label { text: "◀"; tone: "muted"; MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.offset-- } }
-      Label {
-        anchors.horizontalCenter: parent.horizontalCenter
-        text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
-        MouseArea { anchors.fill: parent; onClicked: root.offset = 0 }
+      width: parent.width; height: hero.height
+      Figure { id: hero; caption: Qt.formatDate(root.today, "dddd"); value: Qt.formatDate(root.today, "dd") }
+      Column {
+        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
+        spacing: 6
+        Label { anchors.right: parent.right; text: "Week " + root.isoWeek(root.today) }
+        Label { anchors.right: parent.right; text: "Day " + root.dayOfYear + " / " + root.yearDays; tone: "muted"; size: Theme.sizeCaption }
       }
-      Label { anchors.right: parent.right; text: "▶"; tone: "muted"; MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: root.offset++ } }
     }
+    Item { width: 1; height: 8 }
+    // The year: one bar per month, width by its length, filled to today.
+    Row {
+      id: year
+      width: parent.width; height: 18
+      spacing: 2
+      readonly property real unit: (width - 11 * spacing) / root.yearDays
+      Repeater {
+        model: 12
+        Item {
+          id: mo
+          required property int index
+          readonly property int len: new Date(root.today.getFullYear(), index + 1, 0).getDate()
+          readonly property real fill: index < root.today.getMonth() ? 1 : index > root.today.getMonth() ? 0 : root.today.getDate() / len
+          readonly property bool shown: index === root.sel.getMonth() && root.sel.getFullYear() === root.today.getFullYear()
+          width: len * year.unit; height: parent.height
+          Rectangle { width: parent.width; height: 4; color: Theme.inkFaint }
+          Rectangle { width: parent.width * mo.fill; height: 4; color: Theme.ink }
+          Label {
+            y: 7; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
+            tone: mo.shown ? "ink" : "faint"; strong: mo.shown
+          }
+          MouseArea { anchors.fill: parent; anchors.topMargin: -4; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
+        }
+      }
+    }
+    Item { width: 1; height: 14 }
+    Rule { width: parent.width }
+    Item { width: 1; height: 10 }
+
+    // ---- month ----
+    Item {
+      width: parent.width; height: 22
+      Cell { width: 26; height: 22; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
+      Label {
+        anchors.centerIn: parent
+        text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
+      }
+      Row {
+        anchors.right: parent.right
+        spacing: 4
+        Cell { visible: !root.same(root.sel, root.today); height: 22; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
+        Cell { width: 26; height: 22; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
+      }
+    }
+    Item { width: 1; height: 6 }
     Grid {
       id: grid
-      columns: 7
+      columns: 8
       width: parent.width
-      readonly property real cw: width / 7
+      readonly property real wk: 30
+      readonly property real cw: (width - wk) / 7
+      Label { width: grid.wk; height: 20; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
         model: ["M", "T", "W", "T", "F", "S", "S"]
-        Label { required property string modelData; width: grid.cw; height: 20; horizontalAlignment: Text.AlignHCenter; text: modelData; tone: "muted" }
+        Label {
+          required property string modelData
+          required property int index
+          width: grid.cw; height: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
+          text: modelData; tone: index >= 5 ? "faint" : "muted"; size: Theme.sizeCaption
+        }
       }
       Repeater {
-        model: root.lead + root.days
+        model: root.weeks * 8
         Item {
+          id: slot
           required property int index
-          readonly property int day: index - root.lead + 1
-          readonly property bool isToday: root.offset === 0 && day === root.today.getDate()
-          readonly property bool past: root.offset < 0 || root.offset === 0 && day < root.today.getDate()
-          width: grid.cw; height: 26
+          readonly property int col: index % 8
+          readonly property int row: Math.floor(index / 8)
+          readonly property date date: new Date(root.first.getFullYear(), root.first.getMonth(), row * 7 + col - root.lead)
+          readonly property bool inMonth: date.getMonth() === root.first.getMonth()
+          readonly property bool isToday: root.same(date, root.today)
+          readonly property bool isSel: root.same(date, root.sel)
+          width: col === 0 ? grid.wk : grid.cw; height: 28
+          // Week number, from the row's Monday.
+          Label {
+            visible: slot.col === 0
+            anchors.verticalCenter: parent.verticalCenter
+            text: String(root.isoWeek(new Date(root.first.getFullYear(), root.first.getMonth(), slot.row * 7 + 1 - root.lead))).padStart(2, "0")
+            tone: "faint"; size: Theme.sizeCaption
+          }
           Cell {
-            visible: day > 0
+            visible: slot.col > 0
             anchors.centerIn: parent
-            width: grid.cw - 4; height: 22
-            interactive: false
-            text: String(day).padStart(2, "0")
-            kind: isToday ? "inverse" : past ? "empty" : "occupied"
+            width: grid.cw - 4; height: 24
+            text: String(slot.date.getDate()).padStart(2, "0")
+            kind: slot.isToday ? "inverse" : slot.isSel ? "outline" : slot.inMonth ? "occupied" : "empty"
+            opacity: slot.inMonth || slot.isToday || slot.isSel ? 1 : 0.6
+            onClicked: root.sel = slot.date
           }
         }
       }
     }
+    Item { width: 1; height: 6 }
+    // The selected day: date and distance left, daylight right.
+    Item {
+      width: parent.width; height: 22
+      Label {
+        anchors.verticalCenter: parent.verticalCenter
+        text: root.delta === 0 ? root.deltaText : Qt.formatDate(root.sel, "ddd dd.MM") + "  ·  " + root.deltaText; caps: false
+      }
+      Row {
+        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+        visible: root.rise >= 0 && root.set > root.rise
+        spacing: 6
+        PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "sun"; color: Theme.inkMuted }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: Sun.hm(root.rise) + "–" + Sun.hm(root.set) }
+        Label {
+          anchors.verticalCenter: parent.verticalCenter
+          text: Math.floor((root.set - root.rise) / 60) + " h " + String((root.set - root.rise) % 60).padStart(2, "0")
+          tone: "muted"; size: Theme.sizeCaption; caps: false
+        }
+      }
+    }
   }
-  // ---- notifications ----
+
+  // ---- log ----
   Column {
     y: calCol.height + 14
     width: parent.width
@@ -137,6 +249,6 @@ Panel {
     parent: root.contentItem
     anchors.fill: parent
     acceptedButtons: Qt.NoButton
-    onWheel: (w) => root.offset += w.angleDelta.y > 0 ? -1 : 1
+    onWheel: (w) => root.month(w.angleDelta.y > 0 ? -1 : 1)
   }
 }
