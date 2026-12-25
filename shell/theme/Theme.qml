@@ -44,12 +44,14 @@ Singleton {
   readonly property color onSignal: t.onSignal ?? "#141414"
 
   // Type
-  readonly property string mono: "Geist Mono"
-  readonly property string sans: "Geist"
+  // Typeface for the whole shell, chosen on the Appearance page (look.face),
+  // read from settings.json here so Theme stays a leaf. Sometype Mono sets
+  // every text in one mono face; Doto stays for the dot-matrix read-outs.
+  readonly property bool sometype: lookFace === "sometype"
+  readonly property string mono: sometype ? "Sometype Mono" : "Geist Mono"
+  readonly property string sans: sometype ? "Sometype Mono" : "Geist"
   readonly property string dots: "Doto"
-  // Display face for big numerals only (clock, workspace, lock). Chosen on
-  // the Appearance page, read from settings.json here so Theme stays a leaf.
-  readonly property string display: lookFace === "sometype" ? "Sometype Mono" : sans
+  readonly property string display: sans
   property string lookFace: "geist"
   FileView {
     path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum/settings.json"

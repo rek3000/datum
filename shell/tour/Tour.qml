@@ -52,7 +52,7 @@ Scope {
   readonly property var copy: [
     ["DATUM", "Five steps. Each choice applies at once."],
     ["Mode", ""],
-    ["Face", "For big numbers."],
+    ["Face", "The typeface for all text."],
     ["Desktop", "What the desktop shows."],
     ["Keys", ""],
   ]

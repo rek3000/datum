@@ -19,8 +19,8 @@ Page {
     Choice { options: ["LIGHT", "DARK"]; current: Theme.themeName.toUpperCase(); onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
   }
   SettingRow {
-    label: "Display face"
-    hint: "For the large numbers."
+    label: "Typeface"
+    hint: "All text in the shell and Settings."
     say: Settings.value("look.face") === "sometype" ? "Sometype Mono" : "Geist"
     Choice {
       options: [{ label: "GEIST", value: "geist" }, { label: "SOMETYPE MONO", value: "sometype" }]

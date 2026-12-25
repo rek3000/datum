@@ -136,8 +136,9 @@ desktop widgets, the Settings page header and Settings groups.
 - The workspace numeral is a solid tile figure, not an outline.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
   ink. Tray icons are mapped to ink too.
-- The display face (`look.face`: Geist or Sometype Mono) sets only the big
-  numbers: clock, numeral, readouts.
+- The typeface (`look.face`: Geist or Sometype Mono) sets all shell and
+  Settings text. Geist pairs Geist (sans) with Geist Mono; Sometype Mono sets
+  everything in one mono face. Doto stays for dot-matrix read-outs.
 
 ### Settings layout
 

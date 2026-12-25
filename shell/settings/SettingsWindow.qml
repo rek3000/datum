@@ -38,7 +38,7 @@ FloatingWindow {
   // Search index: pages plus individual rows (label jumps to that row).
   readonly property var index: [
     { page: "appearance", label: "Mode", keys: "light dark theme" },
-    { page: "appearance", label: "Display face", keys: "font typeface sometype geist numbers" },
+    { page: "appearance", label: "Typeface", keys: "font face sometype geist text" },
     { page: "appearance", label: "Workspace numeral", keys: "desktop number background" },
     { page: "appearance", label: "Time", keys: "desktop time clock date widget" },
     { page: "appearance", label: "System line", keys: "desktop cpu memory disk temperature widget" },
