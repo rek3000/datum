@@ -44,8 +44,8 @@ Scope {
   readonly property var workspaces: {
     const list = Hyprland.workspaces.values
       .filter((w) => w.id > 0)
-      .map((w) => ({ id: w.id, active: w.id === activeWorkspace, urgent: w.urgent ?? false }));
-    if (!list.some((w) => w.active)) list.push({ id: activeWorkspace, active: true, urgent: false });
+      .map((w) => ({ id: w.id, label: w.id % 10 || w.id, active: w.id === activeWorkspace, urgent: w.urgent ?? false }));
+    if (!list.some((w) => w.active)) list.push({ id: activeWorkspace, label: activeWorkspace % 10 || activeWorkspace, active: true, urgent: false });
     return list.sort((a, b) => a.id - b.id);
   }
 

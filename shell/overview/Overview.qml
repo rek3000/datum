@@ -44,7 +44,19 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
       color: Theme.paper
 
-      Component.onCompleted: { openedAt = Date.now(); Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); Hyprland.refreshWorkspaces(); }
+      Component.onCompleted: openedAt = Date.now()
+      // Ask for fresh window positions once Quickshell has its first monitor
+      // list. Asking earlier (this process has just started) loses that list,
+      // and the overview then marked workspace 1 as the current one.
+      Timer {
+        interval: 20; repeat: true; triggeredOnStart: true
+        running: true
+        onTriggered: {
+          if (!Hyprland.monitors.values.length) return;
+          running = false;
+          Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); Hyprland.refreshWorkspaces();
+        }
+      }
       property real openedAt: 0
 
       // ---- data ----

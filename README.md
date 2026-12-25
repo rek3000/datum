@@ -10,7 +10,7 @@ rather than decoration. The visual language borrows from three places:
 
 | Reference | What we take |
 |---|---|
-| Terminal menus | Inverse selection bars, `▶` cursors, key legends (`SELECT : ▲ ▼`), monospaced caps |
+| Terminal menus | Inverse selection bars, `▶` cursors, key hints, monospaced caps |
 | Industrial labels and spec sheets | Hairline rules, metadata blocks, barcodes, checker patterns, dot-matrix numerals, one signal color |
 | Swiss editorial posters | A strict grid, huge numerals next to tiny captions, tick scales, generous whitespace |
 
@@ -34,50 +34,77 @@ own document.
 | [docs/coexistence.md](docs/coexistence.md) | Rules that keep Plasma and Hyprland from breaking each other, with checks |
 | [docs/roadmap.md](docs/roadmap.md) | Milestones and acceptance criteria |
 
-## Mockups
+## Screenshots
 
-HTML mockups built from one component library (`mockups/lib/components.js`) and
-the real tokens. Every component was tested in light and dark with 2 to 4
-variants.
-Run `mockups/render.sh` to render all pages to PNG (about 30 seconds).
-
-### Full views (picked variants only)
-
-| Rest, light | Work, dark, launcher |
-|---|---|
-| ![](mockups/png/screens/rest-light.png) | ![](mockups/png/screens/work-dark.png) |
-| **Work, light, notification** | **Work, dark, audio panel and OSD** |
-| ![](mockups/png/screens/work-light.png) | ![](mockups/png/screens/panel-dark.png) |
-| **Lock, light** | **Lock, dark** |
-| ![](mockups/png/screens/lock-light.png) | ![](mockups/png/screens/lock-dark.png) |
-
-### Component boards
-
-| | |
-|---|---|
-| ![](mockups/png/components/01-bar.png) | ![](mockups/png/components/02-workspaces.png) |
-| ![](mockups/png/components/03-launcher.png) | ![](mockups/png/components/04-decoration.png) |
-| ![](mockups/png/components/05-notify.png) | ![](mockups/png/components/06-lock.png) |
-| ![](mockups/png/components/07-widgets.png) | ![](mockups/png/components/08-panels.png) |
-
-### Shell (live Quickshell renders)
-
-Rendered by the real shell with `DATUM_SNAPSHOT=mockups/png/shell quickshell -p shell`.
-Values (time, battery, workspaces) are live.
+Captured on 2026-12-25 from the real shell in a clean nested Hyprland session.
+The music track, notifications and window contents are samples, and the lock
+screen uses a stand-in user and host name.
 
 | Light | Dark |
 |---|---|
+| **Desktop** | |
+| ![](mockups/png/live/desktop-light.png) | ![](mockups/png/live/desktop-dark.png) |
+| **Windows with title tabs** | |
+| ![](mockups/png/live/windows-light.png) | ![](mockups/png/live/windows-dark.png) |
+| **Launcher** | |
+| ![](mockups/png/live/launcher-light.png) | ![](mockups/png/live/launcher-dark.png) |
+| **Launcher, typing** | |
+| ![](mockups/png/live/launcher-search-light.png) | ![](mockups/png/live/launcher-search-dark.png) |
+| **Session menu, second press** | |
+| ![](mockups/png/live/session-light.png) | ![](mockups/png/live/session-dark.png) |
+| **Overview** | |
+| ![](mockups/png/live/overview-light.png) | ![](mockups/png/live/overview-dark.png) |
+| **Notifications** | |
+| ![](mockups/png/live/notifications-light.png) | ![](mockups/png/live/notifications-dark.png) |
+| **Screenshot card** | |
+| ![](mockups/png/live/screenshot-light.png) | ![](mockups/png/live/screenshot-dark.png) |
+| **Lock screen** | |
+| ![](mockups/png/shell/lock-light.png) | ![](mockups/png/shell/lock-dark.png) |
+
+### Panels
+
+| Light | Dark |
+|---|---|
+| **Audio** | |
+| ![](mockups/png/live/panel-audio-light.png) | ![](mockups/png/live/panel-audio-dark.png) |
+| **Calendar and log** | |
+| ![](mockups/png/live/panel-calendar-light.png) | ![](mockups/png/live/panel-calendar-dark.png) |
+| **Battery** | |
+| ![](mockups/png/live/panel-battery-light.png) | ![](mockups/png/live/panel-battery-dark.png) |
+| **Brightness and night filter** | |
+| ![](mockups/png/live/panel-brightness-light.png) | ![](mockups/png/live/panel-brightness-dark.png) |
+| **Display** | |
+| ![](mockups/png/live/panel-display-light.png) | ![](mockups/png/live/panel-display-dark.png) |
+| **Volume and brightness pop-up** | |
+| ![](mockups/png/shell/osd-light.png) | ![](mockups/png/shell/osd-dark.png) |
+
+### Settings
+
+| Light | Dark |
+|---|---|
+| **Appearance** | |
+| ![](mockups/png/live/settings-appearance-light.png) | ![](mockups/png/live/settings-appearance-dark.png) |
+| **Sound** | |
+| ![](mockups/png/live/settings-sound-light.png) | ![](mockups/png/live/settings-sound-dark.png) |
+| **Shortcuts** | |
+| ![](mockups/png/live/settings-shortcuts-light.png) | ![](mockups/png/live/settings-shortcuts-dark.png) |
+
+### Primitives
+
+Rendered with `DATUM_SNAPSHOT=mockups/png/shell qs -p shell`, which also
+renders the lock screen, the launcher and the volume pop-up.
+
+| Light | Dark |
+|---|---|
+| **Gallery** | |
 | ![](mockups/png/shell/gallery-light.png) | ![](mockups/png/shell/gallery-dark.png) |
 
-### Live desktop
+## Mockups
 
-Captured from the running session on an empty workspace.
-
-| Light | Dark |
-|---|---|
-| ![](mockups/png/live/desktop-light.png) | ![](mockups/png/live/desktop-dark.png) |
-| ![](mockups/png/live/session-light.png) | ![](mockups/png/live/session-dark.png) |
-| ![](mockups/png/live/panel-calendar-light.png) | ![](mockups/png/live/panel-audio-dark.png) |
+HTML design studies, made before the shell was built. They show the options
+that were compared, not how DATUM looks today: `mockups/png/components/`,
+`mockups/png/screens/` and `mockups/png/v3/`. Run `mockups/render.sh` to
+render all pages to PNG (about 30 seconds).
 
 ## Install
 
@@ -94,9 +121,9 @@ Captured from the running session on an empty workspace.
 
 In daily use on Hyprland. Done: bar, tray, notifications (history, do not
 disturb), OSD, launcher, lock, idle, screenshots, desktop widgets, panels
-(network, audio, calendar, brightness and night filter, display), session menu
-the `datum` CLI and the Settings app (all 13 pages). Next: clipboard history,
-app theming, editing binds in Settings. See [docs/roadmap.md](docs/roadmap.md).
+(network, audio, calendar, brightness and night filter, display), session menu,
+the `datum` CLI and the Settings app (all 13 pages). Also done:
+clipboard history, overview, editing binds in Settings. Next: app theming. See [docs/roadmap.md](docs/roadmap.md).
 
 ## Stack
 

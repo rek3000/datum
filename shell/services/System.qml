@@ -5,8 +5,10 @@ import Quickshell.Io
 
 // Host facts shown on the lock screen and widgets. All real data.
 Singleton {
-  readonly property string user: Quickshell.env("USER") ?? ""
-  readonly property string host: hostFile.text().trim()
+  // Snapshots go into the repo: they never show the real user or host.
+  readonly property bool demo: (Quickshell.env("DATUM_SNAPSHOT") ?? "") !== ""
+  readonly property string user: demo ? "user" : Quickshell.env("USER") ?? ""
+  readonly property string host: demo ? "datum" : hostFile.text().trim()
   property int uptimeSec: 0
   readonly property string uptime: {
     const h = Math.floor(uptimeSec / 3600), m = Math.floor(uptimeSec % 3600 / 60);

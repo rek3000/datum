@@ -64,20 +64,20 @@ Rectangle {
     Section {
       title: "Drawings, more"
       Screens {
-        width: 320; height: 150
+        width: 260; height: 150
         monitors: [{ name: "HDMI-A-1", width: 1920, height: 1080, refresh: 100, scale: 1, x: 0, y: 0, disabled: false },
                    { name: "eDP-1", width: 1920, height: 1080, refresh: 144, scale: 1.25, x: 1920, y: 300, disabled: false }]
       }
       Screens {
-        width: 320; height: 150
+        width: 260; height: 150
         monitors: [{ name: "eDP-1", width: 1920, height: 1080, refresh: 60, scale: 1, x: 0, y: 0, disabled: false },
                    { name: "DP-2", width: 2560, height: 1440, refresh: 60, scale: 1, x: 0, y: 0, disabled: true }]
       }
       Column {
         spacing: 14
-        Uplink { width: 320; via: "ethernet"; viaName: "Wired connection 1"; down: 2400000; up: 30000 }
-        Uplink { width: 320; via: "wifi"; viaName: "Home"; signal: 62; down: 2000; up: 800 }
-        Uplink { width: 320; via: "" }
+        Uplink { width: 280; via: "ethernet"; viaName: "Wired connection 1"; down: 2400000; up: 30000 }
+        Uplink { width: 280; via: "wifi"; viaName: "Home"; signal: 62; down: 2000; up: 800 }
+        Uplink { width: 280; via: "" }
       }
       Turntable { width: 180; height: 130; progress: 0.3; playing: true }
     }
