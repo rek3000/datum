@@ -1,6 +1,6 @@
 # Performance budget
 
-All values come from one computer: MSI Bravo 15 (Ryzen 5 5600H), two screens,
+All values come from one computer with a Ryzen 5 5600H and two screens, on
 Hyprland 0.57, Quickshell 0.3.2, Qt 6.12. CPU is a share of one core, read from
 `/proc/<pid>/stat` over 30 s at 100 ticks per second.
 

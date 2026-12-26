@@ -1,10 +1,11 @@
 #!/usr/bin/env bash
 # Get DATUM and install it on Arch Linux.
 #   curl -fsSL https://datum.ratbase.workers.dev/install.sh | bash
-#   ... | bash -s -- --yes      do not ask before installing packages
-#   ... | bash -s -- --remove   undo the install, keep the packages and folder
-# It clones the repo to ~/.local/share/datum (set DATUM_DIR to change that),
-# then runs scripts/deps-arch.sh and install.sh from it. Run it again to update.
+#   ... | bash -s -- --dir PATH   put DATUM in this folder (or set DATUM_DIR)
+#   ... | bash -s -- --yes        ask nothing
+#   ... | bash -s -- --remove     undo the install, keep the packages and folder
+# It asks for the folder, clones the repo there, then runs scripts/deps-arch.sh
+# and install.sh from it. Run it again to update.
 set -euo pipefail
 
 die() { printf 'error: %s\n' "$*" >&2; exit 1; }
@@ -13,44 +14,62 @@ die() { printf 'error: %s\n' "$*" >&2; exit 1; }
 main() {
   local url=https://github.com/rek3000/datum.git
   local data="${XDG_DATA_HOME:-$HOME/.local/share}" cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
-  local yes=() remove=0 dir a
-  for a in "$@"; do
-    case $a in
+  local yes=() remove=0 dir="${DATUM_DIR:-}" installed="" suggested answer=""
+  while [ $# -gt 0 ]; do
+    case $1 in
       --yes) yes=(--yes) ;;
       --remove) remove=1 ;;
-      *) die "unknown option $a (use --yes or --remove)" ;;
+      --dir) [ -n "${2:-}" ] || die "--dir needs a folder"; dir=$2; shift ;;
+      --dir=?*) dir=${1#--dir=} ;;
+      *) die "unknown option $1 (use --dir PATH, --yes or --remove)" ;;
     esac
+    shift
   done
   [ "$(id -u)" != 0 ] || die "run this as your user, not as root"
 
-  # An installed copy wins, so a second run updates it and does not add another.
-  dir="${DATUM_DIR:-$data/datum}"
   if [ -L "$cfg/hypr/datum" ] && [ -f "$cfg/hypr/datum/../install.sh" ]; then
-    dir=$(cd -P "$cfg/hypr/datum/.." && pwd)
+    installed=$(cd -P "$cfg/hypr/datum/.." && pwd)
   fi
 
   if [ $remove = 1 ]; then
+    dir=${installed:-${dir:-$data/datum}}
     [ -f "$dir/install.sh" ] || die "no DATUM found in $dir"
     "$dir/install.sh" --remove
     echo "The folder $dir is still there. Delete it if you do not need it."
     return
   fi
 
+  # A folder that you name always wins. If not, suggest the copy in use, so a
+  # second run updates it and does not add another.
+  if [ -z "$dir" ]; then
+    suggested=${installed:-$data/datum}
+    if [ -t 0 ] && [ ${#yes[@]} = 0 ]; then
+      [ -z "$installed" ] || echo "DATUM is installed in $installed"
+      read -rp "Folder for DATUM [$suggested]: " answer || true
+    fi
+    dir=${answer:-$suggested}
+  fi
+  case $dir in "~") dir=$HOME ;; "~/"*) dir=$HOME/${dir#"~/"} ;; esac
+  dir=$(realpath -m -- "$dir")
+
   command -v pacman >/dev/null || die "this installer is for Arch Linux. For other systems see https://github.com/rek3000/datum#install"
   # -Syu, not -Sy: Arch does not support installing onto an outdated system.
   command -v git >/dev/null || sudo pacman -Syu --needed ${yes:+--noconfirm} git
 
-  if [ -d "$dir/.git" ]; then
+  if [ -d "$dir/.git" ] && [ -f "$dir/hypr/init.lua" ]; then
     echo "Updating $dir"
     git -C "$dir" pull -q --ff-only || die "could not update $dir; look at it with: git -C $dir status"
   else
-    [ ! -e "$dir" ] || die "$dir exists and is not a git clone; move it away or set DATUM_DIR"
+    if [ -f "$dir" ] || [ -n "$(ls -A "$dir" 2>/dev/null)" ]; then
+      die "$dir is not empty and is not DATUM; use another folder, for example $dir/datum"
+    fi
     echo "Cloning DATUM to $dir"
     git clone -q --depth 1 "$url" "$dir"
   fi
 
   "$dir/scripts/deps-arch.sh" "${yes[@]}"
   "$dir/install.sh"
+  if [ -n "$installed" ] && [ "$installed" != "$dir" ]; then echo "The old copy in $installed is not used now."; fi
   echo "DATUM is in $dir. Keep that folder: the installed files are links to it."
 }
 

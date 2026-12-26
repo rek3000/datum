@@ -136,13 +136,12 @@
           <button class="btn" type="button" id="copy" hidden>Copy</button>
         </div>
         <p>Then log out and pick <strong>Hyprland</strong> at the login screen, not <strong>Hyprland (uwsm)</strong>.</p>
-        <p><a href="/install.sh">Read the script</a> before you run it. It clones DATUM to <code>~/.local/share/datum</code>, installs the missing packages, updates the system, and backs up your <code>hyprland.lua</code> before it adds DATUM. Keep the cloned folder, because the installed files are links to it. To undo it, run <code>install.sh --remove</code> in that folder.</p>
+        <p><a href="/install.sh">Read the script</a> before you run it. It asks for a folder (press Enter for <code>~/.local/share/datum</code>), clones DATUM there, installs the missing packages, updates the system, and backs up your <code>hyprland.lua</code> before it adds DATUM. Keep the cloned folder, because the installed files are links to it. To undo it, run <code>install.sh --remove</code> in that folder.</p>
       </div>
       <dl>
         <div><dt>System</dt><dd>Arch Linux or a distribution based on it</dd></div>
         <div><dt>Compositor</dt><dd>Hyprland 0.57.2 or later, with the Lua config</dd></div>
         <div><dt>Shell</dt><dd>Quickshell 0.3.2</dd></div>
-        <div><dt>In daily use on</dt><dd>One laptop with AMD graphics and two screens</dd></div>
         <div><dt>Not tested</dt><dd>Intel and NVIDIA graphics, and a full session on Hyprland 0.57.2</dd></div>
       </dl>
     </div>

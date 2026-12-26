@@ -10,8 +10,8 @@ Website: <https://datum.ratbase.workers.dev>
 > **Datum** (n.) a fixed reference point from which measurements are taken.
 
 > [!NOTE]
-> DATUM runs on Arch Linux and distributions based on it. It is young: one person
-> uses it daily on one laptop. See [Tested on](#tested-on).
+> DATUM runs on Arch Linux and distributions based on it. It is young, so read
+> [what is not tested](#not-tested) first.
 
 ## What you get
 
@@ -90,8 +90,10 @@ Both are in the Arch repos.
 curl -fsSL https://datum.ratbase.workers.dev/install.sh | bash
 ```
 
-[The script](site/install.sh) clones DATUM to `~/.local/share/datum`, then runs
-the two scripts below. Run it again to update. Or do the same steps yourself:
+[The script](site/install.sh) asks for a folder, clones DATUM there, then runs the
+two scripts below. Press Enter to use `~/.local/share/datum`, or name the folder
+in the command: `| bash -s -- --dir ~/src/datum`. Run it again to update. Or do
+the same steps yourself:
 
 ```sh
 git clone https://github.com/rek3000/datum.git
@@ -145,16 +147,15 @@ optional files hold the rest. DATUM never overwrites them.
 | `~/.config/datum/local.lua` | `hl.monitor({ output = "DP-1", mode = "2560x1440@144", position = "0x0", scale = 1 })` |
 | `~/.config/datum/session-env.sh` | `export AQ_DRM_DEVICES=/dev/dri/card1` to choose the graphics card |
 
-### Tested on
+### Not tested
 
-| Computer | Result |
-|---|---|
-| Laptop with AMD graphics, two screens, CachyOS, Hyprland git build | Daily use |
-| Clean Arch Linux container, Hyprland 0.57.2 | Packages install, and the config passes `Hyprland --verify-config`. A full session is not tested there yet: one nested start crashed, and nobody has tried it again since a later fix |
+- Intel and NVIDIA graphics.
+- A full session on Hyprland 0.57.2. The packages install and the config passes
+  `Hyprland --verify-config`, but one nested start crashed, and nobody has tried
+  it again since a later fix.
 
-Not tested: Intel and NVIDIA graphics, and a second real computer. The window tabs
-need a newer Hyprland than 0.57.2, with `hl.decoration`. Without it, windows keep
-a plain border.
+The window tabs need a newer Hyprland than 0.57.2, with `hl.decoration`. Without
+it, windows keep a plain border.
 
 On other distributions, install the packages listed in
 [scripts/deps-arch.sh](scripts/deps-arch.sh) yourself, then run `install.sh`.
@@ -216,7 +217,7 @@ options that we compared. DATUM does not look like that today.
 
 ## Status
 
-DATUM is in daily use. Themes for apps are next. It has no screen recorder.
+Themes for apps are next. It has no screen recorder.
 
 ## License
 
