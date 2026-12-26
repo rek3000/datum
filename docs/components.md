@@ -292,7 +292,9 @@ shows the rest.
 **Log.** The clock panel has one line per entry, such as
 `014  22:41  POWER  On battery`. It holds notifications and system events: power
 source, power profile, network and do not disturb. Every entry has a number for
-this session, and its notification ticket has the same number.
+this session, and its notification ticket has the same number. Click a
+notification to read its full text and open its app. **OLDER** and **NEWER** turn
+the pages, five entries each.
 `qs -c datum ipc call notifs log` prints the log.
 
 **Hover history.** Hold the pointer on `NET` or `BAT` for 450 ms to see its recent

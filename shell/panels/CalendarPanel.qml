@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../theme"
 import "../primitives"
 import "../services"
@@ -29,7 +30,11 @@ Panel {
 
   readonly property date today: Time.now
   property date sel: dayOf(new Date())
-  onVisibleChanged: if (visible) sel = dayOf(today)
+  onVisibleChanged: if (visible) { sel = dayOf(today); openNo = -1; page = 0; }
+  property int openNo: -1               // log number of the entry shown in full
+  property int page: 0                  // log page, five entries each
+  readonly property int pages: Math.max(1, Math.ceil(Notifs.history.length / 5))
+  onPagesChanged: page = Math.min(page, pages - 1)
   readonly property date first: new Date(sel.getFullYear(), sel.getMonth(), 1)
   // Week start and week numbers follow Settings > Time and place.
   readonly property int lead: (first.getDay() - Time.weekStart + 7) % 7
@@ -197,7 +202,8 @@ Panel {
   // ---- log ----
   // Newest first. Each entry: what happened on top, in body text; source,
   // time and log number under it. System events (power, network, profile)
-  // are muted; critical ones have a red source.
+  // are muted; critical ones have a red source. A click on a notification
+  // shows its full text and a button to open the app.
   Column {
     y: calCol.height + 10
     width: parent.width
@@ -225,19 +231,36 @@ Panel {
       text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint; caps: false
     }
     Repeater {
-      model: Notifs.history.slice(0, 5)
+      model: Notifs.history.slice(root.page * 5, root.page * 5 + 5)
       Item {
         id: entry
         required property var modelData
         required property int index
-        width: parent.width; height: lines.height + 12
+        readonly property bool open: modelData.no === root.openNo
+        readonly property var app: modelData.system ? null : DesktopEntries.heuristicLookup(modelData.desktop || modelData.app)
+        readonly property bool more: open || !modelData.system && (modelData.body !== "" || title.truncated || !!app)
+        width: parent.width; height: Math.ceil(lines.height) + 12   // whole pixels, so the panel's bottom border shows
+        Rectangle { anchors.fill: parent; visible: hit.containsMouse; color: Theme.inkFaint; opacity: 0.5 }
+        MouseArea {
+          id: hit
+          anchors.fill: parent; enabled: entry.more
+          hoverEnabled: true; cursorShape: Qt.PointingHandCursor
+          onClicked: root.openNo = entry.open ? -1 : entry.modelData.no
+        }
+        Label {
+          visible: entry.more
+          anchors.right: parent.right; y: 8
+          text: entry.open ? "▲" : "▼"; tone: "muted"; size: Theme.sizeCaption
+        }
         Rule { visible: entry.index > 0; width: parent.width; faint: true }
         Column {
           id: lines
           y: 6; width: parent.width
           spacing: 2
           Text {
-            width: parent.width; elide: Text.ElideRight
+            id: title
+            width: parent.width - 20
+            elide: Text.ElideRight; wrapMode: entry.open ? Text.Wrap : Text.NoWrap
             text: entry.modelData.summary || entry.modelData.app
             color: entry.modelData.system ? Theme.inkMuted : Theme.ink
             font.family: Theme.sans; font.pixelSize: Theme.sizeBody
@@ -250,13 +273,33 @@ Panel {
             Label { text: Time.h12 ? ((entry.modelData.time.getHours() + 11) % 12 + 1) + ":" + String(entry.modelData.time.getMinutes()).padStart(2, "0") : Qt.formatTime(entry.modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
             Label { text: String(entry.modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "faint" }
           }
+          Text {
+            visible: entry.open && text !== ""
+            width: parent.width; topPadding: 6
+            text: entry.modelData.body
+            wrapMode: Text.Wrap; maximumLineCount: 12; elide: Text.ElideRight
+            color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; lineHeight: 1.15
+            textFormat: Text.PlainText; renderType: Text.NativeRendering
+          }
+          Item { visible: entry.open && !!entry.app; width: 1; height: 6 }
+          Button {
+            visible: entry.open && !!entry.app
+            height: 24; hitPad: 2; text: "OPEN APP"
+            onClicked: { if (!Compositor.focusApp([entry.modelData.desktop, entry.modelData.app])) entry.app.execute(); root.close(); }
+          }
         }
       }
     }
-    Label {
-      visible: Notifs.history.length > 5
-      height: 20; verticalAlignment: Text.AlignVCenter
-      text: "+" + (Notifs.history.length - 5) + " older"; tone: "muted"; size: Theme.sizeCaption
+    Item {
+      visible: root.pages > 1
+      width: parent.width; height: 32
+      Label { anchors.verticalCenter: parent.verticalCenter; text: (root.page + 1) + " / " + root.pages; tone: "muted"; size: Theme.sizeCaption }
+      Row {
+        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+        spacing: 4
+        Button { visible: root.page > 0; height: 24; hitPad: 2; text: "NEWER"; onClicked: root.page -= 1 }
+        Button { visible: root.page < root.pages - 1; height: 24; hitPad: 2; text: "OLDER"; onClicked: root.page += 1 }
+      }
     }
   }
 

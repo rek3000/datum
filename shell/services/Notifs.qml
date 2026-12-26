@@ -34,7 +34,7 @@ Singleton {
   // The day's log, newest first: notifications plus system events (power,
   // network, profile, do not disturb). Each entry has a running number for
   // the session, shown as 001, 002... on tickets and in the calendar panel.
-  property var history: []           // [{ no, app, summary, body, time, critical, system }]
+  property var history: []           // [{ no, app, desktop, summary, body, time, critical, system }]
   property int seq: 0
   // System events go to the log only; they never pop up. The first seconds
   // after start are skipped, so initial values are not logged as changes.
@@ -88,7 +88,7 @@ Singleton {
     onNotification: (n) => {
       const critical = n.urgency === NotificationUrgency.Critical;
       root.seq += 1;
-      root.history = [{ no: root.seq, app: n.appName || "Notification", summary: n.summary || "", body: n.body || "",
+      root.history = [{ no: root.seq, app: n.appName || "Notification", desktop: n.desktopEntry || "", summary: n.summary || "", body: n.body || "",
                         time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
       // Untracked notifications are closed at once, so they never pop up.
       if (critical) Sounds.play("error");
