@@ -3,6 +3,11 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.3
+
+- Brightness: a monitor that did not answer at login is found again, so its
+  brightness control works.
+
 ## 0.1.2
 
 - Tray menus: submenus show their entries again.

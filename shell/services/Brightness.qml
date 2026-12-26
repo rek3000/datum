@@ -31,7 +31,9 @@ Singleton {
   function nudgePrimary(d) { setPrimary(primaryValue + d); }
   function setPrimary(v) {
     const n = Screens.primary?.name ?? "";
-    if (external[n]) setExternal(n, v); else if (percent >= 0) set(v);
+    if (external[n]) setExternal(n, v);
+    else if (missing.includes(n)) look();        // not the laptop's backlight instead
+    else if (percent >= 0) set(v);
   }
 
   function refresh() { if (!proc.running) proc.running = true; }
@@ -62,6 +64,7 @@ Singleton {
     if (!names.length) return;
     const n = names[0], v = pending[n];
     const p = Object.assign({}, pending); delete p[n]; pending = p;
+    if (!external[n]) { flush(); return; }      // unplugged meanwhile
     ddcWrite.target = n; ddcWrite.value = v;
     ddcWrite.command = ["ddcutil", "--bus", String(external[n].bus)]
       .concat(verified[n] ? ["--noverify"] : []).concat(["setvcp", "10", String(v)]);
@@ -119,8 +122,22 @@ Singleton {
     function status(): string { return JSON.stringify({ laptop: root.percent, external: root.external, ddcReady: root.ddcReady }); }
   }
 
-  // Find monitors and their I2C bus once: "I2C bus: /dev/i2c-3" then
-  // "DRM connector: card1-HDMI-A-1".
+  // Find monitors and their I2C bus: "I2C bus: /dev/i2c-3" then
+  // "DRM connector: card1-HDMI-A-1". A monitor that is still waking up (login)
+  // does not answer, so a missing one is looked for again after 3, 10 and 30 s,
+  // when a screen is plugged in, and when its brightness is changed.
+  readonly property var missing: Quickshell.screens.map((s) => s.name).filter((n) => !/^(eDP|LVDS|DSI)/.test(n) && !external[n])
+  property int tries: 0
+  function look() { if (!detect.running) detect.running = true; }
+  Timer {
+    id: again
+    interval: [3000, 10000, 30000][root.tries] ?? 30000
+    onTriggered: { root.tries += 1; root.look(); }
+  }
+  Connections {
+    target: Compositor
+    function onMonitorsChanged() { root.tries = 0; again.restart(); }
+  }
   Process {
     id: detect
     running: true
@@ -135,12 +152,17 @@ Singleton {
           // A screen left dimmed in software stays in software. Otherwise the
           // first write of each session tries DDC/CI again, so a monitor whose
           // OSD setting is fixed gets hardware brightness back.
-          if (bus && out) found[out] = (root.soft[out] ?? 100) < 100
+          if (bus && out && root.external[out]) found[out] = Object.assign({}, root.external[out], { bus: parseInt(bus) });
+          else if (bus && out) found[out] = (root.soft[out] ?? 100) < 100
             ? { bus: parseInt(bus), soft: true, value: root.soft[out] ?? 100 }
             : { bus: parseInt(bus), value: -1 };
         }
+        // A known monitor that did not answer this time stays while plugged in.
+        const on = Quickshell.screens.map((s) => s.name);
+        for (const n in root.external) if (!found[n] && on.includes(n)) found[n] = root.external[n];
         root.external = found;
-        root.readNext(Object.keys(found).filter((n) => !found[n].soft));
+        root.readNext(Object.keys(found).filter((n) => !found[n].soft && found[n].value < 0));
+        if (root.missing.length && root.tries < 3) again.restart();
       }
     }
   }
