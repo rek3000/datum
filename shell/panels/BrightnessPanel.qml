@@ -78,23 +78,17 @@ Panel {
     Item {
       width: parent.width; height: 28
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Night filter" }
-      Cell {
+      Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 40; height: 22; hitPad: 3
-        text: Night.enabled ? "ON" : "OFF"
-        kind: Night.enabled ? "inverse" : "outline"
-        onClicked: Night.enabled = !Night.enabled
+        checked: Night.enabled; onToggled: (c) => Night.enabled = c
       }
     }
     Item {
       width: parent.width; height: 28
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Schedule " + Night.from + "–" + Night.to; tone: "muted" }
-      Cell {
+      Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 40; height: 22; hitPad: 3
-        text: Night.scheduled ? "ON" : "OFF"
-        kind: Night.scheduled ? "inverse" : "outline"
-        onClicked: Night.scheduled = !Night.scheduled
+        checked: Night.scheduled; onToggled: (c) => Night.scheduled = c
       }
     }
     Item { width: 1; height: 6 }
@@ -118,6 +112,6 @@ Panel {
     Item { width: 1; height: 12 }
     Rule { width: parent.width; faint: true }
     Item { width: 1; height: 10 }
-    Cell { width: parent.width; height: 28; kind: "outline"; text: "Display settings ▸"; onClicked: { root.close(); Ui.openPanel("display"); } }
+    Button { width: parent.width; text: "Display settings ▸"; onClicked: { root.close(); Ui.openPanel("display"); } }
   }
 }

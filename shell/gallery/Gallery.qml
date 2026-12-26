@@ -102,6 +102,18 @@ Rectangle {
     }
 
     Section {
+      title: "Controls"
+      Button { text: "Button" }
+      Button { text: "Main action"; primary: true }
+      ConfirmButton { label: "Forget" }
+      Toggle { onToggled: (c) => checked = c }
+      Toggle { checked: true; onToggled: (c) => checked = c }
+      Toggle { checked: true; enabled: false }
+      Choice { options: ["Light", "Dark"]; current: "Dark"; onPicked: (v) => current = v }
+      Dropdown { inline: true; textWidth: 160; options: ["60 Hz", "100 Hz", "144 Hz"]; index: 1; onPicked: (i) => index = i }
+    }
+
+    Section {
       title: "Label and rule"
       Column {
         spacing: 8

@@ -73,7 +73,7 @@ Red (`signal`) means "look here". It comes in two kinds.
 
 - The active workspace cell in the bar.
 - CONFIRM, the armed second step of a destructive button. A main action
-  (SAVE, KEEP, JOIN) is ink filled, not red.
+  (APPLY, KEEP, JOIN) is ink filled, not red.
 - A critical state: low-battery OSD, a critical notification, a critical
   figure (battery at the low threshold, temperature 95 °C or more), hazard
   `Stripes`.
@@ -216,15 +216,20 @@ desktop widgets, the Settings page header and Settings groups.
 
 | The setting has | Use | File |
 |---|---|---|
-| Two states | `Toggle` (`OFF │ ON`) | `settings/Toggle.qml` |
-| 3 to 7 short values | `Choice` / `Segmented` | `settings/Segmented.qml` |
-| More than 7 values, or long names | `Stepper` (a dropdown) | `settings/Stepper.qml` |
+| On or off, at once | `Toggle` (a switch) | `primitives/Toggle.qml` |
+| 2 to 7 short values | `Choice` | `primitives/Choice.qml` |
+| More than 7 values, or long names | `Dropdown`; `inline: true` in bar panels | `primitives/Dropdown.qml` |
 | A continuous value | `Level` (Fader plus read-out) | `settings/Level.qml` |
-| An action | `Button`; `primary: true` for the one main action of a surface | `settings/Button.qml` |
-| An action that cannot be undone | `ConfirmButton` (two clicks, 3 s) | `settings/ConfirmButton.qml` |
+| An action | `Button`; `primary: true` for the one main action of a surface | `primitives/Button.qml` |
+| An action that cannot be undone | `ConfirmButton` (two clicks, 3 s) | `primitives/ConfirmButton.qml` |
 | A fact | `SettingRow { value: ... }` with no control | `settings/SettingRow.qml` |
 
-Shell surfaces use the same ideas with `shell/primitives/`: `Cell`, `Fader`,
+Bar panels and Settings use the same five controls. A button says what it does,
+never a state: "USE", not "IN USE". A state is a switch or plain text. The switch
+has the I and O marks of a power switch, so it does not depend on color.
+
+`Cell` is the base for bar cells, calendar days, arrows and the screenshot bar.
+Other parts in `shell/primitives/`: `Fader`,
 `TickScale`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
 
 ### States every control has
@@ -269,11 +274,11 @@ shows the value under the pointer.
   none of these.
 - **Feedback.** Every change says what happened. Settings writes show
   "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
-- **Risky changes wait.** Display changes go to a draft with DISCARD and SAVE.
-  After SAVE they revert in 15 s unless you keep them. Destructive actions need
+- **Risky changes wait.** Display changes go to a draft with DISCARD and APPLY.
+  After APPLY they revert in 15 s unless you keep them. Destructive actions need
   a second click.
 - **Live values.** Volume, brightness, warmth and pointer speed apply during the
-  drag. They never wait for SAVE.
+  drag. They never wait for APPLY.
 
 ## 7. Motion
 
@@ -315,7 +320,7 @@ alone: the end state is always visible without it.
 ## 10. Known exceptions and open work
 
 - Bar cells are 20 px high (dense chrome).
-- `SettingsWindow.qml` holds two red fills (SAVE and KEEP). They never show
+- `SettingsWindow.qml` holds two filled buttons (APPLY and KEEP). They never show
   at the same time.
 - The shell's display panel still applies changes at once. Settings Displays
   uses a draft.

@@ -3,12 +3,6 @@ SettingsWindow 1.0 SettingsWindow.qml
 PageHeader 1.0 PageHeader.qml
 SettingRow 1.0 SettingRow.qml
 Section 1.0 Section.qml
-Choice 1.0 Choice.qml
-Toggle 1.0 Toggle.qml
-Button 1.0 Button.qml
-Stepper 1.0 Stepper.qml
-ConfirmButton 1.0 ConfirmButton.qml
-Segmented 1.0 Segmented.qml
 Bars 1.0 Bars.qml
 singleton Status 1.0 Status.qml
 Level 1.0 Level.qml

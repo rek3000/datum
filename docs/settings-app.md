@@ -11,7 +11,7 @@ for quick changes. Settings holds every option and has room to explain it.
    shared value only where both sessions should change together.
 3. Apply every change live, and let the user undo it. Display changes revert
    after 15 s unless you keep them. Input changes have UNDO.
-4. The same look as the shell: ruled pages, mono captions, `Cell` toggles,
+4. The same look as the shell: ruled pages, mono captions, switches,
    `Fader` sliders and key hints, in light and dark.
 
 ## Non-goals
@@ -54,7 +54,7 @@ goes to `hypr-input.lua`.
 | Page | Contents | Writes |
 |---|---|---|
 | Appearance | Light, dark or by schedule. Workspace numeral, widgets and their order, bar clock format | settings.json, mode |
-| Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then SAVE and 15 s KEEP | monitors.lua, settings.json (primary) |
+| Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then APPLY and 15 s KEEP | monitors.lua, settings.json (primary) |
 | Brightness and night | Brightness per screen, night filter schedule and warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, volume per app, alert sounds | PipeWire (live) |
 | Network | Wi-Fi list with signal, connect with password, forget. Ethernet, VPN status | NetworkManager (nmcli) |
@@ -81,9 +81,8 @@ CONFIRM on an armed destructive button.
 ## How it works
 
 - **Controls** are in `shell/settings/`:
-  - `Segmented` shows a set of choices. `Choice` is an alias.
-  - `Toggle` is `OFF │ ON`, built on `Segmented`.
-  - `Stepper` is ◀ value ▶. With `options`, a click opens the full list.
+  - `Button`, `ConfirmButton`, `Toggle`, `Choice` and `Dropdown` are in
+    `shell/primitives/`, because the bar panels use them too.
   - `Level` is a Fader with a dot-matrix value, as in the bar panels.
   - `Bars` shows levels, and `Status` is the singleton for the status line.
   - `SettingRow` is the two-column grid. A row without a control shows `value`
@@ -111,7 +110,7 @@ CONFIRM on an armed destructive button.
 - **About** has a list, "Where settings live", with the file that each page
   writes.
 - **Displays** keeps edits in a draft. The canvas and the rows show them, and the
-  status bar says what changed, with DISCARD and SAVE (red). SAVE applies all
+  status bar says what changed, with DISCARD and APPLY. APPLY applies all
   edits at once and starts the 15 s KEEP or REVERT. If you leave the page, the
   draft is lost. The new primary screen is saved with the rest. The display
   panel in the shell still applies each change at once.

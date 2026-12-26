@@ -42,12 +42,12 @@ Page {
   SettingRow {
     label: "Clock"
     hint: "Bar, desktop clock and lock screen."
-    Segmented { options: [{ label: "24 H", value: "24" }, { label: "12 H", value: "12" }]; current: Settings.value("time.clock"); onPicked: (v) => Settings.set("time.clock", v) }
+    Choice { options: [{ label: "24 H", value: "24" }, { label: "12 H", value: "12" }]; current: Settings.value("time.clock"); onPicked: (v) => Settings.set("time.clock", v) }
   }
   SettingRow {
     label: "Date"
     hint: "Date in the bar."
-    Segmented {
+    Choice {
       options: ["dd.MM.yy", "yyyy-MM-dd", "MM/dd/yy"].map((f) => ({ label: Qt.formatDate(Time.now, f), value: f }))
       current: Settings.value("time.date"); onPicked: (v) => Settings.set("time.date", v)
     }
@@ -56,7 +56,7 @@ Page {
   Section { name: "CALENDAR" }
   SettingRow {
     label: "Week starts on"
-    Segmented { options: [{ label: "MONDAY", value: "monday" }, { label: "SUNDAY", value: "sunday" }]; current: Settings.value("time.weekStart"); onPicked: (v) => Settings.set("time.weekStart", v) }
+    Choice { options: [{ label: "MONDAY", value: "monday" }, { label: "SUNDAY", value: "sunday" }]; current: Settings.value("time.weekStart"); onPicked: (v) => Settings.set("time.weekStart", v) }
   }
   SettingRow {
     label: "Week numbers"
@@ -69,7 +69,7 @@ Page {
     label: "Time zone"
     hint: "Asks for your password. The shell restarts to follow."
     say: root.zone
-    Stepper {
+    Dropdown {
       textWidth: 240
       text: root.zone.replace(/_/g, " ")
       options: root.zones.map((z) => z.replace(/_/g, " "))
@@ -82,7 +82,7 @@ Page {
   SettingRow {
     label: "Place"
     hint: "For the sun path, the calendar's daylight and the night filter at sunset. No location service: the time zone's city, or a place you set."
-    Segmented {
+    Choice {
       options: [{ label: "TIME ZONE", value: "zone" }, { label: "BY HAND", value: "manual" }]
       current: Settings.value("place.mode")
       onPicked: (v) => {

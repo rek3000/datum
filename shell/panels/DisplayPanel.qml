@@ -5,7 +5,7 @@ import "../primitives"
 import "../services"
 import "../drawings"
 
-// Screens: on/off, mode (resolution and refresh), scale. Every change
+// Screens: on/off, resolution, refresh rate, scale, position. Every change
 // applies at once and reverts after 15 s unless you press KEEP.
 Panel {
   id: root
@@ -23,8 +23,22 @@ Panel {
   }
   onVisibleChanged: if (visible) Displays.refresh()
 
+  // One screen shows its settings at a time, so the card fits a small screen.
+  property string picked: ""
+  readonly property string openName: (Displays.monitors.find((m) => m.name === picked && Displays.isOn(m)) ?? Displays.monitors.find((m) => m.name === Screens.primary?.name && Displays.isOn(m)) ?? Displays.monitors.find((m) => Displays.isOn(m)))?.name ?? ""
   readonly property int onCount: Displays.monitors.filter((m) => Displays.isOn(m)).length
-  function currentMode(m) { return m.width + " × " + m.height + " @ " + Math.round(m.refresh); }
+
+  // Label on the left, dropdown on the right.
+  component Pick: Item {
+    id: pick
+    property string label
+    property alias options: drop.options
+    property alias index: drop.index
+    signal picked(int index)
+    width: parent?.width ?? 0; height: drop.height
+    Label { height: 28; verticalAlignment: Text.AlignVCenter; text: pick.label; tone: "muted" }
+    Dropdown { id: drop; anchors.right: parent.right; inline: true; textWidth: 200; onPicked: (i) => pick.picked(i) }
+  }
 
   Column {
     width: parent.width
@@ -35,12 +49,12 @@ Panel {
       visible: Displays.pendingConfirm
       width: parent.width; height: 30
       color: Theme.signal
-      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Keep changes? Reverting in " + Displays.countdown; tone: "onSignal" }
+      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Keep this? Back in " + Displays.countdown + " s"; tone: "onSignal" }
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Cell { height: 24; hitPad: 2; text: "REVERT"; kind: "outline"; onClicked: Displays.revert() }
-        Cell { height: 24; hitPad: 2; text: "KEEP"; kind: "inverse"; onClicked: Displays.keep() }
+        Button { height: 24; hitPad: 2; text: "REVERT"; onClicked: Displays.revert() }
+        Button { height: 24; hitPad: 2; text: "KEEP"; primary: true; onClicked: Displays.keep() }
       }
     }
     Item { visible: Displays.pendingConfirm; width: 1; height: 10 }
@@ -59,77 +73,62 @@ Panel {
         required property int index
         width: parent.width
         spacing: 6
-        bottomPadding: 12
+        bottomPadding: open ? 12 : 6
         readonly property bool on: Displays.isOn(modelData)
-        readonly property var modes: Displays.modes(modelData)          // largest first
-        // ▶ is the next larger or faster mode. It stops at both ends.
-        function setMode(d) {
-          const at = Displays.modeIndex(modelData), p = modes[at + d];
-          if (at >= 0 && p) Displays.change(modelData.name, { width: p.w, height: p.h, refresh: p.r });
-        }
+        readonly property bool open: modelData.name === root.openName
+        readonly property var sizes: Displays.resolutions(modelData)
+        readonly property var rates: Displays.rates(modelData, modelData.width, modelData.height)
+        readonly property var scales: Displays.scales(modelData)
+        readonly property var places: Displays.places(Displays.monitors, modelData.name)
+        function set(fields, anchor) { Displays.change(modelData.name, fields, anchor); }
 
         Rule { visible: mon.index > 0; width: parent.width; faint: true }
         Item {
           width: parent.width; height: 28
-          Column {
-            anchors.verticalCenter: parent.verticalCenter
-            Label { text: mon.modelData.name; strong: true }
-          }
+          Label { id: nameLabel; anchors.verticalCenter: parent.verticalCenter; text: mon.modelData.name; strong: true }
+          Label { visible: mon.on && root.onCount > 1; anchors.left: nameLabel.right; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter; size: 9; text: mon.open ? "▼" : "▶"; tone: "muted" }
+          MouseArea { anchors.fill: parent; enabled: mon.on && root.onCount > 1; cursorShape: Qt.PointingHandCursor; onClicked: { Popup.close(); root.picked = mon.modelData.name; } }
           Label {
-            x: 90; anchors.verticalCenter: parent.verticalCenter
-            width: parent.width - 90 - 44; elide: Text.ElideRight
+            x: nameLabel.width + 28; anchors.verticalCenter: parent.verticalCenter
+            width: parent.width - x - 56; elide: Text.ElideRight
             text: (mon.modelData.make + " " + mon.modelData.model).trim(); tone: "muted"; caps: false; size: Theme.sizeCaption
           }
-          Cell {
+          Toggle {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            width: 40; height: 22; hitPad: 3
-            text: mon.modelData.disabled ? "OFF" : "ON"
-            kind: mon.modelData.disabled ? "outline" : "inverse"
-            onClicked: Displays.change(mon.modelData.name, { disabled: !mon.modelData.disabled })
-            interactive: !mon.on || root.onCount > 1      // one screen must stay on
-            opacity: interactive ? 1 : 0.45
+            enabled: !mon.on || root.onCount > 1      // one screen must stay on
+            checked: !mon.modelData.disabled
+            onToggled: (c) => mon.set({ disabled: !c })
           }
         }
-        // Mode: ◀ 1920 × 1080 @ 100 ▶
+        Pick {
+          visible: mon.on && mon.open; label: "Resolution"
+          options: mon.sizes.map((p) => p.w + " × " + p.h)
+          index: mon.sizes.findIndex((p) => p.w === mon.modelData.width && p.h === mon.modelData.height)
+          onPicked: (i) => mon.set(Displays.sized(mon.modelData, mon.sizes[i]))
+        }
+        Pick {
+          visible: mon.on && mon.open; label: "Refresh rate"
+          options: mon.rates.map((r) => Displays.rateText(r))
+          index: mon.rates.indexOf(Displays.nearest(mon.rates, mon.modelData.refresh))
+          onPicked: (i) => mon.set({ refresh: mon.rates[i] })
+        }
+        Pick {
+          visible: mon.on && mon.open; label: "Scale"
+          options: mon.scales.map((s) => Math.round(s * 100) + "%")
+          index: mon.scales.findIndex((s) => Displays.sameScale(s, mon.modelData.scale))
+          onPicked: (i) => mon.set({ scale: mon.scales[i] })
+        }
+        Pick {
+          visible: mon.on && mon.open && mon.places.length > 0; label: "Position"
+          options: mon.places.map((p) => p.text)
+          index: Displays.placeIndex(Displays.monitors, mon.modelData.name)
+          onPicked: (i) => { const p = mon.places[i]; mon.set(Displays.beside(Displays.monitors, mon.modelData.name, p.other, p.side), p.other); }
+        }
         Item {
-          visible: !mon.modelData.disabled
+          visible: !mon.modelData.disabled && mon.modelData.mirror !== ""
           width: parent.width; height: 28
-          Label { anchors.verticalCenter: parent.verticalCenter; text: "Mode"; tone: "muted" }
-          Row {
-            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            spacing: 10
-            Cell { width: 24; height: 24; hitPad: 2; text: "◀"; onClicked: mon.setMode(1) }
-            Label { text: root.currentMode(mon.modelData); width: 150; height: 24; horizontalAlignment: Text.AlignHCenter }
-            Cell { width: 24; height: 24; hitPad: 2; text: "▶"; onClicked: mon.setMode(-1) }
-          }
-        }
-        // Scale: 100%  125%  150%  200%
-        Item {
-          visible: mon.on
-          width: parent.width; height: 28
-          Label { anchors.verticalCenter: parent.verticalCenter; text: "Scale"; tone: "muted" }
-          Row {
-            anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-            spacing: 4
-            Repeater {
-              model: [1, 1.25, 1.5, 2].filter((s) => Displays.scales(mon.modelData).some((v) => Displays.sameScale(v, s)))
-              Cell {
-                required property var modelData
-                height: 24; hitPad: 2
-                text: Math.round(modelData * 100) + "%"
-                kind: Math.abs(mon.modelData.scale - modelData) < 0.01 ? "inverse" : "occupied"
-                onClicked: Displays.change(mon.modelData.name, { scale: modelData })
-              }
-            }
-          }
-        }
-        Item {
-          visible: mon.on
-          readonly property var place: Displays.sideOf(Displays.monitors, mon.modelData.name)
-          width: parent.width; height: place ? 16 : 0
-          Label { visible: !!parent.place; anchors.verticalCenter: parent.verticalCenter; text: "Position"; tone: "muted" }
-          Label { visible: !!parent.place; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; caps: false; tone: "muted"
-            text: parent.place ? ({ left: "Left of ", right: "Right of ", above: "Above ", below: "Below " })[parent.place.side] + parent.place.other : "" }
+          Label { anchors.verticalCenter: parent.verticalCenter; caps: false; tone: "muted"; text: "Mirrors " + mon.modelData.mirror }
+          Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 24; hitPad: 2; text: "STOP"; onClicked: mon.set({ mirror: "" }) }
         }
       }
     }

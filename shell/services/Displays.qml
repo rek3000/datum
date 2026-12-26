@@ -100,6 +100,8 @@ Singleton {
       if (!p || seen[key]) continue;
       seen[key] = true; out.push(p);
     }
+    // A custom mode, or a screen that lists none: the lists still show what is on.
+    if (m && !out.some((p) => p.w === m.width && p.h === m.height)) out.push({ w: m.width, h: m.height, r: m.refresh });
     return out.sort((a, b) => (b.w * b.h - a.w * a.h) || (b.w - a.w) || (b.r - a.r));
   }
   function resolutions(m) {
@@ -237,12 +239,23 @@ Singleton {
     return null;
   }
 
+  // Every place next to another screen: [{ other, side, text }].
+  function places(list, name) {
+    const out = [];
+    for (const o of list) if (isOn(o) && o.name !== name)
+      for (const s of ["left", "right", "above", "below"]) out.push({ other: o.name, side: s, text: ({ left: "Left of ", right: "Right of ", above: "Above ", below: "Below " })[s] + o.name });
+    return out;
+  }
+  function placeIndex(list, name) { const at = sideOf(list, name); return places(list, name).findIndex((p) => p.other === at?.other && p.side === at?.side); }
+  // The fields for a new size, with the refresh rate nearest to the current one.
+  function sized(m, p) { return { width: p.w, height: p.h, refresh: nearest(rates(m, p.w, p.h), m.refresh) }; }
+
   // ---- apply, keep, revert ----
   property string lastChange: ""
   // Change one screen at once (display panel).
-  function change(name, fields, what) {
-    const next = edited(monitors, name, fields);
-    return next ? apply(next, what || name + " changed") : false;
+  function change(name, fields, anchor) {
+    const next = edited(monitors, name, fields, anchor);
+    return next ? apply(next, name + " changed") : false;
   }
   // True when `next` differs from the live layout only in positions.
   function movesOnly(next) {

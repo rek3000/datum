@@ -132,13 +132,13 @@ Page {
   SettingRow {
     label: "From"
     dim: !root.night.scheduled
-    Stepper { textWidth: 150; text: root.timeText(root.night.from); options: root.fromOptions.map(root.timeText); index: root.fromOptions.indexOf(root.night.from)
+    Dropdown { textWidth: 150; text: root.timeText(root.night.from); options: root.fromOptions.map(root.timeText); index: root.fromOptions.indexOf(root.night.from)
       onStep: (d) => root.setNight("from", root.shiftTime(root.night.from, d * 30)); onPicked: (i) => root.setNight("from", root.fromOptions[i]) }
   }
   SettingRow {
     label: "To"
     dim: !root.night.scheduled
-    Stepper { textWidth: 150; text: root.timeText(root.night.to); options: root.toOptions.map(root.timeText); index: root.toOptions.indexOf(root.night.to)
+    Dropdown { textWidth: 150; text: root.timeText(root.night.to); options: root.toOptions.map(root.timeText); index: root.toOptions.indexOf(root.night.to)
       onStep: (d) => root.setNight("to", root.shiftTime(root.night.to, d * 30)); onPicked: (i) => root.setNight("to", root.toOptions[i]) }
   }
   SettingRow {

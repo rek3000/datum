@@ -1,9 +1,8 @@
 import QtQuick
 import "../theme"
-import "../primitives"
 
 // Text button. Outlined by default; primary: ink filled, for the one main
-// action of a surface (SAVE, KEEP, JOIN). Red is only for the armed second
+// action of a surface (APPLY, KEEP, JOIN). Red is only for the armed second
 // step of ConfirmButton.
 Cell {
   property bool primary: false

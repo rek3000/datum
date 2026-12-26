@@ -117,7 +117,7 @@ Panel {
       Row {
         anchors.right: parent.right
         spacing: 4
-        Cell { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "TODAY"; kind: "outline"; onClicked: root.sel = root.dayOf(root.today) }
+        Button { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "TODAY"; onClicked: root.sel = root.dayOf(root.today) }
         Cell { width: 28; height: 24; hitPad: 2; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
       }
     }
@@ -209,19 +209,14 @@ Panel {
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         spacing: 10
-        Cell {
+        Button {
           anchors.verticalCenter: parent.verticalCenter
           visible: Notifs.history.length > 0
-          height: 22; hitPad: 3; kind: "outline"; text: "Clear"
+          height: 24; hitPad: 2; text: "Clear"
           onClicked: Notifs.clearHistory()
         }
         Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
-        Cell {
-          width: 40; height: 22; hitPad: 3
-          text: Notifs.dnd ? "ON" : "OFF"
-          kind: Notifs.dnd ? "inverse" : "outline"
-          onClicked: Notifs.dnd = !Notifs.dnd
-        }
+        Toggle { checked: Notifs.dnd; onToggled: (c) => Notifs.dnd = c }
       }
     }
     Label {

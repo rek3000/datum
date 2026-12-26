@@ -245,17 +245,9 @@ Page {
   readonly property var rates: mon ? Displays.rates(mon, mon.width, mon.height) : []
   readonly property var scales: mon ? Displays.scales(mon) : []
   readonly property var native_: Displays.parseMode(mon?.modes?.[0])
-  readonly property var places: {
-    const out = [];
-    for (const o of shown) if (o.name !== selected)
-      for (const s of ["left", "right", "above", "below"]) out.push({ other: o.name, side: s, text: ({ left: "Left of ", right: "Right of ", above: "Above ", below: "Below " })[s] + o.name });
-    return out;
-  }
-  readonly property var place: Displays.sideOf(draft, selected)
+  readonly property var places: Displays.places(draft, selected)
   function setResolution(p) {
-    if (!p) return;
-    const r = Displays.nearest(Displays.rates(mon, p.w, p.h), mon.refresh);
-    edit(selected, { width: p.w, height: p.h, refresh: r }, selected + " " + p.w + "×" + p.h);
+    if (p) edit(selected, Displays.sized(mon, p), selected + " " + p.w + "×" + p.h);
   }
   function setRate(r) { if (r !== undefined) edit(selected, { refresh: r }, selected + " " + Displays.rateText(r)); }
   function setScale(s) { if (s !== undefined) edit(selected, { scale: s }, selected + " scale " + Math.round(s * 100) + "%"); }
@@ -270,7 +262,7 @@ Page {
   SettingRow {
     visible: !(root.mon?.disabled ?? true)
     label: "Resolution"
-    Stepper {
+    Dropdown {
       options: root.resolutions.map((p) => p.w + " × " + p.h + (root.native_ && p.w === root.native_.w && p.h === root.native_.h ? "  (recommended)" : ""))
       index: root.resolutions.findIndex((p) => p.w === root.mon?.width && p.h === root.mon?.height)
       text: options[index] ?? (root.mon ? root.mon.width + " × " + root.mon.height : "")
@@ -282,7 +274,7 @@ Page {
   SettingRow {
     visible: !(root.mon?.disabled ?? true)
     label: "Refresh rate"
-    Stepper {
+    Dropdown {
       options: root.rates.map((r) => Displays.rateText(r))
       index: root.rates.indexOf(Displays.nearest(root.rates, root.mon?.refresh ?? 0))
       text: options[index] ?? (root.mon ? Displays.rateText(root.mon.refresh) : "")
@@ -295,7 +287,7 @@ Page {
     visible: root.on
     label: "Scale"
     hint: "Larger makes text and windows bigger."
-    Stepper {
+    Dropdown {
       function name(s) { const l = Displays.logical(Object.assign({}, root.mon, { scale: s })); return Math.round(s * 100) + "%  (room for " + l.w + " × " + l.h + ")"; }
       options: root.mon ? root.scales.map((s) => name(s)) : []
       index: root.scales.findIndex((s) => Displays.sameScale(s, root.mon?.scale ?? 0))
@@ -318,9 +310,9 @@ Page {
     visible: root.on && root.places.length > 0
     label: "Position"
     hint: "The same as dragging it."
-    Stepper {
+    Dropdown {
       options: root.places.map((p) => p.text)
-      index: root.places.findIndex((p) => p.other === root.place?.other && p.side === root.place?.side)
+      index: Displays.placeIndex(root.draft, root.selected)
       text: options[index] ?? ""
       textWidth: 240
       onPicked: (i) => root.setPlace(root.places[i])

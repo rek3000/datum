@@ -19,3 +19,9 @@ Hatch 1.0 Hatch.qml
 Stripes 1.0 Stripes.qml
 Leader 1.0 Leader.qml
 Digits 1.0 Digits.qml
+Button 1.0 Button.qml
+ConfirmButton 1.0 ConfirmButton.qml
+Toggle 1.0 Toggle.qml
+Choice 1.0 Choice.qml
+Dropdown 1.0 Dropdown.qml
+singleton Popup 1.0 Popup.qml

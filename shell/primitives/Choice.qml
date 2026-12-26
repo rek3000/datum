@@ -1,13 +1,14 @@
 import QtQuick
 import "../theme"
-import "../primitives"
 
-// Joined cells in one outline; the current one is filled with ink.
+// Pick one of 2 to 7 short values: joined cells in one outline, the current
+// one filled with ink. fill: share the given width equally.
 // ← → on the focused row move to the next option.
 Rectangle {
   id: root
   property var options: []           // strings, or { label, value }
   property var current
+  property bool fill: false
   signal picked(var value)
   readonly property var values: options.map((o) => o?.value ?? o)
   readonly property int at: values.findIndex((v) => v === current)
@@ -36,7 +37,7 @@ Rectangle {
         required property int index
         readonly property bool on: index === root.at
         readonly property string text: String(modelData?.label ?? modelData)
-        width: Math.max(34, label.implicitWidth + 20); height: row.height
+        width: root.fill ? (root.width - 2) / root.options.length : Math.max(34, label.implicitWidth + 20); height: row.height
         Rectangle { anchors.fill: parent; color: opt.on || mouse.pressed ? Theme.ink : mouse.containsMouse ? Theme.inkFaint : "transparent" }
         Rectangle { visible: opt.index > 0; width: Theme.hairline; height: parent.height; color: Theme.ink; opacity: 0.35 }
         Label { id: label; anchors.centerIn: parent; text: opt.text; tone: opt.on || mouse.pressed ? "paper" : "ink" }

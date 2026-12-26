@@ -168,14 +168,9 @@ FloatingWindow {
     anchors.fill: parent
     focus: true
     Keys.onPressed: (e) => {
-      if (Status.popup) {
+      if (Popup.current) {
         // An open dropdown takes the keys.
-        const k = e.key;
-        if (k === Qt.Key_Escape) Status.popup.open = false;
-        else if (k === Qt.Key_Up || k === Qt.Key_K || k === Qt.Key_Left) Status.popup.move(-1);
-        else if (k === Qt.Key_Down || k === Qt.Key_J || k === Qt.Key_Right) Status.popup.move(1);
-        else if (k === Qt.Key_Return || k === Qt.Key_Enter || k === Qt.Key_Space) Status.popup.accept();
-        else if (k === Qt.Key_Tab || k === Qt.Key_Backtab) { Status.popup.open = false; root.moveFocus(k === Qt.Key_Tab ? 1 : -1); }
+        if (!Popup.key(e.key) && (e.key === Qt.Key_Tab || e.key === Qt.Key_Backtab)) { Popup.close(); root.moveFocus(e.key === Qt.Key_Tab ? 1 : -1); }
         e.accepted = true;
       }
       // A display change waits for an answer: Enter keeps it, Esc takes it back.
@@ -394,12 +389,12 @@ FloatingWindow {
       id: overlay
       anchors.fill: parent
       z: 100
-      Component.onCompleted: Status.overlay = overlay
+      Component.onCompleted: Popup.layer = overlay
       MouseArea {
         anchors.fill: parent
-        visible: !!Status.popup
-        onPressed: Status.popup.open = false
-        onWheel: Status.popup.open = false
+        visible: !!Popup.current
+        onPressed: Popup.close()
+        onWheel: Popup.close()
       }
     }
   }

@@ -71,7 +71,7 @@ Page {
       readonly property int at: choices.findIndex((a) => a.id === root.current[modelData.mimes[0]])
       label: modelData.label
       hint: choices.length + (choices.length === 1 ? " app can" : " apps can") + " open this."
-      Stepper {
+      Dropdown {
         textWidth: 260
         text: root.nameOf(root.current[row.modelData.mimes[0]])
         options: row.choices.map((a) => a.name)

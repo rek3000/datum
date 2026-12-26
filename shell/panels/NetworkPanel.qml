@@ -4,7 +4,7 @@ import "../primitives"
 import "../services"
 import "../drawings"
 
-// Real interfaces with ON/OFF cells. Wi-Fi toggles the radio, Ethernet
+// Real interfaces with switches. Wi-Fi toggles the radio, Ethernet
 // connects or disconnects the device. VPN tunnels are shown, not switched
 // (their own clients own them).
 Panel {
@@ -57,12 +57,10 @@ Panel {
             tone: "muted"; caps: !(modelData.up && modelData.type !== "tun")
             width: Math.min(implicitWidth, 150); elide: Text.ElideRight
           }
-          Cell {
-            width: 40; height: 22; hitPad: 3
-            text: parent.parent.on ? "ON" : "OFF"
-            kind: parent.parent.on ? "inverse" : "outline"
-            interactive: parent.parent.switchable
-            onClicked: parent.parent.wifi ? Network.setWifi(!Network.wifiEnabled) : Network.setDevice(modelData.name, !modelData.up)
+          Toggle {
+            visible: parent.parent.switchable
+            checked: parent.parent.on
+            onToggled: parent.parent.wifi ? Network.setWifi(!Network.wifiEnabled) : Network.setDevice(modelData.name, !modelData.up)
           }
         }
         Rule { anchors.bottom: parent.bottom; width: parent.width; faint: true }

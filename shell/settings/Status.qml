@@ -15,8 +15,6 @@ Singleton {
   // 12): "" (none), "busy", "connecting", "done", "error".
   property string kind: ""
   property var row: null
-  property var popup: null         // the open dropdown, if any
-  property Item overlay: null      // window layer the dropdown list goes in
   // Unsaved edits a page holds until SAVE: { text, save(), discard() }.
   property var draft: null
   property string key: ""          // settings.json key of the change, if any

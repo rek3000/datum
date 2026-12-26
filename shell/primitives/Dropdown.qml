@@ -1,0 +1,102 @@
+import QtQuick
+import "../theme"
+
+// Pick one of many values, or of long names: the current value in a box with
+// ▼. A click opens the list. In Settings the list floats in the window's layer
+// (Popup.layer). inline: it opens in place and pushes the rest down, for bar
+// panels, where a popup window has no room outside its card.
+// Keyboard on a focused row: ← → pick the previous or next value at once;
+// Space or Enter open the list, then ▲ ▼ move and Enter picks.
+Item {
+  id: root
+  property string text: options[index] ?? ""
+  property int textWidth: 190
+  property var options: []        // strings shown in the list
+  property int index: -1          // current entry in options
+  property bool inline: false
+  property int rows: inline ? 7 : 11      // most entries in view; odd, so the current one is centred on whole rows
+  signal step(int delta)
+  signal picked(int index)
+  readonly property string shown: text
+  property bool open: false
+  property int hot: -1            // highlighted entry while open
+  readonly property int listHeight: Math.min(options.length, rows) * 28 + 4
+
+  implicitWidth: textWidth
+  implicitHeight: 28 + (open && inline ? listHeight - 1 : 0)
+
+  function kbStep(d) { if (open) move(d); else step(d); }
+  function kbActivate() { if (open) accept(); else open = true; }
+  function move(d) { hot = Math.max(0, Math.min(options.length - 1, (hot < 0 ? index : hot) + d)); list.positionViewAtIndex(hot, ListView.Contain); }
+  function accept() { const i = hot; open = false; if (i >= 0 && i !== index) picked(i); }
+
+  onOpenChanged: {
+    if (open) {
+      if (Popup.current !== root) Popup.close();
+      Popup.current = root;
+      hot = index;
+      place();
+      Qt.callLater(() => list.positionViewAtIndex(Math.max(0, root.index), ListView.Center));
+    } else if (Popup.current === root) Popup.current = null;
+  }
+  onVisibleChanged: if (!visible) open = false
+  Component.onDestruction: if (Popup.current === root) Popup.current = null
+  function place() {
+    menu.height = listHeight;
+    if (inline) { menu.width = width; menu.x = 0; menu.y = 27; return; }
+    const o = Popup.layer; if (!o) return;
+    const p = root.mapToItem(o, 0, 0);
+    menu.width = Math.max(root.width, 200);
+    menu.x = p.x + root.width - menu.width;        // right edges line up
+    menu.y = p.y + 28 + menu.height + 8 <= o.height ? p.y + 27 : Math.max(8, p.y - menu.height + 1);
+  }
+
+  Rectangle {
+    width: parent.width; height: 28
+    color: mouse.pressed ? Theme.ink : mouse.containsMouse && !root.open ? Theme.inkFaint : "transparent"
+    border.width: root.open ? Theme.focusRing : Theme.hairline
+    border.color: root.open ? Theme.signal : Theme.ink
+    radius: Theme.radiusCell
+    Text {
+      x: 10; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
+      text: root.text
+      elide: Text.ElideRight
+      font.family: Theme.sans; font.pixelSize: Theme.sizeBody
+      color: mouse.pressed ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
+    }
+    Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: 9; tone: mouse.pressed ? "paper" : root.open ? "signal" : "ink" }
+    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.open = !root.open }
+  }
+
+  Rectangle {
+    id: menu
+    parent: root.open && !root.inline && Popup.layer ? Popup.layer : root
+    visible: root.open
+    z: 2
+    color: Theme.paper
+    border.width: Theme.focusRing; border.color: Theme.signal
+    ListView {
+      id: list
+      anchors.fill: parent; anchors.margins: 2
+      clip: true
+      model: root.options
+      boundsBehavior: Flickable.StopAtBounds
+      delegate: Rectangle {
+        required property string modelData
+        required property int index
+        readonly property bool cur: index === root.index
+        readonly property bool hot: index === root.hot
+        width: list.width; height: 28
+        color: hot ? Theme.inkFaint : "transparent"
+        Rectangle { visible: parent.cur; width: 3; height: parent.height; color: Theme.signal }
+        Text {
+          x: 12; width: parent.width - 24; height: parent.height; verticalAlignment: Text.AlignVCenter
+          text: parent.modelData; elide: Text.ElideRight
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: parent.cur ? Font.Medium : Font.Normal
+          color: Theme.ink; renderType: Text.NativeRendering
+        }
+        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: root.hot = index; onClicked: { root.hot = index; root.accept(); } }
+      }
+    }
+  }
+}

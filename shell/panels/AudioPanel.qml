@@ -81,9 +81,9 @@ Panel {
         required property var modelData
         width: parent.width; height: 28
         Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted" }
-        Cell {
+        Button {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-          width: 52; height: 22; hitPad: 3; kind: "outline"; text: "Use"
+          implicitWidth: 52; height: 24; hitPad: 2; text: "Use"
           onClicked: Audio.setDefault(modelData)
         }
       }
@@ -92,10 +92,10 @@ Panel {
       width: parent.width; height: 28
       readonly property bool off: Audio.source?.audio?.muted ?? false
       Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: "Input " + Audio.nodeName(Audio.source); tone: parent.off ? "muted" : "ink" }
-      Cell {
+      // On: the microphone can hear you.
+      Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 52; height: 22; hitPad: 3; kind: parent.off ? "inverse" : "outline"; text: parent.off ? "Muted" : "Mute"
-        onClicked: Audio.toggleMute(Audio.source)
+        checked: !parent.off; onToggled: Audio.toggleMute(Audio.source)
       }
     }
   }

@@ -22,7 +22,6 @@ Item {
   property bool highlight: false        // search jumped here
   property bool focused: false          // keyboard focus
   property bool ring: true              // false when the page draws its own
-  property bool raised: false           // a Stepper list is open in this row
   property string say: ""               // value for the status line, if the control's text is short
   default property alias control: slot.data
   readonly property bool hasControl: slot.visibleChildren.length > 0
@@ -30,7 +29,7 @@ Item {
   width: parent?.width ?? 0
   implicitHeight: Math.max(48, left.implicitHeight + 20, slot.childrenRect.height + 20)
   opacity: dim ? 0.45 : 1
-  z: raised ? 10 : focused ? 3 : hover.hovered ? 2 : 0        // a Stepper list opens over later rows
+  z: focused ? 3 : hover.hovered ? 2 : 0
 
   HoverHandler { id: hover; onHoveredChanged: if (hovered) Status.row = root }
 

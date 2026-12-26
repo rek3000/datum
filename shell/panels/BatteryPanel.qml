@@ -92,30 +92,22 @@ Panel {
     // Power profile (power-profiles-daemon, shared with Plasma).
     Label { text: "Profile"; height: 22; verticalAlignment: Text.AlignVCenter }
     Item { width: 1; height: 4 }
-    Row {
-      width: parent.width
-      spacing: 4
-      Repeater {
-        model: [
-          { label: "Saver", value: PowerProfile.PowerSaver },
-          { label: "Balanced", value: PowerProfile.Balanced },
-          { label: "Performance", value: PowerProfile.Performance },
-        ].filter((p) => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
-        Cell {
-          required property var modelData
-          width: (parent.width - 8) / 3; height: 28
-          text: modelData.label
-          kind: PowerProfiles.profile === modelData.value ? "inverse" : "outline"
-          onClicked: PowerProfiles.profile = modelData.value
-        }
-      }
+    Choice {
+      width: parent.width; fill: true
+      options: [
+        { label: "Saver", value: PowerProfile.PowerSaver },
+        { label: "Balanced", value: PowerProfile.Balanced },
+        { label: "Performance", value: PowerProfile.Performance },
+      ].filter((p) => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
+      current: PowerProfiles.profile
+      onPicked: (v) => PowerProfiles.profile = v
     }
 
     Item { width: 1; height: 12 }
     Rule { width: parent.width; faint: true }
     Item { width: 1; height: 10 }
-    Cell {
-      width: parent.width; height: 28; kind: "outline"; text: "Power settings ▸"
+    Button {
+      width: parent.width; text: "Power settings ▸"
       onClicked: { root.close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "power"]); }
     }
   }

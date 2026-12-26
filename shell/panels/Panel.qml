@@ -38,6 +38,7 @@ PopupWindow {
   signal key(var event)
   property bool legend: false
   function handleKey(e) {
+    if (Popup.key(e.key)) return;          // an open dropdown takes the keys
     if (e.key === Qt.Key_Escape) { close(); return; }
     if (e.text === "?") { legend = !legend; return; }
     e.accepted = false;
@@ -81,7 +82,7 @@ PopupWindow {
     if (Date.now() - closedAt < 250) return;   // this click caused the close
     openUnder(item);
   }
-  onVisibleChanged: if (!visible) { closedAt = Date.now(); legend = false; opener = null; }
+  onVisibleChanged: if (!visible) { closedAt = Date.now(); legend = false; opener = null; Popup.close(); }
   // shown, not visible: a panel fading out must not grab again.
   HyprlandFocusGrab {
     active: root.visible && root.shown
@@ -104,6 +105,9 @@ PopupWindow {
     // Open: 220 ms fade, attached to the tab (no slide). Close: fade only.
     opacity: root.shown ? 1 : 0
     Behavior on opacity { Ease { duration: root.shown ? Theme.durDefault : Theme.durClose } }
+
+    // A click beside the controls closes an open dropdown.
+    MouseArea { anchors.fill: parent; enabled: !!Popup.current; onPressed: Popup.close() }
 
     // Border with a gap where the tab joins: the edge against the bar is
     // drawn in two parts, around the tab.

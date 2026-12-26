@@ -255,7 +255,7 @@ once, a few seconds after the first start, and never over a fullscreen window
 The code is in `shell/panels/`. A panel grows out of its bar read-out. The
 read-out becomes an open tab, and the card hangs from the bar with a gap in its
 border, so the two read as one shape. A panel has no header, because the read-out
-is the title. Toggles are `Cell`s with `ON` or `OFF`.
+is the title. On and off is a `Toggle` switch.
 
 A click outside or Esc closes a panel. Scripts can use
 `qs -c datum ipc call panel toggle <name>` and
