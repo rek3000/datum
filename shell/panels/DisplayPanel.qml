@@ -23,8 +23,7 @@ Panel {
   }
   onVisibleChanged: if (visible) Displays.refresh()
 
-  readonly property var scales: [1, 1.25, 1.5, 2]
-  function modeLabel(s) { return s.replace(/x/, " × ").replace(/@([\d.]+)Hz/, (_, r) => " @ " + Math.round(parseFloat(r))); }
+  readonly property int onCount: Displays.monitors.filter((m) => Displays.isOn(m)).length
   function currentMode(m) { return m.width + " × " + m.height + " @ " + Math.round(m.refresh); }
 
   Column {
@@ -61,11 +60,12 @@ Panel {
         width: parent.width
         spacing: 6
         bottomPadding: 12
-        readonly property var modes: [...new Set(modelData.modes)]
-        readonly property int modeIndex: Math.max(0, modes.findIndex((s) => { const p = s.match(/(\d+)x(\d+)@([\d.]+)/); return p && +p[1] === modelData.width && +p[2] === modelData.height && Math.abs(+p[3] - modelData.refresh) < 0.5; }))
-        function setMode(i) {
-          const p = modes[(i + modes.length) % modes.length].match(/(\d+)x(\d+)@([\d.]+)/);
-          Displays.change(modelData.name, { width: +p[1], height: +p[2], refresh: +p[3] });
+        readonly property bool on: Displays.isOn(modelData)
+        readonly property var modes: Displays.modes(modelData)          // largest first
+        // ▶ is the next larger or faster mode. It stops at both ends.
+        function setMode(d) {
+          const at = Displays.modeIndex(modelData), p = modes[at + d];
+          if (at >= 0 && p) Displays.change(modelData.name, { width: p.w, height: p.h, refresh: p.r });
         }
 
         Rule { visible: mon.index > 0; width: parent.width; faint: true }
@@ -86,6 +86,8 @@ Panel {
             text: mon.modelData.disabled ? "OFF" : "ON"
             kind: mon.modelData.disabled ? "outline" : "inverse"
             onClicked: Displays.change(mon.modelData.name, { disabled: !mon.modelData.disabled })
+            interactive: !mon.on || root.onCount > 1      // one screen must stay on
+            opacity: interactive ? 1 : 0.45
           }
         }
         // Mode: ◀ 1920 × 1080 @ 100 ▶
@@ -96,25 +98,25 @@ Panel {
           Row {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             spacing: 10
-            Cell { width: 24; height: 24; hitPad: 2; text: "◀"; onClicked: mon.setMode(mon.modeIndex + 1) }
+            Cell { width: 24; height: 24; hitPad: 2; text: "◀"; onClicked: mon.setMode(1) }
             Label { text: root.currentMode(mon.modelData); width: 150; height: 24; horizontalAlignment: Text.AlignHCenter }
-            Cell { width: 24; height: 24; hitPad: 2; text: "▶"; onClicked: mon.setMode(mon.modeIndex - 1) }
+            Cell { width: 24; height: 24; hitPad: 2; text: "▶"; onClicked: mon.setMode(-1) }
           }
         }
-        // Scale: 1  1.25  1.5  2
+        // Scale: 100%  125%  150%  200%
         Item {
-          visible: !mon.modelData.disabled
+          visible: mon.on
           width: parent.width; height: 28
           Label { anchors.verticalCenter: parent.verticalCenter; text: "Scale"; tone: "muted" }
           Row {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
             spacing: 4
             Repeater {
-              model: root.scales
+              model: [1, 1.25, 1.5, 2].filter((s) => Displays.scales(mon.modelData).some((v) => Displays.sameScale(v, s)))
               Cell {
                 required property var modelData
                 height: 24; hitPad: 2
-                text: String(modelData)
+                text: Math.round(modelData * 100) + "%"
                 kind: Math.abs(mon.modelData.scale - modelData) < 0.01 ? "inverse" : "occupied"
                 onClicked: Displays.change(mon.modelData.name, { scale: modelData })
               }
@@ -122,10 +124,12 @@ Panel {
           }
         }
         Item {
-          visible: !mon.modelData.disabled
-          width: parent.width; height: 16
-          Label { anchors.verticalCenter: parent.verticalCenter; text: "Position"; tone: "muted" }
-          Label { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: mon.modelData.x + ", " + mon.modelData.y; tone: "muted" }
+          visible: mon.on
+          readonly property var place: Displays.sideOf(Displays.monitors, mon.modelData.name)
+          width: parent.width; height: place ? 16 : 0
+          Label { visible: !!parent.place; anchors.verticalCenter: parent.verticalCenter; text: "Position"; tone: "muted" }
+          Label { visible: !!parent.place; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; caps: false; tone: "muted"
+            text: parent.place ? ({ left: "Left of ", right: "Right of ", above: "Above ", below: "Below " })[parent.place.side] + parent.place.other : "" }
         }
       }
     }

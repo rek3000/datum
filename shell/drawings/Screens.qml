@@ -20,23 +20,23 @@ Item {
   }
   // Layout boxes in layout pixels; off screens go to the right of the rest.
   readonly property var boxes: {
-    const on = monitors.filter((m) => !m.disabled), off = monitors.filter((m) => m.disabled);
-    let maxX = 0;
+    const on = monitors.filter((m) => !m.disabled && !m.mirror), off = monitors.filter((m) => m.disabled || m.mirror);
+    let maxX = on.length ? -1e9 : 0;
     const out = on.map((m) => { const l = logical(m); maxX = Math.max(maxX, m.x + l.w); return { m, x: m.x, y: m.y, w: l.w, h: l.h }; });
     let px = maxX + 200;
     for (const m of off) { out.push({ m, x: px, y: 0, w: 1920, h: 1080 }); px += 2120; }
     return out;
   }
-  readonly property real minX: Math.min(...boxes.map((b) => b.x), 0)
-  readonly property real minY: Math.min(...boxes.map((b) => b.y), 0)
-  readonly property real spanW: Math.max(1, Math.max(...boxes.map((b) => b.x + b.w), 1) - minX)
-  readonly property real spanH: Math.max(1, Math.max(...boxes.map((b) => b.y + b.h), 1) - minY)
+  readonly property real minX: boxes.length ? Math.min(...boxes.map((b) => b.x)) : 0
+  readonly property real minY: boxes.length ? Math.min(...boxes.map((b) => b.y)) : 0
+  readonly property real spanW: Math.max(1, (boxes.length ? Math.max(...boxes.map((b) => b.x + b.w)) : 1) - minX)
+  readonly property real spanH: Math.max(1, (boxes.length ? Math.max(...boxes.map((b) => b.y + b.h)) : 1) - minY)
   // Leave room under each screen for the laptop base or the stand.
   readonly property real k: Math.min((width - 8) / spanW, (height - 34) / spanH)
   readonly property real offX: (width - spanW * k) / 2
 
   function rect(b) { return { x: offX + (b.x - minX) * k, y: 2 + (b.y - minY) * k, w: b.w * k, h: b.h * k }; }
-  readonly property var laptop: boxes.find((b) => b.m.name.startsWith("eDP") && !b.m.disabled)
+  readonly property var laptop: boxes.find((b) => b.m.name.startsWith("eDP") && !b.m.disabled && !b.m.mirror)
 
   Repeater {
     model: root.boxes
@@ -45,7 +45,7 @@ Item {
       required property var modelData
       readonly property var r: root.rect(modelData)
       readonly property bool lap: modelData.m.name.startsWith("eDP")
-      readonly property bool off: modelData.m.disabled
+      readonly property bool off: modelData.m.disabled || modelData.m.mirror !== ""
       x: r.x; y: r.y; width: r.w; height: r.h
 
       Rectangle {
@@ -58,7 +58,7 @@ Item {
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: scr.modelData.m.name; strong: true; size: Theme.sizeCaption; tone: scr.off ? "muted" : "ink" }
         Label {
           anchors.horizontalCenter: parent.horizontalCenter
-          text: scr.off ? "Off" : Math.round(scr.modelData.m.refresh) + " Hz"
+          text: scr.modelData.m.disabled ? "Off" : scr.off ? "Mirror" : Math.round(scr.modelData.m.refresh) + " Hz"
           tone: "muted"; size: Theme.sizeCaption
         }
       }
@@ -80,7 +80,7 @@ Item {
 
   // Cables: laptop base right edge to the foot of each external screen.
   Repeater {
-    model: root.laptop ? root.boxes.filter((b) => !b.m.disabled && b !== root.laptop) : []
+    model: root.laptop ? root.boxes.filter((b) => !b.m.disabled && !b.m.mirror && b !== root.laptop) : []
     Shape {
       id: cable
       required property var modelData

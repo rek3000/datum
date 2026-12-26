@@ -22,7 +22,7 @@ FloatingWindow {
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
     { id: "appearance", group: "LOOK", title: "Appearance", summary: "Mode, typeface and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for SAVE.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
     { id: "input", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
@@ -48,7 +48,10 @@ FloatingWindow {
     { page: "appearance", label: "Grid", keys: "desktop grid crosses drawing board" },
     { page: "appearance", label: "Bar", keys: "bar position top left vertical side column workspace blocks" },
     { page: "appearance", label: "Now playing", keys: "desktop media music widget" },
-    { page: "displays", label: "Mode", keys: "resolution refresh rate hz" },
+    { page: "displays", label: "Use this screen", keys: "monitor on off enable disable turn" },
+    { page: "displays", label: "Resolution", keys: "mode size pixels" },
+    { page: "displays", label: "Refresh rate", keys: "mode hz hertz" },
+    { page: "displays", label: "Position", keys: "arrange layout left right above below" },
     { page: "displays", label: "Scale", keys: "zoom size hidpi" },
     { page: "displays", label: "Rotation", keys: "rotate portrait transform" },
     { page: "displays", label: "Variable refresh", keys: "vrr freesync adaptive sync" },
@@ -175,6 +178,10 @@ FloatingWindow {
         else if (k === Qt.Key_Tab || k === Qt.Key_Backtab) { Status.popup.open = false; root.moveFocus(k === Qt.Key_Tab ? 1 : -1); }
         e.accepted = true;
       }
+      // A display change waits for an answer: Enter keeps it, Esc takes it back.
+      else if (Displays.pendingConfirm && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { Displays.keep(); e.accepted = true; }
+      else if (Displays.pendingConfirm && e.key === Qt.Key_Escape) { Displays.revert(); e.accepted = true; }
+      else if (Status.draft && e.key === Qt.Key_S && (e.modifiers & Qt.ControlModifier)) { Status.draft.save(); e.accepted = true; }
       else if (e.key === Qt.Key_Escape) { if (root.focusRow) root.clearFocus(); else root.closeRequested(); e.accepted = true; }
       else if (e.key === Qt.Key_Tab) { root.moveFocus(1); e.accepted = true; }
       else if (e.key === Qt.Key_Backtab) { root.moveFocus(-1); e.accepted = true; }
@@ -299,14 +306,14 @@ FloatingWindow {
 
     // Status line: the last change with UNDO, progress, and the keys.
     // Display changes take it over: they wait for KEEP and revert on their
-    // own after 15 s. SAVE and KEEP are the filled (primary) buttons.
+    // own after 15 s. APPLY and KEEP are the filled (primary) buttons.
     Rectangle {
       id: statusBar
       anchors { left: side.right; right: parent.right; bottom: parent.bottom }
       height: 48
       color: Theme.paper
       Rule { width: parent.width }
-      // Unsaved edits (Displays): SAVE applies them, then the revert bar.
+      // Unsaved edits (Displays): APPLY, then the revert bar.
       Row {
         visible: !!Status.draft && !Displays.pendingConfirm
         x: 40; anchors.verticalCenter: parent.verticalCenter
@@ -314,17 +321,20 @@ FloatingWindow {
         Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
         Text {
           anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(implicitWidth, statusBar.width - 80 - 20 - draftButtons.width - 24)
+          elide: Text.ElideRight
           text: Status.draft?.text ?? ""
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
       }
       Row {
+        id: draftButtons
         visible: !!Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
         Button { text: "DISCARD"; onClicked: Status.draft?.discard() }
-        Button { text: "SAVE"; primary: true; onClicked: Status.draft?.save() }
+        Button { text: "APPLY"; primary: true; onClicked: Status.draft?.save() }
       }
       Row {
         visible: !Status.draft && !Displays.pendingConfirm
@@ -358,13 +368,21 @@ FloatingWindow {
       }
       Row {
         visible: Displays.pendingConfirm
+        x: 40; anchors.verticalCenter: parent.verticalCenter
+        spacing: 14
+        Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 6; height: 6; color: Theme.signal }
+        Text {
+          text: Displays.problem ? Displays.problem + ". Going back in " + Displays.countdown + " s." : "Does it look right? Going back in " + Displays.countdown + " s."
+          font.family: Theme.sans; font.pixelSize: Theme.sizeBody
+          color: Theme.ink; renderType: Text.NativeRendering
+        }
+      }
+      Row {
+        visible: Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
-        Label { anchors.verticalCenter: parent.verticalCenter; text: Displays.lastChange + " · applied" }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: "REVERTS IN"; tone: "muted" }
-        Label { anchors.verticalCenter: parent.verticalCenter; width: 32; text: Displays.countdown + " S"; strong: true }
-        Button { text: "REVERT"; onClicked: Displays.revert() }
-        Button { text: "KEEP"; primary: true; onClicked: Displays.keep() }
+        Button { text: "REVERT"; key: "Esc"; implicitWidth: 104; onClicked: Displays.revert() }
+        Button { text: "KEEP"; key: "↵"; implicitWidth: 88; primary: true; onClicked: Displays.keep() }
       }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
