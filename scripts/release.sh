@@ -15,6 +15,6 @@ notes=$(awk -v h="## $v" 'index($0, h) == 1 { on = 1; next } /^## / { on = 0 } o
 echo "$v" >shell/VERSION
 git add shell/VERSION
 git diff --cached --quiet || git commit -qm "release: $v"
-git tag -a "v$v" -m "DATUM $v"
+git tag "v$v"   # plain tag: git clone --branch warns about annotated ones
 git push -q --atomic origin main "v$v"
 gh release create "v$v" --title "DATUM $v" --notes "$notes"
