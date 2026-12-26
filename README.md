@@ -157,6 +157,14 @@ optional files hold the rest. DATUM never overwrites them.
 | `~/.config/datum/local.lua` | `hl.monitor({ output = "DP-1", mode = "2560x1440@144", position = "0x0", scale = 1 })` |
 | `~/.config/datum/session-env.sh` | `export AQ_DRM_DEVICES=/dev/dri/card1` to choose the graphics card |
 
+If small text looks thin in GTK apps or Firefox-based browsers, add this line to
+`local.lua` and log in again. It turns on stem darkening, which FreeType has but
+keeps off. Chrome does not use it, and DATUM's own text does not change.
+
+```lua
+hl.env("FREETYPE_PROPERTIES", "cff:no-stem-darkening=0 autofitter:no-stem-darkening=0")
+```
+
 ### Not tested
 
 - Intel and NVIDIA graphics.
