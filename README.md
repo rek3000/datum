@@ -31,7 +31,7 @@ Website: <https://datum.ratbase.workers.dev>
 ## Screenshots
 
 These images show the real shell in a clean nested Hyprland session on
-2026-12-25. The music track, the notifications and the window contents are
+2026-12-26. The music track, the notifications and the window contents are
 samples. The lock screen shows a stand-in user and host name.
 
 | Light | Dark |
@@ -70,6 +70,8 @@ samples. The lock screen shows a stand-in user and host name.
 | ![Display, light mode](mockups/png/live/panel-display-light.png) | ![Display, dark mode](mockups/png/live/panel-display-dark.png) |
 | **Volume and brightness pop-up** | |
 | ![Volume and brightness pop-up, light mode](mockups/png/shell/osd-light.png) | ![Volume and brightness pop-up, dark mode](mockups/png/shell/osd-dark.png) |
+| **Displays** | |
+| ![Displays, light mode](mockups/png/live/settings-displays-light.png) | ![Displays, dark mode](mockups/png/live/settings-displays-dark.png) |
 | **Appearance** | |
 | ![Appearance, light mode](mockups/png/live/settings-appearance-light.png) | ![Appearance, dark mode](mockups/png/live/settings-appearance-dark.png) |
 | **Sound** | |

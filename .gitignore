@@ -4,3 +4,8 @@ fonts/.uuid
 .wrangler/
 node_modules/
 .qmlls.ini
+
+# Boards rendered by mockups/render.sh. Only shell screenshots are in the repo.
+/mockups/png/*
+!/mockups/png/live/
+!/mockups/png/shell/
