@@ -87,6 +87,13 @@ DATUM needs Hyprland 0.57.2 or later with the Lua config, and Quickshell 0.3.2.
 Both are in the Arch repos.
 
 ```sh
+curl -fsSL https://datum.ratbase.workers.dev/install.sh | bash
+```
+
+[The script](site/install.sh) clones DATUM to `~/.local/share/datum`, then runs
+the two scripts below. Run it again to update. Or do the same steps yourself:
+
+```sh
 git clone https://github.com/rek3000/datum.git
 cd datum
 ./scripts/deps-arch.sh   # install the packages that are missing
