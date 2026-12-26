@@ -239,6 +239,13 @@ says "Press again" and shows the time left as a bar. If you move the selection,
 the button disarms. A held key never confirms. The design is option A in
 `mockups/png/v3/16-session.png`.
 
+The header has two buttons. SETTINGS (`,`) opens the Settings app. HELP (`?`)
+shows the Help page (`Help.qml`): the main keys, and links to all shortcuts, the
+tour, the online docs and the issue page. The page reads the keys from Hyprland,
+so it shows the keys that you changed. Esc goes back to the buttons. The keys for
+Lock, Reboot and the others do nothing on this page.
+`qs -c datum ipc call session help` opens it from a script.
+
 ## 12. First-run tour
 
 The code is in `shell/tour/Tour.qml`. The tour has five steps: welcome, mode

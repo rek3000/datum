@@ -14,11 +14,15 @@ import "../services"
 // a click on the DATUM mark, or `qs -c datum ipc call session toggle`.
 // Anything that closes your apps turns red and needs a second press within
 // 3 s; the bar in the button shows the time left.
+// The header opens Settings (,) and the Help page (?, Help.qml).
 Scope {
   id: root
   property alias open: state.open
   QtObject { id: state; property bool open: Ui.sessionOpen; onOpenChanged: Ui.sessionOpen = open }
   property int armed: -1
+  property bool help: false           // the Help page shows in place of the buttons
+  function settings() { open = false; Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]); }
+  onHelpChanged: armed = -1
 
   property int current: 0
   onCurrentChanged: if (current !== armed) armed = -1
@@ -35,7 +39,7 @@ Scope {
   function press(i) { current = i; activate(i); }
 
   function toggle() { open = !open; }
-  onOpenChanged: { armed = -1; current = 0; }
+  onOpenChanged: { armed = -1; current = 0; if (!open) help = false; }
 
   function activate(i) {
     const it = items[i];
@@ -59,6 +63,7 @@ Scope {
     target: "session"
     function toggle(): void { root.toggle(); }
     function open(): void { root.open = true; }
+    function help(): void { root.open = true; root.help = true; }
     function close(): void { root.open = false; }
   }
 
@@ -98,6 +103,10 @@ Scope {
         Keys.onPressed: (e) => {
           const i = root.items.findIndex((it) => it.key === e.text.toUpperCase());
           if (e.isAutoRepeat) { /* a held key never confirms */ }
+          else if (e.text === "?") root.help = !root.help;
+          else if (e.text === ",") root.settings();
+          // On the Help page the session keys do nothing, so R cannot reboot.
+          else if (root.help) { if (e.key === Qt.Key_Escape) root.help = false; else if (!helpPage.item?.press(e.text.toUpperCase())) return; }
           else if (e.key === Qt.Key_Escape) root.open = false;
           else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) root.step(-1);
           else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) root.step(1);
@@ -156,12 +165,23 @@ Scope {
           width: parent.width - 2
           Item {
             width: parent.width; height: 44
-            Label { x: 17; height: parent.height; text: "Session"; strong: true }
-            Label { anchors.right: parent.right; anchors.rightMargin: 17; height: parent.height; text: "Up " + System.uptime; tone: "muted" }
+            Row {
+              x: 17; height: parent.height; spacing: 14
+              Label { height: parent.height; text: root.help ? "Help" : "Session"; strong: true }
+              Label { visible: !root.help; height: parent.height; text: "Up " + System.uptime; tone: "muted" }
+            }
+            Row {
+              anchors.right: parent.right; anchors.rightMargin: 17; anchors.verticalCenter: parent.verticalCenter
+              spacing: 8
+              Button { key: ","; text: "SETTINGS"; onClicked: root.settings() }
+              Button { key: "?"; text: "HELP"; primary: root.help; onClicked: root.help = !root.help }
+            }
           }
           Rule { width: parent.width; weight: Theme.sectionRule }
-          Item { width: 1; height: 14 }
+          Loader { id: helpPage; active: root.help; visible: active; width: parent.width; sourceComponent: Help { onDone: root.open = false } }
+          Item { visible: !root.help; width: 1; height: 14 }
           Row {
+            visible: !root.help
             x: 17; spacing: 24
             Column {
               spacing: 8
@@ -178,13 +198,13 @@ Scope {
               Row { spacing: 8; Tab { index: 2 } Tab { index: 3 } Tab { index: 4 } }
             }
           }
-          Item { width: 1; height: 18 }
+          Item { visible: !root.help; width: 1; height: 18 }
           Rule { width: parent.width; faint: true }
           Item {
             width: parent.width; height: 38
             KeyLegend {
               x: 17; anchors.verticalCenter: parent.verticalCenter
-              pairs: [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
+              pairs: root.help ? [["Back", "Esc", () => root.help = false]] : [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
             }
           }
         }
