@@ -90,9 +90,9 @@ kbd { display: inline-block; padding: 5px 8px; border: 1px solid var(--ink); bor
 .cols > *, .tile > * { min-width: 0; }
 .cols p { max-width: 60ch; margin-top: 16px; }
 .cols p code { font-size: .9em; }
-.code { position: relative; border: 1px solid var(--ink); border-radius: 4px; }
-.code pre { padding: 24px; overflow-x: auto; font-size: 15px; line-height: 1.8; }
-.code .btn { position: absolute; right: 12px; bottom: 12px; background: var(--paper); }
+.code { display: flex; align-items: center; gap: 12px; padding: 12px; border: 1px solid var(--ink); border-radius: 4px; }
+.code pre { flex: 1; min-width: 0; padding: 12px; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 15px; line-height: 1.8; }
+.code .btn { background: var(--paper); }
 .code .btn:hover { background: color-mix(in srgb, var(--ink) 14%, var(--paper)); }
 .code .btn:active { background: var(--ink); }
 dl > div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; padding: 12px 0; border-bottom: 1px solid var(--faint); }
@@ -118,6 +118,6 @@ footer a + a { margin-left: 24px; }
 @media (max-width: 480px) {
   .bar nav a { padding-inline: 7px; }
   .bar nav a[href="#tour"] { display: none; }
-  .code pre { font-size: 13px; padding: 16px 16px 72px; }
+  .code pre { font-size: 13px; padding: 4px; }
   dl > div { grid-template-columns: 1fr; gap: 2px; }
 }
