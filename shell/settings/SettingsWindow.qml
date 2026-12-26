@@ -34,7 +34,7 @@ FloatingWindow {
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
     { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser terminal mime default open with" },
     { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
-    { id: "about", title: "About", summary: "Versions, resources and files.", keys: "version hyprland quickshell kernel gpu memory ram rss shell files about" },
+    { id: "about", title: "About", summary: "Versions, updates, resources and files.", keys: "version update upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
@@ -83,15 +83,17 @@ FloatingWindow {
     { page: "power", label: "Warn when low", keys: "battery low warning" },
     { page: "apps", label: "Web browser", keys: "default browser http" },
     { page: "apps", label: "File manager", keys: "default folder directory" },
+    { page: "about", label: "DATUM", keys: "version update upgrade new release" },
+    { page: "about", label: "Look for new versions", keys: "update check daily automatic" },
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
   ]
 
   // Pages that need attention get a red dot in the list (no values there):
   // battery low and draining, no network, keys bound twice, a display
-  // change waiting for KEEP. Checked every 15 s while the window is open.
+  // change waiting for KEEP, a new DATUM version. Checked every 15 s while the window is open.
   property var alerts: ({})
-  readonly property var attention: Object.assign({}, alerts, Displays.pendingConfirm ? { displays: true } : {})
+  readonly property var attention: Object.assign({}, alerts, Displays.pendingConfirm ? { displays: true } : {}, Updates.available ? { about: true } : {})
   Process {
     id: checks
     running: true

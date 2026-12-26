@@ -3,6 +3,7 @@ import Quickshell
 import Quickshell.Io
 import "../../theme"
 import "../../primitives"
+import "../../services"
 import ".."
 
 // Versions, GPUs, the shell's own memory and CPU, and the files Settings writes.
@@ -60,6 +61,41 @@ Page {
     const short = (name.match(/\[(.*)\]/)?.[1] ?? name).split(" / ")[0];
     return short + " · " + pci.replace(/^0000:/, "") + (pci === renderPci ? " · renders" : "");
   })
+
+  Section { name: "UPDATES" }
+  SettingRow {
+    label: "DATUM " + Updates.current
+    hint: {
+      const at = Updates.checked ? "Checked " + Qt.formatDateTime(new Date(Updates.checked * 1000), "d MMM, HH:mm") : "Not checked yet";
+      const m = Updates.info.message ?? "";
+      return Updates.updating ? m : Updates.available ? (m || "Version " + Updates.latest + " is available. The shell restarts, and your apps stay open.") : [m || "Up to date", at].join(" · ");
+    }
+    Row {
+      spacing: 8
+      Button {
+        text: Updates.checking ? "CHECKING" : "CHECK"; interactive: !Updates.checking && !Updates.updating
+        opacity: interactive ? 1 : 0.45
+        onClicked: Updates.check()
+      }
+      Button {
+        visible: Updates.available
+        text: Updates.updating ? "UPDATING" : "UPDATE"; primary: true; interactive: !Updates.updating
+        opacity: interactive ? 1 : 0.45
+        onClicked: Updates.update()
+      }
+    }
+  }
+  SettingRow {
+    visible: Updates.available && (Updates.info.notes ?? "") !== ""
+    label: "New in " + Updates.latest
+    hint: Updates.info.notes ?? ""
+    Button { text: "READ MORE ↗"; onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/rek3000/datum/releases/tag/v" + Updates.latest]) }
+  }
+  SettingRow {
+    label: "Look for new versions"
+    hint: "Once a day, DATUM reads the version list on GitHub. It never installs by itself."
+    Toggle { checked: Settings.value("updates.check"); onToggled: (c) => Settings.set("updates.check", c) }
+  }
 
   Section { name: "SYSTEM" }
   SettingRow { label: "Hyprland"; value: root.info.hypr ?? "…" }

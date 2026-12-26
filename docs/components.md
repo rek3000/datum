@@ -73,7 +73,7 @@ uses no memory while closed.
 ## 4. Launcher
 
 The launcher is centered and 600 px wide. The design is option A in
-`mockups/png/v3/15-launcher.png`.
+`mockups/v3/15-launcher.html`.
 
 ```
  Search apps                              1 / 157
@@ -237,7 +237,7 @@ of windows. Use the arrows and Enter, a click, or one letter (L, S, O, R, P).
 A button that closes apps needs a second press within 3 s. It turns `signal` red,
 says "Press again" and shows the time left as a bar. If you move the selection,
 the button disarms. A held key never confirms. The design is option A in
-`mockups/png/v3/16-session.png`.
+`mockups/v3/16-session.html`.
 
 The header has two buttons. SETTINGS (`,`) opens the Settings app. HELP (`?`)
 shows the Help page (`Help.qml`): the main keys, and links to all shortcuts, the

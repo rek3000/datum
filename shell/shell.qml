@@ -29,6 +29,8 @@ ShellRoot {
   // Start the clipboard history watcher with the shell (not in gallery mode).
   readonly property bool clipboardReady: galleryMode || Clipboard.maxItems > 0
 
+  Component.onCompleted: if (!galleryMode) Updates.daily = true
+
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
     Bar {}

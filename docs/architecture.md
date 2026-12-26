@@ -56,6 +56,24 @@ The repo holds no settings for one computer. Two optional files hold them:
 Without these files, screens use their preferred mode and Hyprland picks the
 graphics card.
 
+## Versions and updates
+
+A version is a git tag `vX.Y.Z`, the same number as `shell/VERSION`.
+`site/install.sh` clones the newest tag.
+
+| Part | What it does |
+|---|---|
+| `scripts/update.sh` | Finds the newest tag and installs it (`datum update`). `--check` only looks. It writes `~/.local/state/datum/update.json` |
+| `shell/services/Updates.qml` | Reads that file, looks once a day, and shows one notice for each version |
+| Settings > About | Shows the version and what is new. **UPDATE** runs the script |
+| `scripts/release.sh X.Y.Z` | Publishes a version. Write its section in `CHANGELOG.md` first |
+
+The update stops if you changed files in the DATUM folder, or if the screen is
+locked. It goes back to the old version if the install, the config check or the
+start of the new shell fails. New packages need a password, so then the update
+asks you to run `datum update` in a terminal. A clone on a branch gets
+`git pull --ff-only` and not a tag.
+
 ## Repo layout
 
 ```
@@ -85,7 +103,7 @@ datum/
     shot/ gallery/
   fonts/                Sometype Mono and Doto (OFL), linked to
                         ~/.local/share/fonts/datum
-  mockups/              HTML boards, render.sh, PNG renders
+  mockups/              HTML boards, render.sh, screenshots of the shell
 ```
 
 ## Configuration and install

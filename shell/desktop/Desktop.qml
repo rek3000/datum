@@ -20,10 +20,14 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Background
   WlrLayershell.namespace: "datum-desktop"
   color: Theme.paper
-  // Poll stats and audio levels while the desktop can be seen: on an empty
-  // workspace, and behind translucent (blurred) windows too, so only a
-  // fullscreen window or the lock screen pauses them.
+  // Poll stats while the desktop can be seen: on an empty workspace, and
+  // behind translucent (blurred) windows too, so only a fullscreen window or
+  // the lock screen pauses them.
   readonly property bool showing: primary && !Ui.locked && !Compositor.coveredOn(modelData)
+
+  // Motion (the record and the level bars) costs a redraw 12 times a second,
+  // so it needs a clear view: a tiled window stops it.
+  readonly property bool clear: showing && !Compositor.tiledOn(modelData)
 
   readonly property int margin: Theme.gapXl
   readonly property int left: Theme.barInset + margin    // past a left bar
@@ -72,7 +76,7 @@ PanelWindow {
       spacing: root.gutter
       // Each tile exists only while shown, so a hidden tile holds no memory.
       Loader { active: Settings.clockWidget; sourceComponent: ClockTile { width: root.colW; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing } }
-      Loader { active: Settings.mediaWidget && Media.present; sourceComponent: MediaTile { width: root.colW; live: root.showing } }
+      Loader { active: Settings.mediaWidget && Media.present; sourceComponent: MediaTile { width: root.colW; live: root.clear } }
     }
   }
 }

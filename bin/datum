@@ -6,6 +6,8 @@
 #   datum decoration [border|tab]  print or set the window decoration
 #   datum session            open the session menu
 #   datum lock               lock now
+#   datum version            print the version
+#   datum update [--check]   install the newest version, or only look for it
 #   datum settings [page]    open DATUM Settings (pages: appearance, displays,
 #                            brightness, sound, network, bluetooth, input,
 #                            notifications, power, shortcuts, apps, startup, about)
@@ -13,8 +15,9 @@
 set -eu
 state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
 modefile="$state/mode"
+repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 
-usage() { sed -n '2,12s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,14s/^# \{0,1\}//p' "$0"; }
 
 case "${1:-}" in
   mode)
@@ -33,6 +36,8 @@ case "${1:-}" in
       border) rm -f "$decofile"; hyprctl reload >/dev/null ;;
       *) echo "datum: decoration must be border or tab" >&2; exit 2 ;;
     esac ;;
+  version|--version) cat "$repo/shell/VERSION" ;;
+  update) shift; exec "$repo/scripts/update.sh" "$@" ;;
   session) exec qs -c datum ipc call session toggle ;;
   lock) exec qs -c datum ipc call lock lock ;;
   settings)

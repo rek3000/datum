@@ -149,6 +149,7 @@ Singleton {
       run: () => { Night.enabled = !Night.enabled; } },
     { id: "tour", label: "Show the first-run tour", keys: "welcome intro help keys setup", right: "Help", run: () => { Ui.tourOpen = true; } },
     { id: "settings", label: "DATUM Settings", keys: "preferences appearance configure options", right: "App", run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]) },
+    { id: "update", label: "DATUM updates", keys: "version upgrade new release about", right: Updates.available ? Updates.latest : Updates.current, run: () => Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "about"]) },
     { id: "bri", label: "Brightness panel", keys: "backlight screen dim night", right: "Panel", run: () => Ui.openPanel("brightness") },
     { id: "disp", label: "Display panel", keys: "monitor screen resolution refresh scale", right: "Panel", run: () => Ui.openPanel("display") },
     { id: "net", label: "Network panel", keys: "wifi ethernet vpn interfaces", right: "Panel", run: () => Ui.openPanel("network") },

@@ -28,6 +28,8 @@ Singleton {
   function workspacesOn(screen) { return src.item?.workspacesOn(screen) ?? [{ id: 1, label: 1, active: true, urgent: false }]; }
   // True when the active workspace on a screen has no windows (desktop visible).
   function emptyOn(screen) { return src.item?.emptyOn(screen) ?? true; }
+  // True when a tiled window covers the desktop on a screen.
+  function tiledOn(screen) { return src.item?.tiledOn(screen) ?? false; }
   // True when a fullscreen window hides the desktop on a screen.
   function coveredOn(screen) { return src.item?.coveredOn(screen) ?? false; }
 

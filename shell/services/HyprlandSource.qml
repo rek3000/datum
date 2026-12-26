@@ -80,6 +80,11 @@ Scope {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !!w && (w.lastIpcObject?.hasfullscreen ?? false);
   }
+  // A tiled window hides the desktop, apart from blur behind a see-through one.
+  function tiledOn(screen) {
+    const w = Hyprland.monitorFor(screen)?.activeWorkspace;
+    return !!w && w.toplevels.values.some((t) => !(t.lastIpcObject?.floating ?? false));
+  }
   function emptyOn(screen) {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;

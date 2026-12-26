@@ -34,6 +34,25 @@ renderer. The grid now uses plain rectangles, and a desktop tile exists only
 while it shows. Use Canvas for small drawings (pixel icons, hatching). Never use
 it full screen.
 
+### Checks on 2026-12-26
+
+With music playing, the desktop tile kept drawing behind tiled windows, because
+a see-through window can show it. The shell used 6 to 7.4 % CPU on two screens.
+A tiled window now stops the record and the bars, and the shell used 1.6 %.
+
+One nested screen, fresh start, no music:
+
+| Moment | Private memory |
+|---|---|
+| 18 s after the start | 79 MB |
+| 78 s | 102 MB |
+| After 180 panel opens | 108 MB |
+| After 40 launcher opens and 45 s of rest | 105 MB |
+
+Opening panels does not leak. Idle CPU was 1.18 % over 60 s with the desktop
+visible. Both values are a little over budget. On two screens, after several hot
+reloads, private memory was 142 MB after 15 minutes.
+
 ## Why the software renderer
 
 A bare Quickshell bar on the GPU path uses 205 MB RSS, because Qt loads Mesa and
@@ -51,7 +70,7 @@ counts private memory.
 - Stats (CPU, memory, temperature) poll every 2 s, and only while the desktop
   is visible on the primary screen.
 - The media tile has one clock with 12 ticks a second. It runs only while a
-  shown player plays and the desktop is visible. The barcode and the record move
+  shown player plays and no tiled window covers the desktop. The barcode and the record move
   on the same tick, so each tick is one redraw.
 - The desktop pauses behind the lock screen.
 - Network state comes from `nmcli monitor` events. Wi-Fi signal polls every

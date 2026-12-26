@@ -31,8 +31,8 @@ take fake ticket data (barcodes, seat codes).
 | 13 Display face | `mockups/v3/13-faces.html` | Test Sometype Mono for big numerals, with Space Grotesk as the alternative. Geist Mono and Doto stay |
 | 14 Settings | `mockups/v3/14-settings.html`, `settings-power-*.html` | Page header as a ticket with live values on the stub. Sections as framed groups with an index |
 
-PNGs are in `mockups/png/v3/`. Render them with
-`mockups/render.sh mockups/v3/*.html`.
+The repo holds no PNGs of the boards. Render them with
+`mockups/render.sh v3/*.html`.
 
 ## Rule changes
 

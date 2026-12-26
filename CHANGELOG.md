@@ -1,0 +1,14 @@
+# Changelog
+
+One section per version, newest first. `datum update` and Settings > About show
+the section of a new version.
+
+## 0.1.0
+
+First version with a number.
+
+- Settings > About shows new versions and installs them. In a terminal: `datum update`.
+- Displays: turn a screen back on, drag it to its place, keep or go back.
+- One switch design for on and off, and dropdowns in the bar's display panel.
+- Help page and Settings button in the session menu.
+- The installer asks where to put DATUM.

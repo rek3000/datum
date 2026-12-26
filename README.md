@@ -106,8 +106,16 @@ cd datum
 Then log out and pick **Hyprland** at the login screen. Do not pick
 **Hyprland (uwsm)**. A short tour opens at the first start.
 
-Keep the cloned folder, because the installed files are links to it. To update,
-run `git pull` in that folder. To remove DATUM, run `./install.sh --remove`.
+Keep the cloned folder, because the installed files are links to it. To remove
+DATUM, run `./install.sh --remove`.
+
+### Updates
+
+DATUM looks for a new version once a day and shows one notice. It never installs
+by itself. To install, open Settings > About and press **UPDATE**, or run
+`datum update`. The shell restarts and your apps stay open. If the new version
+does not start, the old one comes back. You can turn the daily check off on the
+same page. [CHANGELOG.md](CHANGELOG.md) lists the versions.
 
 ### What the scripts change
 
