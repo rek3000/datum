@@ -10,29 +10,41 @@ import "../primitives"
 PopupWindow {
   id: root
   property var trayItem: null
-  property var stack: []                    // menu handles, last is shown
-  readonly property var handle: stack.length ? stack[stack.length - 1] : null
+  // One opener per open level, last is shown. A submenu's entry belongs to
+  // its parent menu, which is unloaded when nothing holds it open. So every
+  // level keeps its own opener until Back or close.
+  property var stack: []
+  readonly property var opener: stack.length ? stack[stack.length - 1] : null
+  readonly property var entries: opener ? opener.children.values : []
+  Component { id: level; QsMenuOpener {} }
+  // Cut the stack to n levels, deepest first.
+  function cut(n) {
+    const gone = stack.slice(n).reverse();
+    stack = stack.slice(0, n);
+    current = -1;
+    for (const o of gone) o.destroy();
+  }
   property int current: -1
 
   function openFor(item, anchorItem) {
+    cut(0);
     trayItem = item;
-    stack = [item.menu];
-    current = -1;
+    stack = [level.createObject(root, { menu: item.menu })];
     anchor.item = anchorItem;
     anchor.rect.x = Theme.barLeft ? anchorItem.width + 6 : 0;
     anchor.rect.y = Theme.barLeft ? 0 : anchorItem.height + 6;
     visible = true;
   }
-  function close() { visible = false; stack = []; trayItem = null; }
+  function close() { visible = false; }
   function enter(entry) {
     if (!entry || entry.isSeparator || !entry.enabled) return;
-    if (entry.hasChildren) { stack = stack.concat([entry]); current = -1; return; }
+    if (entry.hasChildren) { stack = stack.concat([level.createObject(root, { menu: entry })]); current = -1; return; }
     entry.triggered();
     close();
   }
-  function back() { if (stack.length > 1) { stack = stack.slice(0, -1); current = -1; } }
+  function back() { if (stack.length > 1) cut(stack.length - 1); }
   function step(d) {
-    const list = opener.children.values;
+    const list = entries;
     for (let n = 0, i = current; n < list.length; n++) {
       i = (i + d + list.length) % list.length;
       if (!list[i].isSeparator && list[i].enabled) { current = i; return; }
@@ -53,10 +65,8 @@ PopupWindow {
   implicitHeight: box.height
   onVisibleChanged: {
     if (visible) grabLater.restart();
-    else { grabbing = false; stack = []; trayItem = null; }
+    else { grabbing = false; cut(0); trayItem = null; }
   }
-
-  QsMenuOpener { id: opener; menu: root.handle }
 
   Rectangle {
     id: box
@@ -68,9 +78,9 @@ PopupWindow {
     focus: true
     Keys.onUpPressed: root.step(-1)
     Keys.onDownPressed: root.step(1)
-    Keys.onReturnPressed: root.enter(opener.children.values[root.current])
-    Keys.onEnterPressed: root.enter(opener.children.values[root.current])
-    Keys.onRightPressed: { const e = opener.children.values[root.current]; if (e?.hasChildren) root.enter(e); }
+    Keys.onReturnPressed: root.enter(root.entries[root.current])
+    Keys.onEnterPressed: root.enter(root.entries[root.current])
+    Keys.onRightPressed: { const e = root.entries[root.current]; if (e?.hasChildren) root.enter(e); }
     Keys.onLeftPressed: root.back()
     Keys.onEscapePressed: root.stack.length > 1 ? root.back() : root.close()
 
@@ -84,7 +94,7 @@ PopupWindow {
         color: backHover.containsMouse && root.stack.length > 1 ? Theme.inkFaint : "transparent"
         Label {
           x: 12; height: parent.height
-          text: root.stack.length > 1 ? "◀  " + root.clean(root.handle?.text) : (root.trayItem?.tooltipTitle || root.trayItem?.title || root.trayItem?.id || "")
+          text: root.stack.length > 1 ? "◀  " + root.clean(root.opener?.menu?.text) : (root.trayItem?.tooltipTitle || root.trayItem?.title || root.trayItem?.id || "")
           strong: true
           width: parent.width - 24; elide: Text.ElideRight
         }
@@ -94,7 +104,7 @@ PopupWindow {
       Item { width: 1; height: 4 }
 
       Repeater {
-        model: opener.children
+        model: root.opener?.children ?? null
         Item {
           id: row
           required property var modelData

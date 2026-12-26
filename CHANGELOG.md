@@ -3,6 +3,10 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.2
+
+- Tray menus: submenus show their entries again.
+
 ## 0.1.1
 
 - Click a notification in the clock panel's log to read all of it and open its app.
