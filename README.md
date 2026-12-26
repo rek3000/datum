@@ -121,8 +121,10 @@ partial updates.
 
 `install.sh` changes these files in your home folder:
 
-- `hyprland.lua`: it makes a backup, then adds one block. If the result fails
-  `Hyprland --verify-config`, it restores the backup. It also comments out the
+- `hyprland.lua`: it checks the new version with `Hyprland --verify-config`,
+  makes a backup, then adds one block. If the check fails, your file does not
+  change. If DATUM is already installed, it keeps your file and your settings in
+  `~/.config/datum`. It also comments out the
   catch-all monitor rule of Hyprland's example config. If you have no
   `hyprland.lua`, it starts from that example.
 - Your login shell profile (`.zprofile`, `.bash_profile` or `.profile`): it adds
