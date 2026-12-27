@@ -61,8 +61,8 @@ PopupWindow {
   Timer { id: grabLater; interval: 50; onTriggered: root.grabbing = root.visible }
   HyprlandFocusGrab { active: root.grabbing; windows: [root]; onCleared: root.close() }
   color: "transparent"
-  implicitWidth: 320
-  implicitHeight: box.height + 1     // spare row, see Panel.qml
+  implicitWidth: 321
+  implicitHeight: box.height + 1     // spare column and row, see Panel.qml
   onVisibleChanged: {
     if (visible) grabLater.restart();
     else { grabbing = false; cut(0); trayItem = null; }
@@ -70,7 +70,7 @@ PopupWindow {
 
   Rectangle {
     id: box
-    width: parent.width
+    width: 320
     height: col.implicitHeight + 2
     color: Theme.paperRaised
     border.width: Theme.hairline

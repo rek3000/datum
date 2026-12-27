@@ -6,12 +6,21 @@ the section of a new version.
 ## 0.1.8
 
 - Text in the shell and Settings is larger, and gray text has more contrast.
-  Buttons and lists are taller, so they are easier to click.
+  Buttons, lists and the areas you can click are larger too.
 - Settings > Appearance has an interface size (90 to 150 percent), a text font
   and a label font. You can use any installed font. Log in again after this
   update before you change the size.
 - Dolphin is readable again: the desktop no longer shows through the file list
   of the Darkly style, and the selected place shows its name.
+- Settings fits below the bar and on small screens. The most used pages come
+  first, search finds more, and long lists jump to the letters you type. A
+  half-typed Wi-Fi password stays, and scrolling no longer moves sliders.
+- Bar panels: a button to the network and sound settings, a mute button for each
+  app, and keys for volume and brightness.
+- Screenshot: "Save as" works again, UNDER POINTER asks for a click, and a delay
+  shows a countdown.
+- Overview: Shift + 1 to 9 sends the selected window to that workspace.
+- Panels and pop-ups keep their borders and whole letters at fractional scales.
 - Apps that you start from the launcher no longer get the shell's own drawing
   settings.
 

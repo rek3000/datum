@@ -61,13 +61,13 @@ Scope {
       WlrLayershell.namespace: "datum-osd"
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       mask: Region {}
-      implicitWidth: 352
-      implicitHeight: 105     // spare row, see Panel.qml
+      implicitWidth: 353
+      implicitHeight: 105     // spare column and row, see Panel.qml
       color: "transparent"
 
       OsdBox {
         visible: root.kind !== "profile"
-        width: parent.width; height: 104
+        width: 352; height: 104
         label: root.kind === "volume" ? (root.muted ? "Muted" : "Volume") : "Brightness"
         kind: root.kind
         value: root.value
@@ -78,7 +78,7 @@ Scope {
       // Power profile: three cells, the current one filled.
       Rectangle {
         visible: root.kind === "profile"
-        width: parent.width; height: 104
+        width: 352; height: 104
         color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }

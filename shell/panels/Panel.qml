@@ -93,12 +93,12 @@ PopupWindow {
   }
 
   color: "transparent"
-  implicitWidth: panelWidth
-  implicitHeight: card.height + 1     // spare row: a fractional scale cuts the last one, with the border
+  implicitWidth: panelWidth + 1     // spare column and row: a fractional scale
+  implicitHeight: card.height + 1   // cuts the last ones, with the border
 
   Rectangle {
     id: card
-    width: parent.width
+    width: root.panelWidth
     height: Math.ceil(body.childrenRect.height) + 2 * pad + legendBox.height
     readonly property int pad: Theme.gapM
     color: Theme.paperRaised

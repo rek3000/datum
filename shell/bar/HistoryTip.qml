@@ -34,12 +34,12 @@ PopupWindow {
     : [["Low", Math.round(Math.min(...series.filter((v) => v >= 0), Power.percent)) + " %"], ["High", Math.round(Math.max(...series, Power.percent)) + " %"], ["6 h ago", series[0] >= 0 ? Math.round(series[0]) + " %" : "--"]]
 
   color: "transparent"
-  implicitWidth: 352
-  implicitHeight: card.height + 1     // spare row: a fractional scale cuts the last one, with the border
+  implicitWidth: 353
+  implicitHeight: card.height + 1     // spare column and row, see Panel.qml
 
   Rectangle {
     id: card
-    width: parent.width
+    width: 352
     height: col.implicitHeight + 2
     color: Theme.paperRaised
     border.width: Theme.hairline; border.color: Theme.ink
