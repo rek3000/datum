@@ -25,8 +25,8 @@ Appearance). It has a `paper` background and a 1 px `ink` rule on its inner edge
 ## 2. Tray
 
 - The tray uses StatusNotifierItem through `Quickshell.Services.SystemTray`.
-- Each item is a 24 px `Cell`. Icons keep their own colors, because apps own
-  them.
+- Each item is a `Cell` with an 18 px icon box. Icons keep their own colors,
+  because apps own them.
 - `QsMenuOpener` opens the menus, and DATUM draws them as a `MenuList`. App menus
   look like the rest of the shell.
 - An item that needs attention gets a `signal` dot in the corner of its cell.
@@ -65,8 +65,8 @@ by side, so every window shows.
 
 - A click or Enter focuses a window. A click on a frame goes to that workspace.
 - Drag a window to another frame to move it there.
-- Arrows or Tab select, 1 to 9 jump, and Esc closes. The selected window has the
-  red focus ring.
+- Arrows or Tab select, 1 to 9 jump, and Esc closes. Shift+1 to 9 sends the
+  selected window to that workspace. The selected window has the red focus ring.
 
 The Overview is its own process on the GPU (`shell/overview.qml`), because the
 software renderer of the shell draws captures blank. It opens in about 0.3 s and
@@ -74,7 +74,8 @@ uses no memory while closed.
 
 ## 4. Launcher
 
-The launcher is centered and 600 px wide. The design is option A in
+The launcher is centered and 640 px wide, with 40 px rows. It shows up to 8 rows,
+or fewer on a small screen. The design is option A in
 `mockups/v3/15-launcher.html`.
 
 ```
@@ -123,7 +124,8 @@ files and files that git ignores. Words match in order across the path, so
 
 Toggles show their state (`ON` or `OFF`). `:vol 40` and `:bri 60` set a number.
 Log out, reboot and shut down go through the session menu, which asks for a
-second press. "Clear clipboard history" runs on the second Enter.
+second press. "Clear clipboard history" runs on the second Enter. Its row turns
+red and says "Press again" for 3 s.
 
 ### Clipboard
 
@@ -169,14 +171,15 @@ The tiles are on the background layer. Windows cover them.
 | 002 Now playing | Title, artist, position, a turning record and the output level as a barcode (`PwNodePeakMonitor`). It shows only while a player exists |
 | 003 Workspace | The number of the active workspace as a very large solid numeral |
 
-Settings > Appearance turns each tile on or off. The calendar is in the clock
+The numbers follow the tiles that show, so a hidden tile leaves no gap. Settings >
+Appearance turns each tile on or off. The calendar is in the clock
 panel. DATUM has no weather tile.
 
 ## 8. Notifications
 
 - `Quickshell.Services.Notifications` owns `org.freedesktop.Notifications`. It
   must start before other apps. See [coexistence.md](coexistence.md).
-- A notification is a ticket at the top right, 360 px wide. It has a number, the
+- A notification is a ticket at the top right, 352 px wide. It has a number, the
   app and the time, then a rule, a summary, the body and action cells.
 - A critical notification has a `signal` header bar and stays until you dismiss
   it.
@@ -202,7 +205,7 @@ The code is in `shell/shot/`. The keys are the same as in Spectacle:
 
 | Key | Takes |
 |---|---|
-| Print | A frozen screen with a mode bar. Drag a region, or press W for a window, U for the window under the pointer, S for the screen, A for all. D sets a delay (0, 3, 5, 10 s) |
+| Print | A frozen screen with a mode bar. Drag a region, or press W for a window, U for the window under the pointer, S for the screen, A for all. A click on UNDER POINTER asks you to click the window. D sets a delay (0, 3, 5, 10 s), and a countdown shows at the bottom right |
 | Super+Shift+Print | A region |
 | Super+Print | The active window |
 | Super+Ctrl+Print | The window under the pointer |
@@ -215,7 +218,7 @@ options:
 | Option | Key |
 |---|---|
 | Save to `~/Pictures/Screenshots/Screenshot_YYYYMMDD_HHMMSS.png` | Ctrl+S |
-| Save as (kdialog or zenity) | Ctrl+Shift+S |
+| Save as (kdialog or zenity). The card closes while the dialog is open | Ctrl+Shift+S |
 | Copy image | Ctrl+C |
 | Copy path | Ctrl+Shift+C |
 | Annotate (opens the editor of Spectacle) | Ctrl+E |
@@ -275,18 +278,18 @@ shows the rest.
 
 | Panel | Keys |
 |---|---|
-| Volume | `M` mute |
-| Brightness | `N` night filter, `D` display panel |
+| Volume | ◀ and ▶ change the volume, `M` mute, `O` next output |
+| Brightness | ◀ and ▶ change the brightness, `N` night filter, `D` display panel |
 | Battery | `S`, `B`, `P` power profile |
-| Network | `W` Wi-Fi |
-| Clock | Arrows change the month, `T` goes to today |
-| Display | `S` scale, `K` keep, `R` revert |
+| Network | `W` Wi-Fi, `E` Ethernet when a cable is in |
+| Clock | ◀ and ▶ change the day, ▲ and ▼ the week, PgUp and PgDn the month. `T` goes to today |
+| Display | `S` opens Settings > Displays. After a change, `K` keeps it and `R` reverts it |
 
 | Read-out | Panel |
 |---|---|
 | `NET` | Wi-Fi, Ethernet and VPN from NetworkManager. The Wi-Fi switch turns the radio on or off. Ethernet connects or disconnects. VPN tunnels are shown only. The panel counts bridges and veth links but does not list them |
-| `VOL` | The output device and each app that plays, with a `Fader` (click, drag or wheel). Click a name to mute it. Click another output to make it the default |
-| Clock | A month grid with ISO weeks and today inverse. The wheel or the arrows change the month. The log and do not disturb are below it |
+| `VOL` | The output device and each app that plays, with a `Fader` (click, drag or wheel). Click the icon before a name to mute it. `USE` makes another output the default |
+| Clock | A month grid with ISO weeks and today inverse. The wheel, PgUp and PgDn change the month. The log and do not disturb are below it |
 | `BRI` | Brightness per screen, and the night filter. The laptop uses its backlight and external screens use DDC/CI. DATUM dims in software where a screen ignores DDC/CI (`services/Brightness.qml`). The night filter runs by hand or on a schedule, 2500 to 6500 K. The wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
 | `BAT` or `CHG` | Charge as a number and a 20-step meter, which is red when the battery is low. Time left or time to full, power draw, energy now and full, and health when UPower knows it. Power profile (Saver, Balanced, Performance) through power-profiles-daemon, the same setting that Plasma uses. A link opens Settings > Power |
 | Display (from the brightness panel or `:`) | For each screen: on or off, mode (resolution and refresh rate) and scale 1, 1.25, 1.5 or 2. Every change applies at once and reverts after 15 s unless you press `KEEP`. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
@@ -323,7 +326,7 @@ Bluetooth has no panel. It is a page in the Settings app.
 Open it with `datum settings [page]`, Super+comma, the "DATUM Settings" entry in
 the launcher, or `: settings`. It runs as its own Quickshell process
 (`shell/settings.qml`). A second call changes the page of the open window.
-Hyprland floats and centers the window at 1200×860 (rule `datum-settings` in
+Hyprland floats and centers the window at 1200×760 (rule `datum-settings` in
 `hypr/look.lua`). [settings-app.md](settings-app.md) describes the layout, the
 keyboard and the files.
 
