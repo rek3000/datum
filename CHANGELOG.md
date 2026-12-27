@@ -3,6 +3,18 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.8
+
+- Text in the shell and Settings is larger, and gray text has more contrast.
+  Buttons and lists are taller, so they are easier to click.
+- Settings > Appearance has an interface size (90 to 150 percent), a text font
+  and a label font. You can use any installed font. Log in again after this
+  update before you change the size.
+- Dolphin is readable again: the desktop no longer shows through the file list
+  of the Darkly style, and the selected place shows its name.
+- Apps that you start from the launcher no longer get the shell's own drawing
+  settings.
+
 ## 0.1.7
 
 - Apps follow DATUM's light or dark mode while they run: Qt and KDE apps,

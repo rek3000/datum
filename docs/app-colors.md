@@ -38,7 +38,8 @@ the mode and the setting, and does two things:
   `org.freedesktop.impl.portal.Settings=datum;gtk` to `hyprland-portals.conf`.
 - It runs `apps/apply.sh`, which writes the session's `kdeglobals` and tells the
   open apps. `hypr/env.lua` puts that folder first in `XDG_CONFIG_DIRS`. The
-  color groups are marked `[$i]`, so they win over the user's own file.
+  color groups are marked `[$i]`, so they win over the user's own file. A small
+  `darklyrc` beside it keeps Dolphin's file list solid with the Darkly style.
 
 The colors come from `shell/theme/palettes`. After a palette change, run
 `python3 apps/generate.py`.
