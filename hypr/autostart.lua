@@ -6,7 +6,7 @@ hl.on("hyprland.start", function ()
   -- starts with a stale environment (that crashed the kwallet portal once).
   -- With kwallet-pam: unlock kdewallet with the login password that PAM
   -- captured. Plasma runs this helper itself, other sessions must.
-  local envs = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP KDE_SESSION_VERSION QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM HYPRLAND_INSTANCE_SIGNATURE QT_IM_MODULES XMODIFIERS SDL_IM_MODULE"
+  local envs = "WAYLAND_DISPLAY XDG_CURRENT_DESKTOP KDE_SESSION_VERSION QT_QPA_PLATFORMTHEME QT_QPA_PLATFORM XDG_CONFIG_DIRS HYPRLAND_INSTANCE_SIGNATURE QT_IM_MODULES XMODIFIERS SDL_IM_MODULE"
   hl.exec_cmd("dbus-update-activation-environment --systemd " .. envs .. "; [ -x /usr/lib/pam_kwallet_init ] && /usr/lib/pam_kwallet_init")
 
   -- Input method daemon (see env.lua).

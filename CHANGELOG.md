@@ -3,6 +3,13 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.7
+
+- Apps follow DATUM's light or dark mode while they run: Qt and KDE apps,
+  Firefox-based browsers, libadwaita apps, and Ghostty with its new DATUM theme.
+  Chrome follows after you restart it. Log in again after this update. Turn it
+  off in Settings > Appearance. Plasma keeps its own colors.
+
 ## 0.1.6
 
 - Overview: when a window covers others (fullscreen, floating, groups), the

@@ -66,9 +66,10 @@ Done when: a full workday in Hyprland without opening any Plasma component.
 - [x] Screenshots (`shell/shot`): Spectacle's keys, window and all-monitor modes, delay, options card after capture
 - [x] Bluetooth: a Settings page, not a shell panel (dropped as a panel)
 - [x] Session menu (lock, suspend, log out, reboot, shut down)
-- [ ] Generators: qt6ct, gtk.css, ghostty, Hyprland colors
-- [x] `datum mode light|dark` switches the shell live (apps stay on the Plasma theme)
-- [ ] Decide how GTK dark/light preference is handled per session
+- [x] App colors: Qt, KDE, libadwaita, browsers and Ghostty follow the mode (`docs/app-colors.md`)
+- [ ] App colors for GTK 3 apps
+- [x] `datum mode light|dark` switches the shell and the apps live
+- [x] GTK dark/light preference per session: a Settings portal backend for Hyprland only
 
 ## M6. Polish
 

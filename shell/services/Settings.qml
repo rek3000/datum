@@ -13,7 +13,7 @@ Singleton {
   readonly property var defaults: ({
     version: 1,
     desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
-    look: { face: "geist" },           // typeface for all shell text: geist | sometype
+    look: { face: "geist", appColors: true },   // typeface for all shell text: geist | sometype; apps follow the mode (apps/)
     bar: { side: "top" },              // top | left
     displays: { primary: "" },
     notifications: {

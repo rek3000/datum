@@ -105,9 +105,20 @@ new="$cfg/hypr/.hyprland.datum-new.lua"
 tmp=$(mktemp)
 trap 'rm -f "$new" "$tmp"' EXIT
 
+# App colors (docs/app-colors.md): a Settings portal for Hyprland only, and two
+# Ghostty themes. Plasma has its own portal config and does not use these.
+portals="$cfg/xdg-desktop-portal/hyprland-portals.conf"
+data="${XDG_DATA_HOME:-$HOME/.local/share}"
+portal_line="org.freedesktop.impl.portal.Settings=datum;gtk"
+
 if [[ ${1:-} == --remove ]]; then
   strip_block | stock_monitor_on >"$new"
   apply_hypr
+  if [[ -f $portals ]]; then grep -vxF "$portal_line" "$portals" >"$tmp" || true; put "$tmp" "$portals" || true; fi
+  unlink_if_ours "$data/xdg-desktop-portal/portals/datum.portal"
+  service="$data/dbus-1/services/org.freedesktop.impl.portal.desktop.datum.service"
+  if grep -q "install.sh" "$service" 2>/dev/null; then rm -f "$service"; fi
+  for m in light dark; do unlink_if_ours "$cfg/ghostty/themes/datum-$m"; done
   for f in "${profiles[@]}"; do
     if [[ -f $f ]]; then strip_profile "$f" >"$tmp"; put "$tmp" "$f" || true; fi
   done
@@ -145,6 +156,23 @@ Keywords=settings;preferences;appearance;display;datum;
 OnlyShowIn=Hyprland;
 DESKTOP
 if put "$tmp" "$entry"; then say "wrote $entry"; fi
+
+link "$repo/apps/datum.portal" "$data/xdg-desktop-portal/portals/datum.portal"
+for m in light dark; do link "$repo/apps/ghostty/datum-$m" "$cfg/ghostty/themes/datum-$m"; done
+service="$data/dbus-1/services/org.freedesktop.impl.portal.desktop.datum.service"
+mkdir -p "$(dirname "$service")" "$(dirname "$portals")"
+cat >"$tmp" <<SERVICE
+# Written by $repo/install.sh. Remove with: install.sh --remove
+[D-BUS Service]
+Name=org.freedesktop.impl.portal.desktop.datum
+Exec=$repo/apps/run.sh
+SERVICE
+if put "$tmp" "$service"; then say "wrote $service"; fi
+# A Settings line of the user's own stays. Other lines are not changed.
+if [[ ! -f $portals ]]; then printf '[preferred]\ndefault=hyprland;gtk\n%s\n' "$portal_line" >"$tmp"
+elif grep -q '^org.freedesktop.impl.portal.Settings=' "$portals"; then cat "$portals" >"$tmp"
+else awk -v l="$portal_line" '{ print } /^\[preferred\]/ { print l }' "$portals" >"$tmp"; fi
+if put "$tmp" "$portals"; then say "updated $portals. App colors follow the mode after the next login"; fi
 
 # Login-shell hook for variables Hyprland needs before its config (GPU order).
 case ${SHELL:-} in

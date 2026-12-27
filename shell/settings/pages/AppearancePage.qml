@@ -15,10 +15,15 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/mode"', "sh", dir, m]);
   }
 
-  Section { name: "STYLE"; note: "SHELL ONLY" }
+  Section { name: "STYLE" }
   SettingRow {
     label: "Mode"
     Choice { options: ["LIGHT", "DARK"]; current: Theme.themeName.toUpperCase(); onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
+  }
+  SettingRow {
+    label: "Apps follow the mode"
+    hint: "Qt, KDE and libadwaita apps, browsers and Ghostty change with DATUM. Chrome needs a restart. Plasma keeps its own colors."
+    Toggle { checked: Settings.value("look.appColors"); onToggled: (c) => Settings.set("look.appColors", c) }
   }
   SettingRow {
     label: "Typeface"

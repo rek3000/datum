@@ -25,6 +25,14 @@ if exists("/usr/lib/qt6/plugins/platformthemes/KDEPlasmaPlatformTheme6.so") then
   hl.env("QT_QPA_PLATFORMTHEME", "kde")
 end
 
+-- Colors for Qt and KDE apps in DATUM's mode (apps/apply.sh). This folder holds
+-- a kdeglobals that only this session sees. A config reload runs this again.
+local xdg = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/xdg"
+local dirs = os.getenv("XDG_CONFIG_DIRS") or ""
+if not (dirs .. ":"):find(xdg .. ":", 1, true) then
+  hl.env("XDG_CONFIG_DIRS", xdg .. ":" .. (dirs ~= "" and dirs or "/etc/xdg"))
+end
+
 -- Qt services started by D-Bus (ksecretd's portal, kwalletd6) otherwise try
 -- xcb first and crash when libxcb-cursor is not installed.
 hl.env("QT_QPA_PLATFORM", "wayland;xcb")

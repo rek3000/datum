@@ -27,6 +27,8 @@ Website: <https://datum.ratbase.workers.dev>
   press before it closes them.
 - **Settings app**: look, devices, network, power, shortcuts and more.
 - Lock screen, idle rules, volume pop-up and screenshot tool.
+- **App colors**: Qt and KDE apps, browsers, libadwaita apps and Ghostty follow
+  the light or dark mode. See [App colors](docs/app-colors.md).
 
 ## Screenshots
 
@@ -228,6 +230,7 @@ break logins, secrets, themes or autostart. See
 | [Settings app](docs/settings-app.md) | Pages, storage and structure |
 | [Lock and idle](docs/lock.md) | Lock screen, idle rules, crash safety |
 | [Performance](docs/performance.md) | CPU and memory budget, how to measure |
+| [App colors](docs/app-colors.md) | Which apps follow the mode, and how |
 | [Coexistence](docs/coexistence.md) | Sharing one account with Plasma |
 | [Roadmap](docs/roadmap.md) | Done and open work |
 | [Website](docs/website.md) | How to change and deploy the website |
@@ -237,7 +240,7 @@ options that we compared. DATUM does not look like that today.
 
 ## Status
 
-Themes for apps are next. It has no screen recorder.
+GTK 3 apps do not follow the mode yet. DATUM has no screen recorder.
 
 ## License
 

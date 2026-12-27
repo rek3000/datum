@@ -24,6 +24,7 @@ that owns it.**
 | Autostart | `~/.config/autostart/` (Plasma runs these) | `OnlyShowIn=KDE` entries | Only what `hypr/autostart.lua` starts. Plain Hyprland does not run XDG autostart |
 | Qt theme | `kdeglobals` through the KDE platform theme (`plasma-integration`) | | `QT_QPA_PLATFORMTHEME=kde`, set in `hypr/env.lua` |
 | GTK theme | `gtk-3.0`, `gtk-4.0`, dconf (written by Plasma) | | Overrides through the environment only. DATUM never writes the shared files |
+| GTK dark or light preference | dconf | The KDE Settings portal | DATUM's Settings portal backend (`apps/`, see [app-colors.md](app-colors.md)) |
 | Notifications | | plasmashell | DATUM shell |
 | Polkit agent | | Plasma unit | The first agent that `hypr/autostart.lua` finds |
 | Monitors | | kscreen | `monitor` rules in the Hyprland config |
@@ -112,7 +113,7 @@ On a computer with two graphics cards, each session needs its own setting:
 | The `org.freedesktop.Notifications` activation file belongs to Plasma (`plasma_waitforname`). If an app sends a notification before the DATUM shell is up, the call waits and then fails | Start the shell before any app in the Hyprland autostart |
 | Dangling autostart symlinks (`mullvad-vpn.desktop` was one, removed 2026-12-24) | `doctor.sh` fails on any dangling entry |
 | `mimeapps.list` can differ per desktop (`kde-mimeapps.list`, `hyprland-mimeapps.list`) | Keep defaults in the shared `mimeapps.list` only |
-| Both sessions share the GTK dark or light preference through dconf and the Settings portal | Open: share it, or run a Settings portal backend for Hyprland only |
+| Both sessions share the GTK dark or light preference through dconf | DATUM answers the Settings portal in Hyprland only. GTK 3 apps read dconf and do not follow DATUM's mode |
 
 ## Switching checklist (manual test)
 

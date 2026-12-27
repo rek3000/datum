@@ -15,7 +15,7 @@ need=(
   networkmanager upower brightnessctl ddcutil     # network, battery, brightness
   wl-clipboard cliphist fd grim jq libnotify      # launcher, clipboard, screenshots
   xdg-utils pciutils procps-ng
-  gcc make pkgconf wayland                        # builds ctm/ at first start
+  gcc make pkgconf wayland                        # builds ctm/ and apps/ at first start
   fontconfig
 )
 aur=(otf-geist otf-geist-mono)

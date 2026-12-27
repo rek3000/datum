@@ -140,6 +140,7 @@ if pgrep -f 'polkit-kde-authentication-agent-1|hyprpolkitagent|polkit-gnome' >/d
 else fail "no polkit agent (admin prompts will fail)"; fi
 
 if [ "$session" = hyprland ]; then
+  [ -n "$(bus_owner org.freedesktop.impl.portal.desktop.datum)" ] && pass "apps follow the mode (datum-theme running)" || warn "datum-theme not running (apps do not follow the mode; log in again)"
   # The portal backend is D-Bus activated, so it may not run yet right after login.
   if pgrep -f xdg-desktop-portal-hyprland >/dev/null; then pass "xdg-desktop-portal-hyprland running"
   elif [ -f /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service ]; then
