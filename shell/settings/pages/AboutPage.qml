@@ -89,7 +89,7 @@ Page {
     visible: Updates.available && (Updates.info.notes ?? "") !== ""
     label: "New in " + Updates.latest
     hint: Updates.info.notes ?? ""
-    Button { text: "READ MORE ↗"; onClicked: Quickshell.execDetached(["xdg-open", "https://github.com/rek3000/datum/releases/tag/v" + Updates.latest]) }
+    Button { text: "READ MORE ↗"; onClicked: Run.cmd(["xdg-open", "https://github.com/rek3000/datum/releases/tag/v" + Updates.latest]) }
   }
   SettingRow {
     label: "Look for new versions"

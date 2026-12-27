@@ -78,7 +78,7 @@ Panel {
       visible: Network.hiddenCount > 0
       topPadding: 8
       text: "+" + Network.hiddenCount + " bridges and virtual links hidden"
-      tone: "faint"; size: Theme.sizeCaption
+      tone: "muted"; size: Theme.sizeCaption
     }
   }
 }

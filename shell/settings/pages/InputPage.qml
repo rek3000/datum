@@ -120,11 +120,11 @@ Page {
   SettingRow {
     label: "Layouts"
     hint: root.layouts
-    Button { text: "EDIT ↗"; onClicked: Quickshell.execDetached(["sh", "-c", "systemsettings kcm_keyboard || notify-send 'Keyboard layouts' 'Set input.kb_layout in ~/.config/hypr/hyprland.lua'"]) }
+    Button { text: "EDIT ↗"; onClicked: Run.cmd(["sh", "-c", "systemsettings kcm_keyboard || notify-send 'Keyboard layouts' 'Set input.kb_layout in ~/.config/hypr/hyprland.lua'"]) }
   }
   SettingRow {
     label: "Input method"
     hint: "fcitx5."
-    Button { text: "CONFIGURE ↗"; onClicked: Quickshell.execDetached(["sh", "-c", "fcitx5-configtool || notify-send 'Input method' 'Install fcitx5-configtool first'"]) }
+    Button { text: "CONFIGURE ↗"; onClicked: Run.cmd(["sh", "-c", "fcitx5-configtool || notify-send 'Input method' 'Install fcitx5-configtool first'"]) }
   }
 }

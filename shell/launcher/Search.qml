@@ -165,7 +165,7 @@ Singleton {
     { id: "lock", label: "Lock", keys: "screen session", right: "Session", run: () => Quickshell.execDetached(["loginctl", "lock-session"]) },
     { id: "suspend", label: "Suspend", keys: "sleep session", right: "Session", run: () => Quickshell.execDetached(["systemctl", "suspend"]) },
     { id: "session", label: "Log out, reboot, shut down…", keys: "session power exit restart poweroff", right: "Session", run: () => { Ui.sessionOpen = true; } },
-    { id: "im", label: "Restart input method (fcitx5)", keys: "typing lag keyboard ime slow keys", right: "System", run: () => Quickshell.execDetached(["fcitx5", "-d", "--replace"]) },
+    { id: "im", label: "Restart input method (fcitx5)", keys: "typing lag keyboard ime slow keys", right: "System", run: () => Run.cmd(["fcitx5", "-d", "--replace"]) },
     { id: "reload", label: "Reload Hyprland config", keys: "hyprland restart refresh", right: "System", run: () => Quickshell.execDetached(["hyprctl", "reload"]) },
     { id: "shell", label: "Restart DATUM shell", keys: "quickshell reload bar", right: "System", run: () => Quickshell.execDetached(["sh", "-c", "sleep 0.2; pkill -f '^qs -c datum$'"]) },
   ]
@@ -250,11 +250,11 @@ Singleton {
   function run(item) {
     if (!item) return false;
     switch (item.kind) {
-    case "app": bump(item.entry.id); item.entry.execute(); return true;
+    case "app": bump(item.entry.id); Run.app(item.entry); return true;
     case "calc": Quickshell.execDetached(["wl-copy", item.value]); return true;
-    case "cmd": Quickshell.execDetached(["sh", "-c", item.label]); return true;
-    case "cmdterm": Quickshell.execDetached(["ghostty", "-e", "sh", "-c", item.label + "; exec $SHELL"]); return true;
-    case "file": Quickshell.execDetached(["xdg-open", item.value]); return true;
+    case "cmd": Run.cmd(["sh", "-c", item.label]); return true;
+    case "cmdterm": Run.cmd(["ghostty", "-e", "sh", "-c", item.label + "; exec $SHELL"]); return true;
+    case "file": Run.cmd(["xdg-open", item.value]); return true;
     case "action":
       if (item.action.confirm && armed !== item.action.id) { armed = item.action.id; return false; }
       if (item.action.confirm) Sounds.play("confirm");
@@ -266,7 +266,7 @@ Singleton {
   // Shift+Enter on a file opens the folder that contains it.
   function runAlt(item) {
     if (item?.kind !== "file") return run(item);
-    Quickshell.execDetached(["xdg-open", item.value.slice(0, item.value.lastIndexOf("/")) || "/"]);
+    Run.cmd(["xdg-open", item.value.slice(0, item.value.lastIndexOf("/")) || "/"]);
     return true;
   }
 }

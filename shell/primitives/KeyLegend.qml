@@ -23,13 +23,13 @@ Row {
       readonly property var caps: typeof modelData[1] === "string" ? [modelData[1]] : Array.from(modelData[1])
       readonly property var run: modelData[2] ?? null
       readonly property bool whole: run !== null && caps.length === 1
-      implicitWidth: line.implicitWidth; implicitHeight: 18
+      implicitWidth: line.implicitWidth; implicitHeight: 20
       width: implicitWidth; height: implicitHeight
       Row {
         id: line
         spacing: 6
         Row {
-          spacing: 2
+          spacing: 4
           Repeater {
             model: hint.caps
             KeyCap {
@@ -42,7 +42,7 @@ Row {
               MouseArea {
                 id: one
                 enabled: hint.run !== null && !hint.whole
-                anchors.fill: parent; anchors.topMargin: -5; anchors.bottomMargin: -5
+                anchors.fill: parent; anchors.topMargin: -6; anchors.bottomMargin: -6
                 hoverEnabled: enabled
                 cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
                 onClicked: hint.run(cap.index)
@@ -51,7 +51,7 @@ Row {
           }
         }
         Label {
-          height: 18
+          height: 20
           text: hint.modelData[0]; caps: false
           tone: all.containsMouse ? "ink" : "muted"
         }
@@ -59,7 +59,7 @@ Row {
       MouseArea {
         id: all
         enabled: hint.whole
-        anchors.fill: parent; anchors.topMargin: -5; anchors.bottomMargin: -5
+        anchors.fill: parent; anchors.topMargin: -6; anchors.bottomMargin: -6
         hoverEnabled: enabled
         visible: hint.whole
         cursorShape: Qt.PointingHandCursor

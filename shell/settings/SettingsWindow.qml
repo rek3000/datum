@@ -13,7 +13,7 @@ FloatingWindow {
   title: "DATUM Settings"
   color: Theme.paper
   implicitWidth: 1200
-  implicitHeight: 860
+  implicitHeight: 760
   minimumSize: Qt.size(900, 560)
 
   property int current: 0
@@ -21,7 +21,7 @@ FloatingWindow {
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", group: "LOOK", title: "Appearance", summary: "Mode, typeface and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "appearance", group: "LOOK", title: "Appearance", summary: "Text size, fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
     { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
@@ -40,7 +40,10 @@ FloatingWindow {
   // Search index: pages plus individual rows (label jumps to that row).
   readonly property var index: [
     { page: "appearance", label: "Mode", keys: "light dark theme" },
-    { page: "appearance", label: "Typeface", keys: "font face sometype geist text" },
+    { page: "appearance", label: "Interface size", keys: "text font size bigger larger smaller zoom scale" },
+    { page: "appearance", label: "Text font", keys: "font face typeface sometype geist text" },
+    { page: "appearance", label: "Label font", keys: "font face typeface mono numbers buttons" },
+    { page: "appearance", label: "Apps follow the mode", keys: "colors theme gtk qt kde ghostty" },
     { page: "appearance", label: "Workspace numeral", keys: "desktop number background" },
     { page: "appearance", label: "Time", keys: "desktop time clock date widget" },
     { page: "appearance", label: "System", keys: "desktop cpu memory disk temperature widget" },

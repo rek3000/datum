@@ -101,7 +101,7 @@ Panel {
           Rectangle { width: parent.width * mo.fill; height: 4; color: Theme.ink }
           Label {
             y: 6; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
-            tone: mo.shown ? "ink" : "faint"; strong: mo.shown
+            tone: mo.shown ? "ink" : "muted"; strong: mo.shown
           }
           MouseArea { anchors.fill: parent; anchors.topMargin: -4; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
         }
@@ -133,14 +133,14 @@ Panel {
       width: parent.width
       readonly property real wk: root.wkOn ? 30 : 0
       readonly property real cw: (width - wk) / 7
-      Label { visible: root.wkOn; width: grid.wk; height: 18; text: "WK"; tone: "faint"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
+      Label { visible: root.wkOn; width: grid.wk; height: 18; text: "WK"; tone: "muted"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
         // Sunday is day 0; weekends (0, 6) are faint.
         model: [0, 1, 2, 3, 4, 5, 6].map((i) => (i + Time.weekStart) % 7)
         Label {
           required property int modelData
           width: grid.cw; height: 18; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
-          text: "SMTWTFS"[modelData]; tone: modelData === 0 || modelData === 6 ? "faint" : "muted"; size: Theme.sizeCaption
+          text: "SMTWTFS"[modelData]; tone: "muted"; size: Theme.sizeCaption
         }
       }
       Repeater {
@@ -162,7 +162,7 @@ Panel {
             anchors.verticalCenter: parent.verticalCenter
             // ISO week of the row's Monday (the second cell when Sunday starts).
             text: String(root.isoWeek(new Date(root.first.getFullYear(), root.first.getMonth(), slot.row * 7 + 1 - root.lead + (Time.weekStart === 0 ? 1 : 0)))).padStart(2, "0")
-            tone: "faint"; size: Theme.sizeCaption
+            tone: "muted"; size: Theme.sizeCaption
           }
           Cell {
             visible: slot.col > 0
@@ -271,7 +271,7 @@ Panel {
             spacing: 8
             Label { text: entry.modelData.app; size: Theme.sizeCaption; tone: entry.modelData.critical ? "signal" : "muted" }
             Label { text: Time.h12 ? ((entry.modelData.time.getHours() + 11) % 12 + 1) + ":" + String(entry.modelData.time.getMinutes()).padStart(2, "0") : Qt.formatTime(entry.modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
-            Label { text: String(entry.modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "faint" }
+            Label { text: String(entry.modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "muted" }
           }
           Text {
             visible: entry.open && text !== ""
@@ -285,7 +285,7 @@ Panel {
           Button {
             visible: entry.open && !!entry.app
             height: 24; hitPad: 2; text: "OPEN APP"
-            onClicked: { if (!Compositor.focusApp([entry.modelData.desktop, entry.modelData.app])) entry.app.execute(); root.close(); }
+            onClicked: { if (!Compositor.focusApp([entry.modelData.desktop, entry.modelData.app])) Run.app(entry.app); root.close(); }
           }
         }
       }

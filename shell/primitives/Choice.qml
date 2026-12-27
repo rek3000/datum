@@ -14,7 +14,7 @@ Rectangle {
   readonly property int at: values.findIndex((v) => v === current)
   readonly property string shown: at >= 0 ? String(options[at]?.label ?? options[at]) : ""
   implicitWidth: row.implicitWidth + 2
-  implicitHeight: 28
+  implicitHeight: Theme.controlM
   color: "transparent"
   border.width: Theme.hairline; border.color: Theme.ink
   radius: Theme.radiusCell

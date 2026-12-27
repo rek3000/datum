@@ -67,7 +67,7 @@ Panel {
     }
     Label {
       visible: Displays.monitors.some((m) => !m.disabled && !m.name.startsWith("eDP") && !Brightness.external[m.name]) && Brightness.ddcReady
-      text: "Some screens do not answer DDC/CI"; tone: "faint"; size: Theme.sizeCaption
+      text: "Some screens do not answer DDC/CI"; tone: "muted"; size: Theme.sizeCaption
       bottomPadding: 8
     }
 

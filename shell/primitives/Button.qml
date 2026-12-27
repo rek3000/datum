@@ -6,8 +6,8 @@ import "../theme"
 // step of ConfirmButton.
 Cell {
   property bool primary: false
-  implicitHeight: 28
-  implicitWidth: Math.max(72, text.length * 7.5 + 24 + (key ? key.length * 7 + 18 : 0))
+  implicitHeight: Theme.controlM
+  implicitWidth: Math.max(72, lineWidth + 24)
   kind: primary ? "inverse" : "outline"
   function kbActivate() { clicked(null); }
 }

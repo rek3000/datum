@@ -23,7 +23,8 @@ Rectangle {
   readonly property bool filled: kind === "active" || kind === "inverse"
   readonly property color textColor: down ? (filled ? Theme.ink : Theme.paper)
     : kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
-    : kind === "empty" ? Theme.inkFaint : Theme.ink
+    : kind === "empty" ? Theme.inkMuted : Theme.ink
+  readonly property real lineWidth: line.implicitWidth
   implicitHeight: 20
   implicitWidth: Math.max(26, (text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
   radius: Theme.radiusCell

@@ -20,10 +20,11 @@ Item {
   readonly property string shown: text
   property bool open: false
   property int hot: -1            // highlighted entry while open
-  readonly property int listHeight: Math.min(options.length, rows) * 28 + 4
+  readonly property int listHeight: Math.min(options.length, rows) * rowH + 4
 
   implicitWidth: textWidth
-  implicitHeight: 28 + (open && inline ? listHeight - 1 : 0)
+  readonly property int rowH: Theme.controlM
+  implicitHeight: rowH + (open && inline ? listHeight - 1 : 0)
 
   function kbStep(d) { if (open) move(d); else step(d); }
   function kbActivate() { if (open) accept(); else open = true; }
@@ -43,16 +44,16 @@ Item {
   Component.onDestruction: if (Popup.current === root) Popup.current = null
   function place() {
     menu.height = listHeight;
-    if (inline) { menu.width = width; menu.x = 0; menu.y = 27; return; }
+    if (inline) { menu.width = width; menu.x = 0; menu.y = rowH - 1; return; }
     const o = Popup.layer; if (!o) return;
     const p = root.mapToItem(o, 0, 0);
     menu.width = Math.max(root.width, 200);
     menu.x = p.x + root.width - menu.width;        // right edges line up
-    menu.y = p.y + 28 + menu.height + 8 <= o.height ? p.y + 27 : Math.max(8, p.y - menu.height + 1);
+    menu.y = p.y + rowH + menu.height + 8 <= o.height ? p.y + rowH - 1 : Math.max(8, p.y - menu.height + 1);
   }
 
   Rectangle {
-    width: parent.width; height: 28
+    width: parent.width; height: root.rowH
     color: mouse.pressed ? Theme.ink : mouse.containsMouse && !root.open ? Theme.inkFaint : "transparent"
     border.width: root.open ? Theme.focusRing : Theme.hairline
     border.color: root.open ? Theme.signal : Theme.ink
@@ -64,7 +65,7 @@ Item {
       font.family: Theme.sans; font.pixelSize: Theme.sizeBody
       color: mouse.pressed ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
     }
-    Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: 9; tone: mouse.pressed ? "paper" : root.open ? "signal" : "ink" }
+    Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: Theme.sizeCaption; tone: mouse.pressed ? "paper" : root.open ? "signal" : "ink" }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.open = !root.open }
   }
 
@@ -86,7 +87,7 @@ Item {
         required property int index
         readonly property bool cur: index === root.index
         readonly property bool hot: index === root.hot
-        width: list.width; height: 28
+        width: list.width; height: root.rowH
         color: hot ? Theme.inkFaint : "transparent"
         Rectangle { visible: parent.cur; width: 3; height: parent.height; color: Theme.signal }
         Text {

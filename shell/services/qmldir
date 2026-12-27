@@ -1,4 +1,5 @@
 module services
+singleton Run 1.0 Run.qml
 singleton Time 1.0 Time.qml
 singleton Compositor 1.0 Compositor.qml
 singleton Power 1.0 Power.qml

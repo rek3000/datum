@@ -24,10 +24,10 @@ Item {
   property color ink: Theme.ink
   default property alias content: body.data
   readonly property alias body: body
-  readonly property int headHeight: title || meta ? 32 : 0
+  readonly property int headHeight: title || meta ? 36 : 0
   // Two columns of pairs past two, so the stub stays short.
   readonly property int stubCols: stub.length > 2 ? 2 : 1
-  readonly property int stubWidth: stub.length ? stubCols * 120 + 30 : 0
+  readonly property int stubWidth: stub.length ? stubCols * 136 + 30 : 0
 
   implicitWidth: 300
   implicitHeight: Math.max(headHeight + pad * 2 + body.childrenRect.height + 2, stub.length ? stubCol.implicitHeight + 32 : 0)
@@ -117,7 +117,7 @@ Item {
   // index notch in the top border
   Rectangle {
     visible: root.index !== ""
-    x: 14; y: -7; height: 13
+    x: 14; y: -9; height: 17
     width: idx.implicitWidth + 10
     color: Theme.paper
     Rectangle { width: 1; height: parent.height; color: root.ink }

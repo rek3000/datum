@@ -10,8 +10,8 @@ Rectangle {
   property color ink: Theme.ink
   property color fill: "transparent"
   property bool down: false
-  implicitWidth: Math.max(18, label.implicitWidth + 9)
-  implicitHeight: 18
+  implicitWidth: Math.max(Theme.controlS, label.implicitWidth + 10)
+  implicitHeight: 20
   radius: Theme.radiusCell
   color: down ? ink : fill
   border.width: Theme.hairline

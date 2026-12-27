@@ -14,7 +14,7 @@ Rectangle {
   signal accepted(string text)
   readonly property string shown: input.text
   implicitWidth: fieldWidth
-  implicitHeight: 28
+  implicitHeight: Theme.controlM
   color: "transparent"
   radius: Theme.radiusCell
   border.width: input.activeFocus || !valid ? Theme.focusRing : Theme.hairline

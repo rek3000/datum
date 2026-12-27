@@ -135,7 +135,7 @@ PopupWindow {
               x: 24; width: parent.width - 24 - 28; height: parent.height
               elide: Text.ElideRight
               text: root.clean(row.modelData.text)
-              tone: row.on ? "paper" : row.modelData.enabled ? "ink" : "faint"
+              tone: row.on ? "paper" : row.modelData.enabled ? "ink" : "muted"
             }
             Label {
               visible: row.modelData.hasChildren

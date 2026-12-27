@@ -9,7 +9,7 @@ import Quickshell.Io
 Scope {
   function start(mode) {
     if (helper.running) return;      // one at a time
-    helper.environment = { DATUM_SHOT: mode };
+    helper.environment = { DATUM_SHOT: mode, QT_SCALE_FACTOR: null };
     helper.running = true;
   }
   Process { id: helper; command: ["qs", "-p", Quickshell.shellPath("screenshot.qml")] }

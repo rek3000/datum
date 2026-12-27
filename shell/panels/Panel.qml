@@ -26,7 +26,7 @@ PopupWindow {
   // The same span in the bar window's coordinates, for the bar's tab.
   property rect tabWin: Qt.rect(0, 0, 0, 0)
   readonly property int tabPad: 8
-  property int panelWidth: 320
+  property int panelWidth: 352
   default property alias content: body.data
   property real closedAt: 0
 
@@ -97,8 +97,8 @@ PopupWindow {
   Rectangle {
     id: card
     width: parent.width
-    height: body.childrenRect.height + 2 * pad + legendBox.height
-    readonly property int pad: 14
+    height: Math.ceil(body.childrenRect.height) + 2 * pad + legendBox.height
+    readonly property int pad: Theme.gapM
     color: Theme.paperRaised
     focus: true
     Keys.onPressed: (e) => root.handleKey(e)
@@ -135,7 +135,7 @@ PopupWindow {
       readonly property var all: root.keyMap.concat([["Close", "Esc", () => root.close()]])
       Rule { width: parent.width; faint: true }
       Item {
-        width: parent.width; height: 34
+        width: parent.width; height: Theme.controlL
         KeyLegend { x: card.pad - 1; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, 2) }
         KeyLegend {
           visible: legendBox.all.length > 2

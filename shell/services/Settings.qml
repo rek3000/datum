@@ -13,7 +13,11 @@ Singleton {
   readonly property var defaults: ({
     version: 1,
     desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
-    look: { face: "geist", appColors: true },   // typeface for all shell text: geist | sometype; apps follow the mode (apps/)
+    // face: text font, "geist" | "sometype" | an installed font. mono: font for
+    // labels and numbers, "" follows face. sizePercent: size of the whole
+    // interface, read by scripts/ui-size.sh when the shell starts.
+    // appColors: apps follow the mode (apps/).
+    look: { face: "geist", mono: "", sizePercent: 100, appColors: true },
     bar: { side: "top" },              // top | left
     displays: { primary: "" },
     notifications: {

@@ -118,7 +118,7 @@ Rectangle {
       Column {
         spacing: 8
         Repeater {
-          model: ["ink", "muted", "faint", "signal"]
+          model: ["ink", "muted", "signal"]
           Label { required property string modelData; text: "Label · " + modelData; tone: modelData }
         }
       }

@@ -43,7 +43,7 @@ FocusScope {
         readonly property bool sep: modelData === "-"
         readonly property bool on: !sep && index === root.currentIndex
         width: col.width
-        height: sep ? 9 : root.textSize + 13
+        height: sep ? 9 : Math.max(Theme.controlM, root.textSize + 13)
 
         Rule { visible: row.sep; faint: true; width: parent.width; anchors.verticalCenter: parent.verticalCenter }
 
@@ -55,7 +55,7 @@ FocusScope {
             x: 0; width: 20; height: parent.height
             horizontalAlignment: Text.AlignHCenter
             text: row.on && root.cursor ? "▶" : ""
-            tone: "paper"; size: root.textSize - 2
+            tone: "paper"; size: Theme.sizeCaption
           }
           Label {
             x: 20; height: parent.height

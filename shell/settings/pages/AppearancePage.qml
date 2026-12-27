@@ -1,5 +1,6 @@
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "../../theme"
 import "../../primitives"
 import "../../services"
@@ -9,10 +10,61 @@ Page {
   id: root
   // The desktop drawn small; it follows every setting on this page.
   hero: Component { Preview {} }
-  stub: [["MODE", Theme.themeName.toUpperCase()], ["FACE", Settings.value("look.face") === "sometype" ? "SOMETYPE" : "GEIST"]]
+  stub: [["MODE", Theme.themeName.toUpperCase()], ["SIZE", Settings.value("look.sizePercent") + " %"]]
   function setMode(m) {
     const dir = (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum";
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/mode"', "sh", dir, m]);
+  }
+
+  // Installed fonts, for the two font rows.
+  property var fonts: Qt.fontFamilies().filter((f) => !f.startsWith("."))
+  property var monos: []
+  Process {
+    running: true
+    command: ["sh", "-c", "fc-list :spacing=100 family | sed 's/,.*//' | sort -u"]
+    stdout: StdioCollector { onStreamFinished: root.monos = text.split("\n").filter((f) => f) }
+  }
+  // Settings.set also writes the key, so the value for DATUM's own fonts stays "geist" or "sometype".
+  readonly property var faceNames: ["Geist", "Sometype Mono"].concat(fonts.filter((f) => f !== "Geist" && f !== "Sometype Mono"))
+  readonly property var monoNames: ["Same family as text"].concat(monos)
+  function faceKey(n) { return n === "Geist" ? "geist" : n === "Sometype Mono" ? "sometype" : n; }
+
+  // The size is a Qt start value, so the shell and this window start again.
+  function setSize(v) {
+    if (v === Settings.value("look.sizePercent")) return;
+    Settings.set("look.sizePercent", v);
+    Quickshell.execDetached({ command: ["setsid", "-f", "sh", "-c", "sleep 0.4; pkill -f '^qs -c datum$'; pkill -f 'settings.qml$'; sleep 0.4; exec \"$1\" settings appearance", "sh", Quickshell.env("HOME") + "/.local/bin/datum"], environment: Run.clean });
+  }
+
+  Section { name: "TEXT" }
+  SettingRow {
+    label: "Interface size"
+    hint: "Text, buttons and spacing of the shell and Settings. The shell restarts. For apps too, use Displays, Scale."
+    Choice {
+      options: [90, 100, 110, 120, 135, 150].map((v) => ({ label: v + "%", value: v }))
+      current: Settings.value("look.sizePercent"); onPicked: (v) => root.setSize(v)
+    }
+  }
+  SettingRow {
+    label: "Text font"
+    hint: "Names, sentences and large figures."
+    Dropdown {
+      textWidth: 240
+      text: Theme.sans; options: root.faceNames; index: root.faceNames.indexOf(Theme.sans)
+      onPicked: (i) => Settings.set("look.face", root.faceKey(root.faceNames[i]))
+      onStep: (d) => { const i = index + d; if (i >= 0 && i < options.length) picked(i); }
+    }
+  }
+  SettingRow {
+    label: "Label font"
+    hint: "Labels, numbers and buttons. Fixed-width fonts only."
+    Dropdown {
+      textWidth: 240
+      text: Settings.value("look.mono") || root.monoNames[0]; options: root.monoNames
+      index: Math.max(0, root.monoNames.indexOf(Settings.value("look.mono")))
+      onPicked: (i) => Settings.set("look.mono", i === 0 ? "" : root.monoNames[i])
+      onStep: (d) => { const i = index + d; if (i >= 0 && i < options.length) picked(i); }
+    }
   }
 
   Section { name: "STYLE" }
@@ -24,16 +76,6 @@ Page {
     label: "Apps follow the mode"
     hint: "Qt, KDE and libadwaita apps, browsers and Ghostty change with DATUM. Chrome needs a restart. Plasma keeps its own colors."
     Toggle { checked: Settings.value("look.appColors"); onToggled: (c) => Settings.set("look.appColors", c) }
-  }
-  SettingRow {
-    label: "Typeface"
-    hint: "All text in the shell and Settings."
-    say: Settings.value("look.face") === "sometype" ? "Sometype Mono" : "Geist"
-    Choice {
-      options: [{ label: "GEIST", value: "geist" }, { label: "SOMETYPE MONO", value: "sometype" }]
-      current: Settings.value("look.face") === "sometype" ? "sometype" : "geist"
-      onPicked: (v) => Settings.set("look.face", v)
-    }
   }
   SettingRow {
     label: "Bar"

@@ -42,7 +42,8 @@ Singleton {
   readonly property color ink: t.ink ?? "#141414"
   readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.62)
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
-  readonly property color signal: t.signal ?? "#F2361D"
+  readonly property color signal: t.signal ?? "#F2361D"     // fills and lines
+  readonly property color signalText: t.signalText ?? signal   // red words: 4.5:1 on paper
   readonly property color onSignal: t.onSignal ?? "#141414"
   // Data channels: one fixed color per kind of quantity, for lines, meters
   // and drawings that carry live data. Never for chrome or attention.
@@ -54,15 +55,17 @@ Singleton {
   readonly property color link: t.link ?? "#7139C9"
 
   // Type
-  // Typeface for the whole shell, chosen on the Appearance page (look.face),
-  // read from settings.json here so Theme stays a leaf. Sometype Mono sets
-  // every text in one mono face; Doto stays for the dot-matrix read-outs.
-  readonly property bool sometype: lookFace === "sometype"
-  readonly property string mono: sometype ? "Sometype Mono" : "Geist Mono"
-  readonly property string sans: sometype ? "Sometype Mono" : "Geist"
+  // Fonts for the whole shell, chosen on the Appearance page and read from
+  // settings.json here so Theme stays a leaf. look.face sets text and figures:
+  // "geist", "sometype" or the name of an installed font. look.mono sets
+  // labels, numbers and buttons: "" follows look.face. Doto stays for the
+  // dot-matrix read-outs.
+  readonly property string sans: lookFace === "geist" ? "Geist" : lookFace === "sometype" ? "Sometype Mono" : lookFace
+  readonly property string mono: lookMono || (lookFace === "sometype" ? "Sometype Mono" : "Geist Mono")
   readonly property string dots: "Doto"
   readonly property string display: sans
   property string lookFace: "geist"
+  property string lookMono: ""
   FileView {
     path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum/settings.json"
     blockLoading: true
@@ -72,20 +75,21 @@ Singleton {
     onLoaded: {
       try {
         const d = JSON.parse(text());
-        root.lookFace = d?.look?.face ?? "geist";
+        root.lookFace = d?.look?.face || "geist";
+        root.lookMono = d?.look?.mono ?? "";
         root.barSide = d?.bar?.side === "left" ? "left" : "top";
       } catch (e) {}
     }
   }
   readonly property real tracking: 0.04   // em, for caps labels
-  readonly property int sizeCaption: 10
-  readonly property int sizeLabel: 11
-  readonly property int sizeHint: 12      // sans: hints, secondary lines
-  readonly property int sizeBody: 13      // sans: body, values, inputs, menu items
-  readonly property int sizeRow: 14       // sans: Settings row labels, page summaries
-  readonly property int sizeReadout: 18   // Doto: meter read-outs (panels, Settings sliders)
+  readonly property int sizeCaption: 12
+  readonly property int sizeLabel: 13
+  readonly property int sizeHint: 14      // sans: hints, secondary lines
+  readonly property int sizeBody: 15      // sans: body, values, inputs, menu items
+  readonly property int sizeRow: 16       // sans: Settings row labels, page summaries
+  readonly property int sizeReadout: 20   // Doto: meter read-outs (panels, Settings sliders)
   readonly property int sizePage: 32      // sans 500: Settings page titles
-  readonly property int sizeTitle: 20
+  readonly property int sizeTitle: 22
   readonly property int sizeDisplay: 160
   // Hero figures: the one number a surface is about, set thin and large
   // (panels 56, desktop 72). Thin needs size; never below 40.
@@ -97,6 +101,7 @@ Singleton {
   readonly property int unit: 8
   readonly property int gapXs: 4
   readonly property int gapS: 8
+  readonly property int gapSm: 12
   readonly property int gapM: 16
   readonly property int gapL: 24
   readonly property int gapXl: 48
@@ -109,6 +114,11 @@ Singleton {
   // Space the bar takes from the top and the left edge of a screen.
   readonly property int barTop: barLeft ? 0 : barHeight
   readonly property int barInset: barLeft ? barWidth : 0
+  // Heights of things to click: S in dense parts (with a larger click area),
+  // M for buttons, choices, lists and fields, L for launcher rows and footers.
+  readonly property int controlS: 24
+  readonly property int controlM: 32
+  readonly property int controlL: 40
   readonly property int hairline: 1
   readonly property int sectionRule: 2
   readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)
