@@ -6,7 +6,8 @@ import "../theme"
 // (Popup.layer). inline: it opens in place and pushes the rest down, for bar
 // panels, where a popup window has no room outside its card.
 // Keyboard on a focused row: ← → pick the previous or next value at once;
-// Space or Enter open the list, then ▲ ▼ move and Enter picks.
+// Space or Enter open the list, then ▲ ▼ move and Enter picks. Letters typed
+// within 1 s jump to the first entry that starts with them.
 Item {
   id: root
   property string text: options[index] ?? ""
@@ -29,13 +30,26 @@ Item {
   function kbStep(d) { if (open) move(d); else step(d); }
   function kbActivate() { if (open) accept(); else open = true; }
   function move(d) { hot = Math.max(0, Math.min(options.length - 1, (hot < 0 ? index : hot) + d)); list.positionViewAtIndex(hot, ListView.Contain); }
+  property string typed: ""       // letters of the word being typed
+  Timer { id: word; interval: 1000; onTriggered: root.typed = "" }
+  // Returns false when no entry starts with the word, or with c alone.
+  function type(c) {
+    for (const w of [typed + c, c]) {
+      const i = options.findIndex((o) => o.toLowerCase().startsWith(w));
+      if (i < 0) continue;
+      hot = i; typed = w; word.restart();
+      list.positionViewAtIndex(i, ListView.Contain);
+      return true;
+    }
+    return false;
+  }
   function accept() { const i = hot; open = false; if (i >= 0 && i !== index) picked(i); }
 
   onOpenChanged: {
     if (open) {
       if (Popup.current !== root) Popup.close();
       Popup.current = root;
-      hot = index;
+      hot = index; typed = "";
       place();
       Qt.callLater(() => list.positionViewAtIndex(Math.max(0, root.index), ListView.Center));
     } else if (Popup.current === root) Popup.current = null;
@@ -96,7 +110,7 @@ Item {
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: parent.cur ? Font.Medium : Font.Normal
           color: Theme.ink; renderType: Text.NativeRendering
         }
-        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: root.hot = index; onClicked: { root.hot = index; root.accept(); } }
+        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: if (!root.typed) root.hot = index; onClicked: { root.hot = index; root.accept(); } }
       }
     }
   }

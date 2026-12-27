@@ -51,19 +51,22 @@ goes to `hypr-input.lua`.
 
 ## Pages
 
+The list has four groups: This PC (Appearance to Power), Connect (Network,
+Bluetooth), Control (Input, Shortcuts) and System (the rest).
+
 | Page | Contents | Writes |
 |---|---|---|
-| Appearance | Light, dark or by schedule. Workspace numeral, widgets and their order, bar clock format | settings.json, mode |
+| Appearance | Interface size, text font, label font. Light or dark, apps follow the mode, bar position. Desktop tiles | settings.json, mode |
 | Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then APPLY and 15 s KEEP | monitors.lua, settings.json (primary) |
 | Brightness and night | Brightness per screen, night filter schedule and warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, volume per app, alert sounds | PipeWire (live) |
+| Power | Idle timers (dim, lock, screen off, suspend, which is off by default), lid action (read-only), power profile, battery warnings | settings.json, power-profiles-daemon |
 | Network | Wi-Fi list with signal, connect with password, forget. Ethernet, VPN status | NetworkManager (nmcli) |
 | Bluetooth | Pair, connect, battery, forget | BlueZ |
 | Input | Pointer speed and acceleration per device, natural scroll, tap to click, key repeat. Layouts and input method open the Plasma and fcitx5 tools | hypr-input.lua (live, UNDO) |
-| Notifications | Do not disturb schedule and automatic rules (fullscreen, sharing, mirrored), popups per app, history size | settings.json |
-| Power | Idle timers (dim, lock, screen off, suspend, which is off by default), lid action (read-only), power profile, battery warnings | settings.json, power-profiles-daemon |
 | Shortcuts | All binds from `hyprctl binds`, filter, conflict check. You can edit DATUM binds | binds.json |
-| Default apps | Browser, terminal, file manager, mail, image and video viewers | mimeapps.list (shared on purpose) |
+| Notifications | Do not disturb schedule and automatic rules (fullscreen, sharing, mirrored), popups per app, history size | settings.json |
+| Default apps | Browser, file manager, mail, text, images, video, music, PDF | mimeapps.list (shared on purpose) |
 | Startup | Apps that start with the Hyprland session. This is DATUM's own list, never Plasma autostart | settings.json, hypr-startup.lua |
 | Time and place | Clock, date, week start, week numbers, time zone, place | settings.json |
 | About | Versions (Hyprland, Quickshell, kernel), graphics cards, memory and CPU of the shell, the files that Settings writes | none |
@@ -72,7 +75,13 @@ goes to `hypr-input.lua`.
 
 A grouped page list with search is on the left, and the page is on the right.
 Each page has a header and a one-line summary. Rows have two columns: label and
-hint, then the control.
+hint, then the control. The header can show the page's main value
+(volume, charge), but it does not repeat the other rows.
+
+The window opens at 1200 x 760. The minimum is 800 x 500, so that it fits a
+1536 x 864 screen at an interface size of 150 %. Under 1000 px the page list and
+the margins get narrower, and a message replaces the key hints. The page list
+scrolls.
 
 Labels and hints are Geist sans in sentence case. Section names, key hints and
 control text are mono caps. Each window has one red fill: KEEP on Displays, or
@@ -83,10 +92,12 @@ CONFIRM on an armed destructive button.
 - **Controls** are in `shell/settings/`:
   - `Button`, `ConfirmButton`, `Toggle`, `Choice` and `Dropdown` are in
     `shell/primitives/`, because the bar panels use them too.
-  - `Level` is a Fader with a dot-matrix value, as in the bar panels.
+  - `Level` is a Fader with its value beside it in the label font. The mouse
+    wheel over it scrolls the page.
   - `Bars` shows levels, and `Status` is the singleton for the status line.
   - `SettingRow` is the two-column grid. A row without a control shows `value`
-    as plain text. Otherwise it adds `value` to the hint.
+    as plain text. Otherwise it adds `value` to the hint. A row with
+    `dim` takes no clicks, but its hint stays readable.
 - **Status line.** Each write to `settings.json` shows
   "<row> · <value> · saved" with UNDO for 6 s. Ctrl+Z also undoes it. After a
   drag with many writes, UNDO returns to the start of the drag. Pages that write
@@ -100,8 +111,10 @@ CONFIRM on an armed destructive button.
 - **Dropdowns.** Times of day, display modes and default apps use a box with ▼.
   It opens the whole list over everything, and a click outside closes it. On a
   focused row, ← and → pick the next value. Space opens the list, ▲ and ▼ move,
-  and Enter picks. Idle times, battery levels, history size and key repeat are
-  choices.
+  and Enter picks. Letters typed within 1 s jump to the first entry that starts
+  with them. J and K move only in lists of up to 11 entries, or when no entry
+  starts with that letter. Idle times, battery levels, history size and key
+  repeat are choices.
 - **Accent.** Red lines mark attention: the focus ring, a focused text field, an
   open dropdown, the current page bar, a 16 px tick on each section rule and a
   dot on a fresh status line. Other fills are ink.
@@ -111,9 +124,9 @@ CONFIRM on an armed destructive button.
   writes.
 - **Displays** keeps edits in a draft. The canvas and the rows show them, and the
   status bar says what changed, with DISCARD and APPLY. APPLY applies all
-  edits at once and starts the 15 s KEEP or REVERT. If you leave the page, the
-  draft is lost. The new primary screen is saved with the rest. The display
-  panel in the shell still applies each change at once.
+  edits at once and starts the 15 s KEEP or REVERT. The page list and
+  ESC do not leave the page while there is a draft. The new primary
+  screen is saved with the rest. The display panel in the shell still applies each change at once.
 - **Sliders** show the dragged value after release until the device reports it
   (up to 2.5 s). Brightness shows a new value at once and pauses its 2 s poll.
   A slider never jumps back.

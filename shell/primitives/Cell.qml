@@ -63,6 +63,6 @@ Rectangle {
     cursorShape: cell.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
     onClicked: (m) => cell.clicked(m)
-    onWheel: (w) => cell.wheel(w)
+    onWheel: (w) => { w.accepted = false; cell.wheel(w); }     // a page under it still scrolls
   }
 }

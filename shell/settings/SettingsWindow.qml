@@ -14,7 +14,9 @@ FloatingWindow {
   color: Theme.paper
   implicitWidth: 1200
   implicitHeight: 760
-  minimumSize: Qt.size(900, 560)
+  // Fits a 1536 x 864 screen at an interface size of 150 %.
+  minimumSize: Qt.size(800, 500)
+  readonly property bool narrow: width < 1000
 
   property int current: 0
   signal closeRequested()
@@ -228,7 +230,7 @@ FloatingWindow {
     // ---- left column ----
     Item {
       id: side
-      width: 240; height: parent.height
+      width: root.narrow ? 208 : 240; height: parent.height
       Row {
         x: 16; y: 18; spacing: 10
         Mark { anchors.verticalCenter: parent.verticalCenter }
@@ -409,7 +411,7 @@ FloatingWindow {
         }
         Text {
           anchors.verticalCenter: parent.verticalCenter
-          width: Math.min(implicitWidth, statusBar.width - 80 - legend.width - 24 - (Status.kind ? 38 : 20) - (Status.undoFn ? undo.width + 14 : 0))
+          width: Math.min(implicitWidth, statusBar.width - 80 - (legend.visible ? legend.width + 24 : 0) - (Status.kind ? 38 : 20) - (Status.undoFn ? undo.width + 14 : 0))
           maximumLineCount: 2; wrapMode: Text.Wrap; elide: Text.ElideRight
           text: Status.text
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody
@@ -419,7 +421,7 @@ FloatingWindow {
       }
       KeyLegend {
         id: legend
-        visible: !Status.draft && !Displays.pendingConfirm
+        visible: !(root.narrow && Status.text) && !Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         pairs: root.focusRow
           ? [["Change", ["◀", "▶"], (i) => root.focusRow?.kbStep(i ? 1 : -1)], ["Press", "Space", () => root.focusRow?.kbActivate()],
