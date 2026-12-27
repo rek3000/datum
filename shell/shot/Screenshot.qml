@@ -34,7 +34,6 @@ Scope {
   property var at: null                    // cursor mode: the point clicked, else the pointer
   property var rect: null                  // window modes: {x, y, w, h} in layout pixels
   property string temp: ""                 // the capture, in $XDG_RUNTIME_DIR
-  property size pixels: Qt.size(0, 0)    // last crop, in device pixels
   readonly property string dir: (Quickshell.env("XDG_PICTURES_DIR") || Quickshell.env("HOME") + "/Pictures") + "/Screenshots"
   readonly property string runDir: Quickshell.env("XDG_RUNTIME_DIR") || "/tmp"
   readonly property var focusedScreen: Quickshell.screens.find((s) => s.name === (Compositor.isHyprland ? Hyprland.focusedMonitor?.name : "")) ?? Quickshell.screens[0]
@@ -156,13 +155,17 @@ Scope {
       color: "transparent"
       readonly property bool interactive: root.mode === "pick" || root.mode === "region"
 
-      // Frozen copy of this screen, taken before anything is drawn on top.
+      // Frozen copy of this screen, taken before anything is drawn on top. A
+      // capture shrinks this frame to the selection and grabs it; the copy
+      // stays in place behind it.
       Item {
-        id: shot
-        anchors.fill: parent
+        id: crop
+        width: win.width; height: win.height
+        clip: true
         ScreencopyView {
           id: view
-          anchors.fill: parent
+          x: -crop.x; y: -crop.y
+          width: win.width; height: win.height
           captureSource: win.modelData
           live: !hasContent
           onHasContentChanged: if (hasContent && !win.interactive) Qt.callLater(win.auto)
@@ -175,21 +178,14 @@ Scope {
         capture(x, y, Math.min(width - x, root.rect.w), Math.min(height - y, root.rect.h));
       }
 
-      // Crop by grabbing an item the size of the selection that shows the
-      // frozen copy at an offset. Rendered at the screen's pixel scale.
-      Item {
-        id: crop
-        visible: false
-        clip: true
-        property real sx: 0; property real sy: 0
-        ShaderEffectSource { x: -crop.sx; y: -crop.sy; width: shot.width; height: shot.height; sourceItem: shot; live: false }
-      }
+      // The window's own pixel scale: the screen reports 2 for 125 %.
+      readonly property real k: devicePixelRatio || 1
+      // Whole screen pixels, so the picture is a copy and not a resized one.
       function capture(x, y, w, h) {
-        crop.sx = x; crop.sy = y; crop.width = w; crop.height = h;
-        const k = win.modelData.devicePixelRatio || 1;
-        root.pixels = Qt.size(Math.round(w * k), Math.round(h * k));
-        crop.visible = true;
-        crop.grabToImage((r) => root.captured(r), root.pixels);
+        const x0 = Math.round(x * k), y0 = Math.round(y * k);
+        crop.x = x0 / k; crop.y = y0 / k;
+        crop.width = (Math.round((x + w) * k) - x0) / k; crop.height = (Math.round((y + h) * k) - y0) / k;
+        crop.grabToImage((r) => root.captured(r));
       }
       // A mode picked from the bar: crop the frozen frame (no delay), or
       // start over after the delay so the screen can change first.
@@ -239,7 +235,7 @@ Scope {
           width: dims.implicitWidth + 12; height: 22
           color: Theme.ink
           Label { id: dims; anchors.centerIn: parent; tone: "paper"; size: Theme.sizeCaption
-                  text: Math.round(sel.w * (win.modelData.devicePixelRatio || 1)) + " × " + Math.round(sel.h * (win.modelData.devicePixelRatio || 1)) }
+                  text: Math.round(sel.w * win.k) + " × " + Math.round(sel.h * win.k) }
         }
 
         MouseArea {

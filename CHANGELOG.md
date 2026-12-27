@@ -3,6 +3,12 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.10
+
+- Screenshots are correct at screen scales such as 125 percent. A region showed
+  the wrong part of the screen, and a whole screen lost its top.
+- The icons in the bar and panels are sharp at every scale, and a little larger.
+
 ## 0.1.9
 
 - Dropdown lists scroll with a touchpad and have a scroll bar. Settings pages
