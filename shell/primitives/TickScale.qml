@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import "../theme"
 
 // Tick ruler that encodes a value 0..100.
@@ -19,13 +20,16 @@ Item {
   implicitHeight: 18
 
   readonly property real step: width / divisions
+  // Ticks sit on whole device pixels, so all are equally wide at 125 %. The
+  // 0.03 keeps a scale that starts on half a pixel from rounding both ways.
+  readonly property real k: QsWindow.window?.devicePixelRatio ?? 1
   Repeater {
     model: root.divisions + 1
     Rectangle {
       required property int index
       readonly property bool major: index % 10 === 0
-      x: Math.round(index * root.step)
-      width: 1
+      x: (Math.round(index * root.step * root.k) + 0.03) / root.k
+      width: Math.max(1, Math.round(root.k)) / root.k
       height: major ? 14 : index % 5 === 0 ? 9 : 5
       anchors.bottom: parent.bottom
       color: Theme.ink
