@@ -80,14 +80,12 @@ Scope {
 
       MouseArea { anchors.fill: parent; onClicked: root.open = false }
 
-      Rectangle {
+      Box {
         id: box
         anchors.centerIn: parent
         width: 772
         height: col.implicitHeight + 2
         color: Theme.paperRaised
-        border.width: Theme.hairline
-        border.color: Theme.ink
         MouseArea { anchors.fill: parent }   // swallow clicks inside
         // Open: fade plus 8 px rise.
         opacity: 0
@@ -116,7 +114,7 @@ Scope {
           e.accepted = true;
         }
 
-        component Tab: Rectangle {
+        component Tab: Box {
           id: tab
           required property int index
           readonly property var it: root.items[index]
@@ -124,15 +122,14 @@ Scope {
           readonly property bool hot: root.armed === index
           readonly property color ink: hot ? Theme.onSignal : on ? Theme.paper : Theme.ink
           width: 138; height: 132
-          radius: Theme.radiusCell
           color: hot ? Theme.signal : on ? Theme.ink : "transparent"
-          border.width: Theme.hairline; border.color: hot ? Theme.signal : Theme.ink
+          stroke: hot ? Theme.signal : Theme.ink
           Shape {
             x: 12 - tab.it.left; y: 12; width: 40; height: 40
             preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: tab.ink; strokeWidth: 1.4; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
           }
-          KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink }
+          KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink; ground: tab.hot ? Theme.signal : tab.on ? Theme.ink : Theme.paperRaised }
           Column {
             x: 12; width: parent.width - 24
             anchors.bottom: parent.bottom; anchors.bottomMargin: 12

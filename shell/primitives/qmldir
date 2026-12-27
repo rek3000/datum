@@ -1,5 +1,7 @@
 module primitives
 Rule 1.0 Rule.qml
+Box 1.0 Box.qml
+ScrollBar 1.0 ScrollBar.qml
 Label 1.0 Label.qml
 Cell 1.0 Cell.qml
 Mark 1.0 Mark.qml

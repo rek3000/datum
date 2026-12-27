@@ -76,10 +76,10 @@ Scope {
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
       }
       // Power profile: three cells, the current one filled.
-      Rectangle {
+      Box {
         visible: root.kind === "profile"
         width: 352; height: 104
-        color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
+        color: Theme.paperRaised
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
         Label { x: Theme.gapM; y: 12; text: "Power profile"; color: Theme.compute }

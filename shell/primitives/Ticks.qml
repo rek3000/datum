@@ -18,8 +18,8 @@ Item {
       x: r ? root.width - root.len - root.inset : root.inset
       y: b ? root.height - root.len - root.inset : root.inset
       width: root.len; height: root.len
-      Rectangle { width: root.len; height: 1; y: parent.b ? root.len - 1 : 0; color: root.color }
-      Rectangle { width: 1; height: root.len; x: parent.r ? root.len - 1 : 0; color: root.color }
+      Rule { width: root.len; y: parent.b ? root.len - 1 : 0; color: root.color }
+      Rule { vertical: true; height: root.len; x: parent.r ? root.len - 1 : 0; color: root.color }
     }
   }
 }

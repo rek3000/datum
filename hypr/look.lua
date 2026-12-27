@@ -26,7 +26,7 @@ hl.config({
   },
 
   decoration = {
-    rounding = 2,
+    rounding = 0,
     shadow   = { enabled = false },
     -- Blur shows only behind windows that ask for it with their own
     -- transparency (for example ghostty background-opacity). DATUM shell

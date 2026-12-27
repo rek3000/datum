@@ -14,6 +14,6 @@ make -s -C "$repo/ctm" OUT="${XDG_CACHE_HOME:-$HOME/.cache}/datum/datum-ctm" >/d
 # Apps follow the light or dark mode (docs/app-colors.md).
 setsid -f "$repo/apps/run.sh" >/dev/null 2>&1
 while :; do
-  QT_SCALE_FACTOR=$("$repo/scripts/ui-size.sh") qs -c datum
+  qs -c datum
   sleep 1
 done

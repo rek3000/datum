@@ -56,7 +56,7 @@ Bluetooth), Control (Input, Shortcuts) and System (the rest).
 
 | Page | Contents | Writes |
 |---|---|---|
-| Appearance | Interface size, text font, label font. Light or dark, apps follow the mode, bar position. Desktop tiles | settings.json, mode |
+| Appearance | Text font, label font. Light or dark, apps follow the mode, bar position. Desktop tiles | settings.json, mode |
 | Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then APPLY and 15 s KEEP | monitors.lua, settings.json (primary) |
 | Brightness and night | Brightness per screen, night filter schedule and warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, volume per app, alert sounds | PipeWire (live) |
@@ -79,7 +79,7 @@ hint, then the control. The header can show the page's main value
 (volume, charge), but it does not repeat the other rows.
 
 The window opens at 1200 x 760. The minimum is 800 x 500, so that it fits a
-1536 x 864 screen at an interface size of 150 %. Under 1000 px the page list and
+1920 x 1080 screen at a scale of 200 %. Under 1000 px the page list and
 the margins get narrower, and a message replaces the key hints. The page list
 scrolls.
 

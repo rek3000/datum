@@ -53,11 +53,11 @@ Item {
     return say || (c?.shown ?? "");
   }
 
-  Rectangle {
+  Box {
     anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
     color: root.highlight ? Theme.paperRaised : "transparent"
-    border.width: root.focused && root.ring ? Theme.focusRing : root.highlight ? Theme.hairline : 0
-    border.color: root.focused && root.ring ? Theme.signal : Theme.ink
+    line: root.focused && root.ring ? Theme.focusRing : root.highlight ? Theme.hairline : 0
+    stroke: root.focused && root.ring ? Theme.signal : Theme.ink
   }
   Row {
     id: left

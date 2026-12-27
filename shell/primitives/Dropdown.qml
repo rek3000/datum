@@ -66,12 +66,11 @@ Item {
     menu.y = p.y + rowH + menu.height + 8 <= o.height ? p.y + rowH - 1 : Math.max(8, p.y - menu.height + 1);
   }
 
-  Rectangle {
+  Box {
     width: parent.width; height: root.rowH
     color: mouse.pressed ? Theme.ink : mouse.containsMouse && !root.open ? Theme.inkFaint : "transparent"
-    border.width: root.open ? Theme.focusRing : Theme.hairline
-    border.color: root.open ? Theme.signal : Theme.ink
-    radius: Theme.radiusCell
+    line: root.open ? Theme.focusRing : Theme.hairline
+    stroke: root.open ? Theme.signal : Theme.ink
     Text {
       x: 10; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
       text: root.text
@@ -83,16 +82,16 @@ Item {
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.open = !root.open }
   }
 
-  Rectangle {
+  Box {
     id: menu
     parent: root.open && !root.inline && Popup.layer ? Popup.layer : root
     visible: root.open
     z: 2
     color: Theme.paper
-    border.width: Theme.focusRing; border.color: Theme.signal
+    line: Theme.focusRing; stroke: Theme.signal
     ListView {
       id: list
-      anchors.fill: parent; anchors.margins: 2
+      anchors.fill: parent; anchors.margins: 2; anchors.rightMargin: bar.needed ? 12 : 2
       clip: true
       model: root.options
       boundsBehavior: Flickable.StopAtBounds
@@ -111,6 +110,20 @@ Item {
           color: Theme.ink; renderType: Text.NativeRendering
         }
         MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: if (!root.typed) root.hot = index; onClicked: { root.hot = index; root.accept(); } }
+      }
+    }
+    ScrollBar { id: bar; view: list; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 } }
+    // A touchpad moves the list with the fingers, a wheel notch moves it three
+    // rows. It takes every wheel event, also at the end of the list: one that
+    // passes through closes the list (SettingsWindow) or scrolls the page.
+    MouseArea {
+      anchors.fill: parent
+      acceptedButtons: Qt.NoButton
+      onWheel: (w) => {
+        const a = w.angleDelta.y, notch = a % 120 === 0;      // a wheel also reports pixels, too few
+        const by = notch || !w.pixelDelta.y ? a / 40 * root.rowH : w.pixelDelta.y;
+        list.contentY = Math.max(0, Math.min(Math.max(0, list.contentHeight - list.height), list.contentY - by));
+        w.accepted = true;
       }
     }
   }

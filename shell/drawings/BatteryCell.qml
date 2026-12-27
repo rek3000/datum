@@ -23,14 +23,14 @@ Item {
   readonly property color charge: low ? Theme.signal : Theme.store
   implicitHeight: 40
 
-  Rectangle {
+  Box {
     width: root.bodyW; height: root.height
-    color: "transparent"; border.width: 1; border.color: Theme.ink; radius: 2
+    color: "transparent"
   }
-  Rectangle {
+  Box {
     x: root.bodyW; y: root.height * 0.3
     width: root.nub; height: root.height * 0.4
-    color: "transparent"; border.width: 1; border.color: Theme.ink
+    color: "transparent"
   }
   Repeater {
     model: root.cells

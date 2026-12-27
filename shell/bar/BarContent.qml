@@ -14,7 +14,7 @@ Rectangle {
   implicitWidth: Theme.barWidth
   color: Theme.paper
 
-  component Sep: Rectangle { width: 1; height: 14; color: Theme.inkFaint; anchors.verticalCenter: parent?.verticalCenter }
+  component Sep: Rule { vertical: true; height: 14; faint: true; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
   component Readout: Item {
     id: ro
@@ -142,10 +142,10 @@ Rectangle {
     visible: root.opener !== null
     x: root.tab.x; y: root.tab.y; width: root.tab.width; height: root.tab.height
     Rectangle { anchors.fill: parent; color: Theme.paperRaised }
-    Rectangle { visible: !Theme.barLeft; width: Theme.hairline; height: parent.height; color: Theme.ink }
-    Rectangle { visible: !Theme.barLeft; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
-    Rectangle { visible: Theme.barLeft; width: parent.width; height: Theme.hairline; color: Theme.ink }
-    Rectangle { visible: Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.ink }
+    Rule { visible: !Theme.barLeft; vertical: true; height: parent.height }
+    Rule { visible: !Theme.barLeft; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
+    Rule { visible: Theme.barLeft; width: parent.width }
+    Rule { visible: Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width; end: true }
   }
 
   // ---- top strip ----
@@ -295,7 +295,7 @@ Rectangle {
   }
 
   Rule { visible: !Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width }
-  Rectangle { visible: Theme.barLeft; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
+  Rule { visible: Theme.barLeft; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
   // The bar's edge is open under the tab (inside its two side rules).
   Rectangle {
     visible: root.opener !== null

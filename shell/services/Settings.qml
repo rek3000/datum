@@ -14,10 +14,9 @@ Singleton {
     version: 1,
     desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
     // face: text font, "geist" | "sometype" | an installed font. mono: font for
-    // labels and numbers, "" follows face. sizePercent: size of the whole
-    // interface, read by scripts/ui-size.sh when the shell starts.
+    // labels and numbers, "" follows face.
     // appColors: apps follow the mode (apps/).
-    look: { face: "geist", mono: "", sizePercent: 100, appColors: true },
+    look: { face: "geist", mono: "", appColors: true },
     bar: { side: "top" },              // top | left
     displays: { primary: "" },
     notifications: {

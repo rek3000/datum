@@ -51,7 +51,7 @@ Panel {
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Button { height: 24; hitPad: 2; text: "REVERT"; kind: "active"; border.width: Theme.hairline; border.color: Theme.onSignal; onClicked: Displays.revert() }
+        Button { height: 24; hitPad: 2; text: "REVERT"; kind: "active"; line: Theme.hairline; stroke: Theme.onSignal; onClicked: Displays.revert() }
         Button { height: 24; hitPad: 2; text: "KEEP"; primary: true; onClicked: Displays.keep() }
       }
     }

@@ -11,8 +11,9 @@ import "../services"
 // forward, so a chat message opens the chat instead of only marking the
 // workspace. The ink line along the bottom is the time left; hovering
 // holds it. Critical tickets have a red header and stay until closed.
-Rectangle {
+Box {
   id: root
+  over: true
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
   property string shownAt: ""         // fixed when the ticket appears
@@ -24,8 +25,6 @@ Rectangle {
   width: 352
   height: Math.ceil(col.implicitHeight)   // whole pixels, so the window never cuts the bottom border
   color: Theme.paperRaised
-  border.width: Theme.hairline
-  border.color: Theme.ink
 
   // Rise in under the bar: the panel motion (fade plus 8 px slide down).
   opacity: 0
@@ -96,12 +95,12 @@ Rectangle {
     Item {
       width: parent.width
       height: Math.ceil(Math.max(body.implicitHeight, pic.visible ? pic.height : 0)) + 24
-      Rectangle {
+      Box {
         id: pic
         readonly property string src: { const i = root.modelData.image || ""; return i.startsWith("/") ? "file://" + i : i; }
         visible: src !== "" && img.status !== Image.Error
         x: Theme.gapM; y: 12; width: 44; height: 44
-        color: "transparent"; border.width: Theme.hairline; border.color: Theme.inkFaint
+        color: "transparent"; stroke: Theme.inkFaint
         Image {
           id: img
           anchors.fill: parent; anchors.margins: Theme.hairline
@@ -140,7 +139,7 @@ Rectangle {
           required property int index
           width: col.width / root.extraActions.length; height: Theme.controlM
           color: actHov.pressed ? Theme.ink : actHov.hovered ? Theme.inkFaint : "transparent"
-          Rectangle { visible: act.index > 0; width: Theme.hairline; height: parent.height; color: Theme.ink }
+          Rule { visible: act.index > 0; vertical: true; height: parent.height }
           Label {
             anchors.centerIn: parent; width: parent.width - 16; horizontalAlignment: Text.AlignHCenter
             elide: Text.ElideRight; text: act.modelData.text

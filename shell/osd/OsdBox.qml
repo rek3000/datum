@@ -5,7 +5,7 @@ import "../drawings"
 
 // OSD card: a thin hero figure, the drawing of what changed (speaker or
 // sun) and a tick ruler. Volume is the link channel; brightness stays ink.
-Rectangle {
+Box {
   id: box
   property string label: "Volume"
   property string kind: "volume"      // "volume" | "brightness"
@@ -13,8 +13,6 @@ Rectangle {
   property bool muted: false
   implicitWidth: 352; implicitHeight: 104
   color: Theme.paperRaised
-  border.width: Theme.hairline
-  border.color: Theme.ink
 
   Figure {
     x: Theme.gapM; y: 8

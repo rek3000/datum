@@ -3,6 +3,15 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.9
+
+- Dropdown lists scroll with a touchpad and have a scroll bar. Settings pages
+  and the page list have one too.
+- Borders are even at every screen scale. At 125 percent, some sides were thicker
+  than others, and round corners had gaps. All corners are now square.
+- The interface size setting is gone. The scale in Settings > Displays sets the
+  size of the shell and of apps.
+
 ## 0.1.8
 
 - Text in the shell and Settings is larger, and gray text has more contrast.

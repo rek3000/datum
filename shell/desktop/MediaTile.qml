@@ -19,7 +19,7 @@ Tile {
   // The turntable on the left turns while playing; the arm tracks position.
   Turntable {
     id: deck
-    visible: root.body.width > 360         // no room for it at large interface sizes
+    visible: root.body.width > 360         // no room for it at large scales
     width: 150; height: 124
     progress: Media.length > 0 ? Media.position / Media.length : 0
     playing: Media.playing

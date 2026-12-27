@@ -8,12 +8,11 @@ Grid {
   spacing: 2
   Repeater {
     model: [true, false, false, true]
-    Rectangle {
+    Box {
       required property bool modelData
       width: size; height: size
       color: modelData ? Theme.ink : "transparent"
-      border.width: modelData ? 0 : Theme.hairline
-      border.color: Theme.ink
+      line: modelData ? 0 : Theme.hairline
     }
   }
 }

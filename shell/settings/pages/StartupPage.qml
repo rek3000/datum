@@ -44,9 +44,9 @@ Page {
     hint: "A command, for example: steam -silent."
     Row {
       spacing: 6
-      Rectangle {
-        width: 300; height: Theme.controlM; radius: Theme.radiusCell; color: "transparent"
-        border.width: cmd.activeFocus ? Theme.focusRing : Theme.hairline; border.color: cmd.activeFocus ? Theme.signal : Theme.ink
+      Box {
+        width: 300; height: Theme.controlM; color: "transparent"
+        line: cmd.activeFocus ? Theme.focusRing : Theme.hairline; stroke: cmd.activeFocus ? Theme.signal : Theme.ink
         TextInput {
           id: cmd
           x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true

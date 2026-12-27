@@ -106,7 +106,7 @@ Item {
     property bool upper: true
     property bool on: root.online
     height: 1
-    Rectangle { width: parent.width; height: 1; color: root.lineCol; opacity: link.on ? 1 : 0.5 }
+    Rule { width: parent.width; color: root.lineCol; opacity: link.on ? 1 : 0.5 }
     property real phase: 0
     NumberAnimation on phase {
       running: root.live && link.on && link.rate > 512; loops: Animation.Infinite

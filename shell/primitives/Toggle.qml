@@ -1,10 +1,12 @@
 import QtQuick
+import Quickshell
 import "../theme"
 
 // Switch for a thing that is on or off and changes at once. On: ink track,
 // knob right, the I mark. Off: open track, hollow knob left, the O mark (the
 // marks on a real power switch). So the state never depends on color alone.
-Rectangle {
+// Drawn in whole device pixels: the gap around the knob is equal on all sides.
+Item {
   id: root
   property bool checked: false
   signal toggled(bool checked)
@@ -13,31 +15,37 @@ Rectangle {
   function kbStep(d) { if (enabled && checked !== d > 0) toggled(d > 0); }
 
   implicitWidth: 44; implicitHeight: 24
-  radius: Theme.radiusCell
-  color: checked ? Theme.ink : mouse.containsMouse ? Theme.inkFaint : "transparent"
-  border.width: Theme.hairline; border.color: Theme.ink
   opacity: enabled ? 1 : 0.45
+  readonly property real k: QsWindow.window?.devicePixelRatio ?? 1
+  function px(n) { return Math.round(n * k); }
 
-  Rectangle {   // I
-    visible: root.checked
-    x: 11; anchors.verticalCenter: parent.verticalCenter
-    width: 2; height: 8; color: Theme.paper
-  }
-  Rectangle {   // O
-    visible: !root.checked
-    x: root.width - 16; anchors.verticalCenter: parent.verticalCenter
-    width: 8; height: 8; radius: 4
-    color: "transparent"; border.width: Theme.hairline; border.color: Theme.inkMuted
-  }
   Rectangle {
-    id: knob
-    readonly property int grow: mouse.pressed ? 3 : 0         // pressed: it leans over
-    y: 3; height: root.height - 6; width: 18 + grow
-    x: root.checked ? root.width - width - 3 : 3
-    radius: 1
-    color: root.checked || mouse.pressed ? (root.checked ? Theme.paper : Theme.ink) : "transparent"
-    border.width: root.checked ? 0 : Theme.hairline; border.color: Theme.ink
-    Behavior on x { Ease { duration: Theme.durFast } }
+    id: track
+    readonly property int line: Math.max(1, root.px(1))
+    width: root.px(44); height: root.px(24)
+    scale: 1 / root.k; transformOrigin: Item.TopLeft
+    color: root.checked ? Theme.ink : mouse.containsMouse ? Theme.inkFaint : "transparent"
+    border.width: line; border.color: Theme.ink
+    Rectangle {   // I
+      visible: root.checked
+      width: root.px(2); height: root.px(8); color: Theme.paper
+      x: root.px(11); y: Math.round((track.height - height) / 2)
+    }
+    Rectangle {   // O
+      visible: !root.checked
+      width: root.px(8); height: width; radius: width / 2
+      x: track.width - root.px(16); y: Math.round((track.height - height) / 2)
+      color: "transparent"; border.width: track.line; border.color: Theme.inkMuted
+    }
+    Rectangle {
+      id: knob
+      readonly property int gap: root.px(3)
+      y: gap; height: track.height - 2 * gap; width: root.px(mouse.pressed ? 21 : 18)     // pressed: it leans over
+      x: root.checked ? track.width - width - gap : gap
+      color: root.checked ? Theme.paper : mouse.pressed ? Theme.ink : "transparent"
+      border.width: root.checked ? 0 : track.line; border.color: Theme.ink
+      Behavior on x { Ease { duration: Theme.durFast } }
+    }
   }
   MouseArea {
     id: mouse

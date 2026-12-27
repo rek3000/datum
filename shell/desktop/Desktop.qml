@@ -51,8 +51,8 @@ PanelWindow {
         readonly property int cols: Math.ceil((root.width - root.left) / 96)
         x: root.left + (index % cols) * 96 - 4; y: root.topY + Math.floor(index / cols) * 96 - 4
         width: 10; height: 10
-        Rectangle { y: 4; width: 10; height: 1; color: Theme.inkFaint }
-        Rectangle { x: 4; width: 1; height: 10; color: Theme.inkFaint }
+        Rule { y: 4; width: 10; faint: true }
+        Rule { x: 4; vertical: true; height: 10; faint: true }
       }
     }
   }

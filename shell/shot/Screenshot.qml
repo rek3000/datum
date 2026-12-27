@@ -226,10 +226,10 @@ Scope {
         Rectangle { x: 0; y: sel.y + sel.h; width: parent.width; height: parent.height - sel.y - sel.h; color: Qt.alpha(Theme.paper, 0.55) }
         Rectangle { x: 0; y: sel.y; width: sel.x; height: sel.h; color: Qt.alpha(Theme.paper, 0.55) }
         Rectangle { x: sel.x + sel.w; y: sel.y; width: parent.width - sel.x - sel.w; height: sel.h; color: Qt.alpha(Theme.paper, 0.55) }
-        Rectangle {
+        Box {
           x: sel.x - 1; y: sel.y - 1; width: sel.w + 2; height: sel.h + 2
           visible: sel.w > 0
-          color: "transparent"; border.width: 1; border.color: Theme.signal
+          color: "transparent"; stroke: Theme.signal
         }
         Ticks { visible: sel.w > 24; x: sel.x - 5; y: sel.y - 5; width: sel.w + 10; height: sel.h + 10; color: Theme.ink }
         // Size readout, pixel units, under the selection.
@@ -260,12 +260,12 @@ Scope {
         }
 
         // Mode bar: the Spectacle mode list and delay, as cells (pick only), and the keys.
-        Rectangle {
+        Box {
           visible: sel.w === 0
           anchors.horizontalCenter: parent.horizontalCenter
           y: parent.height * 0.08
           width: bar.implicitWidth + 24; height: bar.implicitHeight + 24
-          color: Theme.paperRaised; border.width: 1; border.color: Theme.ink
+          color: Theme.paperRaised
           Column {
             id: bar
             anchors.centerIn: parent
@@ -303,7 +303,7 @@ Scope {
       mask: Region {}                  // clicks go through
       implicitWidth: wait.implicitWidth + 2 * Theme.gapM; implicitHeight: Theme.controlL
       color: Theme.paperRaised
-      Rectangle { anchors.fill: parent; color: "transparent"; border.width: Theme.hairline; border.color: Theme.ink }
+      Box { anchors.fill: parent; color: "transparent" }
       Label { id: wait; anchors.centerIn: parent; text: "Screenshot in " + root.left + " s" }
     }
   }
@@ -335,11 +335,11 @@ Scope {
       ]
       MouseArea { anchors.fill: parent }   // clicks outside the card do nothing
 
-      Rectangle {
+      Box {
         id: card
         anchors.centerIn: parent
-        width: 760; height: head.height + body.height + 2
-        color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
+        width: 760; height: head.height + body.height
+        color: Theme.paperRaised
         focus: true
         Keys.onEscapePressed: root.act("discard")
         Keys.onPressed: (e) => {
@@ -351,14 +351,14 @@ Scope {
         }
         Item {
           id: head
-          x: 1; y: 1; width: parent.width - 2; height: 36
+          width: parent.width; height: 36
           Label { x: Theme.gapM; height: parent.height; text: "Screenshot / " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
           Label { anchors.right: parent.right; anchors.rightMargin: Theme.gapM; height: parent.height; text: "Copied to clipboard"; tone: "muted"; size: Theme.sizeCaption }
           Rule { anchors.bottom: parent.bottom; width: parent.width }
         }
         Item {
           id: body
-          x: 1; y: head.height + 1; width: parent.width - 2; height: 320
+          y: head.height; width: parent.width; height: 320
           // Preview, fitted, inside open corner ticks.
           Item {
             id: pv
@@ -372,7 +372,7 @@ Scope {
               cache: false; asynchronous: true; smooth: true
             }
           }
-          Rectangle { x: pv.x + pv.width + 16; width: 1; height: parent.height; color: Theme.inkFaint }
+          Rule { x: pv.x + pv.width + 16; vertical: true; height: parent.height; faint: true }
           MenuList {
             id: menu
             x: pv.x + pv.width + 32; y: 16

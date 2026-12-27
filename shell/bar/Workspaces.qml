@@ -20,8 +20,8 @@ Grid {
       textSize: root.vertical ? Theme.sizeRow : Theme.sizeHint
       text: root.vertical ? String(modelData.label) : String(modelData.label).padStart(2, "0")
       kind: modelData.active ? "active" : modelData.urgent ? "outline" : "occupied"
-      border.width: kind === "occupied" ? Theme.hairline : kind === "outline" ? Theme.focusRing : 0
-      border.color: kind === "occupied" ? Theme.inkFaint : Theme.ink
+      line: kind === "occupied" ? Theme.hairline : kind === "outline" ? Theme.focusRing : 0
+      stroke: kind === "occupied" ? Theme.inkFaint : Theme.ink
       onClicked: Compositor.focusWorkspace(modelData.id)
       onWheel: (w) => Compositor.cycleWorkspace(w.angleDelta.y < 0 ? 1 : -1)
     }

@@ -111,17 +111,13 @@ PopupWindow {
     // A click beside the controls closes an open dropdown.
     MouseArea { anchors.fill: parent; enabled: !!Popup.current; onPressed: Popup.close() }
 
-    // Border with a gap where the tab joins: the edge against the bar is
-    // drawn in two parts, around the tab.
+    // Border on three sides. On the fourth the bar's own edge is the border,
+    // open under the tab.
     readonly property bool side: Theme.barLeft
-    Rectangle { visible: !card.side; width: Math.max(0, root.tabFrom); height: Theme.hairline; color: Theme.ink }
-    Rectangle { visible: !card.side; x: Math.min(card.width, root.tabTo); width: Math.max(0, card.width - x); height: Theme.hairline; color: Theme.ink }
-    Rectangle { visible: card.side; width: Theme.hairline; height: Math.max(0, root.tabFrom); color: Theme.ink }
-    Rectangle { visible: card.side; y: Math.min(card.height, root.tabTo); width: Theme.hairline; height: Math.max(0, card.height - y); color: Theme.ink }
-    Rectangle { visible: card.side; width: card.width; height: Theme.hairline; color: Theme.ink }
-    Rectangle { visible: !card.side; width: Theme.hairline; height: card.height; color: Theme.ink }
-    Rectangle { anchors.right: parent.right; width: Theme.hairline; height: card.height; color: Theme.ink }
-    Rectangle { anchors.bottom: parent.bottom; width: card.width; height: Theme.hairline; color: Theme.ink }
+    Rule { visible: card.side; width: card.width }
+    Rule { visible: !card.side; vertical: true; height: card.height }
+    Rule { x: card.width - 1; vertical: true; height: card.height; end: true }
+    Rule { y: card.height - 1; width: card.width; end: true }
 
     Item {
       id: body
@@ -132,24 +128,24 @@ PopupWindow {
     // click on More) lists the rest.
     Column {
       id: legendBox
-      anchors.bottom: parent.bottom; anchors.bottomMargin: 1
-      x: 1; width: parent.width - 2
+      anchors.bottom: parent.bottom
+      width: parent.width
       readonly property var all: root.keyMap.concat([["Close", "Esc", () => root.close()]])
       // Three hints fit; with more, two and the More key.
       readonly property int first: all.length > 3 ? 2 : 3
       Rule { width: parent.width; faint: true }
       Item {
         width: parent.width; height: Theme.controlL
-        KeyLegend { x: card.pad - 1; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, legendBox.first) }
+        KeyLegend { x: card.pad; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, legendBox.first) }
         KeyLegend {
           visible: legendBox.all.length > legendBox.first
-          anchors.right: parent.right; anchors.rightMargin: card.pad - 1; anchors.verticalCenter: parent.verticalCenter
+          anchors.right: parent.right; anchors.rightMargin: card.pad; anchors.verticalCenter: parent.verticalCenter
           pairs: [[root.legend ? "Less" : "More", "?", () => root.legend = !root.legend]]
         }
       }
       Flow {
         visible: root.legend && legendBox.all.length > legendBox.first
-        x: card.pad - 1; width: parent.width - 2 * x
+        x: card.pad; width: parent.width - 2 * x
         bottomPadding: 10
         spacing: 12
         Repeater {

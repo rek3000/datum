@@ -103,7 +103,7 @@ a position.
 DATUM has three default faces, all OFL: Geist (sans), Geist Mono (mono) and Doto
 (dot matrix). The user can change the first two, see [Fonts](#fonts).
 
-Sizes are in logical pixels at an interface size of 100%.
+Sizes are in logical pixels.
 
 | Token | Size | Face and case | Use |
 |---|---|---|---|
@@ -153,15 +153,12 @@ When `look.mono` is empty, it follows `look.face`: Sometype Mono for `sometype`,
 Geist Mono for all others. Doto always sets the dot-matrix read-outs. Never
 write a font name in a component. Use `Theme.sans`, `Theme.mono` or `Theme.dots`.
 
-### Interface size
+### Size
 
-`look.sizePercent` scales the whole shell and Settings: text, controls, lines and
-gaps. The Appearance page offers 90 to 150. `scripts/ui-size.sh` turns the value
-into `QT_SCALE_FACTOR` when the shell starts, so a change restarts the shell. It
-multiplies the scale of the screen. Apps do not change. For apps too, use the
-screen scale on the Displays page.
+DATUM has no size setting of its own. The scale of the screen (Displays page)
+sets the size of the shell and of apps.
 
-Check a new surface at 100 and at 135. A surface must fit the screen at both.
+Check a new surface at a scale of 100 %, 125 % and 150 %.
 
 ## 4. Grid, lines and shape
 
@@ -178,8 +175,14 @@ Check a new surface at 100 and at 135. A surface must fit the screen at both.
   inside one. Add a rule only where space is not enough.
 - Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for
   strong section edges, `focusRing` 2 px for focus.
-- Radius is 0 for the bar and panels, `radiusCell` 2 px for controls, and 4 px
-  for tiles and framed groups. Nothing is rounder.
+- Draw every outline with `Box` and every line with `Rule`. Do not use the
+  border of a `Rectangle`. At 125 % Qt draws that border 1 pixel thick on one
+  side and 2 pixels on another. `Box` and `Rule` always use whole pixels of the
+  screen. The lint checks this.
+- When content fills a `Box` to its edges, set `over: true`. Do not inset the
+  content by 1 px, because that leaves a gap at some scales.
+- All corners are square.
+- A list or page that can be longer than its space has a `ScrollBar`.
 - Do not use shadows, gradients or blur for depth on shell surfaces. A raised
   thing gets an outline. Hyprland blurs only behind app windows that are
   translucent by their own choice.
@@ -224,7 +227,7 @@ screen layout, uplink path, speaker, sun, turntable, the sun's path.
 The tile (`primitives/Tile.qml`, `docs/design-v3.md`) is the frame for
 desktop widgets, the Settings page header and Settings groups.
 
-- The frame is 1 px ink with 4 px corners. An optional head row has a rule under
+- The frame is 1 px ink. An optional head row has a rule under
   it. `inverse` fills the head with ink for an LCD-style header.
 - The index is the order of the tile on its surface (`001`, `01`), in a notch in
   the top border. It counts as structure. Never use it as a serial number or ID.
@@ -356,8 +359,8 @@ alone: the end state is always visible without it.
 3. At most one red fill is visible. Red lines follow section 2.
 4. The right control from the table in section 5.
 5. Keyboard path works, and the focus ring shows.
-6. Checked in light and dark, at interface size 100 and 135, on workspace 9,
-   with real data.
+6. Checked in light and dark, at 100 %, 125 % and 150 % scale, on
+   workspace 9, with real data.
 7. A change the user makes shows feedback, and a risky one can be undone.
 8. Docs updated: this file for a rule, `components.md` for a component.
 

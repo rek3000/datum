@@ -174,8 +174,8 @@ Scope {
       readonly property real top: head.y + head.height + Theme.gapL   // the legend takes the same space below
       readonly property real availW: (width - margin * 2 - gutter * (cols - 1)) / cols
       readonly property real availH: (height - top - Theme.gapL - margin - gutter * (rows - 1)) / rows - headH - 2
-      readonly property real frameW: Math.min(availW, availH * aspect, cols === 1 ? width * 0.6 : 1e9)
-      readonly property real frameH: frameW / aspect
+      readonly property real frameW: Math.floor(Math.min(availW, availH * aspect, cols === 1 ? width * 0.6 : 1e9))
+      readonly property real frameH: Math.floor(frameW / aspect)
 
       MouseArea { anchors.fill: parent; onClicked: root.open = false }
 
@@ -197,7 +197,7 @@ Scope {
       Grid {
         id: grid
         anchors.horizontalCenter: parent.horizontalCenter
-        y: win.top + (win.height - win.top - Theme.gapL - win.margin - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2
+        y: win.top + Math.round((win.height - win.top - Theme.gapL - win.margin - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2)
         columns: win.cols
         columnSpacing: win.gutter; rowSpacing: win.gutter
         Repeater {
@@ -223,14 +223,14 @@ Scope {
             // (24 ms apart). Frames rebuilt later (a window moved) just appear.
             readonly property bool intro: Date.now() - win.openedAt < 300
             opacity: intro ? 0 : 1
-            transform: Translate { id: rise; y: frame.intro ? Theme.slideOpen : 0 }
+            transform: Translate { id: rise; x: 0.02; y: frame.intro ? Theme.slideOpen : 0.02 }      // 0.02: see Box.qml
             Component.onCompleted: if (intro) introAnim.start()
             SequentialAnimation {
               id: introAnim
               PauseAnimation { duration: Math.max(0, Math.min(8, win.sheets.findIndex((x) => x.id === frame.modelData.id))) * 24 }
               ParallelAnimation {
                 Ease { target: frame; property: "opacity"; to: 1 }
-                Ease { target: rise; property: "y"; to: 0 }
+                Ease { target: rise; property: "y"; to: 0.02 }
               }
             }
             Item {
@@ -248,10 +248,10 @@ Scope {
                   readonly property var o: t.lastIpcObject
                   readonly property bool sel: win.selected === t
                   readonly property real k: frame.s * modelData.w / Math.max(1, o.size[0])   // drawn size / real size
-                  x: modelData.x * frame.s
-                  y: modelData.y * frame.s
-                  width: Math.max(24, modelData.w * frame.s)
-                  height: Math.max(18, modelData.h * frame.s)
+                  x: Math.round(modelData.x * frame.s)      // whole, so the corners meet
+                  y: Math.round(modelData.y * frame.s)
+                  width: Math.max(24, Math.round(modelData.w * frame.s))
+                  height: Math.max(18, Math.round(modelData.h * frame.s))
                   opacity: ghost.t === t ? 0.3 : 1
 
                   Rectangle { anchors.fill: parent; color: Theme.paperRaised }
@@ -264,17 +264,16 @@ Scope {
                     captureSource: shot.t.wayland
                     live: true
                   }
-                  Rectangle {
+                  Box {
                     anchors.fill: parent; color: "transparent"
-                    border.width: shot.sel ? Theme.focusRing : Theme.hairline
-                    border.color: shot.sel ? Theme.signal : Theme.ink
+                    line: shot.sel ? Theme.focusRing : Theme.hairline
+                    stroke: shot.sel ? Theme.signal : Theme.ink
                   }
                   // Class tab, as on the window decoration.
-                  Rectangle {
+                  Box {
                     x: 0; y: 0
                     width: cls.implicitWidth + 12; height: 20
                     color: shot.sel ? Theme.ink : Theme.paper
-                    border.width: Theme.hairline; border.color: Theme.ink
                     Label {
                       id: cls; anchors.centerIn: parent; size: Theme.sizeCaption
                       text: (shot.o.class || shot.o.initialClass || "?").replace(/^.*\./, "")
@@ -326,7 +325,7 @@ Scope {
           Drag.active: visible
           Drag.keys: ["datum-window"]
           Drag.hotSpot.x: width / 2; Drag.hotSpot.y: height / 2
-          Rectangle { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.85); border.width: Theme.focusRing; border.color: Theme.signal }
+          Box { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.85); line: Theme.focusRing; stroke: Theme.signal }
           Label { x: 6; y: 4; text: ghost.label; size: Theme.sizeCaption }
         }
       }

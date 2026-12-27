@@ -24,7 +24,7 @@ take fake ticket data (barcodes, seat codes).
 
 | Board | Source | Proposal |
 |---|---|---|
-| 09 Tile | `mockups/v3/09-tile.html` | Tile primitive: 1 px ink frame, 4 px corners. Options: index in the top border, crop marks (hero tile only), ticket stub with rotated values, LCD inverse header, stamp |
+| 09 Tile | `mockups/v3/09-tile.html` | Tile primitive: 1 px ink frame. Options: index in the top border, crop marks (hero tile only), ticket stub with rotated values, LCD inverse header, stamp |
 | 10 Desktop | `mockups/v3/10-desktop.html`, `desktop-*.html` | A tile grid (pick), B instrument panel (alternative), C stamp sheet (alternative) |
 | 11 Icons | `mockups/v3/11-icons.html` | 1-bit 12 × 12 pixel set (pick) or 1.5 stroke set (alternative). App tray icons masked to ink |
 | 12 States | `mockups/v3/12-states.html` | Eight named states: busy, waiting, connecting, syncing, done, error, idle, recording. Stepped motion |

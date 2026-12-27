@@ -68,13 +68,12 @@ PopupWindow {
     else { grabbing = false; cut(0); trayItem = null; }
   }
 
-  Rectangle {
+  Box {
     id: box
+    over: true
     width: 320
-    height: col.implicitHeight + 2
+    height: col.implicitHeight
     color: Theme.paperRaised
-    border.width: Theme.hairline
-    border.color: Theme.ink
     focus: true
     Keys.onUpPressed: root.step(-1)
     Keys.onDownPressed: root.step(1)
@@ -86,7 +85,7 @@ PopupWindow {
 
     Column {
       id: col
-      x: 1; y: 1; width: parent.width - 2
+      width: parent.width
 
       // Header: app name, or Back inside a submenu.
       Rectangle {

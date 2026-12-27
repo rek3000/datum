@@ -82,11 +82,10 @@ Flickable {
     x: col.x; y: col.y
     Repeater {
       model: root.frames
-      Rectangle {
+      Box {
         required property var modelData
         x: -16; y: modelData.y; width: col.width + 32; height: modelData.h
-        radius: 4; color: "transparent"
-        border.width: Theme.hairline; border.color: Theme.ink
+        color: "transparent"
       }
     }
   }

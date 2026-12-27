@@ -14,7 +14,7 @@ FloatingWindow {
   color: Theme.paper
   implicitWidth: 1200
   implicitHeight: 760
-  // Fits a 1536 x 864 screen at an interface size of 150 %.
+  // Fits a 1920 x 1080 screen at 200 %.
   minimumSize: Qt.size(800, 500)
   readonly property bool narrow: width < 1000
 
@@ -23,7 +23,7 @@ FloatingWindow {
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", group: "THIS PC", title: "Appearance", summary: "Text size, fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "appearance", group: "THIS PC", title: "Appearance", summary: "Fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
     { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
@@ -42,7 +42,6 @@ FloatingWindow {
   // Search index: pages plus individual rows (label jumps to that row).
   readonly property var index: [
     { page: "appearance", label: "Light or dark", keys: "mode theme" },
-    { page: "appearance", label: "Interface size", keys: "text font size bigger larger smaller zoom scale" },
     { page: "appearance", label: "Text font", keys: "font face typeface sometype geist text" },
     { page: "appearance", label: "Label font", keys: "font face typeface mono numbers buttons" },
     { page: "appearance", label: "Apps follow the mode", keys: "colors theme gtk qt kde ghostty" },
@@ -57,7 +56,7 @@ FloatingWindow {
     { page: "displays", label: "Resolution", keys: "mode size pixels" },
     { page: "displays", label: "Refresh rate", keys: "mode hz hertz" },
     { page: "displays", label: "Position", keys: "arrange layout left right above below" },
-    { page: "displays", label: "Scale", keys: "zoom size hidpi text font bigger larger" },
+    { page: "displays", label: "Scale", keys: "zoom interface size hidpi text font bigger larger smaller" },
     { page: "displays", label: "Rotation", keys: "rotate portrait transform" },
     { page: "displays", label: "Variable refresh", keys: "vrr freesync adaptive sync" },
     { page: "displays", label: "Primary", keys: "main screen widgets tray" },
@@ -236,10 +235,10 @@ FloatingWindow {
         Mark { anchors.verticalCenter: parent.verticalCenter }
         Label { text: "SETTINGS"; strong: true }
       }
-      Rectangle {
+      Box {
         x: 16; y: 48; width: parent.width - 32; height: Theme.controlM
         color: "transparent"
-        border.width: search.activeFocus ? Theme.focusRing : Theme.hairline; border.color: search.activeFocus ? Theme.signal : Theme.ink
+        line: search.activeFocus ? Theme.focusRing : Theme.hairline; stroke: search.activeFocus ? Theme.signal : Theme.ink
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
         TextInput {
           id: search
@@ -340,7 +339,8 @@ FloatingWindow {
           MouseArea { id: hitMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open(hit.modelData.page, hit.modelData.anchor) }
         }
       }
-      Rectangle { anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
+      ScrollBar { view: results.visible ? results : list; anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 97; bottom: parent.bottom; bottomMargin: 4 } }
+      Rule { anchors.right: parent.right; vertical: true; height: parent.height; end: true }
     }
 
     // ---- page ----
@@ -351,6 +351,7 @@ FloatingWindow {
       anchors.bottomMargin: statusBar.height
       sourceComponent: ({ appearance, displays, brightness, sound, network, bluetooth, input, time, notifications, power, shortcuts, apps, startup, about })[page.id] ?? null
     }
+    ScrollBar { visible: !!view && needed; view: pageLoader.item; anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 4; bottom: statusBar.top; bottomMargin: 4 } }
     Component { id: displays; DisplaysPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: brightness; BrightnessPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: sound; SoundPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
@@ -450,7 +451,7 @@ FloatingWindow {
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: about; AboutPage { page: pageLoader.page; files: root.pages.filter((p) => p.writes) } }
-  
+
     // Dropdown lists open here, over everything. A click or wheel outside
     // the list closes it.
     Item {

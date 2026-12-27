@@ -89,11 +89,11 @@ Page {
     Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "IDENTIFY"; visible: root.shown.length > 1; onClicked: identify.restart() }
   }
   Item { width: 1; height: 12 }
-  Rectangle {
+  Box {
     id: grid
     width: parent.width; height: root.draft.length < 2 ? 200 : 280
     color: "transparent"
-    border.width: Theme.hairline; border.color: Theme.inkFaint
+    stroke: Theme.inkFaint
     clip: true
     // Bounding box of all screens, fitted with a margin.
     readonly property var box: {
@@ -112,16 +112,16 @@ Page {
         x: (index % Math.ceil(grid.width / 20)) * 20; y: Math.floor(index / Math.ceil(grid.width / 20)) * 20 }
     }
     // Landing place, live during the drag.
-    Rectangle {
+    Box {
       visible: !!grid.target
       x: grid.ox + (grid.target?.x ?? 0) * grid.k; y: grid.oy + (grid.target?.y ?? 0) * grid.k
       width: (grid.target?.w ?? 0) * grid.k; height: (grid.target?.h ?? 0) * grid.k
-      color: Theme.inkFaint; border.width: 2; border.color: Theme.signal
+      color: Theme.inkFaint; line: 2; stroke: Theme.signal
     }
     Repeater {
       // A count, not the list: the tiles stay, so a drag is never cut off.
       model: root.draft.length
-      Rectangle {
+      Box {
         id: tile
         required property int index
         readonly property var m: root.draft[index] ?? null
@@ -138,7 +138,7 @@ Page {
         opacity: mouse.dragging ? 0.85 : 1
         clip: true
         color: sel || mouse.containsMouse ? Theme.paperRaised : Theme.paper
-        border.width: sel ? 2 : Theme.hairline; border.color: Theme.ink
+        line: sel ? 2 : Theme.hairline
         Column {
           x: 10; y: 8; width: parent.width - 20; spacing: 3
           Label { width: parent.width; elide: Text.ElideRight; text: (tile.index + 1) + "  " + (tile.m?.name ?? ""); caps: false; strong: true }
@@ -194,7 +194,7 @@ Page {
       required property var modelData
       width: parent?.width ?? 0; height: 48
       Hatch { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 0 }
-      Rectangle { anchors.fill: parent; anchors.topMargin: -1; color: "transparent"; border.width: Theme.hairline; border.color: off.modelData.name === root.selected ? Theme.ink : Theme.inkFaint }
+      Box { anchors.fill: parent; anchors.topMargin: -1; color: "transparent"; stroke: off.modelData.name === root.selected ? Theme.ink : Theme.inkFaint }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.selected = off.modelData.name }
       Rectangle {
         x: 10; anchors.verticalCenter: parent.verticalCenter; width: offText.implicitWidth + 12; height: 24; color: Theme.paper
@@ -360,7 +360,7 @@ Page {
       mask: Region {}
       implicitWidth: 320; implicitHeight: 200
       color: Theme.paper
-      Rectangle { anchors.fill: parent; color: "transparent"; border.width: 2; border.color: Theme.ink }
+      Box { anchors.fill: parent; color: "transparent"; line: 2 }
       Column {
         anchors.centerIn: parent; spacing: 8
         Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.numberOf(modelData.name); font.family: Theme.sans; font.pixelSize: Theme.sizeFigureL; font.weight: Theme.figureWeight; color: Theme.ink; renderType: Text.NativeRendering }

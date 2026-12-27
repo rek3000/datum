@@ -46,11 +46,11 @@ Item {
       readonly property var r: root.rect(modelData)
       readonly property bool lap: modelData.m.name.startsWith("eDP")
       readonly property bool off: modelData.m.disabled || modelData.m.mirror !== ""
-      x: r.x; y: r.y; width: r.w; height: r.h
+      x: Math.round(r.x); y: Math.round(r.y); width: Math.round(r.w); height: Math.round(r.h)      // whole, so the corners meet
 
-      Rectangle {
+      Box {
         anchors.fill: parent
-        color: "transparent"; border.width: 1; border.color: scr.off ? Theme.inkMuted : Theme.ink; radius: 2
+        color: "transparent"; stroke: scr.off ? Theme.inkMuted : Theme.ink
       }
       Hatch { anchors.fill: parent; anchors.margins: 1; visible: scr.off }
       Column {

@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Shapes
 import "../theme"
+import "../primitives"
 
 // Line drawing of a turntable seen from above. The record turns while the
 // player plays (33 rpm, slowed to one turn per 4 s so it reads as motion,
@@ -19,7 +20,7 @@ Item {
   readonly property real cy: height / 2
 
   // plinth
-  Rectangle { anchors.fill: parent; color: "transparent"; border.width: 1; border.color: Theme.ink; radius: 2 }
+  Box { anchors.fill: parent; color: "transparent" }
 
   Item {
     id: disc

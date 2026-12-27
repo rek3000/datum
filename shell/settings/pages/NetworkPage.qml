@@ -114,10 +114,10 @@ Page {
       width: parent.width
       height: row.height + (open ? pwRow.height : 0)
       // The row opens in place to take the password; ESC or CANCEL closes it.
-      Rectangle {
+      Box {
         visible: net.open
         anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
-        color: "transparent"; border.width: 2; border.color: Theme.ink
+        color: "transparent"; line: 2
       }
       SettingRow {
         id: row
@@ -147,9 +147,9 @@ Page {
         onVisibleChanged: if (visible) pw.forceActiveFocus()
         Row {
           spacing: 8
-          Rectangle {
-            width: 340; height: Theme.controlM; radius: Theme.radiusCell; color: "transparent"
-            border.width: pw.activeFocus ? Theme.focusRing : Theme.hairline; border.color: pw.activeFocus ? Theme.signal : Theme.ink
+          Box {
+            width: 340; height: Theme.controlM; color: "transparent"
+            line: pw.activeFocus ? Theme.focusRing : Theme.hairline; stroke: pw.activeFocus ? Theme.signal : Theme.ink
             TextInput {
               id: pw
               x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true

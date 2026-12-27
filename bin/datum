@@ -46,7 +46,7 @@ case "${1:-}" in
     page=${2:-}
     if qs -p "$app" ipc call settings open "$page" >/dev/null 2>&1; then exit 0; fi
     [ "${DATUM_RENDERER:-software}" = software ] && export QT_QUICK_BACKEND=software
-    QT_SCALE_FACTOR=$("$repo/scripts/ui-size.sh") DATUM_SETTINGS_PAGE=$page setsid -f qs -p "$app" >/dev/null 2>&1 ;;
+    DATUM_SETTINGS_PAGE=$page setsid -f qs -p "$app" >/dev/null 2>&1 ;;
   -h|--help|help|"") usage ;;
   *) echo "datum: unknown command '$1'" >&2; usage >&2; exit 2 ;;
 esac

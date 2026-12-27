@@ -4,7 +4,7 @@ import "../primitives"
 
 // One-line text box. `accepted(text)` on Enter or when focus leaves with a
 // changed value. `valid` turns the outline red while the text is wrong.
-Rectangle {
+Box {
   id: root
   property string text: ""
   property string placeholder: ""
@@ -16,9 +16,8 @@ Rectangle {
   implicitWidth: fieldWidth
   implicitHeight: Theme.controlM
   color: "transparent"
-  radius: Theme.radiusCell
-  border.width: input.activeFocus || !valid ? Theme.focusRing : Theme.hairline
-  border.color: input.activeFocus || !valid ? Theme.signal : Theme.ink
+  line: input.activeFocus || !valid ? Theme.focusRing : Theme.hairline
+  stroke: input.activeFocus || !valid ? Theme.signal : Theme.ink
   onTextChanged: if (!input.activeFocus) input.text = text
   function kbActivate() { input.forceActiveFocus(); }
 

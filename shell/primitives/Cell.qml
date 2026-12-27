@@ -6,7 +6,7 @@ import "../theme"
 // Clickable cells show a hand cursor, a faint tint on hover, and flip while
 // pressed: outline turns ink, a filled cell opens to an outline.
 // interactive: false is for display only, and gives none of these.
-Rectangle {
+Box {
   id: cell
   property string text: ""
   property string key: ""               // shortcut, drawn as a cap before the text
@@ -24,16 +24,14 @@ Rectangle {
   readonly property color textColor: down ? (filled ? Theme.ink : Theme.paper)
     : kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
     : kind === "empty" ? Theme.inkMuted : Theme.ink
-  readonly property real lineWidth: line.implicitWidth
+  readonly property real lineWidth: Math.ceil(line.implicitWidth)
   implicitHeight: 20
-  implicitWidth: Math.max(26, (text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
-  radius: Theme.radiusCell
+  implicitWidth: Math.max(26, Math.ceil(text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
   color: down ? (filled ? Theme.paper : Theme.ink)
        : kind === "active" ? Theme.signal
        : kind === "inverse" ? (hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
        : hovered && interactive ? Theme.inkFaint : "transparent"
-  border.width: kind === "outline" || (down && filled) ? Theme.hairline : 0
-  border.color: Theme.ink
+  line: kind === "outline" || (down && filled) ? Theme.hairline : 0
   Behavior on color { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }
 
   Row {
@@ -44,7 +42,7 @@ Rectangle {
     Loader {
       active: cell.key !== ""; visible: active
       anchors.verticalCenter: parent.verticalCenter
-      sourceComponent: KeyCap { text: cell.key; ink: cell.textColor }
+      sourceComponent: KeyCap { text: cell.key; ink: cell.textColor; ground: cell.down === cell.filled ? Theme.paper : cell.kind === "active" && !cell.down ? Theme.signal : Theme.ink }
     }
     Label {
       anchors.verticalCenter: parent.verticalCenter

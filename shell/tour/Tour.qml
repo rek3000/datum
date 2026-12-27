@@ -71,14 +71,12 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
       color: Qt.alpha(Theme.paper, 0.6)
 
-      Rectangle {
+      Box {
         id: box
         anchors.centerIn: parent
         width: 520
         height: col.implicitHeight + 2 * Theme.gapM
         color: Theme.paperRaised
-        border.width: Theme.hairline
-        border.color: Theme.ink
         opacity: 0
         transform: Translate { id: rise; y: Theme.slideOpen }
         Component.onCompleted: openAnim.start()
@@ -104,11 +102,11 @@ Scope {
             width: parent.width; spacing: 4
             Repeater {
               model: root.steps.length
-              Rectangle {
+              Box {
                 required property int index
                 width: (col.width - 4 * (root.steps.length - 1)) / root.steps.length; height: 4
                 color: index <= root.step ? Theme.ink : "transparent"
-                border.width: index <= root.step ? 0 : Theme.hairline; border.color: Theme.inkFaint
+                line: index <= root.step ? 0 : Theme.hairline; stroke: Theme.inkFaint
                 Behavior on color { ColorAnimation { duration: Theme.durDefault } }
               }
             }

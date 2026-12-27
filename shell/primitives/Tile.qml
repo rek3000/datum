@@ -1,7 +1,7 @@
 import QtQuick
 import "../theme"
 
-// Tile: the v3 frame (docs/design-v3.md). 1 px ink frame, 4 px corners.
+// Tile: the v3 frame (docs/design-v3.md). 1 px ink frame.
 // Options:
 //   index  order of the tile on its surface ("001"), drawn in the top border.
 //          Never a serial number.
@@ -32,31 +32,24 @@ Item {
   implicitWidth: 300
   implicitHeight: Math.max(headHeight + pad * 2 + body.childrenRect.height + 2, stub.length ? stubCol.implicitHeight + 32 : 0)
 
-  Rectangle {
+  Box {
     id: frame
     anchors.fill: parent
-    radius: 4
     color: root.fill
-    border.width: Theme.hairline
-    border.color: root.ink
+    stroke: root.ink
   }
 
   // head
   Item {
     visible: root.headHeight > 0
     x: 1; y: 1; width: parent.width - 2 - root.stubWidth; height: root.headHeight - 1
-    Rectangle {
-      anchors.fill: parent
-      visible: root.inverse
-      color: root.ink
-      topLeftRadius: 3; topRightRadius: root.stubWidth ? 0 : 3
-    }
+    Rectangle { x: -1; y: -1; width: parent.width + (root.stubWidth ? 1 : 2); height: parent.height + 2; visible: root.inverse; color: root.ink }
     Label { x: 13; anchors.verticalCenter: parent.verticalCenter; text: root.title; tone: root.inverse ? "paper" : "ink" }
     Label {
       anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
       text: root.meta; tone: root.inverse ? "paper" : "muted"
     }
-    Rectangle { anchors.bottom: parent.bottom; anchors.bottomMargin: -1; width: parent.width; height: 1; color: root.ink }
+    Rule { x: -1; y: parent.height; width: parent.width + (root.stubWidth ? 1 : 2); color: root.ink }
   }
 
   Item {
@@ -77,8 +70,8 @@ Item {
       width: 10; height: 10
       x: r ? root.width - root.stubWidth - 18 : 8
       y: b ? root.height - 18 : root.headHeight + 8
-      Rectangle { width: 10; height: 1; y: parent.b ? 9 : 0; color: root.ink }
-      Rectangle { width: 1; height: 10; x: parent.r ? 9 : 0; color: root.ink }
+      Rule { width: 10; y: parent.b ? 9 : 0; color: root.ink }
+      Rule { vertical: true; height: 10; x: parent.r ? 9 : 0; color: root.ink }
     }
   }
 
@@ -91,7 +84,7 @@ Item {
       spacing: 3
       Repeater {
         model: root.stub.length ? Math.max(0, Math.floor((root.height - 2) / 7)) : 0
-        Rectangle { width: 1; height: 4; color: root.ink }
+        Rule { vertical: true; height: 4; color: root.ink }
       }
     }
     Grid {
@@ -118,10 +111,10 @@ Item {
   Rectangle {
     visible: root.index !== ""
     x: 14; y: -9; height: 17
-    width: idx.implicitWidth + 10
+    width: Math.ceil(idx.implicitWidth) + 10
     color: Theme.paper
-    Rectangle { width: 1; height: parent.height; color: root.ink }
-    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: root.ink }
+    Rule { vertical: true; height: parent.height; color: root.ink }
+    Rule { anchors.right: parent.right; vertical: true; height: parent.height; color: root.ink; end: true }
     Label { id: idx; anchors.centerIn: parent; text: root.index; size: Theme.sizeCaption }
   }
 }

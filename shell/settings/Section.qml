@@ -20,15 +20,15 @@ Item {
   height: 64
   Label { anchors.left: parent.left; anchors.leftMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.name; size: Theme.sizeCaption; strong: true }
   Label { anchors.right: parent.right; anchors.rightMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.note; size: Theme.sizeCaption; tone: "muted" }
-  Rectangle { id: rule; x: -16; anchors.bottom: parent.bottom; width: parent.width + 32; height: Theme.hairline; color: Theme.ink }
+  Rule { id: rule; x: -16; anchors.bottom: parent.bottom; width: parent.width + 32; end: true }
   // index notch in the frame's top border
   Rectangle {
     visible: root.number > 0
     x: -2; y: 20; height: 17
-    width: idx.implicitWidth + 10
+    width: Math.ceil(idx.implicitWidth) + 10
     color: Theme.paper
-    Rectangle { width: 1; height: parent.height; color: Theme.ink }
-    Rectangle { anchors.right: parent.right; width: 1; height: parent.height; color: Theme.ink }
+    Rule { vertical: true; height: parent.height }
+    Rule { anchors.right: parent.right; vertical: true; height: parent.height; end: true }
     Label { id: idx; anchors.centerIn: parent; text: String(root.number).padStart(2, "0"); size: Theme.sizeCaption }
   }
 }

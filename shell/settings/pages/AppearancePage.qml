@@ -28,22 +28,7 @@ Page {
   readonly property var monoNames: ["Same family as text"].concat(monos)
   function faceKey(n) { return n === "Geist" ? "geist" : n === "Sometype Mono" ? "sometype" : n; }
 
-  // The size is a Qt start value, so the shell and this window start again.
-  function setSize(v) {
-    if (v === Settings.value("look.sizePercent")) return;
-    Settings.set("look.sizePercent", v);
-    Quickshell.execDetached({ command: ["setsid", "-f", "sh", "-c", "sleep 0.4; pkill -f '^qs -c datum$'; pkill -f 'settings.qml$'; sleep 0.4; exec \"$1\" settings appearance", "sh", Quickshell.env("HOME") + "/.local/bin/datum"], environment: Run.clean });
-  }
-
   Section { name: "TEXT" }
-  SettingRow {
-    label: "Interface size"
-    hint: "For the shell and Settings. The shell restarts. To make apps larger too, use Displays, Scale."
-    Choice {
-      options: [90, 100, 110, 120, 135, 150].map((v) => ({ label: v + "%", value: v }))
-      current: Settings.value("look.sizePercent"); onPicked: (v) => root.setSize(v)
-    }
-  }
   SettingRow {
     label: "Text font"
     hint: "Names, sentences and large figures."

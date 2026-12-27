@@ -33,12 +33,11 @@ Item {
     onTriggered: { root.frame = (root.frame + 1) % (root.kind === "error" ? 6 : root.spec[1]); canvas.requestPaint(); }
   }
 
-  Rectangle {
+  Box {
     visible: root.framed
     anchors.fill: parent
-    radius: 4
     color: Theme.paperRaised
-    border.width: 1; border.color: Theme.inkFaint
+    stroke: Theme.inkFaint
   }
 
   Canvas {

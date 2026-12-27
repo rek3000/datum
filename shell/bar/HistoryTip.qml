@@ -37,15 +37,15 @@ PopupWindow {
   implicitWidth: 353
   implicitHeight: card.height + 1     // spare column and row, see Panel.qml
 
-  Rectangle {
+  Box {
     id: card
+    over: true
     width: 352
-    height: col.implicitHeight + 2
+    height: col.implicitHeight
     color: Theme.paperRaised
-    border.width: Theme.hairline; border.color: Theme.ink
     Column {
       id: col
-      x: 1; y: 1; width: parent.width - 2
+      width: parent.width
       Item {
         width: parent.width; height: 24
         Label { x: Theme.gapM; height: parent.height; text: root.title; size: Theme.sizeCaption }
@@ -64,7 +64,7 @@ PopupWindow {
             model: root.series
             Rectangle {
               required property var modelData
-              width: Math.floor((card.width - 2 - 2 * Theme.gapM + bars.spacing) / Math.max(1, root.kind === "net" ? History.netSamples : root.series.length)) - bars.spacing
+              width: Math.floor((card.width - 2 * Theme.gapM + bars.spacing) / Math.max(1, root.kind === "net" ? History.netSamples : root.series.length)) - bars.spacing
               height: modelData < 0 ? 1 : Math.max(1, 40 * modelData / (root.kind === "net" ? root.peak : 100))
               anchors.bottom: parent.bottom
               color: modelData < 0 ? Theme.inkFaint : root.kind === "net" ? Theme.link : Theme.store

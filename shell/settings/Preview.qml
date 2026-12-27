@@ -22,16 +22,17 @@ Rectangle {
   color: Theme.paper
   clip: true
   // The screen's edge, over the bar.
-  Rectangle { z: 10; anchors.fill: parent; color: "transparent"; border.width: Theme.hairline; border.color: Theme.ink }
+  Box { z: 10; anchors.fill: parent; color: "transparent" }
 
   // Grid crosses every 96 px.
   Canvas {
+    id: crosses
     anchors.fill: parent
     visible: Settings.value("desktop.grid")
     property color tone: Theme.inkMuted
     onToneChanged: requestPaint()
     Component.onCompleted: requestPaint()
-    Connections { target: root; function onSideChanged() { parent.requestPaint(); } }
+    Connections { target: root; function onSideChanged() { crosses.requestPaint(); } }
     onPaint: {
       const c = getContext("2d"); c.reset();
       c.fillStyle = tone;
@@ -44,8 +45,8 @@ Rectangle {
   Rectangle {
     width: root.side ? root.barW : root.width; height: root.side ? root.height : root.barH
     color: Theme.paper
-    Rectangle { visible: !root.side; anchors.bottom: parent.bottom; width: parent.width; height: Theme.hairline; color: Theme.ink }
-    Rectangle { visible: root.side; anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
+    Rule { visible: !root.side; anchors.bottom: parent.bottom; width: parent.width; end: true }
+    Rule { visible: root.side; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
     // Workspace blocks: the first is the current one (red).
     Grid {
       x: root.side ? 2 : 22; y: root.side ? 22 : 2
@@ -62,11 +63,11 @@ Rectangle {
 
   // A tile frame: ink border and a header strip with a short title line,
   // like Tile.qml (33 px header at full size).
-  component Frame: Rectangle {
-    color: Theme.paper; border.width: Theme.hairline; border.color: Theme.ink
+  component Frame: Box {
+    color: Theme.paper
     readonly property real head: Math.round(33 * root.k)
-    Rectangle { x: 3; y: Math.round(parent.head / 2); width: 22; height: 1; color: Theme.ink }
-    Rectangle { y: parent.head; width: parent.width; height: Theme.hairline; color: Theme.ink }
+    Rule { x: 3; y: Math.round(parent.head / 2); width: 22 }
+    Rule { y: parent.head; width: parent.width }
   }
 
   // Workspace numeral, right of the tiles: same size rule as NumeralTile.
@@ -112,9 +113,9 @@ Rectangle {
           Column {
             required property color modelData
             spacing: 3
-            Rectangle { width: 6; height: 1; color: modelData }
+            Rule { width: 6; color: modelData }
             Rectangle { width: 10; height: 6; color: Theme.inkMuted }
-            Rectangle { width: Math.round(126 * root.k); height: 1; color: modelData }
+            Rule { width: Math.round(126 * root.k); color: modelData }
           }
         }
       }
@@ -122,7 +123,7 @@ Rectangle {
         visible: Settings.sunWidget
         x: 4; width: parent.width - 8; height: 14
         y: parent.height - height - 4
-        Rectangle { anchors.bottom: parent.bottom; width: parent.width; height: 1; color: Theme.inkMuted }
+        Rule { anchors.bottom: parent.bottom; width: parent.width; color: Theme.inkMuted; end: true }
         Rectangle { x: parent.width * 0.62; y: 2; width: 4; height: 4; radius: 2; color: Theme.ink }
       }
     }
@@ -130,10 +131,10 @@ Rectangle {
       id: media
       visible: Settings.mediaWidget
       width: root.colW; height: Math.round(205 * root.k)
-      Rectangle { x: Math.round(16 * root.k); y: media.head + 3; width: Math.round(150 * root.k); height: Math.round(124 * root.k); color: "transparent"; border.width: 1; border.color: Theme.ink }
+      Box { x: Math.round(16 * root.k); y: media.head + 3; width: Math.round(150 * root.k); height: Math.round(124 * root.k); color: "transparent" }
       Rectangle { x: Math.round(187 * root.k); y: media.head + 5; width: 24; height: 3; color: Theme.ink }
       Rectangle { x: Math.round(187 * root.k); y: media.height - 9; width: Math.round(285 * root.k); height: 2; color: Theme.link }
-      Rectangle { x: Math.round(490 * root.k); y: 1; width: 1; height: parent.height - 2; color: Theme.inkMuted }
+      Rule { x: Math.round(490 * root.k); y: 1; vertical: true; height: parent.height - 2; color: Theme.inkMuted }
     }
   }
 }

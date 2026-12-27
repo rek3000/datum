@@ -60,8 +60,8 @@ one face or one size.
 - The bar is 40 px high at the top, or 56 px wide on the left. Panel and card
   padding is 16 px.
 - Thin rules are 1 px. Section rules are 2 px.
-- Corner radius is 0 for the bar and panels, 2 px for controls and windows, and
-  4 px for tiles. Sharp corners are part of the identity.
+- All corners are square: windows, panels, tiles and controls. Sharp corners
+  are part of the identity.
 
 ## Component grammar
 

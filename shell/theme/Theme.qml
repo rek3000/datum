@@ -127,7 +127,6 @@ Singleton {
   readonly property int hairline: 1
   readonly property int sectionRule: 2
   readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)
-  readonly property int radiusCell: 2
 
   // Motion (see docs/design-language.md)
   property real speed: 1.0

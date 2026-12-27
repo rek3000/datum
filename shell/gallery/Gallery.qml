@@ -146,9 +146,9 @@ Rectangle {
 
     Section {
       title: "Menu list and key legend"
-      Rectangle {
+      Box {
         width: 300; height: menu.height + legend.height + 36
-        color: Theme.paperRaised; border.color: Theme.ink; border.width: Theme.hairline
+        color: Theme.paperRaised
         MenuList {
           id: menu
           x: 10; y: 10; width: parent.width - 20

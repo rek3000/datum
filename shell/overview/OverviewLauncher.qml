@@ -14,7 +14,7 @@ Scope {
     command: ["qs", "-p", root.app]
     // GPU path for this process only (the shell sets software). No size factor: the
     // overview works in the compositor's own pixels.
-    environment: ({ QT_QUICK_BACKEND: null, QT_SCALE_FACTOR: null, DATUM_RENDERER: "gpu" })
+    environment: ({ QT_QUICK_BACKEND: null, DATUM_RENDERER: "gpu" })
   }
   Process { id: ctl }
   function call(fn) { ctl.command = ["qs", "-p", app, "ipc", "call", "overview", fn]; ctl.running = true; }

@@ -7,7 +7,7 @@ import "../services"
 
 // The launcher box: prompt, mode tabs, results with app icons, key hints.
 // Pure view plus keyboard handling; Launcher.qml owns the window.
-Rectangle {
+Box {
   id: root
   signal close()
   property alias text: input.text
@@ -57,8 +57,6 @@ Rectangle {
   width: 640
   height: col.implicitHeight + 2
   color: Theme.paperRaised
-  border.width: Theme.hairline
-  border.color: Theme.ink
 
   function reset() { input.text = ""; current = firstPick(); input.forceActiveFocus(); }
   function activate(i, alt) {
@@ -225,7 +223,6 @@ Rectangle {
           readonly property bool app: modelData.kind === "app"
           readonly property bool mono: ["cmd", "cmdterm", "clip", "calc"].includes(modelData.kind)
           width: list.width; height: root.rowH
-          radius: Theme.radiusCell
           color: armed ? Theme.signal : on ? Theme.ink : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
           Label {
             visible: row.head
@@ -308,10 +305,10 @@ Rectangle {
         visible: parent.scrollable
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
         width: 8
-        Rectangle { anchors.fill: parent; color: Theme.inkFaint; radius: Theme.radiusCell }
+        Rectangle { anchors.fill: parent; color: Theme.inkFaint }
         Rectangle {
           id: thumb
-          width: parent.width; radius: Theme.radiusCell
+          width: parent.width
           height: Math.max(24, track.height * root.visibleRows / Math.max(1, root.results.length))
           y: (track.height - height) * root.firstRow / Math.max(1, root.results.length - root.visibleRows)
           color: Theme.ink
