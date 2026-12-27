@@ -14,8 +14,9 @@ How DATUM should feel, and why. The rules, tokens and component choices are in
    attention: the active workspace, the focus ring, a critical alert.
 4. **Quiet until relevant.** At rest, the desktop shows a bar and its tiles.
    Panels appear when you ask for them.
-5. **Scale contrast.** Very large numbers sit next to very small captions.
-   Middle sizes are rare. This contrast gives the look of a designed poster.
+5. **Scale contrast.** Very large numbers sit next to small captions. Middle
+   sizes are rare. This contrast gives the look of a designed poster. Small text
+   must still be easy to read: 12 px is the limit.
 
 ## Modes
 
@@ -35,11 +36,13 @@ are in [design-system.md](design-system.md#2-color).
 ## Type
 
 Size tokens and their uses are in [design-system.md](design-system.md#3-type).
-All faces have the OFL license, so the repo can ship them.
+All default faces have the OFL license, so the repo can ship them. The user can
+choose other fonts and the size of the interface, so a layout must not depend on
+one face or one size.
 
 | Role | Face | Notes |
 |---|---|---|
-| Interface labels | Geist Mono | Caps, tracking +4%. Sizes 10 and 11 |
+| Interface labels | Geist Mono | Caps, tracking +4%. Sizes 12 and 13 |
 | Body and titles | Geist | Sentence case |
 | Display numerals | Geist | Clock, workspace number on the desktop, lock screen |
 | Read-outs | Doto | Dot-matrix digits for meters and pop-up values |
@@ -53,7 +56,7 @@ All faces have the OFL license, so the repo can ship them.
 
 ## Grid and spacing
 
-- The base unit is 8 px. Gaps are 4, 8, 16, 24 and 48.
+- The base unit is 8 px. Gaps are 4, 8, 12, 16, 24 and 48.
 - The bar is 40 px high at the top, or 56 px wide on the left. Panel and card
   padding is 16 px.
 - Thin rules are 1 px. Section rules are 2 px.
@@ -80,7 +83,7 @@ consistent.
 ## Icons
 
 - Prefer words to icons in the bar. `NET`, `VOL` and `BAT` are easier to read
-  than glyphs at 11 px.
+  than glyphs at 13 px.
 - DATUM's own icons are 1-bit glyphs, 12 by 12 pixels, in ink.
 - Tray and app icons keep their own colors, because apps own them.
 

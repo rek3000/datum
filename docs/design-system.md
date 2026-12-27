@@ -26,11 +26,12 @@ A value that is not a token is a bug, unless this file lists it as an exception.
 | Token | Light | Dark | Role. Use it for this only |
 |---|---|---|---|
 | `paper` | `#EEEDE9` | `#111111` | Background of every surface |
-| `paperRaised` | `#F6F5F2` | `#1A1A1A` | A highlighted row (search hit). Not for depth |
+| `paperRaised` | `#F6F5F2` | `#1A1A1A` | Surfaces over the desktop (panels, launcher, tickets, menus) and a highlighted row |
 | `ink` | `#141414` | `#E9E7E2` | Text, rules, outlines, the "on" side of a control |
-| `inkMuted` | ink at 62% | ink at 55% | Hints, captions, secondary values |
+| `inkMuted` | ink at 70% | ink at 70% | Hints, captions, secondary values |
 | `inkFaint` | ink at 14% | ink at 14% | Hover tint, row separators, inactive ticks. Never text |
-| `signal` | `#F2361D` | `#FF4B2B` | Attention. See the red rules below |
+| `signal` | `#F2361D` | `#FF4B2B` | Attention: fills, lines and marks. See the red rules below |
+| `signalText` | `#C92812` | `#FF4B2B` | Red words. `Label` uses it for `tone: "signal"` |
 | `onSignal` | `#141414` | `#111111` | Text on a `signal` fill |
 | `compute` | `#2B4FCC` | `#7C97FF` | Data channel: processor and power (CPU, temperature, watts) |
 | `store` | `#0F7A45` | `#4CCF88` | Data channel: things that fill (memory, disk, battery charge) |
@@ -51,19 +52,20 @@ knobs on an OP-1. A channel color means the same thing on every surface.
 
 ### Measured contrast
 
-These values use the WCAG formula on `paper`. Measure again after each palette
-change.
+These values use the WCAG formula. Measure again after each palette change.
 
 | Pair | Light | Dark | Needed | Result |
 |---|---|---|---|---|
 | `ink` on `paper` | 15.7 | 15.3 | 4.5 | Pass |
-| `inkMuted` on `paper` | 4.9 | 5.2 | 4.5 (text) | Pass |
+| `inkMuted` on `paper` | 6.4 | 7.8 | 4.5 (text) | Pass |
+| `inkMuted` on a hovered row, lowest | 5.5 | 5.6 | 4.5 (text) | Pass |
+| `signalText` on `paper` | 4.7 | 5.7 | 4.5 (text) | Pass |
 | `signal` on `paper` (rings, ticks) | 3.4 | 5.7 | 3.0 (UI) | Pass |
 | `onSignal` on `signal` (CONFIRM, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
 | `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
 
-Before 2026-12-24, light `inkMuted` was 55% (3.9:1) and light `onSignal` was
-paper-white (3.6:1). Both failed, so both changed.
+Muted text must also pass on a hovered row, because the hover tint lowers the
+contrast. That is why `inkMuted` is 70% and not less.
 
 ### The red rules
 
@@ -98,17 +100,20 @@ a position.
 
 ## 3. Type
 
-Three faces, all OFL: Geist (sans), Geist Mono (mono), Doto (dot matrix).
+DATUM has three default faces, all OFL: Geist (sans), Geist Mono (mono) and Doto
+(dot matrix). The user can change the first two, see [Fonts](#fonts).
+
+Sizes are in logical pixels at an interface size of 100%.
 
 | Token | Size | Face and case | Use |
 |---|---|---|---|
-| `sizeCaption` | 10 | Mono caps | Section names, notes, key legends, units |
-| `sizeLabel` | 11 | Mono caps | Bar keys, button text, choice text |
-| `sizeHint` | 12 | Sans | Hints under a label, secondary lines |
-| `sizeBody` | 13 | Sans | Values, inputs, menu and dropdown items, status line |
-| `sizeRow` | 14 | Sans | Settings row labels, page summaries |
-| `sizeReadout` | 18 | Doto Black | Meter read-outs in panels and Settings sliders |
-| `sizeTitle` | 20 | Sans 500 | Panel and window titles |
+| `sizeCaption` | 12 | Mono caps | Section names, notes, key legends, units |
+| `sizeLabel` | 13 | Mono caps | Bar keys, button text, choice text |
+| `sizeHint` | 14 | Sans | Hints under a label, secondary lines |
+| `sizeBody` | 15 | Sans | Values, inputs, menu and dropdown items, status line |
+| `sizeRow` | 16 | Sans | Settings row labels, page summaries |
+| `sizeReadout` | 20 | Doto Black | Meter read-outs in panels and Settings sliders |
+| `sizeTitle` | 22 | Sans 500 | Panel and window titles |
 | `sizePage` | 32 | Sans 500, -0.6 px | Settings page titles |
 | `sizeDisplay` | 160 | Sans 500 | Workspace numeral (the clock is a figure, thin) |
 | `sizeFigure` | 56 | Sans ExtraLight | Hero figure in a panel (`Figure`) |
@@ -130,10 +135,39 @@ Rules:
 - A unit sits after its number, one size smaller and muted: `64 %`, `2800 K`.
 - Only display text (19 px and up: clock, numerals, media title) may use a
   literal size. Everything smaller uses a token. The lint checks this.
+- Do not go below 12 px. On a 15.6 inch full HD screen at 125%, capitals at
+  12 px are only 1.9 mm high.
+- Give text room to grow. Get a width from the text itself, not from the number
+  of letters. Elide or wrap text that has a fixed width.
+
+### Fonts
+
+The Appearance page has two font settings. Both take any installed font.
+
+| Setting | Sets | Values |
+|---|---|---|
+| `look.face` | `Theme.sans`: names, sentences, large figures | `geist` (default), `sometype`, or a font name |
+| `look.mono` | `Theme.mono`: labels, numbers, buttons | empty (default) or a fixed-width font name |
+
+When `look.mono` is empty, it follows `look.face`: Sometype Mono for `sometype`,
+Geist Mono for all others. Doto always sets the dot-matrix read-outs. Never
+write a font name in a component. Use `Theme.sans`, `Theme.mono` or `Theme.dots`.
+
+### Interface size
+
+`look.sizePercent` scales the whole shell and Settings: text, controls, lines and
+gaps. The Appearance page offers 90 to 150. `scripts/ui-size.sh` turns the value
+into `QT_SCALE_FACTOR` when the shell starts, so a change restarts the shell. It
+multiplies the scale of the screen. Apps do not change. For apps too, use the
+screen scale on the Displays page.
+
+Check a new surface at 100 and at 135. A surface must fit the screen at both.
 
 ## 4. Grid, lines and shape
 
-- Base unit 8 px. Gaps 4, 8, 16, 24, 48 (`gapXs` to `gapXl`).
+- Base unit 8 px. Gaps 4, 8, 12, 16, 24, 48 (`gapXs`, `gapS`, `gapSm`, `gapM`,
+  `gapL`, `gapXl`). Use 16 from a frame to its content, and 12 in small frames
+  such as tickets and menus.
 - The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
   left (`barWidth`, `bar.side: left`).
   - The column has 40 px workspace blocks. Read-outs stack the icon over the
@@ -149,6 +183,17 @@ Rules:
 - Do not use shadows, gradients or blur for depth on shell surfaces. A raised
   thing gets an outline. Hyprland blurs only behind app windows that are
   translucent by their own choice.
+
+### Control heights
+
+| Token | Height | Use |
+|---|---|---|
+| `controlS` | 24 | Dense parts: switches, calendar days, buttons in a panel row. Add a click area up to 32 where there is room |
+| `controlM` | 32 | Buttons, choices, dropdowns, text fields, list and menu rows |
+| `controlL` | 40 | Launcher rows and footers |
+
+A `KeyCap` is 20 px high and at least 24 px wide. It is part of a hint, not a
+control of its own.
 
 ### Drawings
 
@@ -192,9 +237,6 @@ desktop widgets, the Settings page header and Settings groups.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
   ink. Tray icons are the exception: apps own them, so they keep their
   own colors (ink silhouettes lost detail at 18 px).
-- The typeface (`look.face`: Geist or Sometype Mono) sets all shell and
-  Settings text. Geist pairs Geist (sans) with Geist Mono; Sometype Mono sets
-  everything in one mono face. Doto stays for dot-matrix read-outs.
 
 ### Settings layout
 
@@ -266,9 +308,9 @@ shows the value under the pointer.
   (`KeyCap`), then the action in plain case. A hint with a function is also a
   button, and a click does what the key does. Panels always show their two most
   useful keys. `?` or a click on More shows the rest.
-- **Hit area.** Buttons take clicks over about 28 px. A cell drawn smaller
-  (switches in panels) adds `hitPad`. Key hints also take 28 px. Bar cells
-  and calendar days are the dense exceptions.
+- **Hit area.** At least 24 px each way, and 32 px where there is room. A cell
+  drawn at 24 px adds `hitPad`. Key hints take 32 px in height. Bar read-outs
+  take the full height of the bar, so the screen edge works too.
 - **Clickable or not.** Clickable cells have the hand cursor, a hover tint and a
   pressed state. Cells that only show a value set `interactive: false` and have
   none of these.
@@ -310,16 +352,17 @@ alone: the end state is always visible without it.
 
 1. `scripts/design-lint.sh` passes.
 2. Every value comes from `Theme`, or is a display size of 19 px or more.
+   Controls use `controlS`, `controlM` or `controlL`.
 3. At most one red fill is visible. Red lines follow section 2.
 4. The right control from the table in section 5.
 5. Keyboard path works, and the focus ring shows.
-6. Checked in light and dark, on workspace 9, with real data.
+6. Checked in light and dark, at interface size 100 and 135, on workspace 9,
+   with real data.
 7. A change the user makes shows feedback, and a risky one can be undone.
 8. Docs updated: this file for a rule, `components.md` for a component.
 
 ## 10. Known exceptions and open work
 
-- Bar cells are 20 px high (dense chrome).
 - `SettingsWindow.qml` holds two filled buttons (APPLY and KEEP). They never show
   at the same time.
 - The shell's display panel still applies changes at once. Settings Displays
