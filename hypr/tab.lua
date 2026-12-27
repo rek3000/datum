@@ -144,8 +144,21 @@ function M.register(name, match)
         box:set_receives_mouse(true)
         box:set_mouse_button(function(button, pressed)
           if pressed and button == ht.MOUSE_BUTTON_LEFT then
+            -- Focus moves the pointer to the window's middle. Keep it here.
+            local warps = hl.get_config("cursor.no_warps")
+            hl.config({ cursor = { no_warps = true } })
             hl.dispatch(hl.dsp.focus({ window = w }))
+            hl.config({ cursor = { no_warps = warps } })
             deco:drag()
+            -- Hyprland shows the grab cursor when the drag starts, and that needs
+            -- a pointer event. Send one now, in place. The window itself waits
+            -- for binds.drag_threshold (input.lua), so a click never lifts it.
+            if (hl.get_config("binds.drag_threshold") or 0) > 0 then
+              hl.timer(function()
+                local p = hl.get_cursor_pos()
+                if p then hl.dispatch(hl.dsp.cursor.move({ x = p.x, y = p.y })) end
+              end, { timeout = 1, type = "oneshot" })
+            end
           end
         end)
         return box

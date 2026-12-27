@@ -3,6 +3,14 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.6
+
+- Overview: when a window covers others (fullscreen, floating, groups), the
+  workspace spreads its windows side by side, so you see all of them. The window
+  you choose now always gets the focus, and a resting pointer selects nothing.
+- Dragging a window keeps it where you grabbed it. The pointer no longer jumps
+  to the middle, and the grab cursor shows as soon as you press the title tab.
+
 ## 0.1.5
 
 - Updates: when a new version needs packages, UPDATE opens a terminal that asks

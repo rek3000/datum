@@ -59,7 +59,9 @@ to 9, and its bar shows only those.
 The Overview (Super+W, `shell/overview/Overview.qml`) looks like a contact sheet.
 Each workspace in use is a numbered frame, and the current one has the inverse
 head. Windows are live captures at their real place and size, with the app class
-on a tab. The Overview never shows window titles.
+on a tab. The Overview never shows window titles. When a window covers another
+one (fullscreen, floating or in a group), that workspace spreads its windows side
+by side, so every window shows.
 
 - A click or Enter focuses a window. A click on a frame goes to that workspace.
 - Drag a window to another frame to move it there.
