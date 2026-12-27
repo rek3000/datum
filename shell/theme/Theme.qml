@@ -12,10 +12,11 @@ Singleton {
   // state file below; the shell follows the file.
   // forceMode overrides the file (snapshot mode renders both).
   property string forceMode: ""
-  // The software renderer clips a glyph to its unrounded box, which cuts the top
-  // row at fractional scales. A transparent outline (styleColor "transparent")
-  // makes that box 1 px larger. The GPU renderer (Overview) does not need it.
-  readonly property int textStyle: Quickshell.env("QT_QUICK_BACKEND") === "software" ? Text.Outline : Text.Normal
+  // The software renderer cuts the top row of glyphs at fractional scales. A
+  // transparent Sunken style (styleColor "transparent") keeps it, at the same
+  // weight. Outline keeps it too, but makes text bolder. The Overview draws on
+  // the GPU and does not need this.
+  readonly property int textStyle: Quickshell.env("QT_QUICK_BACKEND") === "software" ? Text.Sunken : Text.Normal
   readonly property string themeName: forceMode || (modeFile.text().trim() === "dark" ? "dark" : "light")
 
   FileView {
