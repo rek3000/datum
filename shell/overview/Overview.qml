@@ -10,6 +10,8 @@ import "../services"
 // Overview: every workspace in use as a numbered frame on one sheet, like a
 // contact sheet (docs/components.md). Windows sit at their real place and
 // size as live captures, with the class on a tab (titles are never shown).
+// When one covers another (fullscreen, floating, groups), that workspace
+// spreads its windows side by side, so every window shows.
 // Runs in its own GPU-rendered process (shell/overview.qml), started by
 // OverviewLauncher in the shell: Super+W or `qs -c datum ipc call overview
 // toggle`. The shell itself renders in software, which cannot draw captures.
@@ -72,37 +74,84 @@ Scope {
         return out;
       }
       readonly property int activeWs: Hyprland.focusedWorkspace?.id ?? 1
-      // [{ id, monitor, windows: [toplevel] }], workspaces with windows plus the active one.
+      // [{ id, monitor, windows: [{ t: toplevel, x, y, w, h }] }], in logical
+      // pixels from the screen's corner: workspaces with windows plus the active one.
       readonly property var sheets: {
         const by = {};
         for (const t of Hyprland.toplevels.values) {
           const o = t.lastIpcObject;
           const ws = o?.workspace?.id ?? t.workspace?.id ?? 0;
-          if (!o?.at || !o?.size || ws <= 0 || o.hidden) continue;
+          // Hidden: swallowed windows, and the back windows of a group. Show the group's.
+          if (!o?.at || !o?.size || ws <= 0 || (o.hidden && !o.grouped?.length)) continue;
           (by[ws] = by[ws] ?? { id: ws, monitor: o.monitor ?? 0, windows: [] }).windows.push(t);
         }
         if (!by[activeWs]) by[activeWs] = { id: activeWs, monitor: Hyprland.focusedMonitor?.id ?? 0, windows: [] };
-        // Floating windows last, so they draw on top.
-        for (const k in by) by[k].windows.sort((a, b) => (a.lastIpcObject?.floating ? 1 : 0) - (b.lastIpcObject?.floating ? 1 : 0));
+        for (const k in by) by[k].windows = place(by[k].windows, monitors[by[k].monitor] ?? { x: 0, y: 0, w: 1920, h: 1080 });
         return Object.values(by).sort((a, b) => a.id - b.id);
       }
+      // Real places, or spread when a window covers another one.
+      function place(list, m) {
+        const real = list.map((t) => { const o = t.lastIpcObject; return { t: t, x: o.at[0] - m.x, y: o.at[1] - m.y, w: Math.max(1, o.size[0]), h: Math.max(1, o.size[1]) }; });
+        const over = (a, b) => Math.min(a.x + a.w, b.x + b.w) - Math.max(a.x, b.x) > 8 && Math.min(a.y + a.h, b.y + b.h) - Math.max(a.y, b.y) > 8;
+        return real.some((a, i) => real.some((b, j) => j > i && over(a, b))) ? spread(real, m) : real;
+      }
+      // Rows of windows in reading order. Every row count is tried, and the one
+      // that shows the windows largest wins. Nothing grows past its real size.
+      function spread(list, m) {
+        const gap = m.w * 0.015, n = list.length;
+        list = list.slice().sort((a, b) => a.y + a.h / 2 - b.y - b.h / 2 || a.x + a.w / 2 - b.x - b.w / 2 || (String(a.t.address) < String(b.t.address) ? -1 : 1));
+        let best = null, most = -1;
+        for (let r = 1; r <= n; r++) {
+          const rowH = (m.h - gap * (r + 1)) / r;
+          const out = [];
+          let area = 0;
+          for (let i = 0; i < r; i++) {
+            const row = list.slice(Math.floor(i * n / r), Math.floor((i + 1) * n / r));
+            const ks = row.map((p) => Math.min(1, rowH / p.h));
+            const fit = Math.min(1, (m.w - gap * (row.length + 1)) / row.reduce((s, p, j) => s + p.w * ks[j], 0));
+            const used = row.reduce((s, p, j) => s + p.w * ks[j] * fit, gap * (row.length - 1));
+            let x = (m.w - used) / 2;
+            row.forEach((p, j) => {
+              const w = p.w * ks[j] * fit, h = p.h * ks[j] * fit;
+              out.push({ t: p.t, x: x, y: gap + i * (rowH + gap) + (rowH - h) / 2, w: w, h: h });
+              x += w + gap; area += w * h;
+            });
+          }
+          if (area > most) { most = area; best = out; }
+        }
+        return best;
+      }
       // Reading order for the keyboard: workspace, then left to right, top to bottom.
-      readonly property var order: [].concat(...Array.from(sheets).map((s) => s.windows.slice().sort((a, b) => {
-        const p = a.lastIpcObject.at, q = b.lastIpcObject.at;
-        return Math.abs(p[1] - q[1]) > 40 ? p[1] - q[1] : p[0] - q[0];
-      })))
-      property var selected: Hyprland.activeToplevel
-      onOrderChanged: if (!order.includes(selected)) selected = order[0] ?? null
+      readonly property var order: [].concat(...Array.from(sheets).map((s) => s.windows.slice().sort((a, b) =>
+        Math.abs(a.y - b.y) > 40 ? a.y - b.y : a.x - b.x).map((p) => p.t)))
+      // Starts on the window that had focus last, until the user picks another.
+      property var selected: null
+      property bool picked: false
+      function pick(t) { picked = true; selected = t; }
+      // The sheet can open with the pointer already on a window. That is no
+      // choice: hovering counts once the pointer has moved.
+      property var rest: null
+      function hover(t, p) {
+        if (!rest) rest = p;
+        else if (selected !== t && Math.hypot(p.x - rest.x, p.y - rest.y) > 4) pick(t);
+      }
+      onOrderChanged: {
+        if (picked && order.includes(selected)) return;
+        const age = (t) => t.lastIpcObject?.focusHistoryID ?? 1e9;
+        selected = order.reduce((a, b) => a && age(a) <= age(b) ? a : b, null);
+      }
 
       function addr(t) { return "address:0x" + String(t.address).replace(/^0x/, ""); }
+      // Close first, then act: when the sheet goes away, Hyprland gives focus
+      // back to the last window, and that would undo a focus sent before it.
+      function leave(act) { if (!acting) { acting = act; visible = false; leaving.start(); } }
+      property var acting: null
+      Timer { id: leaving; interval: 60; onTriggered: { win.acting(); root.open = false; } }
       function focusWindow(t) {
-        root.open = false;
-        Hyprland.dispatch('hl.dsp.focus({ window = "' + addr(t) + '" })');
+        const cmd = 'hl.dsp.focus({ window = "' + addr(t) + '" })';
+        leave(() => Hyprland.dispatch(cmd));
       }
-      function goTo(id) {
-        root.open = false;
-        Compositor.focusWorkspace(id);
-      }
+      function goTo(id) { leave(() => Compositor.focusWorkspace(id)); }
       function moveTo(t, id) {
         Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + Number(id) + ', window = "' + addr(t) + '", follow = false })');
         refresh.restart();
@@ -111,7 +160,7 @@ Scope {
       function step(d) {
         if (!order.length) return;
         const i = order.indexOf(selected);
-        selected = order[(Math.max(0, i) + d + order.length) % order.length];
+        pick(order[(Math.max(0, i) + d + order.length) % order.length]);
       }
 
       // ---- layout ----
@@ -193,22 +242,24 @@ Scope {
                 Item {
                   id: shot
                   required property var modelData
-                  readonly property var o: modelData.lastIpcObject
-                  readonly property bool sel: win.selected === modelData
-                  x: (o.at[0] - frame.m.x) * frame.s
-                  y: (o.at[1] - frame.m.y) * frame.s
-                  width: Math.max(24, o.size[0] * frame.s)
-                  height: Math.max(18, o.size[1] * frame.s)
-                  opacity: ghost.t === modelData ? 0.3 : 1
+                  readonly property var t: modelData.t
+                  readonly property var o: t.lastIpcObject
+                  readonly property bool sel: win.selected === t
+                  readonly property real k: frame.s * modelData.w / Math.max(1, o.size[0])   // drawn size / real size
+                  x: modelData.x * frame.s
+                  y: modelData.y * frame.s
+                  width: Math.max(24, modelData.w * frame.s)
+                  height: Math.max(18, modelData.h * frame.s)
+                  opacity: ghost.t === t ? 0.3 : 1
 
                   Rectangle { anchors.fill: parent; color: Theme.paperRaised }
                   // Drawn at the captured buffer's own size: a window on a
                   // hidden workspace can hold an older, smaller buffer.
                   ScreencopyView {
                     id: cap
-                    width: hasContent ? Math.min(parent.width, sourceSize.width * frame.s) : parent.width
-                    height: hasContent ? Math.min(parent.height, sourceSize.height * frame.s) : parent.height
-                    captureSource: shot.modelData.wayland
+                    width: hasContent ? Math.min(parent.width, sourceSize.width * shot.k) : parent.width
+                    height: hasContent ? Math.min(parent.height, sourceSize.height * shot.k) : parent.height
+                    captureSource: shot.t.wayland
                     live: true
                   }
                   Rectangle {
@@ -234,19 +285,19 @@ Scope {
                     anchors.fill: parent
                     hoverEnabled: true
                     property point start
-                    onEntered: win.selected = shot.modelData
+                    onEntered: win.hover(shot.t, mapToItem(overlay, mouseX, mouseY))
                     onPressed: (e) => start = Qt.point(e.x, e.y)
                     onPositionChanged: (e) => {
-                      if (!pressed) return;
+                      if (!pressed) { win.hover(shot.t, mapToItem(overlay, e.x, e.y)); return; }
                       const p = mapToItem(overlay, e.x, e.y);
                       if (!ghost.t && Math.hypot(e.x - start.x, e.y - start.y) > 8) {
                         ghost.width = shot.width; ghost.height = shot.height;
-                        ghost.label = cls.text; ghost.t = shot.modelData;
+                        ghost.label = cls.text; ghost.t = shot.t;
                       }
                       if (ghost.t) { ghost.x = p.x - ghost.width / 2; ghost.y = p.y - ghost.height / 2; }
                     }
                     onReleased: {
-                      if (!ghost.t) { win.focusWindow(shot.modelData); return; }
+                      if (!ghost.t) { win.focusWindow(shot.t); return; }
                       const to = ghost.Drag.target?.wsId;
                       ghost.Drag.drop();
                       const t = ghost.t; ghost.t = null;
