@@ -17,7 +17,7 @@ Tile {
   Component.onCompleted: Stats.active = polling
   Component.onDestruction: Stats.active = false
   index: "001"; title: Qt.formatDateTime(Time.now, "dddd d MMMM") + (Time.now.getDay() === 1 ? "  ·  Week " + Time.week : ""); meta: Time.tz + (Time.ampm ? "  ·  " + Time.ampm : "")
-  pad: 20
+  pad: 13                                 // lines up with the title
   Column {
     width: parent.width
     spacing: 12
@@ -51,7 +51,7 @@ Tile {
         ].filter((f) => f.k !== "Temp" || Stats.tempPath !== "")
         Column {
           required property var modelData
-          width: (root.body.width) / 4
+          width: (root.body.width + 24) / 4
           spacing: 6
           Figure { caption: modelData.k; value: modelData.v; unit: modelData.u; channel: modelData.c; size: 40; critical: modelData.k === "Temp" && modelData.v >= 95 }
           TickScale { width: parent.width - 24; height: 10; divisions: 20; value: modelData.v * 100 / modelData.max; tint: modelData.c }

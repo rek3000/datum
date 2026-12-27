@@ -19,13 +19,14 @@ Tile {
   // The turntable on the left turns while playing; the arm tracks position.
   Turntable {
     id: deck
+    visible: root.body.width > 360         // no room for it at large interface sizes
     width: 150; height: 124
     progress: Media.length > 0 ? Media.position / Media.length : 0
     playing: Media.playing
     angle: Media.ticks * 7.5 % 360   // one turn in 4 s
   }
   Column {
-    x: deck.width + 20
+    x: deck.visible ? deck.width + 20 : 0
     width: parent.width - x
     Text {
       width: parent.width; elide: Text.ElideRight
@@ -58,14 +59,11 @@ Tile {
     }
     Item { width: 1; height: 10 }
     Item {
-      width: parent.width; height: 18
-      component Btn: Label {
-        signal clicked()
-        MouseArea { anchors.fill: parent; anchors.margins: -6; onClicked: parent.clicked(); cursorShape: Qt.PointingHandCursor }
-      }
-      Btn { text: "Prev"; tone: "muted"; onClicked: Media.previous() }
+      width: parent.width; height: Theme.controlM
+      component Btn: Cell { height: Theme.controlM; kind: "outline" }
+      Btn { text: "Prev"; onClicked: Media.previous() }
       Btn { anchors.horizontalCenter: parent.horizontalCenter; text: Media.playing ? "❚❚ Pause" : "▶ Play"; onClicked: Media.toggle() }
-      Btn { anchors.right: parent.right; text: "Next"; tone: "muted"; onClicked: Media.next() }
+      Btn { anchors.right: parent.right; text: "Next"; onClicked: Media.next() }
     }
   }
 }

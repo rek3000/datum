@@ -22,8 +22,10 @@ Rectangle {
   // the whole text arrives at once (prefilled, or a click on the Files tab).
   onTextChanged: { const t = input.text.replace(/^\s+/, ""); if (t[0] === "/") Search.requestFiles(t.slice(1)); }
   property int current: 0
-  readonly property int visibleRows: 8
-  readonly property int rowH: 36
+  // 8 rows, or fewer where the box would pass maxHeight.
+  property real maxHeight: 832
+  readonly property int visibleRows: Math.max(3, Math.min(8, Math.floor((maxHeight - 166 - (mode === "Clipboard" ? 172 : 0)) / rowH)))
+  readonly property int rowH: Theme.controlL
   readonly property alias listView: list
   // Results also refresh when the app list reloads in the background. Keep the
   // selected item then; only a new query moves the selection back to the top.
@@ -52,7 +54,7 @@ Rectangle {
   function firstPick() { return Math.max(0, results.findIndex((r) => r.kind !== "head")); }
   readonly property var picks: results.map((r, i) => i).filter((i) => selectable(i))
 
-  width: 600
+  width: 640
   height: col.implicitHeight + 2
   color: Theme.paperRaised
   border.width: Theme.hairline
@@ -171,14 +173,14 @@ Rectangle {
     Item {
       width: parent.width; height: 44
       Row {
-        x: 10; anchors.verticalCenter: parent.verticalCenter
+        x: 12; anchors.verticalCenter: parent.verticalCenter
         spacing: 2
         Repeater {
           model: root.modes
           Cell {
             id: modeCell
             required property var modelData
-            height: 28
+            height: Theme.controlM
             implicitWidth: tab.implicitWidth + 20
             kind: root.mode === modelData[0] ? "inverse" : "occupied"
             onClicked: root.setMode(modelData[1])
@@ -186,7 +188,7 @@ Rectangle {
               id: tab
               spacing: 7
               KeyCap { visible: text !== ""; text: modeCell.modelData[1]; ink: modeCell.textColor }
-              Label { height: 18; text: modeCell.modelData[0]; caps: false; color: modeCell.textColor }
+              Label { height: 20; text: modeCell.modelData[0]; caps: false; color: modeCell.textColor }
             }
           }
         }
@@ -218,11 +220,13 @@ Rectangle {
           required property int index
           readonly property bool head: modelData.kind === "head"
           readonly property bool on: index === root.current && root.selectable(index)
+          readonly property bool armed: on && !!modelData.armed
+          readonly property color textOn: armed ? Theme.onSignal : Theme.paper
           readonly property bool app: modelData.kind === "app"
           readonly property bool mono: ["cmd", "cmdterm", "clip", "calc"].includes(modelData.kind)
           width: list.width; height: root.rowH
           radius: Theme.radiusCell
-          color: on ? Theme.ink : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
+          color: armed ? Theme.signal : on ? Theme.ink : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
           Label {
             visible: row.head
             x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
@@ -244,7 +248,7 @@ Rectangle {
             elide: Text.ElideRight
             textFormat: row.app ? Text.StyledText : Text.PlainText
             text: row.app ? root.marked(row.modelData.label, row.modelData.match) : row.modelData.label
-            color: row.on ? Theme.paper : row.modelData.kind === "hint" ? Theme.inkMuted : Theme.ink
+            color: row.on ? row.textOn : row.modelData.kind === "hint" ? Theme.inkMuted : Theme.ink
             font.family: row.mono ? Theme.mono : Theme.sans
             font.pixelSize: row.mono ? Theme.sizeBody : Theme.sizeRow
             renderType: Text.NativeRendering
@@ -257,13 +261,13 @@ Rectangle {
             width: Math.min(implicitWidth, parent.width * 0.45)
             elide: row.modelData.kind === "file" ? Text.ElideLeft : Text.ElideRight
             caps: false
-            tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1
+            color: row.on ? row.textOn : Theme.inkMuted; opacity: row.on && !row.armed ? 0.7 : 1
           }
           KeyCap {
             id: enter
             visible: row.on
             anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-            text: "↵"; ink: Theme.paper
+            text: "↵"; ink: row.textOn
           }
           // Hover only tints the row; click selects and opens. The keyboard
           // selection never moves under a resting or scrolling pointer.
@@ -352,7 +356,7 @@ Rectangle {
         x: 14; y: 24; width: parent.width - 28; height: 136
         text: preview.clip?.text ?? ""
         color: Theme.ink; font.family: Theme.mono; font.pixelSize: Theme.sizeHint
-        wrapMode: Text.WrapAnywhere; elide: Text.ElideRight; maximumLineCount: 8
+        wrapMode: Text.WrapAnywhere; elide: Text.ElideRight; maximumLineCount: 7
         textFormat: Text.PlainText
         renderType: Text.NativeRendering
       }
@@ -360,7 +364,7 @@ Rectangle {
     Item { width: 1; height: 10 }
     Rule { width: parent.width; faint: true }
     Item {
-      width: parent.width; height: 38
+      width: parent.width; height: Theme.controlL
       KeyLegend {
         x: 22; anchors.verticalCenter: parent.verticalCenter
         function run(label, alt) { return [label, alt ? "⇧ ↵" : "↵", () => root.activate(root.current, alt)]; }

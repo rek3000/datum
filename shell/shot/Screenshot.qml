@@ -30,6 +30,8 @@ Scope {
   property string mode: ""                 // see above; "" = idle
   property string phase: "idle"            // idle | wait | frozen | result
   property int delay: 0                    // seconds before the capture
+  property int left: 0                     // seconds still to wait
+  property var at: null                    // cursor mode: the point clicked, else the pointer
   property var rect: null                  // window modes: {x, y, w, h} in layout pixels
   property string temp: ""                 // the capture, in $XDG_RUNTIME_DIR
   property size pixels: Qt.size(0, 0)    // last crop, in device pixels
@@ -46,14 +48,16 @@ Scope {
   function start(m) {
     const overlayShown = phase === "frozen" || phase === "result";
     mode = m; rect = null;
-    if (delay > 0 && m !== "pick") { phase = "wait"; waitTimer.restart(); return; }
+    if (m !== "cursor") at = null;
+    if (delay > 0 && m !== "pick") { phase = "wait"; left = delay; delay = 0; return; }
     // From the pick overlay: let it unmap first (Hyprland fades layers
     // out), or the next frame still shows the mode bar faintly.
     if (overlayShown) { phase = "wait"; settleTimer.restart(); return; }
     begin();
   }
-  Timer { id: settleTimer; interval: 400; onTriggered: root.begin() }
-  Timer { id: waitTimer; interval: root.delay * 1000; onTriggered: root.begin() }
+  Timer { id: settleTimer; interval: 600; onTriggered: root.begin() }
+  // The countdown goes away first, so it is not in the picture.
+  Timer { interval: 1000; repeat: true; running: root.left > 0; onTriggered: if (--root.left === 0) settleTimer.restart() }
   function begin() {
     if (mode === "all") { phase = "wait"; grimAll.running = true; return; }
     if (mode === "window" || mode === "cursor") { phase = "wait"; findWindow.running = true; return; }
@@ -77,7 +81,7 @@ Scope {
     id: findWindow
     command: ["sh", "-c", root.mode === "window"
       ? "hyprctl -j activewindow | jq -c '{x: .at[0], y: .at[1], w: .size[0], h: .size[1]}'"
-      : "c=$(hyprctl -j cursorpos); ws=$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]'); hyprctl -j clients | jq -c --argjson c \"$c\" --argjson ws \"$ws\" '[.[] | select(.mapped and .hidden == false and (.workspace.id as $w | $ws | index($w)) and $c.x >= .at[0] and $c.x < .at[0] + .size[0] and $c.y >= .at[1] and $c.y < .at[1] + .size[1])] | sort_by(.focusHistoryID) | .[0] | {x: .at[0], y: .at[1], w: .size[0], h: .size[1]}'"]
+      : (root.at ? "c='" + JSON.stringify(root.at) + "'" : "c=$(hyprctl -j cursorpos)") + "; ws=$(hyprctl -j monitors | jq '[.[].activeWorkspace.id]'); hyprctl -j clients | jq -c --argjson c \"$c\" --argjson ws \"$ws\" '[.[] | select(.mapped and .hidden == false and (.workspace.id as $w | $ws | index($w)) and $c.x >= .at[0] and $c.x < .at[0] + .size[0] and $c.y >= .at[1] and $c.y < .at[1] + .size[1])] | sort_by(.focusHistoryID) | .[0] | {x: .at[0], y: .at[1], w: .size[0], h: .size[1]}'"]
     stdout: StdioCollector {
       onStreamFinished: {
         try { const r = JSON.parse(text); if (r && r.w > 0) root.rect = r; } catch (e) {}
@@ -107,7 +111,7 @@ Scope {
   // ---- actions ----
   function saveTo(path, then) {
     run(["sh", "-c", 'mkdir -p "$(dirname "$2")" && cp "$1" "$2" && echo ok', "sh", temp, path], (out) => {
-      if (out.trim() !== "ok") { notify("Screenshot failed", "Could not write " + path); return; }
+      if (out.trim() !== "ok") { phase = "result"; notify("Screenshot failed", "Could not write " + path); return; }
       then(path);
     });
   }
@@ -115,11 +119,14 @@ Scope {
     const target = dir + "/" + fileName();
     const pretty = (p) => p.replace(Quickshell.env("HOME"), "~");
     if (name === "save") saveTo(target, (p) => { notify("Screenshot saved", pretty(p)); quit(); });
-    else if (name === "saveas")
+    else if (name === "saveas") {
+      phase = "wait";                  // the card would cover the file dialog and hold the keyboard
       run(["sh", "-c", 'kdialog --getsavefilename "$1" "image/png" 2>/dev/null || zenity --file-selection --save --filename="$1" 2>/dev/null', "sh", target], (out) => {
         const p = out.trim();
         if (p) saveTo(p, (q) => { notify("Screenshot saved", pretty(q)); quit(); });
+        else phase = "result";
       });
+    }
     else if (name === "copy") { Quickshell.execDetached(["sh", "-c", 'wl-copy --type image/png < "$1"', "sh", temp]); quit(); }
     else if (name === "copypath") saveTo(target, (p) => { Quickshell.execDetached(["wl-copy", p]); notify("Screenshot saved", pretty(p) + " · path copied"); quit(); });
     else if (name === "annotate") saveTo(target, (p) => { Quickshell.execDetached(["spectacle", "--edit-existing", p]); quit(); });
@@ -186,8 +193,11 @@ Scope {
       }
       // A mode picked from the bar: crop the frozen frame (no delay), or
       // start over after the delay so the screen can change first.
+      // UNDER POINTER was clicked: the next click says which window.
+      property bool aim: false
       function pick(m) {
         if (root.delay > 0) { root.start(m); return; }
+        aim = false;
         if (m === "screen") capture(0, 0, width, height);
         else root.start(m);
       }
@@ -196,6 +206,7 @@ Scope {
       Item {
         anchors.fill: parent
         visible: win.interactive
+        opacity: view.hasContent ? 1 : 0   // drawn before the copy arrives, the bar would be in it
         focus: true
         Keys.onEscapePressed: root.quit()
         // Enter with no selection takes the whole screen.
@@ -224,8 +235,8 @@ Scope {
         // Size readout, pixel units, under the selection.
         Rectangle {
           visible: sel.w > 0
-          x: sel.x; y: Math.min(parent.height - 22, sel.y + sel.h + 6)
-          width: dims.implicitWidth + 12; height: 18
+          x: Math.min(parent.width - width, sel.x); y: Math.min(parent.height - 26, sel.y + sel.h + 6)
+          width: dims.implicitWidth + 12; height: 22
           color: Theme.ink
           Label { id: dims; anchors.centerIn: parent; tone: "paper"; size: Theme.sizeCaption
                   text: Math.round(sel.w * (win.modelData.devicePixelRatio || 1)) + " × " + Math.round(sel.h * (win.modelData.devicePixelRatio || 1)) }
@@ -236,19 +247,21 @@ Scope {
           cursorShape: Qt.CrossCursor
           onPressed: (m) => { sel.x0 = m.x; sel.y0 = m.y; sel.x = m.x; sel.y = m.y; sel.w = 0; sel.h = 0; }
           onPositionChanged: (m) => {
+            if (win.aim) return;
             sel.x = Math.min(sel.x0, m.x); sel.y = Math.min(sel.y0, m.y);
             sel.w = Math.abs(m.x - sel.x0); sel.h = Math.abs(m.y - sel.y0);
           }
-          onReleased: {
+          onReleased: (m) => {
+            if (win.aim) { root.at = { x: Math.round(win.modelData.x + m.x), y: Math.round(win.modelData.y + m.y) }; win.pick("cursor"); return; }
             if (sel.w <= 3 || sel.h <= 3) { sel.w = 0; sel.h = 0; return; }
             if (root.delay > 0) { root.start("region"); return; }   // the region is redrawn after the wait
             win.capture(sel.x, sel.y, sel.w, sel.h);
           }
         }
 
-        // Mode bar (pick only): the Spectacle mode list and delay, as cells.
+        // Mode bar: the Spectacle mode list and delay, as cells (pick only), and the keys.
         Rectangle {
-          visible: root.mode === "pick" && sel.w === 0
+          visible: sel.w === 0
           anchors.horizontalCenter: parent.horizontalCenter
           y: parent.height * 0.08
           width: bar.implicitWidth + 24; height: bar.implicitHeight + 24
@@ -258,20 +271,40 @@ Scope {
             anchors.centerIn: parent
             spacing: 8
             Row {
+              visible: root.mode === "pick" && !win.aim
               spacing: 4
-              Cell { key: "Drag"; text: "REGION"; kind: "inverse"; height: 28; interactive: false }
-              Cell { key: "W"; text: "WINDOW"; kind: "outline"; height: 28; onClicked: win.pick("window") }
-              Cell { key: "U"; text: "UNDER POINTER"; kind: "outline"; height: 28; onClicked: win.pick("cursor") }
-              Cell { key: "S"; text: "SCREEN"; kind: "outline"; height: 28; onClicked: win.pick("screen") }
-              Cell { key: "A"; text: "ALL"; kind: "outline"; height: 28; onClicked: win.pick("all") }
+              Cell { key: "Drag"; text: "REGION"; kind: "inverse"; height: Theme.controlM; interactive: false }
+              Cell { key: "W"; text: "WINDOW"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("window") }
+              Cell { key: "U"; text: "UNDER POINTER"; kind: "outline"; height: Theme.controlM; onClicked: root.delay > 0 ? win.pick("cursor") : win.aim = true }
+              Cell { key: "S"; text: "SCREEN"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("screen") }
+              Cell { key: "A"; text: "ALL"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("all") }
               Item { width: 12; height: 1 }
-              Cell { key: "D"; text: "DELAY " + root.delay + " S"; kind: root.delay > 0 ? "inverse" : "outline"; height: 28
+              Cell { key: "D"; text: "DELAY " + root.delay + " S"; kind: root.delay > 0 ? "inverse" : "outline"; height: Theme.controlM
                      onClicked: root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4] }
             }
-            KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: [["Whole screen", "↵", () => win.capture(0, 0, win.width, win.height)], ["Cancel", "Esc", () => root.quit()]] }
+            KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: win.aim ? [["Choose a window", "Click"], ["Cancel", "Esc", () => root.quit()]]
+                : (root.mode === "region" ? [["Region", "Drag"]] : []).concat([["Whole screen", "↵", () => win.capture(0, 0, win.width, win.height)], ["Cancel", "Esc", () => root.quit()]]) }
           }
         }
       }
+    }
+  }
+
+  // ---- countdown ----
+  LazyLoader {
+    active: root.left > 0
+    PanelWindow {
+      screen: root.focusedScreen
+      anchors { bottom: true; right: true }
+      margins { bottom: Theme.gapL; right: Theme.gapL }
+      exclusionMode: ExclusionMode.Ignore
+      WlrLayershell.layer: WlrLayer.Overlay
+      WlrLayershell.namespace: "datum-screenshot-wait"
+      mask: Region {}                  // clicks go through
+      implicitWidth: wait.implicitWidth + 2 * Theme.gapM; implicitHeight: Theme.controlL
+      color: Theme.paperRaised
+      Rectangle { anchors.fill: parent; color: "transparent"; border.width: Theme.hairline; border.color: Theme.ink }
+      Label { id: wait; anchors.centerIn: parent; text: "Screenshot in " + root.left + " s" }
     }
   }
 
@@ -318,9 +351,9 @@ Scope {
         }
         Item {
           id: head
-          x: 1; y: 1; width: parent.width - 2; height: 30
-          Label { x: 12; height: parent.height; text: "Screenshot / " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
-          Label { anchors.right: parent.right; anchors.rightMargin: 12; height: parent.height; text: "Copied to clipboard"; tone: "muted"; size: Theme.sizeCaption }
+          x: 1; y: 1; width: parent.width - 2; height: 36
+          Label { x: Theme.gapM; height: parent.height; text: "Screenshot / " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
+          Label { anchors.right: parent.right; anchors.rightMargin: Theme.gapM; height: parent.height; text: "Copied to clipboard"; tone: "muted"; size: Theme.sizeCaption }
           Rule { anchors.bottom: parent.bottom; width: parent.width }
         }
         Item {

@@ -35,6 +35,8 @@ PanelWindow {
   readonly property int topY: Theme.barTop + 40
   readonly property int colW: Math.min(640, Math.floor((width - left - margin - gutter) * 0.42))
 
+  readonly property bool media: Settings.mediaWidget && Media.present
+
   // The grid, shown: a faint cross at every 96 px intersection, like a
   // drawing board. Plain rectangles: a full-screen Canvas held about 38 MB
   // of image memory on the software renderer.
@@ -57,6 +59,7 @@ PanelWindow {
 
   NumeralTile {
     visible: Settings.numeral
+    index: String(root.primary ? 1 + Settings.clockWidget + root.media : 1).padStart(3, "0")
     ws: Compositor.workspaceOn(root.modelData) % 10 || Compositor.workspaceOn(root.modelData)   // 11-19 show as 1-9
     x: root.primary ? root.left + root.colW + root.gutter : root.left
     y: root.topY
@@ -75,8 +78,8 @@ PanelWindow {
     sourceComponent: Column {
       spacing: root.gutter
       // Each tile exists only while shown, so a hidden tile holds no memory.
-      Loader { active: Settings.clockWidget; sourceComponent: ClockTile { width: root.colW; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing } }
-      Loader { active: Settings.mediaWidget && Media.present; sourceComponent: MediaTile { width: root.colW; live: root.clear } }
+      Loader { active: Settings.clockWidget; sourceComponent: ClockTile { width: root.colW; system: Settings.systemWidget; sun: Settings.sunWidget && (root.height > 720 || !root.media); live: root.showing } }
+      Loader { active: root.media; sourceComponent: MediaTile { width: root.colW; live: root.clear } }
     }
   }
 }

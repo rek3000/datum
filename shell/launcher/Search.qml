@@ -184,10 +184,14 @@ Singleton {
       .map((a, i) => ({ a, i, s: q === "" ? 1 : score(q, { name: a.label, keywords: a.keys.split(" ") }) }))
       .filter((x) => x.s > 0)
       .sort((x, y) => y.s - x.s || x.i - y.i)   // list order on ties
-      .map((x) => ({ kind: "action", label: x.a.label, right: x.a.state ? (x.a.state() ? "On" : "Off") : root.armed === x.a.id ? "Enter again" : x.a.right, action: x.a })));
+      .map((x) => ({ kind: "action", key: "action:" + x.a.id, armed: root.armed === x.a.id, label: (root.armed === x.a.id ? "Press again: " : "") + x.a.label,
+                       right: x.a.state ? (x.a.state() ? "On" : "Off") : x.a.right, action: x.a })));
   }
   // An action with confirm: true runs on the second Enter only.
+  // It disarms after 3 s, like the session menu.
   property string armed: ""
+  onArmedChanged: if (armed) disarm.restart()
+  Timer { id: disarm; interval: 3000; onTriggered: root.armed = "" }
 
   // ---- clipboard history (#) ----
   // Newest first. Enter copies the entry back, Shift+Delete removes it.

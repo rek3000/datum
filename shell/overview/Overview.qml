@@ -18,7 +18,7 @@ import "../services"
 //   click or ↵    focus that window
 //   click a frame go to that workspace
 //   drag a window onto another frame: move it there
-//   arrows / Tab  select   1-9 go to workspace   Esc close
+//   arrows / Tab  select   1-9 go to workspace   Shift+1-9 send the window   Esc close
 Scope {
   id: root
   property bool open: false
@@ -74,6 +74,7 @@ Scope {
         return out;
       }
       readonly property int activeWs: Hyprland.focusedWorkspace?.id ?? 1
+      readonly property int wsBase: Math.floor(activeWs / 10) * 10   // this screen's 1-9
       // [{ id, monitor, windows: [{ t: toplevel, x, y, w, h }] }], in logical
       // pixels from the screen's corner: workspaces with windows plus the active one.
       readonly property var sheets: {
@@ -169,9 +170,10 @@ Scope {
       readonly property int cols: sheets.length <= 1 ? 1 : sheets.length <= 4 ? 2 : sheets.length <= 9 ? 3 : 4
       readonly property int rows: Math.ceil(sheets.length / cols)
       readonly property real aspect: (monitors[Hyprland.focusedMonitor?.id]?.w ?? 16) / (monitors[Hyprland.focusedMonitor?.id]?.h ?? 9)
-      readonly property real headH: 32
+      readonly property real headH: 36                   // Tile.headHeight
+      readonly property real top: head.y + head.height + Theme.gapL   // the legend takes the same space below
       readonly property real availW: (width - margin * 2 - gutter * (cols - 1)) / cols
-      readonly property real availH: (height - Theme.gapXl - 40 - margin - gutter * (rows - 1)) / rows - headH
+      readonly property real availH: (height - top - Theme.gapL - margin - gutter * (rows - 1)) / rows - headH - 2
       readonly property real frameW: Math.min(availW, availH * aspect, cols === 1 ? width * 0.6 : 1e9)
       readonly property real frameH: frameW / aspect
 
@@ -188,14 +190,14 @@ Scope {
           Repeater { model: Math.max(0, Math.ceil(parent.width / 10)); Rectangle { width: 6; height: 2; color: Theme.ink } }
         }
         Dash {}
-        Label { id: title; text: "Overview"; size: 14 }
+        Label { id: title; text: "Overview"; size: Theme.sizeHint }
         Dash {}
       }
 
       Grid {
         id: grid
         anchors.horizontalCenter: parent.horizontalCenter
-        y: head.y + head.height + Theme.gapL + (win.height - head.y - head.height - Theme.gapL - 40 - win.margin - (win.frameH + win.headH) * win.rows - win.gutter * (win.rows - 1)) / 2
+        y: win.top + (win.height - win.top - Theme.gapL - win.margin - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2
         columns: win.cols
         columnSpacing: win.gutter; rowSpacing: win.gutter
         Repeater {
@@ -270,7 +272,7 @@ Scope {
                   // Class tab, as on the window decoration.
                   Rectangle {
                     x: 0; y: 0
-                    width: cls.implicitWidth + 12; height: 16
+                    width: cls.implicitWidth + 12; height: 20
                     color: shot.sel ? Theme.ink : Theme.paper
                     border.width: Theme.hairline; border.color: Theme.ink
                     Label {
@@ -333,17 +335,20 @@ Scope {
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height - win.margin
         pairs: [["Focus", "↵", () => win.selected ? win.focusWindow(win.selected) : win.goTo(win.activeWs)], ["Select", ["◀", "▶"], (i) => win.step(i ? 1 : -1)],
-                ["Workspace", "1-9"], ["Move", "Drag"], ["Close", "Esc", () => root.open = false]]
+                ["Workspace", "1-9"], ["Send", "⇧ 1-9"], ["Move", "Drag"], ["Close", "Esc", () => root.open = false]]
       }
 
       Item {
         focus: true
         Keys.onPressed: (e) => {
+          // Shift changes the digit's key on most layouts: read the key's place (1 is 10).
+          const n = e.nativeScanCode - 9;
           if (e.key === Qt.Key_Escape) root.open = false;
+          else if (e.modifiers & Qt.ShiftModifier && n >= 1 && n <= 9) { if (win.selected) { win.picked = true; win.moveTo(win.selected, win.wsBase + n); } }
           else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (win.selected) win.focusWindow(win.selected); else win.goTo(win.activeWs); }
           else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) win.step(1);
           else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) win.step(-1);
-          else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(Math.floor(win.activeWs / 10) * 10 + e.key - Qt.Key_0);   // this screen's N
+          else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(win.wsBase + e.key - Qt.Key_0);
           else return;
           e.accepted = true;
         }

@@ -15,17 +15,17 @@ Rectangle {
   // Top meta row
   Item {
     id: top
-    x: root.m; y: root.m * 0.7; width: root.width - 2 * root.m; height: 22
-    Label { text: System.host; anchors.left: parent.left }
-    Label { text: System.user; anchors.horizontalCenter: parent.horizontalCenter; x: parent.width * 0.25 }
-    Label { text: "LOCKED"; anchors.right: parent.right; tone: "signal"; strong: true }
+    x: root.m; y: root.m * 0.7; width: root.width - 2 * root.m; height: 26
+    Label { text: System.host; size: Theme.sizeBody; anchors.left: parent.left }
+    Label { text: System.user; size: Theme.sizeBody; anchors.horizontalCenter: parent.horizontalCenter; x: parent.width * 0.25 }
+    Label { text: "LOCKED"; size: Theme.sizeBody; anchors.right: parent.right; tone: "signal"; strong: true }
     Rule { anchors.bottom: parent.bottom; width: parent.width }
   }
 
   Row {
     x: root.m; anchors.top: top.bottom; anchors.topMargin: 14
     spacing: root.width * 0.09
-    MetaBlock { caption: "Date"; value: Time.day + " " + Qt.formatDateTime(Time.now, "dd MMM yyyy") }
+    MetaBlock { caption: "Date"; value: Time.day + " " + Qt.formatDateTime(Time.now, "dd MMM yyyy") + (Time.ampm ? " · " + Time.ampm : "") }
     MetaBlock { caption: "Uptime"; value: System.uptime }
     MetaBlock { visible: Power.present; caption: "Battery"; value: Power.percent + "%" + (Power.charging ? " · charging" : "") }
   }
@@ -55,12 +55,12 @@ Rectangle {
   Item {
     id: bottom
     visible: root.primary
-    x: root.m; width: root.width - 2 * root.m; height: 76
+    x: root.m; width: root.width - 2 * root.m; height: 84
     anchors.bottom: parent.bottom; anchors.bottomMargin: root.m * 0.6
     Rule { width: parent.width; weight: Theme.sectionRule }
     Row {
       y: 18; spacing: 40
-      Label { text: "Password  ▶"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Password  ▶"; size: Theme.sizeRow; strong: true; anchors.verticalCenter: parent.verticalCenter }
       // One ink block per typed character, then a blinking signal cursor,
       // like a terminal prompt. The count is shown as a number too.
       Row {
@@ -87,11 +87,11 @@ Rectangle {
       Label {
         anchors.verticalCenter: parent.verticalCenter
         text: blocks.n === 0 ? "" : String(blocks.n).padStart(2, "0") + (blocks.n > blocks.shown ? " · +" + (blocks.n - blocks.shown) : "")
-        tone: "muted"
+        tone: "muted"; size: Theme.sizeRow
       }
-      Label { text: root.ctx.status; tone: root.ctx.failed ? "signal" : "muted"; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: root.ctx.status; size: Theme.sizeRow; tone: root.ctx.failed ? "signal" : "muted"; anchors.verticalCenter: parent.verticalCenter }
     }
-    Rule { y: 50; width: parent.width; faint: true }
-    KeyLegend { y: 60; pairs: [["Unlock", "↵", () => root.ctx.submit()], ["Clear", "Esc", () => { if (!root.ctx.busy) root.ctx.password = ""; }]] }
+    Rule { y: 54; width: parent.width; faint: true }
+    KeyLegend { y: 64; pairs: [["Unlock", "↵", () => root.ctx.submit()], ["Clear", "Esc", () => { if (!root.ctx.busy) root.ctx.password = ""; }]] }
   }
 }

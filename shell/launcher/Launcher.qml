@@ -47,7 +47,8 @@ Scope {
       LauncherPanel {
         id: panel
         anchors.horizontalCenter: parent.horizontalCenter
-        y: Math.round(parent.height * 0.22)
+        maxHeight: parent.height - 2 * Theme.gapM
+        y: Math.round(Math.max(Theme.gapM, Math.min(parent.height * 0.22, parent.height - height - Theme.gapM)))
         onClose: root.open = false
         Component.onCompleted: { reset(); Search.requestFiles(""); text = root.initial; root.initial = ""; openAnim.start(); }
         MouseArea { anchors.fill: parent; z: -1 }   // swallow clicks inside

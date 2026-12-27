@@ -8,7 +8,7 @@ import "../services"
 Tile {
   id: root
   property int ws: 1
-  index: "003"; title: "Workspace"
+  title: "Workspace"
   pad: 0
   property int shownA: ws
   property int shownB: ws
@@ -21,11 +21,11 @@ Tile {
     component Num: Text {
       color: Theme.ink
       font.family: Theme.display; font.weight: Font.Medium
-      readonly property real px: Math.min(area.height * 0.72, area.width * 0.78)
+      readonly property real px: Math.min(area.height * 0.72, area.width * 0.74)
       font.pixelSize: px
       font.letterSpacing: -px * 0.06
       font.features: { "tnum": 1 }
-      x: -px * 0.03
+      x: Theme.gapM - px * 0.03
       y: area.height - height * 0.86
       renderType: Text.QtRendering
       Behavior on opacity { Ease { } }

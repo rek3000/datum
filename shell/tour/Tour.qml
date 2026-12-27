@@ -37,15 +37,16 @@ Scope {
   // Rows of the current step: { label, right, run }.
   readonly property var rows: {
     const on = (b) => b ? "On" : "Off";
+    const next = { label: "Next", right: "→", run: () => go(1) };
     switch (step) {
     case 0: return [{ label: "Begin", right: "→", run: () => go(1) }];
     case 1: return ["light", "dark"].map((m) => ({ label: m === "light" ? "Light" : "Dark", right: Theme.themeName === m ? "In use" : "",
-                                                  run: () => Quickshell.execDetached(["datum", "mode", m]) }));
+                                                  run: () => Quickshell.execDetached(["datum", "mode", m]) })).concat(next);
     case 2: return [["geist", "Geist"], ["sometype", "Sometype Mono"]].map((f) => ({ label: f[1], right: Theme.lookFace === f[0] ? "In use" : "",
-                                                  run: () => Settings.set("look.face", f[0]) }));
+                                                  run: () => Settings.set("look.face", f[0]) })).concat(next);
     case 3: return [["desktop.clock", "Time"], ["desktop.sun", "Sun path"], ["desktop.system", "System"],
                     ["desktop.media", "Now playing"], ["desktop.numeral", "Workspace numeral"]]
-                    .map((t) => ({ label: t[1], right: on(Settings.value(t[0])), run: () => Settings.set(t[0], !Settings.value(t[0])) }));
+                    .map((t) => ({ label: t[1], right: on(Settings.value(t[0])), run: () => Settings.set(t[0], !Settings.value(t[0])) })).concat(next);
     default: return [{ label: "Finish", right: "↵", run: () => finish() }];
     }
   }
@@ -56,7 +57,7 @@ Scope {
     ["Desktop", "What the desktop shows."],
     ["Keys", ""],
   ]
-  readonly property var keys: [["Launcher", "Super+R"], ["Overview", "Super+W"], ["Clipboard", "Super+Shift+V"],
+  readonly property var keys: [["Launcher", "Super+Space"], ["Overview", "Super+W"], ["Clipboard", "Super+Shift+V"],
                                ["Panel keys", "?"], ["Set a value", ":vol 40"], ["Focus mode", ":focus"]]
 
   LazyLoader {
@@ -74,7 +75,7 @@ Scope {
         id: box
         anchors.centerIn: parent
         width: 520
-        height: col.implicitHeight + 36
+        height: col.implicitHeight + 2 * Theme.gapM
         color: Theme.paperRaised
         border.width: Theme.hairline
         border.color: Theme.ink
@@ -89,13 +90,13 @@ Scope {
 
         Column {
           id: col
-          x: 22; y: 18
-          width: parent.width - 44
+          x: Theme.gapM; y: Theme.gapM
+          width: parent.width - 2 * Theme.gapM
           spacing: 14
 
           // FIRST RUN ......... 02 / 05, then a step track (filled up to now).
           Item {
-            width: parent.width; height: 14
+            width: parent.width; height: 18
             Label { text: "First run / " + root.steps[root.step]; size: Theme.sizeCaption }
             Label { anchors.right: parent.right; text: String(root.step + 1).padStart(2, "0") + " / " + String(root.steps.length).padStart(2, "0"); size: Theme.sizeCaption; tone: "muted" }
           }
@@ -147,8 +148,11 @@ Scope {
               Row {
                 required property var modelData
                 width: (col.width - 24) / 2
-                Label { width: parent.width - keyL.width; height: 18; text: modelData[0]; tone: "muted" }
-                KeyCap { id: keyL; text: modelData[1] }
+                Label { width: parent.width - keyL.width; height: 20; text: modelData[0]; tone: "muted" }
+                Row {
+                  id: keyL; spacing: 3
+                  Repeater { model: modelData[1].split("+"); KeyCap { required property string modelData; text: modelData } }
+                }
               }
             }
           }
@@ -157,7 +161,7 @@ Scope {
           MenuList {
             id: menu
             width: parent.width
-            textSize: 12
+            textSize: Theme.sizeLabel
             focus: true
             currentIndex: 0
             model: root.rows.map((r) => ({ label: r.label, right: r.right }))

@@ -83,17 +83,18 @@ Column {
   topPadding: 10; bottomPadding: 18
   spacing: 18
   Row {
-    x: 17; spacing: 28
-    readonly property int half: (root.width - 34 - spacing) / 2
-    Column { width: parent.half; spacing: 16; Group { info: root.groups[0] } Group { info: root.groups[1] } }
-    Column { width: parent.half; spacing: 16; Group { info: root.groups[2] } Group { info: root.groups[3] } }
+    x: Theme.gapM; spacing: 28
+    readonly property int half: (root.width - 2 * Theme.gapM - spacing) / 2
+    Column { width: parent.half; spacing: 16; Group { info: root.groups[0] } Group { info: root.groups[2] } }
+    Column { width: parent.half; spacing: 16; Group { info: root.groups[1] } Group { info: root.groups[3] } }
   }
-  Label {
-    x: 17; caps: false; tone: "muted"
+  Text {
+    x: Theme.gapM; width: root.width - 2 * Theme.gapM; wrapMode: Text.Wrap
+    color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; renderType: Text.NativeRendering
     text: "Click the clock, volume or battery in the bar to open its panel. ? shows the panel's keys."
   }
   Row {
-    x: 17; spacing: 8
+    x: Theme.gapM; spacing: 8
     Repeater {
       model: root.links
       Button { required property var modelData; key: modelData.key; text: modelData.label; onClicked: root.open(modelData) }

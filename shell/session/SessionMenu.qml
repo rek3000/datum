@@ -27,13 +27,13 @@ Scope {
   property int current: 0
   onCurrentChanged: if (current !== armed) armed = -1
 
-  // icon: line drawing on a 40 px grid.
+  // icon: line drawing on a 40 px grid; left: its left edge there.
   readonly property var items: [
-    { label: "Lock", key: "L", act: "lock", icon: "M9 18H31V34H9Z M13 18V13A7 7 0 0 1 27 13V18 M20 24V29" },
-    { label: "Suspend", key: "S", act: "suspend", icon: "M27 25A12 12 0 1 1 17 9A10 10 0 0 0 27 25Z" },
-    { label: "Log out", key: "O", act: "logout", confirm: true, icon: "M22 7H8V33H22 M16 20H34 M28 14L34 20L28 26" },
-    { label: "Reboot", key: "R", act: "reboot", confirm: true, icon: "M32 20A12 12 0 1 1 28 11 M29 5V12H22" },
-    { label: "Shut down", key: "P", act: "poweroff", confirm: true, icon: "M20 6V20 M12 11A12 12 0 1 0 28 11" },
+    { label: "Lock", key: "L", act: "lock", left: 9, icon: "M9 18H31V34H9Z M13 18V13A7 7 0 0 1 27 13V18 M20 24V29" },
+    { label: "Suspend", key: "S", act: "suspend", left: 3, icon: "M27 25A12 12 0 1 1 17 9A10 10 0 0 0 27 25Z" },
+    { label: "Log out", key: "O", act: "logout", confirm: true, left: 8, icon: "M22 7H8V33H22 M16 20H34 M28 14L34 20L28 26" },
+    { label: "Reboot", key: "R", act: "reboot", confirm: true, left: 8, icon: "M32 20A12 12 0 1 1 28 11 M29 5V12H22" },
+    { label: "Shut down", key: "P", act: "poweroff", confirm: true, left: 8, icon: "M20 6V20 M12 11A12 12 0 1 0 28 11" },
   ]
   function step(d) { current = (current + d + items.length) % items.length; }
   function press(i) { current = i; activate(i); }
@@ -83,7 +83,7 @@ Scope {
       Rectangle {
         id: box
         anchors.centerIn: parent
-        width: 774
+        width: 772
         height: col.implicitHeight + 2
         color: Theme.paperRaised
         border.width: Theme.hairline
@@ -128,7 +128,7 @@ Scope {
           color: hot ? Theme.signal : on ? Theme.ink : "transparent"
           border.width: Theme.hairline; border.color: hot ? Theme.signal : Theme.ink
           Shape {
-            x: 12; y: 12; width: 40; height: 40
+            x: 12 - tab.it.left; y: 12; width: 40; height: 40
             preferredRendererType: Shape.CurveRenderer
             ShapePath { strokeColor: tab.ink; strokeWidth: 1.4; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
           }
@@ -166,12 +166,12 @@ Scope {
           Item {
             width: parent.width; height: 44
             Row {
-              x: 17; height: parent.height; spacing: 14
+              x: Theme.gapM; height: parent.height; spacing: Theme.gapM
               Label { height: parent.height; text: root.help ? "Help" : "Session"; strong: true }
               Label { visible: !root.help; height: parent.height; text: "Up " + System.uptime; tone: "muted" }
             }
             Row {
-              anchors.right: parent.right; anchors.rightMargin: 17; anchors.verticalCenter: parent.verticalCenter
+              anchors.right: parent.right; anchors.rightMargin: Theme.gapM; anchors.verticalCenter: parent.verticalCenter
               spacing: 8
               Button { key: ","; text: "SETTINGS"; onClicked: root.settings() }
               Button { key: "?"; text: "HELP"; primary: root.help; onClicked: root.help = !root.help }
@@ -182,7 +182,7 @@ Scope {
           Item { visible: !root.help; width: 1; height: 14 }
           Row {
             visible: !root.help
-            x: 17; spacing: 24
+            x: Theme.gapM; spacing: 24
             Column {
               spacing: 8
               Label { text: "Apps stay open"; tone: "muted"; size: Theme.sizeCaption }
@@ -192,7 +192,7 @@ Scope {
               spacing: 8
               Label {
                 readonly property int n: ToplevelManager.toplevels.values.length
-                text: n === 0 ? "No windows open" : "Closes " + n + (n === 1 ? " window" : " windows")
+                text: n === 0 ? "Ends the session" : "Closes " + n + (n === 1 ? " window" : " windows")
                 tone: "muted"; size: Theme.sizeCaption
               }
               Row { spacing: 8; Tab { index: 2 } Tab { index: 3 } Tab { index: 4 } }
@@ -201,10 +201,10 @@ Scope {
           Item { visible: !root.help; width: 1; height: 18 }
           Rule { width: parent.width; faint: true }
           Item {
-            width: parent.width; height: 38
+            width: parent.width; height: Theme.controlL
             KeyLegend {
-              x: 17; anchors.verticalCenter: parent.verticalCenter
-              pairs: root.help ? [["Back", "Esc", () => root.help = false]] : [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], ["Confirm", "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
+              x: Theme.gapM; anchors.verticalCenter: parent.verticalCenter
+              pairs: root.help ? [["Back", "Esc", () => root.help = false]] : [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], [root.items[root.current].label, "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
             }
           }
         }

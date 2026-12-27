@@ -16,18 +16,18 @@ local function state_dir()
 end
 
 local M = {}
-M.HEIGHT = 18
-M.FONT = 7.5 -- hyprtoolkit absolute sizes are points: 7.5 pt = 10 px
+M.HEIGHT = 24
+M.FONT = 9 -- hyprtoolkit absolute sizes are points: 9 pt = 12 px
 M.PAD = 8
 M.MAX = 60 -- longest label, in columns
 M.mode_file = state_dir() .. "mode" -- tests point this elsewhere
 M.settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
 
 -- Typeface follows look.face in settings.json, like the shell (Theme.qml).
--- Advance at 10 px, measured: Geist Mono 6.0, Sometype Mono 5.8.
+-- Advance at M.FONT (12 px): Geist Mono 7.2, Sometype Mono 6.96.
 local FACES = {
-  geist    = { family = "Geist Mono",    char = 6.0 },
-  sometype = { family = "Sometype Mono", char = 5.8 },
+  geist    = { family = "Geist Mono",    char = 7.2 },
+  sometype = { family = "Sometype Mono", char = 6.96 },
 }
 local function face()
   local f = io.open(M.settings_file, "r")
@@ -39,8 +39,8 @@ end
 
 -- Colours mirror shell/theme/palettes/{light,dark}.json.
 local PALETTE = {
-  light = { ink = 0xFF141414, paper = 0xFFEEEDE9, muted = 0x9E141414, faint = 0x24141414 },
-  dark  = { ink = 0xFFE9E7E2, paper = 0xFF111111, muted = 0x9EE9E7E2, faint = 0x24E9E7E2 },
+  light = { ink = 0xFF141414, paper = 0xFFEEEDE9, muted = 0xB3141414, faint = 0x24141414 },
+  dark  = { ink = 0xFFE9E7E2, paper = 0xFF111111, muted = 0xB3E9E7E2, faint = 0x24E9E7E2 },
 }
 
 local function mode()
