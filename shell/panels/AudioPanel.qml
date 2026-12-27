@@ -4,12 +4,25 @@ import "../primitives"
 import "../services"
 import "../drawings"
 
-// Output device and each playing app, each with a fader. Click a name to
-// mute it. USE makes another output the default.
+// Output device and each playing app, each with a fader. The icon before
+// a name mutes it. USE makes another output the default.
 Panel {
   id: root
-  keyMap: [["Mute", "M", () => Audio.toggleMute(Audio.sink)]]
-  onKey: (e) => { if (e.key === Qt.Key_M) { Audio.toggleMute(Audio.sink); e.accepted = true; } }
+  keyMap: [["Volume", ["◀", "▶"], (i) => Audio.nudge(Audio.sink, i ? 5 : -5)], ["Mute", "M", () => Audio.toggleMute(Audio.sink)]]
+    .concat(Audio.sinks.length > 1 ? [["Next output", "O", () => nextOutput()]] : [])
+  onKey: (e) => {
+    if (e.key === Qt.Key_M) Audio.toggleMute(Audio.sink);
+    else if (e.key === Qt.Key_Left || e.key === Qt.Key_Right) Audio.nudge(Audio.sink, e.key === Qt.Key_Right ? 5 : -5);
+    else if (e.key === Qt.Key_O && Audio.sinks.length > 1) nextOutput();
+    else return;
+    e.accepted = true;
+  }
+  function nextOutput() { Audio.setDefault(Audio.sinks[(Audio.sinks.indexOf(Audio.sink) + 1) % Audio.sinks.length]); }
+  // Two streams of one app: "Zen 1", "Zen 2".
+  function streamName(n) {
+    const name = Audio.nodeName(n), same = Audio.streams.filter((s) => Audio.nodeName(s) === name);
+    return same.length > 1 ? name + " " + (same.indexOf(n) + 1) : name;
+  }
   title: "Audio"
 
   component Strip: Column {
@@ -24,14 +37,18 @@ Panel {
     spacing: 4
     bottomPadding: 12
     Item {
-      width: parent.width; height: 18
+      width: parent.width; height: Theme.controlS
+      Cell {
+        width: Theme.controlS; height: Theme.controlS; kind: "outline"
+        onClicked: Audio.toggleMute(strip.node)
+        PixelIcon { name: strip.muted ? "mute" : "vol"; color: parent.parent.textColor }
+      }
       Label {
+        x: Theme.controlS + 8
         anchors.verticalCenter: parent.verticalCenter
-        width: parent.width - 60; elide: Text.ElideRight
+        width: parent.width - x - 52; elide: Text.ElideRight
         text: strip.name + (strip.muted ? " · muted" : "")
         tone: strip.muted ? "muted" : "ink"
-        font.underline: nameHov.containsMouse
-        MouseArea { id: nameHov; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(strip.node) }
       }
       Digits {
         visible: !strip.hero
@@ -70,7 +87,7 @@ Panel {
     Strip { node: Audio.sink; name: Audio.name; selected: true; hero: true }
     Repeater {
       model: Audio.streams
-      Strip { required property var modelData; node: modelData; name: Audio.nodeName(modelData) }
+      Strip { required property var modelData; node: modelData; name: root.streamName(modelData) }
     }
     Rule { width: parent.width; faint: true }
     Item { width: 1; height: 8 }
@@ -79,24 +96,32 @@ Panel {
       model: Audio.sinks.filter((n) => n !== Audio.sink)
       Item {
         required property var modelData
-        width: parent.width; height: 28
-        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted" }
+        width: parent.width; height: Theme.controlM
+        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 84; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted" }
         Button {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-          implicitWidth: 52; height: 24; hitPad: 2; text: "Use"
+          height: 24; hitPad: 2; text: "Use"
           onClicked: Audio.setDefault(modelData)
         }
       }
     }
     Item {
-      width: parent.width; height: 28
+      id: mic
+      width: parent.width; height: 40
       readonly property bool off: Audio.source?.audio?.muted ?? false
-      Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 60; elide: Text.ElideRight; text: "Input " + Audio.nodeName(Audio.source); tone: parent.off ? "muted" : "ink" }
+      Column {
+        anchors.verticalCenter: parent.verticalCenter
+        width: parent.width - 60; spacing: 2
+        Label { text: "Microphone" + (mic.off ? " · muted" : ""); tone: mic.off ? "muted" : "ink" }
+        Label { width: parent.width; elide: Text.ElideRight; text: Audio.nodeName(Audio.source); caps: false; tone: "muted"; size: Theme.sizeCaption }
+      }
       // On: the microphone can hear you.
       Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         checked: !parent.off; onToggled: Audio.toggleMute(Audio.source)
       }
     }
+    Item { width: 1; height: 12 }
+    Button { width: parent.width; text: "Sound settings ▸"; onClicked: root.settings("sound") }
   }
 }

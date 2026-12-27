@@ -15,13 +15,13 @@ Rectangle {
   id: root
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
-  readonly property string shownAt: Qt.formatTime(new Date(), "HH:mm")   // fixed when the ticket appears
+  property string shownAt: ""         // fixed when the ticket appears
   property int no: 0                  // log number, fixed when the ticket appears
   readonly property var defaultAction: modelData.actions.find((a) => a.identifier === "default") ?? null
   readonly property var extraActions: modelData.actions.filter((a) => a.identifier !== "default")
   readonly property int timeout: modelData.expireTimeout > 0 ? modelData.expireTimeout : 6000
   readonly property bool held: hover.hovered
-  width: 340
+  width: 352
   height: Math.ceil(col.implicitHeight)   // whole pixels, so the window never cuts the bottom border
   color: Theme.paperRaised
   border.width: Theme.hairline
@@ -30,7 +30,7 @@ Rectangle {
   // Rise in under the bar: the panel motion (fade plus 8 px slide down).
   opacity: 0
   transform: Translate { id: rise; y: -Theme.slideOpen }
-  Component.onCompleted: { no = Notifs.seq; inAnim.start(); }
+  Component.onCompleted: { no = Notifs.seq; shownAt = Time.time; inAnim.start(); }
   ParallelAnimation {
     id: inAnim
     Ease { target: root; property: "opacity"; to: 1 }
@@ -66,20 +66,22 @@ Rectangle {
 
     // Header: 014  DISCORD .............. 13:18  ×
     Rectangle {
-      width: parent.width; height: 26
+      id: head
+      width: parent.width; height: 28
       color: root.critical ? Theme.signal : "transparent"
       Label {
-        x: 10; height: parent.height
+        x: Theme.gapM; height: parent.height; width: at.x - x - 8; elide: Text.ElideRight
         text: String(root.no).padStart(3, "0") + "  " + (root.modelData.appName || "Notification")
         tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption
       }
       Label {
+        id: at
         anchors.right: close.left; anchors.rightMargin: 6; height: parent.height
         text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption
       }
       Rectangle {
         id: close
-        anchors.right: parent.right; width: 26; height: parent.height
+        anchors.right: parent.right; width: 28; height: parent.height
         color: closeHov.hovered ? (root.critical ? Theme.paper : Theme.ink) : "transparent"
         PixelIcon {
           anchors.centerIn: parent; name: "cross"
@@ -98,7 +100,7 @@ Rectangle {
         id: pic
         readonly property string src: { const i = root.modelData.image || ""; return i.startsWith("/") ? "file://" + i : i; }
         visible: src !== "" && img.status !== Image.Error
-        x: root.critical ? 18 : 12; y: 12; width: 44; height: 44
+        x: Theme.gapM; y: 12; width: 44; height: 44
         color: "transparent"; border.width: Theme.hairline; border.color: Theme.inkFaint
         Image {
           id: img
@@ -109,8 +111,8 @@ Rectangle {
       }
       Column {
         id: body
-        x: pic.visible ? pic.x + pic.width + 12 : (root.critical ? 18 : 12)
-        y: 12; width: parent.width - x - 12; spacing: 4
+        x: pic.visible ? pic.x + pic.width + 12 : Theme.gapM
+        y: 12; width: parent.width - x - Theme.gapM; spacing: 4
         Text {
           width: parent.width; text: root.modelData.summary
           color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium
@@ -136,7 +138,7 @@ Rectangle {
           id: act
           required property var modelData
           required property int index
-          width: col.width / root.extraActions.length; height: 30
+          width: col.width / root.extraActions.length; height: Theme.controlM
           color: actHov.pressed ? Theme.ink : actHov.hovered ? Theme.inkFaint : "transparent"
           Rectangle { visible: act.index > 0; width: Theme.hairline; height: parent.height; color: Theme.ink }
           Label {
@@ -162,5 +164,5 @@ Rectangle {
     color: Theme.ink; opacity: root.held ? 0.4 : 1
   }
   // Critical: hazard stripes down the left edge, under the red header.
-  Stripes { visible: root.critical; x: 1; y: 26; width: 6; height: root.height - 27; band: 3 }
+  Stripes { visible: root.critical; x: 1; y: head.height; width: 6; height: root.height - head.height - 1; band: 3 }
 }

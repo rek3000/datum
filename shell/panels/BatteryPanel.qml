@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import Quickshell.Services.UPower
 import "../theme"
 import "../primitives"
@@ -20,7 +19,6 @@ Panel {
   title: "Battery"
 
   readonly property var dev: Power.dev
-  panelWidth: 340
   readonly property string draw: Math.abs(dev?.changeRate ?? 0) >= 0.1 ? Math.abs(dev.changeRate).toFixed(1) : ""
   readonly property string timeText: Power.discharging && dev?.timeToEmpty > 0 ? hm(dev.timeToEmpty) + " left"
     : Power.charging && dev?.timeToFull > 0 ? "Full in " + hm(dev.timeToFull) : ""
@@ -34,9 +32,9 @@ Panel {
     property string key
     property string value
     visible: value !== ""
-    width: parent.width; height: 22
+    width: parent.width; height: 24
     Label { anchors.verticalCenter: parent.verticalCenter; text: parent.key; tone: "muted" }
-    Label { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: parent.value }
+    Label { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: parent.value; caps: false }
   }
 
   Column {
@@ -48,7 +46,7 @@ Panel {
       width: parent.width; height: charge.height
       Figure {
         id: charge
-        caption: Power.stateText || "Charge"; value: Power.percent; unit: "%"
+        caption: Power.stateText === "Full" && Power.percent < 100 ? "Plugged in" : Power.stateText || "Charge"; value: Power.percent; unit: "%"
         channel: Theme.store; critical: Power.low
       }
       Figure {
@@ -108,7 +106,7 @@ Panel {
     Item { width: 1; height: 10 }
     Button {
       width: parent.width; text: "Power settings ▸"
-      onClicked: { root.close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "power"]); }
+      onClicked: root.settings("power")
     }
   }
 }

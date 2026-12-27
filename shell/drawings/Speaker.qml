@@ -9,7 +9,7 @@ Item {
   property int level: 0              // 0..100
   property bool muted: false
   readonly property int arcs: muted ? 0 : level <= 0 ? 0 : level < 34 ? 1 : level < 67 ? 2 : 3
-  implicitWidth: 64; implicitHeight: 44
+  implicitWidth: 48; implicitHeight: 44
   readonly property real cy: height / 2
 
   Shape {

@@ -61,13 +61,13 @@ Scope {
       WlrLayershell.namespace: "datum-osd"
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       mask: Region {}
-      implicitWidth: 300
-      implicitHeight: 104
+      implicitWidth: 352
+      implicitHeight: 105     // spare row, see Panel.qml
       color: "transparent"
 
       OsdBox {
         visible: root.kind !== "profile"
-        anchors.fill: parent
+        width: parent.width; height: 104
         label: root.kind === "volume" ? (root.muted ? "Muted" : "Volume") : "Brightness"
         kind: root.kind
         value: root.value
@@ -78,20 +78,20 @@ Scope {
       // Power profile: three cells, the current one filled.
       Rectangle {
         visible: root.kind === "profile"
-        anchors.fill: parent
+        width: parent.width; height: 104
         color: Theme.paperRaised; border.width: Theme.hairline; border.color: Theme.ink
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
-        Label { x: 14; y: 12; text: "Power profile"; color: Theme.compute }
+        Label { x: Theme.gapM; y: 12; text: "Power profile"; color: Theme.compute }
         Row {
-          x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
+          x: Theme.gapM; anchors.bottom: parent.bottom; anchors.bottomMargin: 16
           spacing: 4
           Repeater {
             model: [{ label: "Saver", value: PowerProfile.PowerSaver }, { label: "Balanced", value: PowerProfile.Balanced },
                     { label: "Performance", value: PowerProfile.Performance }].filter((p) => p.value !== PowerProfile.Performance || PowerProfiles.hasPerformanceProfile)
             Cell {
               required property var modelData
-              width: (300 - 28 - 8) / 3; height: 40
+              width: (352 - 2 * Theme.gapM - 8) / 3; height: 40
               interactive: false
               text: modelData.label
               kind: PowerProfiles.profile === modelData.value ? "inverse" : "outline"

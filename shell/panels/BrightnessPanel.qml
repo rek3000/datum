@@ -8,9 +8,10 @@ import "../drawings"
 // Laptop panel: backlight. External monitors: DDC/CI (slower, ~1 s to apply).
 Panel {
   id: root
-  keyMap: [["Night", "N", () => Night.enabled = !Night.enabled], ["Display", "D", () => { root.close(); Ui.openPanel("display"); }]]
+  keyMap: [["Level", ["◀", "▶"], (i) => Brightness.nudgePrimary(i ? 5 : -5)], ["Night", "N", () => Night.enabled = !Night.enabled], ["Display", "D", () => { root.close(); Ui.openPanel("display"); }]]
   onKey: (e) => {
-    if (e.key === Qt.Key_N) { Night.enabled = !Night.enabled; e.accepted = true; }
+    if (e.key === Qt.Key_Left || e.key === Qt.Key_Right) { Brightness.nudgePrimary(e.key === Qt.Key_Right ? 5 : -5); e.accepted = true; }
+    else if (e.key === Qt.Key_N) { Night.enabled = !Night.enabled; e.accepted = true; }
     else if (e.key === Qt.Key_D) { close(); Ui.openPanel("display"); e.accepted = true; }
   }
   title: "Brightness"
@@ -27,7 +28,7 @@ Panel {
     spacing: 4
     bottomPadding: 12
     Item {
-      width: parent.width; height: 18
+      width: parent.width; height: 24
       Label { anchors.verticalCenter: parent.verticalCenter; text: strip.name }
       Label { anchors.verticalCenter: parent.verticalCenter; x: nameW.width + 10; text: strip.note; tone: "muted"; size: Theme.sizeCaption
               Label { id: nameW; visible: false; text: strip.name } }
@@ -67,7 +68,7 @@ Panel {
     }
     Label {
       visible: Displays.monitors.some((m) => !m.disabled && !m.name.startsWith("eDP") && !Brightness.external[m.name]) && Brightness.ddcReady
-      text: "Some screens do not answer DDC/CI"; tone: "muted"; size: Theme.sizeCaption
+      text: "Some screens have no brightness control"; caps: false; tone: "muted"; size: Theme.sizeCaption
       bottomPadding: 8
     }
 
@@ -76,7 +77,7 @@ Panel {
 
     // Night filter
     Item {
-      width: parent.width; height: 28
+      width: parent.width; height: 32
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Night filter" }
       Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -84,7 +85,7 @@ Panel {
       }
     }
     Item {
-      width: parent.width; height: 28
+      width: parent.width; height: 32
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Schedule " + Night.from + "–" + Night.to; tone: "muted" }
       Toggle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -93,7 +94,7 @@ Panel {
     }
     Item { width: 1; height: 6 }
     Item {
-      width: parent.width; height: 18
+      width: parent.width; height: 24
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Warmth"; tone: "muted" }
       Text {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

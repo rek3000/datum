@@ -59,7 +59,7 @@ Item {
         Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: scr.modelData.m.disabled ? "Off" : scr.off ? "Mirror" : Math.round(scr.modelData.m.refresh) + " Hz"
-          tone: "muted"; size: Theme.sizeCaption
+          caps: false; tone: "muted"; size: Theme.sizeCaption
         }
       }
       // Laptop base: a trapezoid under the panel. Monitor: neck and foot.

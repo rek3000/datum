@@ -10,9 +10,22 @@ import "../drawings"
 Panel {
   id: root
   title: "Network"
-  panelWidth: 340
-  keyMap: [["Wi-Fi", "W", () => Network.setWifi(!Network.wifiEnabled)]]
-  onKey: (e) => { if (e.key === Qt.Key_W) { Network.setWifi(!Network.wifiEnabled); e.accepted = true; } }
+  keyMap: [["Wi-Fi", "W", () => Network.setWifi(!Network.wifiEnabled)]].concat(wired ? [["Ethernet", "E", () => switchWired()]] : [])
+  onKey: (e) => {
+    if (e.key === Qt.Key_W) Network.setWifi(!Network.wifiEnabled);
+    else if (e.key === Qt.Key_E && wired) switchWired();
+    else return;
+    e.accepted = true;
+  }
+  // The first Ethernet port with a cable in it.
+  readonly property var wired: Network.devices.find((d) => d.type === "ethernet" && d.state !== "unavailable") ?? null
+  function switchWired() { Network.setDevice(wired.name, !wired.up); }
+  // "Wi-Fi" or "Ethernet"; the device name only tells two of a kind apart.
+  function label(d) {
+    if (d.type === "tun") return d.name;
+    const kind = d.type === "wifi" ? "Wi-Fi" : "Ethernet";
+    return Network.devices.filter((x) => x.type === d.type).length > 1 ? kind + " " + d.name : kind;
+  }
   onVisibleChanged: { Network.watching = visible; if (visible) Network.refresh(); }
 
   readonly property var uplink: Network.devices.find((d) => d.up && d.type === "ethernet") ?? Network.devices.find((d) => d.up && d.type === "wifi")
@@ -32,12 +45,11 @@ Panel {
     Uplink {
       width: parent.width
       via: root.uplink?.type ?? ""
-      viaName: root.uplink ? (root.uplink.type === "wifi" ? Network.ssid : root.uplink.connection) : ""
       signal: Network.signal
       down: root.down; up: root.up
       live: root.visible
     }
-    Item { width: 1; height: 6 }
+    Item { width: 1; height: 8 }
     Rule { width: parent.width }
     Repeater {
       model: Network.devices
@@ -46,8 +58,8 @@ Panel {
         readonly property bool wifi: modelData.type === "wifi"
         readonly property bool on: wifi ? Network.wifiEnabled : modelData.up
         readonly property bool switchable: modelData.type !== "tun"
-        width: parent.width; height: 30
-        Label { anchors.verticalCenter: parent.verticalCenter; text: modelData.name }
+        width: parent.width; height: Theme.controlM
+        Label { anchors.verticalCenter: parent.verticalCenter; text: root.label(modelData); caps: modelData.type !== "tun" }
         Row {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
           spacing: 8
@@ -59,6 +71,7 @@ Panel {
           }
           Toggle {
             visible: parent.parent.switchable
+            enabled: parent.parent.wifi || modelData.state !== "unavailable"      // no cable
             checked: parent.parent.on
             onToggled: parent.parent.wifi ? Network.setWifi(!Network.wifiEnabled) : Network.setDevice(modelData.name, !modelData.up)
           }
@@ -78,7 +91,9 @@ Panel {
       visible: Network.hiddenCount > 0
       topPadding: 8
       text: "+" + Network.hiddenCount + " bridges and virtual links hidden"
-      tone: "muted"; size: Theme.sizeCaption
+      caps: false; tone: "muted"; size: Theme.sizeCaption
     }
+    Item { width: 1; height: 12 }
+    Button { width: parent.width; text: "Network settings ▸"; onClicked: root.settings("network") }
   }
 }

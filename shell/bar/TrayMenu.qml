@@ -61,8 +61,8 @@ PopupWindow {
   Timer { id: grabLater; interval: 50; onTriggered: root.grabbing = root.visible }
   HyprlandFocusGrab { active: root.grabbing; windows: [root]; onCleared: root.close() }
   color: "transparent"
-  implicitWidth: 280
-  implicitHeight: box.height
+  implicitWidth: 320
+  implicitHeight: box.height + 1     // spare row, see Panel.qml
   onVisibleChanged: {
     if (visible) grabLater.restart();
     else { grabbing = false; cut(0); trayItem = null; }
@@ -124,7 +124,7 @@ PopupWindow {
             Label {
               x: 0; width: 24; height: parent.height
               horizontalAlignment: Text.AlignHCenter
-              size: 10
+              size: Theme.sizeCaption
               tone: row.on ? "paper" : "ink"
               text: row.on ? "▶"
                   : row.modelData.buttonType === QsMenuButtonType.CheckBox ? (row.modelData.checkState === Qt.Checked ? "■" : "□")
@@ -146,6 +146,7 @@ PopupWindow {
               anchors.fill: parent
               hoverEnabled: true
               enabled: row.modelData.enabled
+              cursorShape: Qt.PointingHandCursor
               onEntered: root.current = row.index
               onClicked: root.enter(row.modelData)
             }

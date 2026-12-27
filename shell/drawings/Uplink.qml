@@ -16,7 +16,7 @@ Item {
   property real up: 0
   property int signal: 0             // Wi-Fi 0..100
   property bool live: true           // animate only while shown
-  implicitHeight: 86
+  implicitHeight: 68
 
   readonly property int node: 40
   readonly property real gap: (width - node * 3) / 2
@@ -27,18 +27,20 @@ Item {
     width: root.node; height: root.node
     property string caption
     property bool dim: false
+    property bool caps: true
+    property int side: 0             // -1 or 1: the caption lines up with that edge
     Label {
       anchors.top: parent.bottom; anchors.topMargin: 8
-      anchors.horizontalCenter: parent.horizontalCenter
+      x: parent.side < 0 ? 0 : parent.side > 0 ? parent.width - width : (parent.width - width) / 2
       width: Math.min(implicitWidth, root.gap + root.node - 8); elide: Text.ElideRight
       horizontalAlignment: Text.AlignHCenter
-      text: parent.caption; size: Theme.sizeCaption; tone: parent.dim ? "muted" : "ink"
+      text: parent.caption; caps: parent.caps; size: Theme.sizeCaption; tone: parent.dim ? "muted" : "ink"
     }
   }
 
   // This computer: a laptop.
   Node {
-    id: pc; caption: "This PC"
+    id: pc; caption: "This PC"; side: -1
     Shape {
       anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
       ShapePath {
@@ -53,7 +55,7 @@ Item {
   Node {
     id: hop; x: root.node + root.gap
     caption: root.online ? (root.viaName || (root.via === "wifi" ? "Wi-Fi" : "Ethernet")) : "No link"
-    dim: !root.online
+    dim: !root.online; caps: !root.online || root.viaName === ""
     Shape {
       anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
       ShapePath {
@@ -81,7 +83,7 @@ Item {
   // The internet: a globe.
   Node {
     id: net; x: (root.node + root.gap) * 2
-    caption: "Internet"; dim: !root.online
+    caption: "Internet"; side: 1; dim: !root.online
     Shape {
       anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
       ShapePath {

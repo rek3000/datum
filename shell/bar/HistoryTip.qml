@@ -23,7 +23,7 @@ PopupWindow {
   Timer { id: openTimer; interval: 450; onTriggered: if (root.want) { root.place(); root.visible = true; } }
   function place() {
     anchor.rect.x = Theme.barLeft ? anchor.item.width + 7 : Math.round(anchor.item.width / 2 - implicitWidth / 2);
-    anchor.rect.y = Theme.barLeft ? 0 : anchor.item.height + 7;
+    anchor.rect.y = Theme.barLeft ? 0 : anchor.item.height + Theme.gapXs;
   }
 
   readonly property var series: kind === "net" ? History.netRx.map((v, i) => v + (History.netTx[i] ?? 0)) : History.battery
@@ -34,8 +34,8 @@ PopupWindow {
     : [["Low", Math.round(Math.min(...series.filter((v) => v >= 0), Power.percent)) + " %"], ["High", Math.round(Math.max(...series, Power.percent)) + " %"], ["6 h ago", series[0] >= 0 ? Math.round(series[0]) + " %" : "--"]]
 
   color: "transparent"
-  implicitWidth: 268
-  implicitHeight: card.height
+  implicitWidth: 352
+  implicitHeight: card.height + 1     // spare row: a fractional scale cuts the last one, with the border
 
   Rectangle {
     id: card
@@ -48,22 +48,23 @@ PopupWindow {
       x: 1; y: 1; width: parent.width - 2
       Item {
         width: parent.width; height: 24
-        Label { x: 10; height: parent.height; text: root.title; size: Theme.sizeCaption }
+        Label { x: Theme.gapM; height: parent.height; text: root.title; size: Theme.sizeCaption }
         Rule { anchors.bottom: parent.bottom; width: parent.width }
       }
       // Barcode: battery scale is 0-100, network scales to the peak.
       Item {
         width: parent.width; height: 52
         Row {
+          id: bars
           // Newest sample on the right.
-          anchors.right: parent.right; anchors.rightMargin: 10
+          anchors.right: parent.right; anchors.rightMargin: Theme.gapM
           anchors.bottom: parent.bottom; anchors.bottomMargin: 6
           spacing: root.kind === "net" ? 1 : 2
           Repeater {
             model: root.series
             Rectangle {
               required property var modelData
-              width: root.kind === "net" ? 2.6 : 7.4
+              width: Math.floor((card.width - 2 - 2 * Theme.gapM + bars.spacing) / Math.max(1, root.kind === "net" ? History.netSamples : root.series.length)) - bars.spacing
               height: modelData < 0 ? 1 : Math.max(1, 40 * modelData / (root.kind === "net" ? root.peak : 100))
               anchors.bottom: parent.bottom
               color: modelData < 0 ? Theme.inkFaint : root.kind === "net" ? Theme.link : Theme.store
@@ -73,14 +74,14 @@ PopupWindow {
       }
       Rule { width: parent.width; faint: true }
       Row {
-        x: 10; height: 24; spacing: 10
+        x: Theme.gapM; height: 24; spacing: 10
         Repeater {
           model: root.facts
           Row {
             required property var modelData
             anchors.verticalCenter: parent.verticalCenter
             Label { text: modelData[0] + " "; tone: "muted"; size: Theme.sizeCaption }
-            Label { text: modelData[1]; size: Theme.sizeCaption }
+            Label { text: modelData[1]; caps: false; size: Theme.sizeCaption }
           }
         }
       }

@@ -13,7 +13,6 @@ import "../services"
 Panel {
   id: root
   title: "Calendar"
-  panelWidth: 320
   keyMap: [["Day", ["◀", "▶"], (i) => move(i ? 1 : -1)], ["Today", "T", () => sel = dayOf(today)],
            ["Week", ["▲", "▼"], (i) => move(i ? 7 : -7)], ["Month", ["PgUp", "PgDn"], (i) => month(i ? 1 : -1)]]
   onKey: (e) => {
@@ -32,8 +31,12 @@ Panel {
   property date sel: dayOf(new Date())
   onVisibleChanged: if (visible) { sel = dayOf(today); openNo = -1; page = 0; }
   property int openNo: -1               // log number of the entry shown in full
-  property int page: 0                  // log page, five entries each
-  readonly property int pages: Math.max(1, Math.ceil(Notifs.history.length / 5))
+  property int page: 0                  // log page
+  // Pixels left for log entries under the bar, so the card stays on the screen:
+  // five entries a page, fewer when space is short. An open entry shows alone.
+  readonly property real room: (root.screen?.height ?? 864) - Theme.barTop - Theme.gapS - calCol.height - (legend ? 178 : 146)
+  readonly property int perPage: Math.max(1, Math.min(5, Math.floor(room / 52)))
+  readonly property int pages: Math.max(1, Math.ceil(Notifs.history.length / perPage))
   onPagesChanged: page = Math.min(page, pages - 1)
   readonly property date first: new Date(sel.getFullYear(), sel.getMonth(), 1)
   // Week start and week numbers follow Settings > Time and place.
@@ -85,7 +88,7 @@ Panel {
     // The year: one bar per month, width by its length, filled to today.
     Row {
       id: year
-      width: parent.width; height: 16
+      width: parent.width; height: 24
       spacing: 2
       readonly property real unit: (width - 11 * spacing) / root.yearDays
       Repeater {
@@ -103,11 +106,11 @@ Panel {
             y: 6; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
             tone: mo.shown ? "ink" : "muted"; strong: mo.shown
           }
-          MouseArea { anchors.fill: parent; anchors.topMargin: -4; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
+          MouseArea { anchors.fill: parent; anchors.topMargin: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
         }
       }
     }
-    Item { width: 1; height: 10 }
+    Item { width: 1; height: 4 }
     Rule { width: parent.width }
     Item { width: 1; height: 8 }
 
@@ -116,7 +119,7 @@ Panel {
       width: parent.width; height: 24
       Cell { width: 28; height: 24; hitPad: 2; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
       Label {
-        anchors.centerIn: parent
+        x: 36; anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
       }
       Row {
@@ -135,7 +138,7 @@ Panel {
       readonly property real cw: (width - wk) / 7
       Label { visible: root.wkOn; width: grid.wk; height: 18; text: "WK"; tone: "muted"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
-        // Sunday is day 0; weekends (0, 6) are faint.
+        // Sunday is day 0.
         model: [0, 1, 2, 3, 4, 5, 6].map((i) => (i + Time.weekStart) % 7)
         Label {
           required property int modelData
@@ -170,7 +173,6 @@ Panel {
             width: grid.cw - 4; height: 20; hitPad: 2
             text: String(slot.date.getDate()).padStart(2, "0")
             kind: slot.isToday ? "inverse" : slot.isSel ? "outline" : slot.inMonth ? "occupied" : "empty"
-            opacity: slot.inMonth || slot.isToday || slot.isSel ? 1 : 0.6
             onClicked: root.sel = slot.date
           }
         }
@@ -191,6 +193,7 @@ Panel {
         PixelIcon { anchors.verticalCenter: parent.verticalCenter; name: "sun"; color: Theme.inkMuted }
         Label { anchors.verticalCenter: parent.verticalCenter; text: Sun.hm(root.rise) + "–" + Sun.hm(root.set) }
         Label {
+          visible: root.delta === 0      // no room beside a date
           anchors.verticalCenter: parent.verticalCenter
           text: Math.floor((root.set - root.rise) / 60) + " h " + String((root.set - root.rise) % 60).padStart(2, "0")
           tone: "muted"; size: Theme.sizeCaption; caps: false
@@ -210,7 +213,7 @@ Panel {
     spacing: 0
     Rule { width: parent.width }
     Item {
-      width: parent.width; height: 30
+      width: parent.width; height: 32
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Log" }
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -221,7 +224,7 @@ Panel {
           height: 24; hitPad: 2; text: "Clear"
           onClicked: Notifs.clearHistory()
         }
-        Label { anchors.verticalCenter: parent.verticalCenter; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
+        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; caps: false; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
         Toggle { checked: Notifs.dnd; onToggled: (c) => Notifs.dnd = c }
       }
     }
@@ -231,7 +234,7 @@ Panel {
       text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint; caps: false
     }
     Repeater {
-      model: Notifs.history.slice(root.page * 5, root.page * 5 + 5)
+      model: root.openNo >= 0 ? Notifs.history.filter((h) => h.no === root.openNo) : Notifs.history.slice(root.page * root.perPage, (root.page + 1) * root.perPage)
       Item {
         id: entry
         required property var modelData
@@ -277,7 +280,7 @@ Panel {
             visible: entry.open && text !== ""
             width: parent.width; topPadding: 6
             text: entry.modelData.body
-            wrapMode: Text.Wrap; maximumLineCount: 12; elide: Text.ElideRight
+            wrapMode: Text.Wrap; maximumLineCount: Math.max(2, Math.min(12, Math.floor((root.room - 96) / 21))); elide: Text.ElideRight
             color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; lineHeight: 1.15
             textFormat: Text.PlainText; renderType: Text.NativeRendering
           }
@@ -291,7 +294,7 @@ Panel {
       }
     }
     Item {
-      visible: root.pages > 1
+      visible: root.pages > 1 && root.openNo < 0
       width: parent.width; height: 32
       Label { anchors.verticalCenter: parent.verticalCenter; text: (root.page + 1) + " / " + root.pages; tone: "muted"; size: Theme.sizeCaption }
       Row {
@@ -307,6 +310,11 @@ Panel {
     parent: root.contentItem
     anchors.fill: parent
     acceptedButtons: Qt.NoButton
-    onWheel: (w) => root.month(w.angleDelta.y > 0 ? -1 : 1)
+    // Over the log the wheel turns its pages, above it the months.
+    onWheel: (w) => {
+      const d = w.angleDelta.y > 0 ? -1 : 1;
+      if (w.y < calCol.height + Theme.gapM) root.month(d);
+      else if (root.openNo < 0) root.page = Math.max(0, Math.min(root.pages - 1, root.page + d));
+    }
   }
 }

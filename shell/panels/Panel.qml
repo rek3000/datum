@@ -27,6 +27,8 @@ PopupWindow {
   property rect tabWin: Qt.rect(0, 0, 0, 0)
   readonly property int tabPad: 8
   property int panelWidth: 352
+  // Opens a page of the Settings app.
+  function settings(page) { close(); Run.cmd([Quickshell.env("HOME") + "/.local/bin/datum", "settings", page]); }
   default property alias content: body.data
   property real closedAt: 0
 
@@ -92,7 +94,7 @@ PopupWindow {
 
   color: "transparent"
   implicitWidth: panelWidth
-  implicitHeight: card.height
+  implicitHeight: card.height + 1     // spare row: a fractional scale cuts the last one, with the border
 
   Rectangle {
     id: card
@@ -133,23 +135,25 @@ PopupWindow {
       anchors.bottom: parent.bottom; anchors.bottomMargin: 1
       x: 1; width: parent.width - 2
       readonly property var all: root.keyMap.concat([["Close", "Esc", () => root.close()]])
+      // Three hints fit; with more, two and the More key.
+      readonly property int first: all.length > 3 ? 2 : 3
       Rule { width: parent.width; faint: true }
       Item {
         width: parent.width; height: Theme.controlL
-        KeyLegend { x: card.pad - 1; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, 2) }
+        KeyLegend { x: card.pad - 1; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, legendBox.first) }
         KeyLegend {
-          visible: legendBox.all.length > 2
+          visible: legendBox.all.length > legendBox.first
           anchors.right: parent.right; anchors.rightMargin: card.pad - 1; anchors.verticalCenter: parent.verticalCenter
           pairs: [[root.legend ? "Less" : "More", "?", () => root.legend = !root.legend]]
         }
       }
       Flow {
-        visible: root.legend && legendBox.all.length > 2
+        visible: root.legend && legendBox.all.length > legendBox.first
         x: card.pad - 1; width: parent.width - 2 * x
         bottomPadding: 10
         spacing: 12
         Repeater {
-          model: legendBox.all.slice(2)
+          model: legendBox.all.slice(legendBox.first)
           KeyLegend { required property var modelData; pairs: [modelData] }
         }
       }

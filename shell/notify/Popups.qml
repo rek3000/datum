@@ -14,8 +14,8 @@ PanelWindow {
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.namespace: "datum-notifications"
   visible: Notifs.list.values.length > 0
-  implicitWidth: 340
-  implicitHeight: Math.max(1, stack.implicitHeight)
+  implicitWidth: 352     // as wide as the calendar panel, which covers it
+  implicitHeight: Math.max(1, stack.implicitHeight + 1)     // spare row, see Panel.qml
   color: "transparent"
 
   Column {

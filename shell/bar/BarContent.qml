@@ -24,10 +24,13 @@ Rectangle {
     property string history: ""       // "net" | "battery": hover shows recent values
     signal clicked()
     signal wheel(int steps)
-    implicitWidth: kv.implicitWidth; implicitHeight: kv.implicitHeight
+    // As tall as the bar, so the screen edge is part of the target.
+    implicitWidth: kv.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
+    Rectangle { anchors.fill: roMouse; anchors.bottomMargin: Theme.hairline; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
     Row {
       id: kv
+      anchors.verticalCenter: parent.verticalCenter
       spacing: 6
       PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
@@ -36,10 +39,11 @@ Rectangle {
       Digits { text: ro.value; font: roFont.font; color: roFont.color; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea {
-      anchors.fill: parent; anchors.margins: -5
+      id: roMouse
+      anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7
       cursorShape: Qt.PointingHandCursor
-      hoverEnabled: ro.history !== ""
-      onEntered: tip.hover(ro.history, ro)
+      hoverEnabled: true
+      onEntered: if (ro.history !== "") tip.hover(ro.history, ro)
       onExited: tip.leave()
       onClicked: { tip.leave(); ro.clicked(); }
       onWheel: (w) => ro.wheel(w.angleDelta.y > 0 ? 1 : -1)
@@ -55,6 +59,7 @@ Rectangle {
     signal clicked()
     signal wheel(int steps)
     width: Theme.barWidth; height: 40
+    Rectangle { anchors.fill: parent; anchors.rightMargin: Theme.hairline; visible: vrMouse.containsMouse && root.opener !== vr; color: Theme.inkFaint }
     Column {
       anchors.centerIn: parent
       spacing: 4
@@ -64,10 +69,11 @@ Rectangle {
       Digits { text: vr.value; font: vrFont.font; color: vrFont.color; anchors.horizontalCenter: parent.horizontalCenter }
     }
     MouseArea {
+      id: vrMouse
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
-      hoverEnabled: vr.history !== ""
-      onEntered: tip.hover(vr.history, vr)
+      hoverEnabled: true
+      onEntered: if (vr.history !== "") tip.hover(vr.history, vr)
       onExited: tip.leave()
       onClicked: { tip.leave(); vr.clicked(); }
       onWheel: (w) => vr.wheel(w.angleDelta.y > 0 ? 1 : -1)
@@ -78,10 +84,11 @@ Rectangle {
     id: ck
     default property alias items: rowIn.data
     signal clicked()
-    implicitWidth: rowIn.implicitWidth; implicitHeight: rowIn.implicitHeight
+    implicitWidth: rowIn.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
-    Row { id: rowIn; spacing: 14 }
-    MouseArea { anchors.fill: parent; anchors.margins: -5; cursorShape: Qt.PointingHandCursor; onClicked: ck.clicked() }
+    Rectangle { anchors.fill: ckMouse; anchors.bottomMargin: Theme.hairline; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
+    Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
+    MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ck.clicked() }
   }
   // `qs -c datum ipc call panel toggle network|audio|calendar|brightness|display|battery` (primary bar).
   IpcHandler {
@@ -146,6 +153,7 @@ Rectangle {
     anchors.fill: parent
     visible: !Theme.barLeft
     Row {
+      id: leftRow
       anchors { left: parent.left; leftMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
       spacing: 14
       // The mark opens the session menu.
@@ -166,12 +174,14 @@ Rectangle {
       }
     }
 
+    // Centred on the screen, and never wider than the space between the rows.
     Text {
+      readonly property real room: 2 * (Math.min(root.width / 2 - leftRow.x - leftRow.width, rightRow.x - root.width / 2) - Theme.gapL)
       anchors.centerIn: parent
-      visible: text !== "" && opacity > 0
+      visible: text !== "" && opacity > 0 && room > 48
       opacity: root.chrome
       text: Compositor.activeTitle
-      width: Math.min(implicitWidth, root.width * 0.36)
+      width: Math.max(0, Math.min(implicitWidth, root.width * 0.36, room))
       elide: Text.ElideMiddle
       color: Theme.ink
       font.family: Theme.sans
@@ -180,6 +190,7 @@ Rectangle {
     }
 
     Row {
+      id: rightRow
       anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
       spacing: 14
       Row {
@@ -189,7 +200,7 @@ Rectangle {
       visible: opacity > 0
       Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
       Sep { visible: root.showTray }
-      Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
+      Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary === "WLAN" ? "WI-FI" : Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
       Readout {
         id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
         value: Audio.muted ? "MUTE" : Audio.volume
@@ -248,7 +259,7 @@ Rectangle {
         visible: opacity > 0
         Tray { visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
         Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
-        VReadout { id: vNet; key: "NET"; icon: net.icon; value: Network.summary; history: "net"; onClicked: netPanel.toggle(vNet) }
+        VReadout { id: vNet; key: "NET"; icon: net.icon; value: net.value; history: "net"; onClicked: netPanel.toggle(vNet) }
         VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s) }
         VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => Brightness.nudgePrimary(5 * s) }
         VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }

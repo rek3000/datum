@@ -11,13 +11,13 @@ Rectangle {
   property string kind: "volume"      // "volume" | "brightness"
   property int value: 0               // < 0 shows "--"
   property bool muted: false
-  implicitWidth: 300; implicitHeight: 104
+  implicitWidth: 352; implicitHeight: 104
   color: Theme.paperRaised
   border.width: Theme.hairline
   border.color: Theme.ink
 
   Figure {
-    x: 14; y: 8
+    x: Theme.gapM; y: 8
     size: 44
     caption: box.label
     channel: box.kind === "volume" ? (box.muted ? Theme.inkMuted : Theme.link) : Theme.ink
@@ -26,17 +26,17 @@ Rectangle {
   }
   Speaker {
     visible: box.kind === "volume"
-    anchors.right: parent.right; anchors.rightMargin: 14; y: 22
+    anchors.right: parent.right; anchors.rightMargin: Theme.gapM; y: 22
     level: box.value; muted: box.muted
   }
   Sun {
     visible: box.kind !== "volume"
-    anchors.right: parent.right; anchors.rightMargin: 14; y: 16
+    anchors.right: parent.right; anchors.rightMargin: Theme.gapM; y: 16
     width: 44; height: 44
     level: Math.max(0, box.value)
   }
   TickScale {
-    x: 14; y: 76; width: parent.width - 28; height: 18
+    x: Theme.gapM; y: 76; width: parent.width - 2 * Theme.gapM; height: 18
     value: Math.min(100, Math.max(0, parent.value))
     tint: box.kind === "volume" ? Theme.link : Theme.ink
     opacity: muted ? 0.35 : 1

@@ -1,5 +1,4 @@
 import QtQuick
-import Quickshell
 import "../theme"
 import "../primitives"
 import "../services"
@@ -11,13 +10,12 @@ Panel {
   id: root
   title: "Display"
   panelWidth: 360
-  function settings() { close(); Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings", "displays"]); }
   keyMap: Displays.pendingConfirm ? [["Keep", "K", () => Displays.keep()], ["Revert", "R", () => Displays.revert()]]
-                                  : [["Settings", "S", () => settings()]]
+                                  : [["Settings", "S", () => settings("displays")]]
   onKey: (e) => {
     if (Displays.pendingConfirm && e.key === Qt.Key_K) Displays.keep();
     else if (Displays.pendingConfirm && e.key === Qt.Key_R) Displays.revert();
-    else if (!Displays.pendingConfirm && e.key === Qt.Key_S) settings();
+    else if (!Displays.pendingConfirm && e.key === Qt.Key_S) settings("displays");
     else return;
     e.accepted = true;
   }
@@ -36,7 +34,7 @@ Panel {
     property alias index: drop.index
     signal picked(int index)
     width: parent?.width ?? 0; height: drop.height
-    Label { height: 28; verticalAlignment: Text.AlignVCenter; text: pick.label; tone: "muted" }
+    Label { height: Theme.controlM; verticalAlignment: Text.AlignVCenter; text: pick.label; tone: "muted" }
     Dropdown { id: drop; anchors.right: parent.right; inline: true; textWidth: 200; onPicked: (i) => pick.picked(i) }
   }
 
@@ -47,13 +45,13 @@ Panel {
     // Keep or revert bar while a change is pending.
     Rectangle {
       visible: Displays.pendingConfirm
-      width: parent.width; height: 30
+      width: parent.width; height: Theme.controlM
       color: Theme.signal
-      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Keep this? Back in " + Displays.countdown + " s"; tone: "onSignal" }
+      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Reverts in " + Displays.countdown + " s"; caps: false; tone: "onSignal" }
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Button { height: 24; hitPad: 2; text: "REVERT"; onClicked: Displays.revert() }
+        Button { height: 24; hitPad: 2; text: "REVERT"; kind: "active"; border.width: Theme.hairline; border.color: Theme.onSignal; onClicked: Displays.revert() }
         Button { height: 24; hitPad: 2; text: "KEEP"; primary: true; onClicked: Displays.keep() }
       }
     }
@@ -86,7 +84,7 @@ Panel {
         Item {
           width: parent.width; height: 28
           Label { id: nameLabel; anchors.verticalCenter: parent.verticalCenter; text: mon.modelData.name; strong: true }
-          Label { visible: mon.on && root.onCount > 1; anchors.left: nameLabel.right; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter; size: 9; text: mon.open ? "▼" : "▶"; tone: "muted" }
+          Label { visible: mon.on && root.onCount > 1; anchors.left: nameLabel.right; anchors.leftMargin: 8; anchors.verticalCenter: parent.verticalCenter; size: Theme.sizeCaption; text: mon.open ? "▼" : "▶"; tone: "muted" }
           MouseArea { anchors.fill: parent; enabled: mon.on && root.onCount > 1; cursorShape: Qt.PointingHandCursor; onClicked: { Popup.close(); root.picked = mon.modelData.name; } }
           Label {
             x: nameLabel.width + 28; anchors.verticalCenter: parent.verticalCenter
