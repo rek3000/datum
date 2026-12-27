@@ -73,10 +73,11 @@ Page {
     edits = []; primary = "";
   }
   // edits.length, not `dirty`: the binding has not updated yet in here.
-  onEditsChanged: Status.draft = edits.length ? { text: edits.length === 1 ? edits[0].what : edits.length + " changes: " + edits.map((e) => e.what).join(", "), save: () => root.save(), discard: () => root.reset() } : null
+  onEditsChanged: { if (edits.length) Status.text = ""; Status.draft = edits.length ? { text: edits.length === 1 ? edits[0].what : edits.length + " changes: " + edits.map((e) => e.what).join(", "), save: () => root.save(), discard: () => { root.reset(); Status.text = ""; } } : null; }
   Component.onDestruction: Status.draft = null
 
   // ---- layout canvas ----
+  Section { name: "LAYOUT" }
   Item { width: 1; height: 12 }
   Item {
     width: parent.width; height: 28
@@ -90,7 +91,7 @@ Page {
   Item { width: 1; height: 12 }
   Rectangle {
     id: grid
-    width: parent.width; height: 280
+    width: parent.width; height: root.draft.length < 2 ? 200 : 280
     color: "transparent"
     border.width: Theme.hairline; border.color: Theme.inkFaint
     clip: true
@@ -206,7 +207,6 @@ Page {
         Button {
           id: back
           text: off.modelData.disabled ? "TURN ON" : "STOP MIRROR"
-          implicitWidth: 110
           onClicked: {
             const n = off.modelData.name;
             root.selected = n;
@@ -218,8 +218,10 @@ Page {
   }
 
   // ---- screen tabs ----
-  Item { width: 1; height: 20 }
+  Item { width: 1; height: 16 }
+  Section { name: "SCREEN"; note: root.draft.length < 2 ? [root.mon?.model ?? "", root.mon?.inches ? root.mon.inches + " inch" : ""].filter((s) => s).join(" · ") : "" }
   Item {
+    visible: root.draft.length > 1
     width: parent.width; height: 32
     Row {
       anchors.bottom: parent.bottom
@@ -254,6 +256,7 @@ Page {
   function setPlace(p) { if (p) edit(selected, Displays.beside(draft, selected, p.other, p.side), selected + " " + p.side + (p.side === "left" || p.side === "right" ? " of " : " ") + p.other, p.other); }
 
   SettingRow {
+    visible: root.draft.length > 1
     label: "Use this screen"
     hint: [((root.mon?.make ?? "") + " " + (root.mon?.model ?? "")).trim(), root.mon?.inches ? root.mon.inches + " inch" : "", root.on && root.shown.length < 2 ? "One screen must stay on" : ""].filter((s) => s).join(" · ")
     dim: root.on && root.shown.length < 2
@@ -324,7 +327,7 @@ Page {
     label: "Primary"
     hint: "Desktop widgets, notifications and the tray show here."
     value: root.primaryName === root.selected ? "This screen" : ""
-    Button { visible: root.primaryName !== root.selected; text: "MAKE PRIMARY"; implicitWidth: 120; onClicked: root.setPrimary(root.selected) }
+    Button { visible: root.primaryName !== root.selected; text: "MAKE PRIMARY"; onClicked: root.setPrimary(root.selected) }
   }
   SettingRow {
     visible: !(root.mon?.disabled ?? true) && root.shown.some((m) => m.name !== root.selected)

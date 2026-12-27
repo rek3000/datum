@@ -33,14 +33,14 @@ Page {
           main && $1 == "Name" && !n { n = $2 }
           main && $1 == "MimeType" { m = $2 }
           main && ($1 == "NoDisplay" || $1 == "Hidden") && $2 == "true" { hide = 1 }
-          END { if (m != "" && !hide) print id "|" n "|" m }' "$f"
+          END { if (m != "") print id "|" n "|" m "|" hide }' "$f"
       done`]
     stdout: StdioCollector {
       onStreamFinished: {
         const seen = {}, out = [];
         for (const l of text.trim().split("\n")) {
-          const [id, name, m] = l.split("|"); if (!id || seen[id]) continue;
-          seen[id] = true; out.push({ id, name, mimes: (m ?? "").split(";").filter((x) => x) });
+          const [id, name, m, hide] = l.split("|"); if (!id || seen[id]) continue;
+          seen[id] = true; out.push({ id, name, hidden: !!hide, mimes: (m ?? "").split(";").filter((x) => x) });
         }
         root.apps = out.sort((a, b) => a.name.localeCompare(b.name));
       }
@@ -67,13 +67,15 @@ Page {
     SettingRow {
       id: row
       required property var modelData
-      readonly property var choices: root.apps.filter((a) => a.mimes.includes(modelData.mimes[0]))
-      readonly property int at: choices.findIndex((a) => a.id === root.current[modelData.mimes[0]])
+      readonly property var choices: root.apps.filter((a) => !a.hidden && a.mimes.includes(modelData.mimes[0]))
+      // Some apps set a hidden twin of their entry as the default (Chrome): match by name then.
+      readonly property string cur: root.current[modelData.mimes[0]] ?? ""
+      readonly property int at: { const i = choices.findIndex((a) => a.id === cur); return i >= 0 ? i : choices.findIndex((a) => a.name === root.nameOf(cur)); }
       label: modelData.label
-      hint: choices.length + (choices.length === 1 ? " app can" : " apps can") + " open this."
+      hint: choices.length ? "" : "No app can open this."
       Dropdown {
         textWidth: 260
-        text: root.nameOf(root.current[row.modelData.mimes[0]])
+        text: root.nameOf(row.cur)
         options: row.choices.map((a) => a.name)
         index: row.at
         onStep: (d) => {
@@ -84,10 +86,5 @@ Page {
         onPicked: (i) => root.setDefault(row.modelData, row.choices[i].id)
       }
     }
-  }
-  SettingRow {
-    label: "Terminal"
-    hint: "Opened by Super+Q."
-    value: "Ghostty"
   }
 }

@@ -13,6 +13,7 @@ Item {
   property string summary: ""
   property var stub: []
   property Component hero: null
+  property Component aside: null     // small drawing on the right, beside the title
   width: parent?.width ?? 0
   height: tile.height + 4
 
@@ -21,8 +22,9 @@ Item {
     x: -16; width: parent.width + 32
     pad: 24
     stub: root.stub
+    Loader { id: side; anchors.right: parent.right; sourceComponent: root.aside; active: root.aside !== null }
     Column {
-      width: parent.width
+      width: parent.width - (side.width ? side.width + 24 : 0)
       spacing: 8
       Text {
         text: root.title

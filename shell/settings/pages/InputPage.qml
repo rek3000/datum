@@ -85,7 +85,7 @@ Page {
       required property string modelData
       readonly property var d: root.dev(modelData)
       label: modelData.endsWith("-touchpad") ? "Touchpad" : modelData.startsWith("pnp0c50") ? "Touchpad buttons" : (modelData[0].toUpperCase() + modelData.slice(1).replace(/-/g, " "))
-      hint: root.hyprNames.filter((n) => n.replace(/-\d+$/, "") === modelData).length > 1 ? "Several nodes, set together." : ""
+      hint: "Speed, then acceleration. Flat turns acceleration off."
       Row {
         spacing: 12
         Level {

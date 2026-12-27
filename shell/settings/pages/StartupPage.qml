@@ -24,12 +24,7 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1"', "sh", path, L.join("\n")]);
   }
 
-  Section { name: "BUILT IN" }
-  SettingRow {
-    label: "Session services"
-  }
-
-  Section { name: "YOUR APPS"; note: root.list.length ? "" : "NONE YET" }
+  Section { name: "YOUR APPS" }
   Repeater {
     model: root.list
     SettingRow {
@@ -46,17 +41,18 @@ Page {
   }
   SettingRow {
     label: "Add"
-    hint: "A command, for example: discord --start-minimized."
+    hint: "A command, for example: steam -silent."
     Row {
       spacing: 6
       Rectangle {
-        width: 300; height: 30; color: "transparent"
+        width: 300; height: Theme.controlM; radius: Theme.radiusCell; color: "transparent"
         border.width: cmd.activeFocus ? Theme.focusRing : Theme.hairline; border.color: cmd.activeFocus ? Theme.signal : Theme.ink
         TextInput {
           id: cmd
-          anchors.fill: parent; anchors.margins: 7
+          x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true
           font.family: Theme.mono; font.pixelSize: Theme.sizeBody; color: Theme.ink
           onAccepted: add.clicked(null)
+          Keys.onEscapePressed: { text = ""; focus = false; }
         }
       }
       Button { id: add; text: "ADD"; onClicked: { const c = cmd.text.trim(); if (c) { root.save(root.list.concat([{ cmd: c, on: true }])); cmd.text = ""; } } }

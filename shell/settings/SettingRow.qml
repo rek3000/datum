@@ -24,11 +24,11 @@ Item {
   property bool ring: true              // false when the page draws its own
   property string say: ""               // value for the status line, if the control's text is short
   default property alias control: slot.data
+  readonly property real fade: dim ? 0.45 : 1     // not on the hint: it says why the row is off
   readonly property bool hasControl: slot.visibleChildren.length > 0
   readonly property bool focusable: visible && !dim && hasControl
   width: parent?.width ?? 0
   implicitHeight: Math.max(48, left.implicitHeight + 20, slot.childrenRect.height + 20)
-  opacity: dim ? 0.45 : 1
   z: focused ? 3 : hover.hovered ? 2 : 0
 
   HoverHandler { id: hover; onHoveredChanged: if (hovered) Status.row = root }
@@ -64,7 +64,7 @@ Item {
     anchors.verticalCenter: parent.verticalCenter
     width: parent.width - (root.hasControl ? slot.width + 24 : valueText.implicitWidth > 0 ? Math.min(valueText.implicitWidth, parent.width / 2) + 24 : 0)
     spacing: 10
-    Bars { visible: root.bars >= 0; signal: root.bars; anchors.top: parent.top; anchors.topMargin: 4 }
+    Bars { visible: root.bars >= 0; opacity: root.fade; signal: root.bars; anchors.top: parent.top; anchors.topMargin: 4 }
     // Not asynchronous: see the icon in LauncherPanel.qml.
     IconImage { visible: root.icon !== ""; source: root.icon; implicitSize: 20; anchors.verticalCenter: parent.verticalCenter }
     Column {
@@ -75,7 +75,8 @@ Item {
         text: root.label
         elide: Text.ElideRight
         font.family: root.mono ? Theme.mono : Theme.sans
-        font.pixelSize: root.mono ? Theme.sizeHint : Theme.sizeRow
+        font.pixelSize: root.mono ? Theme.sizeBody : Theme.sizeRow
+        opacity: root.fade
         color: Theme.ink; renderType: Text.NativeRendering
       }
       Text {
@@ -91,6 +92,7 @@ Item {
   }
   Text {
     id: valueText
+    opacity: root.fade
     visible: !root.hasControl
     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
     width: Math.min(implicitWidth, parent.width / 2)
@@ -102,8 +104,10 @@ Item {
   }
   Item {
     id: slot
+    opacity: root.fade
     anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
     width: childrenRect.width; height: childrenRect.height
   }
+  MouseArea { anchors.fill: slot; visible: root.dim; hoverEnabled: true }   // no clicks while dimmed
   Rule { anchors.bottom: parent.bottom; width: parent.width; faint: true }
 }

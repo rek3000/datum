@@ -21,25 +21,25 @@ FloatingWindow {
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", group: "LOOK", title: "Appearance", summary: "Text size, fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", group: "DEVICES", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "appearance", group: "THIS PC", title: "Appearance", summary: "Text size, fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
-    { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire" },
-    { id: "input", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
+    { id: "power", title: "Power", summary: "Idle timers, battery warnings and power profile.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
     { id: "network", group: "CONNECT", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
     { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
-    { id: "time", group: "SYSTEM", title: "Time and place", summary: "Clock, calendar, time zone and the place for the sun.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
-    { id: "notifications", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
-    { id: "power", title: "Power", summary: "Idle timers, battery warnings and power profile.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
+    { id: "input", group: "CONTROL", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser terminal mime default open with" },
+    { id: "notifications", group: "SYSTEM", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
+    { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
     { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
-    { id: "about", title: "About", summary: "Versions, updates, resources and files.", keys: "version update upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
+    { id: "time", title: "Time and place", summary: "Clock, calendar, time zone and the place for the sun.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
+    { id: "about", title: "About", summary: "Versions, updates, resources and files.", keys: "version updates upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
   readonly property var index: [
-    { page: "appearance", label: "Mode", keys: "light dark theme" },
+    { page: "appearance", label: "Light or dark", keys: "mode theme" },
     { page: "appearance", label: "Interface size", keys: "text font size bigger larger smaller zoom scale" },
     { page: "appearance", label: "Text font", keys: "font face typeface sometype geist text" },
     { page: "appearance", label: "Label font", keys: "font face typeface mono numbers buttons" },
@@ -55,7 +55,7 @@ FloatingWindow {
     { page: "displays", label: "Resolution", keys: "mode size pixels" },
     { page: "displays", label: "Refresh rate", keys: "mode hz hertz" },
     { page: "displays", label: "Position", keys: "arrange layout left right above below" },
-    { page: "displays", label: "Scale", keys: "zoom size hidpi" },
+    { page: "displays", label: "Scale", keys: "zoom size hidpi text font bigger larger" },
     { page: "displays", label: "Rotation", keys: "rotate portrait transform" },
     { page: "displays", label: "Variable refresh", keys: "vrr freesync adaptive sync" },
     { page: "displays", label: "Primary", keys: "main screen widgets tray" },
@@ -63,7 +63,7 @@ FloatingWindow {
     { page: "brightness", label: "Night filter", keys: "night light warm blue" },
     { page: "brightness", label: "Schedule", keys: "night time sunset" },
     { page: "brightness", label: "Warmth", keys: "night temperature kelvin" },
-    { page: "sound", label: "Volume", keys: "loud speaker output" },
+    { page: "sound", label: "Volume", keys: "loud speaker output mute" },
     { page: "sound", label: "Interface sounds", keys: "click tick beep ui feedback confirm error" },
     { page: "network", label: "Wi-Fi", keys: "wireless radio join password" },
     { page: "bluetooth", label: "Scan for devices", keys: "pair discover headphones" },
@@ -75,19 +75,37 @@ FloatingWindow {
     { page: "time", label: "Place", keys: "location city latitude longitude sun" },
     { page: "notifications", label: "Do not disturb", keys: "dnd quiet focus" },
     { page: "notifications", label: "On a schedule", keys: "dnd night time" },
+    { page: "notifications", label: "When a window is fullscreen", keys: "dnd games video" },
+    { page: "notifications", label: "When the screen is shared", keys: "dnd sharing call" },
+    { page: "notifications", label: "When screens are mirrored", keys: "dnd projector" },
     { page: "notifications", label: "History size", keys: "notifications kept" },
+    { page: "notifications", label: "Clear history", keys: "notifications delete" },
+    { page: "notifications", label: "Send a test", keys: "notifications popup" },
     { page: "input", label: "Tap to click", keys: "touchpad" },
     { page: "input", label: "Natural scroll", keys: "touchpad reverse" },
+    { page: "input", label: "Disable while typing", keys: "touchpad palm" },
     { page: "input", label: "Repeat delay", keys: "keyboard key" },
+    { page: "input", label: "Repeat rate", keys: "keyboard key speed" },
+    { page: "input", label: "Layouts", keys: "keyboard language" },
+    { page: "input", label: "Input method", keys: "fcitx language typing" },
     { page: "power", label: "Lock", keys: "idle timeout screen" },
     { page: "power", label: "Dim the screen", keys: "idle dim" },
+    { page: "power", label: "Turn screens off", keys: "idle blank" },
     { page: "power", label: "Sleep", keys: "suspend idle" },
+    { page: "power", label: "When the lid closes", keys: "laptop sleep" },
     { page: "power", label: "Power profile", keys: "performance balanced power saver" },
     { page: "power", label: "Warn when low", keys: "battery low warning" },
+    { page: "power", label: "Warn when critical", keys: "battery warning" },
     { page: "apps", label: "Web browser", keys: "default browser http" },
     { page: "apps", label: "File manager", keys: "default folder directory" },
-    { page: "about", label: "DATUM", keys: "version update upgrade new release" },
-    { page: "about", label: "Look for new versions", keys: "update check daily automatic" },
+    { page: "apps", label: "Mail", keys: "default email" },
+    { page: "apps", label: "Text", keys: "default editor" },
+    { page: "apps", label: "Images", keys: "default photo picture viewer" },
+    { page: "apps", label: "Video", keys: "default player" },
+    { page: "apps", label: "Music", keys: "default audio player" },
+    { page: "apps", label: "PDF", keys: "default document reader" },
+    { page: "about", label: "DATUM", keys: "version updates upgrade new release" },
+    { page: "about", label: "Look for new versions", keys: "updates check daily automatic" },
     { page: "about", label: "Hyprland", keys: "version" },
     { page: "about", label: "GPUs", keys: "graphics card amd" },
   ]
@@ -121,7 +139,7 @@ FloatingWindow {
     const words = q.split(/\s+/);
     const hit = (s) => words.every((w) => s.toLowerCase().includes(w));
     const out = [];
-    for (const p of pages) if (hit(p.title + " " + p.keys)) out.push({ page: p.id, label: p.title, right: "PAGE" });
+    for (const p of pages) if (hit(p.title + " " + p.keys)) out.push({ page: p.id, label: p.title, right: "Page" });
     for (const r of index) if (hit(r.label + " " + r.keys)) out.push({ page: r.page, label: r.label, right: pageOf(r.page).title, anchor: r.label });
     return out;
   }
@@ -130,11 +148,19 @@ FloatingWindow {
   function groupNo(i) { let n = 0; for (let j = 0; j <= i; j++) if (pages[j].group) n++; return String(n).padStart(2, "0"); }
   function open(id, anchor) {
     const i = pages.findIndex((p) => p.id === id);
-    if (i >= 0) current = i;
+    if (i >= 0 && !go(i)) return;
     query = ""; search.text = "";
     if (anchor) Qt.callLater(() => pageLoader.item?.reveal?.(anchor));
-    keys.forceActiveFocus();
+    home.forceActiveFocus();
   }
+  // Every page change comes through here: a page with unsaved edits stays.
+  function go(i) {
+    if (i !== current && held()) return false;
+    current = i;
+    return true;
+  }
+  function step(d) { go((current + d + pages.length) % pages.length); }
+  function held() { if (Status.draft) Status.show("Apply or discard the changes first"); return !!Status.draft; }
   onCurrentChanged: { focusRow = null; Status.row = null; }
 
   // ---- keyboard path inside a page ----
@@ -146,6 +172,7 @@ FloatingWindow {
     const i = rows.indexOf(focusRow);
     const next = rows[i < 0 ? (d > 0 ? 0 : rows.length - 1) : (i + d + rows.length) % rows.length];
     if (focusRow) focusRow.focused = false;
+    home.forceActiveFocus();          // out of a text box
     focusRow = next; next.focused = true;
     pageLoader.item.show(next);
   }
@@ -172,6 +199,7 @@ FloatingWindow {
     id: keys
     anchors.fill: parent
     focus: true
+    Item { id: home; focus: true }     // takes the keys when no text box has them
     Keys.onPressed: (e) => {
       if (Popup.current) {
         // An open dropdown takes the keys.
@@ -182,7 +210,7 @@ FloatingWindow {
       else if (Displays.pendingConfirm && (e.key === Qt.Key_Return || e.key === Qt.Key_Enter)) { Displays.keep(); e.accepted = true; }
       else if (Displays.pendingConfirm && e.key === Qt.Key_Escape) { Displays.revert(); e.accepted = true; }
       else if (Status.draft && e.key === Qt.Key_S && (e.modifiers & Qt.ControlModifier)) { Status.draft.save(); e.accepted = true; }
-      else if (e.key === Qt.Key_Escape) { if (root.focusRow) root.clearFocus(); else root.closeRequested(); e.accepted = true; }
+      else if (e.key === Qt.Key_Escape) { if (root.focusRow) root.clearFocus(); else if (!root.held()) root.closeRequested(); e.accepted = true; }
       else if (e.key === Qt.Key_Tab) { root.moveFocus(1); e.accepted = true; }
       else if (e.key === Qt.Key_Backtab) { root.moveFocus(-1); e.accepted = true; }
       else if (root.focusRow && (e.key === Qt.Key_Left || e.key === Qt.Key_H)) { root.focusRow.kbStep(-1); e.accepted = true; }
@@ -191,8 +219,8 @@ FloatingWindow {
       else if (e.key === Qt.Key_Z && (e.modifiers & Qt.ControlModifier)) { Status.undo(); e.accepted = true; }
       else if (e.key === Qt.Key_Slash || (e.key === Qt.Key_F && (e.modifiers & Qt.ControlModifier))) { search.forceActiveFocus(); e.accepted = true; }
       else if (root.focusRow && (e.key === Qt.Key_Up || e.key === Qt.Key_Down)) { root.moveFocus(e.key === Qt.Key_Down ? 1 : -1); e.accepted = true; }
-      else if (e.key === Qt.Key_Up || e.key === Qt.Key_K) { root.current = (root.current + root.pages.length - 1) % root.pages.length; e.accepted = true; }
-      else if (e.key === Qt.Key_Down || e.key === Qt.Key_J) { root.current = (root.current + 1) % root.pages.length; e.accepted = true; }
+      else if (e.key === Qt.Key_Up || e.key === Qt.Key_K) { root.step(-1); e.accepted = true; }
+      else if (e.key === Qt.Key_Down || e.key === Qt.Key_J) { root.step(1); e.accepted = true; }
       else if (e.key === Qt.Key_PageDown) { pageLoader.item?.scroll?.(1); e.accepted = true; }
       else if (e.key === Qt.Key_PageUp) { pageLoader.item?.scroll?.(-1); e.accepted = true; }
     }
@@ -207,7 +235,7 @@ FloatingWindow {
         Label { text: "SETTINGS"; strong: true }
       }
       Rectangle {
-        x: 16; y: 48; width: parent.width - 32; height: 28
+        x: 16; y: 48; width: parent.width - 32; height: Theme.controlM
         color: "transparent"
         border.width: search.activeFocus ? Theme.focusRing : Theme.hairline; border.color: search.activeFocus ? Theme.signal : Theme.ink
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
@@ -219,7 +247,7 @@ FloatingWindow {
           clip: true
           onTextChanged: { root.query = text; results.currentIndex = 0; }
           Keys.onPressed: (e) => {
-            if (e.key === Qt.Key_Escape) { if (text) text = ""; else keys.forceActiveFocus(); e.accepted = true; }
+            if (e.key === Qt.Key_Escape) { if (text) text = ""; else home.forceActiveFocus(); e.accepted = true; }
             else if (e.key === Qt.Key_Down) { results.step(1); e.accepted = true; }
             else if (e.key === Qt.Key_Up) { results.step(-1); e.accepted = true; }
             else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) {
@@ -237,9 +265,16 @@ FloatingWindow {
       Rule { y: 92; width: parent.width }
       // Page list in groups: click or ▲ ▼ to switch. Hover only tints, so
       // moving the mouse across the list never changes the page.
-      Column {
+      Flickable {
+        id: list
         visible: root.query === ""
-        y: 100; width: parent.width - 1
+        y: 93; width: parent.width - 1; height: parent.height - y
+        contentHeight: pageList.height + 16
+        clip: true; boundsBehavior: Flickable.StopAtBounds
+        function show(r) { contentY = Math.max(0, Math.min(contentHeight - height, Math.max(r.y + r.height + 8 - height, Math.min(contentY, r.y - 8)))); }
+        Column {
+        id: pageList
+        width: parent.width
         Repeater {
           model: root.pages
           Column {
@@ -247,14 +282,15 @@ FloatingWindow {
             required property var modelData
             required property int index
             readonly property bool on: index === root.current
+            onOnChanged: if (on) list.show(item)
             width: parent.width
             Item {
               visible: !!item.modelData.group
-              width: parent.width; height: item.index === 0 ? 26 : 38
+              width: parent.width; height: item.index === 0 ? 32 : 40
               Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? root.groupNo(item.index) + " " + item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted" }
             }
             Rectangle {
-              width: parent.width; height: 30
+              width: parent.width; height: Theme.controlM
               color: item.on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
               Rectangle { visible: item.on; width: 3; height: parent.height; color: Theme.signal }
               Text {
@@ -268,17 +304,39 @@ FloatingWindow {
                 anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
                 width: 6; height: 6; color: Theme.signal
               }
-              MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; onClicked: { root.current = item.index; keys.forceActiveFocus(); } }
+              MouseArea { id: hover; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { root.go(item.index); home.forceActiveFocus(); } }
             }
           }
         }
+        }
       }
-      MenuList {
+      Text {
+        visible: root.query !== "" && !root.results.length
+        x: 16; y: 108; text: "No settings match"
+        font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: Theme.inkMuted; renderType: Text.NativeRendering
+      }
+      ListView {
         id: results
         visible: root.query !== ""
-        y: 100; width: parent.width - 1
-        model: root.results.length ? root.results : [{ label: "No settings match", right: "" }]
-        onActivated: (i) => { const r = root.results[i]; if (r) root.open(r.page, r.anchor); }
+        y: 93; width: parent.width - 1; height: parent.height - y
+        clip: true; boundsBehavior: Flickable.StopAtBounds
+        highlightMoveDuration: 0
+        model: root.results
+        function step(d) { currentIndex = Math.max(0, Math.min(count - 1, currentIndex + d)); }
+        delegate: Rectangle {
+          id: hit
+          required property var modelData
+          required property int index
+          readonly property bool on: ListView.isCurrentItem
+          width: ListView.view.width; height: 48
+          color: on ? Theme.ink : hitMouse.containsMouse ? Theme.inkFaint : "transparent"
+          Column {
+            x: 16; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter
+            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.label; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: hit.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering }
+            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.right; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: hit.on ? Theme.paper : Theme.inkMuted; opacity: hit.on ? 0.7 : 1; renderType: Text.NativeRendering }
+          }
+          MouseArea { id: hitMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open(hit.modelData.page, hit.modelData.anchor) }
+        }
       }
       Rectangle { anchors.right: parent.right; width: Theme.hairline; height: parent.height; color: Theme.ink }
     }
@@ -323,7 +381,7 @@ FloatingWindow {
           anchors.verticalCenter: parent.verticalCenter
           width: Math.min(implicitWidth, statusBar.width - 80 - 20 - draftButtons.width - 24)
           elide: Text.ElideRight
-          text: Status.draft?.text ?? ""
+          text: Status.text || (Status.draft?.text ?? "")
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
@@ -351,19 +409,22 @@ FloatingWindow {
         }
         Text {
           anchors.verticalCenter: parent.verticalCenter
+          width: Math.min(implicitWidth, statusBar.width - 80 - legend.width - 24 - (Status.kind ? 38 : 20) - (Status.undoFn ? undo.width + 14 : 0))
+          maximumLineCount: 2; wrapMode: Text.Wrap; elide: Text.ElideRight
           text: Status.text
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
-        Button { visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; implicitWidth: 64; onClicked: Status.undo() }
+        Button { id: undo; visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; onClicked: Status.undo() }
       }
       KeyLegend {
+        id: legend
         visible: !Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         pairs: root.focusRow
           ? [["Change", ["◀", "▶"], (i) => root.focusRow?.kbStep(i ? 1 : -1)], ["Press", "Space", () => root.focusRow?.kbActivate()],
              ["Row", ["▲", "▼"], (i) => root.moveFocus(i ? 1 : -1)], ["Done", "Esc", () => root.clearFocus()]]
-          : [["Page", ["▲", "▼"], (i) => root.current = (root.current + (i ? 1 : -1) + root.pages.length) % root.pages.length],
+          : [["Page", ["▲", "▼"], (i) => root.step(i ? 1 : -1)],
              ["Rows", "Tab", () => root.moveFocus(1)], ["Find", "/", () => search.forceActiveFocus()], ["Close", "Esc", () => root.closeRequested()]]
       }
       Row {
@@ -381,8 +442,8 @@ FloatingWindow {
         visible: Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
-        Button { text: "REVERT"; key: "Esc"; implicitWidth: 104; onClicked: Displays.revert() }
-        Button { text: "KEEP"; key: "↵"; implicitWidth: 88; primary: true; onClicked: Displays.keep() }
+        Button { text: "REVERT"; key: "Esc"; onClicked: Displays.revert() }
+        Button { text: "KEEP"; key: "↵"; primary: true; onClicked: Displays.keep() }
       }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }

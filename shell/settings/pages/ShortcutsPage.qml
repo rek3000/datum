@@ -92,24 +92,14 @@ Page {
   readonly property var shown: {
     const w = filter.toLowerCase().split(/\s+/).filter((x) => x);
     return binds.filter((b) => w.every((x) => (b.combo + " " + b.action).toLowerCase().includes(x)))
-                .sort((a, b) => a.combo.localeCompare(b.combo));
+                .sort((a, b) => a.action.localeCompare(b.action));
   }
 
   Section { name: "FIND"; note: root.binds.length + " BINDS · " + (root.conflicts.length ? root.conflicts.length + " CONFLICTS" : "NO CONFLICTS") }
   SettingRow {
     label: "Filter"
     hint: "Matches keys and actions, for example: super print."
-    Rectangle {
-      width: 300; height: 30; color: "transparent"
-      border.width: input.activeFocus ? Theme.focusRing : Theme.hairline; border.color: input.activeFocus ? Theme.signal : Theme.ink
-      TextInput {
-        id: input
-        anchors.fill: parent; anchors.margins: 7
-        font.family: Theme.mono; font.pixelSize: Theme.sizeBody; color: Theme.ink
-        onTextChanged: root.filter = text
-        Keys.onEscapePressed: text = ""
-      }
-    }
+    Field { fieldWidth: 300; mono: true; onShownChanged: root.filter = shown }
   }
   SettingRow {
     visible: root.conflicts.length > 0
@@ -137,7 +127,7 @@ Page {
     }
   }
 
-  Section { name: "BINDS"; note: root.shown.length + " SHOWN" }
+  Section { name: "BINDS"; note: root.filter ? root.shown.length + " SHOWN" : "" }
   Repeater {
     model: root.shown
     SettingRow {
@@ -145,15 +135,18 @@ Page {
       required property var modelData
       readonly property bool rec: root.recording !== "" && root.recording === modelData.desc
       readonly property bool changed: modelData.datum && root.overrides[modelData.desc] !== undefined
-      label: rec ? "Press the new keys…" : modelData.combo
-      mono: true
-      hint: modelData.action + (changed ? " · changed" : "")
+      label: rec ? "Press the new keys…" : modelData.action
+      hint: changed ? "Changed" : ""
       value: root.counts[modelData.combo] > 1 ? "Conflict" : modelData.mouse ? "Mouse" : ""
       Row {
-        visible: br.modelData.datum
         spacing: 8
+        Row {
+          anchors.verticalCenter: parent.verticalCenter; spacing: 4; rightPadding: 8
+          Repeater { model: br.modelData.combo.split(" + "); KeyCap { required property string modelData; text: modelData } }
+        }
         Button { visible: br.changed && !br.rec; text: "RESET"; onClicked: root.setKeys(br.modelData.desc, null) }
         Button {
+          visible: br.modelData.datum
           text: br.rec ? "ESC CANCELS" : "CHANGE"
           onClicked: { root.recording = br.rec ? "" : br.modelData.desc; if (root.recording) catcher.forceActiveFocus(); }
         }

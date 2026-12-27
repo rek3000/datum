@@ -15,6 +15,8 @@ Flickable {
   property var stub: []
   // Hero figure and drawing in the header (PageHeader.hero).
   property Component hero: null
+  // A small drawing beside the title (PageHeader.aside).
+  property Component aside: null
   default property alias rows: body.data
   property Item footer: null
   anchors.fill: parent
@@ -35,6 +37,7 @@ Flickable {
   function focusRows() { return walk(body, []); }
   function find(item, label) {
     for (const c of item.children) {
+      if (!c.visible) continue;
       if (c.highlight !== undefined && c.label === label) return c;
       const f = find(c, label); if (f) return f;
     }
@@ -66,7 +69,7 @@ Flickable {
     secs.forEach((s, i) => {
       s.number = i + 1;
       const top = s.y + 28;
-      const bottom = i + 1 < secs.length ? secs[i + 1].y + 4 : body.height + 4;
+      const bottom = i + 1 < secs.length ? secs[i + 1].y : body.height;   // on the last row's rule
       out.push({ y: body.y + top, h: bottom - top });
     });
     frames = out;
@@ -89,9 +92,9 @@ Flickable {
   }
   Column {
     id: col
-    x: 64; y: 40
+    x: 64; y: 24
     width: Math.min(720, root.width - 128)
-    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub; hero: root.hero }
+    PageHeader { title: root.page.title ?? ""; summary: root.page.summary ?? ""; stub: root.stub; hero: root.hero; aside: root.aside }
     // Frames move when rows change height or the header grows (a hero loads).
     Column { id: body; width: parent.width; onHeightChanged: relayout.restart(); onYChanged: relayout.restart() }
   }

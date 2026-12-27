@@ -17,14 +17,14 @@ Item {
   property string note: ""
   property int number: 0
   width: parent?.width ?? 0
-  height: 60
+  height: 64
   Label { anchors.left: parent.left; anchors.leftMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.name; size: Theme.sizeCaption; strong: true }
   Label { anchors.right: parent.right; anchors.rightMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.note; size: Theme.sizeCaption; tone: "muted" }
   Rectangle { id: rule; x: -16; anchors.bottom: parent.bottom; width: parent.width + 32; height: Theme.hairline; color: Theme.ink }
   // index notch in the frame's top border
   Rectangle {
     visible: root.number > 0
-    x: -2; y: 22; height: 13
+    x: -2; y: 20; height: 17
     width: idx.implicitWidth + 10
     color: Theme.paper
     Rectangle { width: 1; height: parent.height; color: Theme.ink }

@@ -23,8 +23,8 @@ Page {
     Column {
       width: parent?.width ?? 0
       spacing: 6
-      Figure { caption: "Shell private memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute; critical: root.mb > root.budget }
-      TickScale { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: root.mb > root.budget ? Theme.signal : Theme.compute }
+      Figure { caption: "Shell private memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute }
+      TickScale { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: Theme.compute }
     }
   }
 
@@ -64,11 +64,11 @@ Page {
 
   Section { name: "UPDATES" }
   SettingRow {
-    label: "DATUM " + Updates.current
+    label: "DATUM"
     hint: {
       const at = Updates.checked ? "Checked " + Qt.formatDateTime(new Date(Updates.checked * 1000), "d MMM, HH:mm") : "Not checked yet";
       const m = Updates.info.message ?? "";
-      return Updates.updating ? m : Updates.available ? (m || "Version " + Updates.latest + " is available. The shell restarts, and your apps stay open.") : [m || "Up to date", at].join(" · ");
+      return Updates.updating ? m : Updates.available ? (m || "Version " + Updates.latest + " is available. The shell restarts, and your apps stay open.") : ["Version " + Updates.current, m || (Updates.checked ? "Up to date" : ""), at].filter((x) => x).join(" · ");
     }
     Row {
       spacing: 8
@@ -104,7 +104,7 @@ Page {
   SettingRow { label: "Session"; value: root.info.session ?? "…" }
   SettingRow {
     label: "GPUs"
-    hint: "Hyprland draws on the GPU marked renders."
+    hint: root.renderPci ? "Hyprland draws on the GPU marked renders." : ""
     value: root.gpuRows.join("\n") || "…"
   }
 

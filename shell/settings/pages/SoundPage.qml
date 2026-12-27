@@ -9,7 +9,6 @@ import "../../drawings"
 // Output and input devices, their volume, and each app that plays.
 Page {
   id: root
-  stub: [["OUTPUT", (Audio.name || "…").toUpperCase()]]
   hero: Audio.ready ? heroC : null
   Component {
     id: heroC
@@ -46,7 +45,6 @@ Page {
   Section { name: "OUTPUT" }
   SettingRow {
     label: "Volume"
-    hint: Audio.name
     Vol { node: Audio.sink; accent: true }
   }
   Repeater {
@@ -64,7 +62,6 @@ Page {
   Section { name: "INPUT" }
   SettingRow {
     label: "Volume"
-    hint: Audio.nodeName(Audio.source)
     Vol { node: Audio.source }
   }
   Repeater {
@@ -86,7 +83,7 @@ Page {
     Toggle { checked: Settings.value("sound.ui"); onToggled: (c) => { Settings.set("sound.ui", c); if (c) Sounds.preview("confirm"); } }
   }
   SettingRow {
-    label: "Hear them"
+    label: "Play a sound"
     Row {
       spacing: 8
       Button { text: "TICK"; onClicked: Sounds.preview("tick") }
@@ -95,7 +92,8 @@ Page {
     }
   }
 
-  Section { name: "APPS"; note: Audio.streams.length ? "" : "NOTHING PLAYING" }
+  Section { name: "APPS" }
+  SettingRow { visible: !Audio.streams.length; label: "Nothing is playing" }
   Repeater {
     model: Audio.streams
     SettingRow {

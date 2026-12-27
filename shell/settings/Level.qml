@@ -2,8 +2,8 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// A Fader with its value read out in the dot-matrix face, the same as the
-// bar's Audio and Brightness panels. One width everywhere in Settings.
+// A Fader with its value beside it, in the label font: dot-matrix digits are
+// hard to read at this size. One width everywhere in Settings.
 // kbStep(d) (← → on the focused row) emits nudged(d).
 Row {
   id: root
@@ -20,12 +20,13 @@ Row {
   function kbStep(d) { nudged(d); }
   spacing: 14
   Fader {
+    wheel: false
     width: root.faderWidth; anchors.verticalCenter: parent.verticalCenter
     value: root.value; mode: root.mode; accent: root.accent && !root.muted; tint: root.tint
     onMoved: (v) => root.moved(v)
   }
   Row {
-    width: 64; anchors.verticalCenter: parent.verticalCenter
+    width: 76; anchors.verticalCenter: parent.verticalCenter
     layoutDirection: Qt.RightToLeft
     spacing: 4
     Label { visible: root.unit !== ""; anchors.baseline: num.baseline; text: root.unit; size: Theme.sizeCaption; tone: "muted" }
@@ -33,7 +34,7 @@ Row {
       id: num
       text: root.text
       color: root.muted ? Theme.inkMuted : Theme.ink
-      font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
+      font.family: Theme.mono; font.pixelSize: Theme.sizeRow; font.weight: Font.Medium
       renderType: Text.NativeRendering
     }
   }

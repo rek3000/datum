@@ -5,37 +5,23 @@ import "../../theme"
 import "../../primitives"
 import "../../services"
 import ".."
-import "../../drawings"
 
 // Wi-Fi list with join and forget, wired and tunnel devices, and VPNs.
 // Passwords go to nmcli on stdin (--ask), never on the command line, and
 // NetworkManager stores them. DATUM keeps no secrets.
 Page {
   id: root
-  stub: [["RADIO", Network.wifiEnabled ? "ON" : "OFF"], ["NEARBY", String(root.nets.length)]]
-  // Rates and the path out, as in the Network panel.
-  readonly property var uplink: Network.devices.find((d) => d.up && d.type === "ethernet") ?? Network.devices.find((d) => d.up && d.type === "wifi")
+  stub: [["NEARBY", String(root.nets.length)]]
   readonly property real down: History.netRx.length ? History.netRx[History.netRx.length - 1] : 0
   readonly property real up: History.netTx.length ? History.netTx[History.netTx.length - 1] : 0
   function split(b) { const r = History.rate(b).split(" "); return { v: r[0], u: r[1] }; }
   hero: heroC
   Component {
     id: heroC
-    Column {
-      width: parent?.width ?? 0
-      spacing: 10
-      Item {
-        width: parent.width; height: dn.height
-        Figure { id: dn; caption: "Down"; value: root.split(root.down).v; unit: root.split(root.down).u; channel: Theme.link }
-        Figure { x: 200; caption: "Up"; value: root.split(root.up).v; unit: root.split(root.up).u; channel: Theme.link }
-      }
-      Uplink {
-        width: Math.min(parent.width, 520)
-        via: root.uplink?.type ?? ""
-        viaName: root.uplink ? (root.uplink.type === "wifi" ? Network.ssid : root.uplink.connection) : ""
-        signal: Network.signal
-        down: root.down; up: root.up
-      }
+    Item {
+      width: parent?.width ?? 0; height: dn.height
+      Figure { id: dn; caption: "Down"; value: root.split(root.down).v; unit: root.split(root.down).u; channel: Theme.link }
+      Figure { x: 200; caption: "Up"; value: root.split(root.up).v; unit: root.split(root.up).u; channel: Theme.link }
     }
   }
   property var nets: []          // [{ ssid, signal, security, inUse }]
@@ -49,13 +35,17 @@ Page {
     command: ["nmcli", "-t", "-f", "IN-USE,SSID,SIGNAL,SECURITY", "device", "wifi", "list"]
     stdout: StdioCollector {
       onStreamFinished: {
+        if (root.joining) return;      // new rows would drop the password being typed
         const by = {};
         for (const l of text.trim().split("\n")) {
           const f = root.parse(l); if (f.length < 4 || !f[1]) continue;
-          const n = { inUse: f[0] === "*", ssid: f[1], signal: parseInt(f[2]) || 0, security: f[3] === "" || f[3] === "--" ? "" : f[3] };
+          const n = { inUse: f[0] === "*", ssid: f[1], signal: Math.min(3, Math.floor((parseInt(f[2]) || 0) / 25)) * 25, security: f[3] === "" || f[3] === "--" ? "" : f[3] };
           if (!by[n.ssid] || n.inUse || (!by[n.ssid].inUse && n.signal > by[n.ssid].signal)) by[n.ssid] = n;
         }
-        root.nets = Object.values(by).sort((a, b) => b.inUse - a.inUse || b.signal - a.signal);
+        // Signal in steps of a bar, and new rows only on a change: rows stay
+        // under the pointer.
+        const next = Object.values(by).sort((a, b) => b.inUse - a.inUse || b.signal - a.signal || a.ssid.localeCompare(b.ssid));
+        if (JSON.stringify(next) !== JSON.stringify(root.nets)) root.nets = next;
       }
     }
   }
@@ -74,7 +64,7 @@ Page {
       }
     }
   }
-  function refresh() { if (!scan.running) scan.running = true; if (!conns.running) conns.running = true; }
+  function refresh() { if (joining) return; if (!scan.running) scan.running = true; if (!conns.running) conns.running = true; }
   Timer { interval: 10000; running: true; repeat: true; triggeredOnStart: true; onTriggered: root.refresh() }
   Connections { target: Network; function onDevicesChanged() { root.refresh(); } }
 
@@ -158,11 +148,11 @@ Page {
         Row {
           spacing: 8
           Rectangle {
-            width: 340; height: 30; color: "transparent"
+            width: 340; height: Theme.controlM; radius: Theme.radiusCell; color: "transparent"
             border.width: pw.activeFocus ? Theme.focusRing : Theme.hairline; border.color: pw.activeFocus ? Theme.signal : Theme.ink
             TextInput {
               id: pw
-              anchors.fill: parent; anchors.margins: 7
+              x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true
               echoMode: TextInput.Password
               font.family: Theme.mono; font.pixelSize: Theme.sizeBody; color: Theme.ink
               onAccepted: { root.submit(net.modelData.ssid, text); text = ""; }
@@ -175,8 +165,8 @@ Page {
               }
             }
           }
-          Button { height: 30; text: "JOIN"; primary: true; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
-          Button { height: 30; text: "CANCEL"; onClicked: { pw.text = ""; root.joining = ""; } }
+          Button { text: "JOIN"; primary: true; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
+          Button { text: "CANCEL"; onClicked: { pw.text = ""; root.joining = ""; } }
         }
         Text {
           text: "The password goes to NetworkManager."

@@ -12,7 +12,7 @@ import "../../services"
 // never drives a screen itself.
 Page {
   id: root
-  stub: [["NIGHT", root.nightActive ? "ON" : "OFF"], ["WARMTH", root.night.temperature + " K"]]
+  stub: [["NIGHT", root.nightActive ? "ON" : "OFF"]]
   hero: root.bri.laptop >= 0 ? heroC : null
   Component {
     id: heroC
@@ -23,6 +23,9 @@ Page {
     }
   }
   property var bri: ({ laptop: -1, external: {} })
+  // Changes only when a screen comes or goes, so a poll never cuts a drag.
+  property var outputs: []
+  onBriChanged: { const o = Object.keys(bri.external ?? {}); if (o.join() !== outputs.join()) outputs = o; }
   property var night: ({ enabled: false, scheduled: false, from: "19:00", to: "07:00", temperature: 4000 })
 
   function ipc(args) { Quickshell.execDetached(["qs", "-c", "datum", "ipc", "call"].concat(args)); }
@@ -100,6 +103,7 @@ Page {
   }
 
   Section { name: "SCREENS" }
+  SettingRow { visible: root.bri.laptop < 0 && !root.outputs.length; label: "No screen reports its brightness" }
   SettingRow {
     visible: root.bri.laptop >= 0
     label: "Laptop panel"
@@ -107,10 +111,10 @@ Page {
     Bright { output: "laptop"; level: root.bri.laptop }
   }
   Repeater {
-    model: Object.keys(root.bri.external ?? {})
+    model: root.outputs
     SettingRow {
       required property string modelData
-      readonly property var e: root.bri.external[modelData]
+      readonly property var e: root.bri.external?.[modelData] ?? {}
       label: modelData
       hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
       Bright { output: modelData; level: e.value ?? -1 }

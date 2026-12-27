@@ -27,11 +27,7 @@ Page {
       }
     }
   }
-  stub: [
-    ["STATE", root.battery.split(" · ")[1] ?? "AC"],
-    ["PROFILE", root.profile === "power-saver" ? "SAVER" : root.profile.toUpperCase() || "…"],
-    ["LOCK", Settings.value("power.lock") ? Math.round(Settings.value("power.lock") / 60) + " MIN" : "NEVER"],
-  ]
+  stub: [["STATE", root.battery.split(" · ")[1] ?? "AC"]]
 
   property string profile: ""
   property var profiles: []
@@ -74,11 +70,27 @@ Page {
     Choice { options: root.times(tr.key, tr.base); current: Settings.value("power." + tr.key); onPicked: (v) => Settings.set("power." + tr.key, v) }
   }
 
-  Section { name: "WHEN IDLE"; note: "VIDEO AND CALLS PAUSE" }
-  TimeRow { label: "Dim the screen"; key: "dim" }
+  Section { name: "PROFILE" }
+  SettingRow {
+    label: "Power profile"
+    dim: !root.profiles.length
+    Choice {
+      options: root.profiles.map((p) => ({ label: p === "power-saver" ? "SAVER" : p.toUpperCase(), value: p }))
+      current: root.profile
+      onPicked: (v) => { ppSet.command = ["powerprofilesctl", "set", v]; ppSet.running = true; root.profile = v; Status.show("Power profile · " + v); }
+    }
+  }
+
+  Section { name: "WHEN IDLE" }
+  TimeRow { label: "Dim the screen"; key: "dim"; hint: "Video and calls stop these timers." }
   TimeRow { label: "Lock"; key: "lock" }
   TimeRow { label: "Turn screens off"; key: "off" }
   TimeRow { label: "Sleep"; key: "suspend"; base: [0, 900, 1800, 3600]; hint: "Closing the lid and the session menu still put the laptop to sleep." }
+  SettingRow {
+    label: "When the lid closes"
+    hint: "Set by the system for both sessions. Needs an administrator."
+    value: root.lid
+  }
 
   Section { name: "BATTERY"; note: root.battery ? "" : "NO BATTERY" }
   SettingRow {
@@ -98,21 +110,5 @@ Page {
       current: Settings.value("power.critical")
       onPicked: (v) => Settings.set("power.critical", Math.min(v, Settings.value("power.low") - 2))
     }
-  }
-
-  Section { name: "PROFILE AND LID" }
-  SettingRow {
-    label: "Power profile"
-    dim: !root.profiles.length
-    Choice {
-      options: root.profiles.map((p) => ({ label: p === "power-saver" ? "SAVER" : p.toUpperCase(), value: p }))
-      current: root.profile
-      onPicked: (v) => { ppSet.command = ["powerprofilesctl", "set", v]; ppSet.running = true; root.profile = v; Status.show("Power profile · " + v); }
-    }
-  }
-  SettingRow {
-    label: "When the lid closes"
-    hint: "Set by the system for both sessions. Needs an administrator."
-    value: root.lid
   }
 }

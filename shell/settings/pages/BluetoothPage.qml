@@ -56,8 +56,10 @@ Page {
   }
 
   Section { name: "PAIRED" }
+  SettingRow { visible: !root.paired.length; label: "No paired devices" }
   Repeater { model: root.paired; DeviceRow {} }
 
-  Section { name: "NEARBY"; note: root.found.length ? "" : "SCAN TO FIND" }
+  Section { name: "NEARBY" }
+  SettingRow { visible: !root.found.length; label: root.adapter?.discovering ? "Looking for devices …" : "Turn on the scan to find devices" }
   Repeater { model: root.found; DeviceRow {} }
 }

@@ -9,20 +9,19 @@ import ".."
 Page {
   id: root
   // The desktop drawn small; it follows every setting on this page.
-  hero: Component { Preview {} }
-  stub: [["MODE", Theme.themeName.toUpperCase()], ["SIZE", Settings.value("look.sizePercent") + " %"]]
+  aside: Component { Preview {} }
   function setMode(m) {
     const dir = (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum";
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/mode"', "sh", dir, m]);
   }
 
   // Installed fonts, for the two font rows.
-  property var fonts: Qt.fontFamilies().filter((f) => !f.startsWith("."))
+  property var fonts: []        // from fc-list: Qt also lists each weight as a family
   property var monos: []
   Process {
     running: true
-    command: ["sh", "-c", "fc-list :spacing=100 family | sed 's/,.*//' | sort -u"]
-    stdout: StdioCollector { onStreamFinished: root.monos = text.split("\n").filter((f) => f) }
+    command: ["sh", "-c", "fc-list : family | sed 's/,.*//' | sort -fu; echo; fc-list :spacing=100 family | sed 's/,.*//' | sort -fu"]
+    stdout: StdioCollector { onStreamFinished: { const [all, mono] = text.split("\n\n").map((t) => t.split("\n").filter((f) => f && !f.startsWith("."))); root.fonts = all; root.monos = mono ?? []; } }
   }
   // Settings.set also writes the key, so the value for DATUM's own fonts stays "geist" or "sometype".
   readonly property var faceNames: ["Geist", "Sometype Mono"].concat(fonts.filter((f) => f !== "Geist" && f !== "Sometype Mono"))
@@ -39,7 +38,7 @@ Page {
   Section { name: "TEXT" }
   SettingRow {
     label: "Interface size"
-    hint: "Text, buttons and spacing of the shell and Settings. The shell restarts. For apps too, use Displays, Scale."
+    hint: "For the shell and Settings. The shell restarts. To make apps larger too, use Displays, Scale."
     Choice {
       options: [90, 100, 110, 120, 135, 150].map((v) => ({ label: v + "%", value: v }))
       current: Settings.value("look.sizePercent"); onPicked: (v) => root.setSize(v)
@@ -69,7 +68,7 @@ Page {
 
   Section { name: "STYLE" }
   SettingRow {
-    label: "Mode"
+    label: "Light or dark"
     Choice { options: ["LIGHT", "DARK"]; current: Theme.themeName.toUpperCase(); onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
   }
   SettingRow {

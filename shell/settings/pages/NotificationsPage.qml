@@ -21,7 +21,7 @@ Page {
   Process {
     id: appsProc
     command: ["qs", "-c", "datum", "ipc", "call", "notifs", "apps"]
-    stdout: StdioCollector { onStreamFinished: { try { root.apps = JSON.parse(text); } catch (e) {} } }
+    stdout: StdioCollector { onStreamFinished: { try { const a = JSON.parse(text); if (a.join("\n") !== root.apps.join("\n")) root.apps = a; } catch (e) {} } }
   }
   Timer { id: poll; interval: 400; onTriggered: { status.running = true; appsProc.running = true; } }
   Timer { interval: 3000; running: true; repeat: true; triggeredOnStart: true; onTriggered: { if (!status.running) status.running = true; if (!appsProc.running) appsProc.running = true; } }
@@ -46,7 +46,7 @@ Page {
     hint: "Only critical notifications pop up. The rest go to history."
     Toggle { checked: root.st.dnd; onToggled: (c) => { root.ipc(["dnd", c ? "on" : "off"]); Status.show("Do not disturb · " + (c ? "on" : "off"), () => root.ipc(["dnd", c ? "off" : "on"])); } }
   }
-  Section { name: "AUTOMATIC"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
+  Section { name: "TURNS ON BY ITSELF"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
   SettingRow {
     label: "When a window is fullscreen"
     Toggle { checked: Settings.value("notifications.auto.fullscreen"); onToggled: (c) => Settings.set("notifications.auto.fullscreen", c) }
@@ -78,28 +78,8 @@ Page {
       onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }
 
-  Section { name: "TEST" }
-  SettingRow {
-    label: "Send a test"
-    hint: "Shows a real notification with a button. Click it to come back here."
-    Button {
-      text: "SEND"
-      onClicked: Quickshell.execDetached(["notify-send", "-a", "DATUM Settings", "-h", "string:desktop-entry:org.quickshell", "-A", "default=Open", "-A", "ok=Looks good", "Test notification", "This is how notifications look. Hover to hold it, × to close."])
-    }
-  }
-
-  Section { name: "HISTORY"; note: "MEMORY ONLY" }
-  SettingRow {
-    label: "History size"
-    hint: "Memory only. Cleared on restart."
-    Choice { options: [20, 50, 100].map((v) => ({ label: String(v), value: v })); current: Settings.value("notifications.history"); onPicked: (v) => Settings.set("notifications.history", v) }
-  }
-  SettingRow {
-    label: "Clear history"
-    ConfirmButton { label: "CLEAR"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
-  }
-
-  Section { name: "POPUPS PER APP"; note: root.appList.length ? "" : "NONE YET" }
+  Section { name: "POPUPS PER APP" }
+  SettingRow { visible: !root.appList.length; label: "No app has sent a notification yet" }
   Repeater {
     model: root.appList
     SettingRow {
@@ -111,6 +91,27 @@ Page {
         checked: !root.muted.includes(modelData)
         onToggled: (c) => Settings.set("notifications.muted", c ? root.muted.filter((a) => a !== modelData) : root.muted.concat([modelData]))
       }
+    }
+  }
+
+  Section { name: "HISTORY" }
+  SettingRow {
+    label: "History size"
+    hint: "Memory only. Cleared on restart."
+    Choice { options: [20, 50, 100].map((v) => ({ label: String(v), value: v })); current: Settings.value("notifications.history"); onPicked: (v) => Settings.set("notifications.history", v) }
+  }
+  SettingRow {
+    label: "Clear history"
+    ConfirmButton { label: "CLEAR"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
+  }
+
+  Section { name: "TEST" }
+  SettingRow {
+    label: "Send a test"
+    hint: "Shows a real notification with a button. Click it to come back here."
+    Button {
+      text: "SEND"
+      onClicked: Quickshell.execDetached(["notify-send", "-a", "DATUM Settings", "-h", "string:desktop-entry:org.quickshell", "-A", "default=Open", "-A", "ok=Looks good", "Test notification", "This is how notifications look. Hover to hold it, × to close."])
     }
   }
 }

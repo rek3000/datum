@@ -3,13 +3,13 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Appearance preview: the desktop drawn small (1/5 of a 1920 x 1080
+// Appearance preview: the desktop drawn small (1/7 of a 1920 x 1080
 // screen), following the settings as they change: mode (the whole window
 // follows it), typeface, bar side, grid, workspace numeral and tiles.
 // A schematic, not a capture: tiles are boxes with their real layout.
 Rectangle {
   id: root
-  readonly property real k: 0.2
+  readonly property real k: 0.14
   readonly property bool side: Theme.barSide === "left"
   readonly property real barH: side ? 0 : Math.round(40 * k)
   readonly property real barW: side ? Math.round(56 * k) : 0
@@ -18,7 +18,7 @@ Rectangle {
   readonly property real x0: barW + margin
   readonly property real y0: barH + Math.round(40 * k)
   readonly property real colW: Math.round(Math.min(640, (1920 - (56 * side + 48) - 48 - 24) * 0.42) * k)
-  width: 1920 * k; height: 1080 * k
+  width: Math.round(1920 * k); height: Math.round(1080 * k)
   color: Theme.paper
   clip: true
   // The screen's edge, over the bar.
@@ -101,7 +101,7 @@ Rectangle {
       Text {
         x: 4; y: clock.head + 3
         text: Time.time; color: Theme.ink
-        font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 30; font.letterSpacing: -1.5
+        font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 150 * root.k; font.letterSpacing: -1
       }
       Row {
         visible: Settings.systemWidget
