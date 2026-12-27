@@ -51,6 +51,6 @@ Singleton {
   function notice() {
     if (!daily || !available || Settings.value("updates.seen") === latest) return;
     Settings.set("updates.seen", latest);
-    Quickshell.execDetached(["sh", "-c", 'r=$(notify-send -a DATUM -A default=Open -A open="See what is new" "$1" "$2"); [ -z "$r" ] || "$HOME/.local/bin/datum" settings about', "sh", "DATUM " + latest + " is available", "You have " + current + ". Install it from Settings when you like."]);
+    Quickshell.execDetached(["sh", "-c", 'r=$(notify-send -a DATUM -A default=Open -A open="See what is new" -A update=Update "$1" "$2"); case $r in "") ;; update) exec setsid -f "$HOME/.local/bin/datum" update ;; *) "$HOME/.local/bin/datum" settings about ;; esac', "sh", "DATUM " + latest + " is available", "You have " + current + ". Install it now, or later from Settings."]);
   }
 }

@@ -3,6 +3,12 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.5
+
+- Updates: when a new version needs packages, UPDATE opens a terminal that asks
+  for your password and finishes the update.
+- The notice about a new version has an UPDATE button.
+
 ## 0.1.4
 
 - Screens: when only one screen is connected, it is always on, also at login and

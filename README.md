@@ -115,9 +115,11 @@ DATUM, run `./install.sh --remove`.
 
 DATUM looks for a new version once a day and shows one notice. It never installs
 by itself. To install, open Settings > About and press **UPDATE**, or run
-`datum update`. The shell restarts and your apps stay open. If the new version
-does not start, the old one comes back. You can turn the daily check off on the
-same page. [CHANGELOG.md](CHANGELOG.md) lists the versions.
+`datum update`. The notice also has an **UPDATE** button. If the version needs
+new packages, a terminal opens and asks for your password. The shell restarts
+and your apps stay open. If the new version does not start, the old one comes
+back. You can turn the daily check off on the same page.
+[CHANGELOG.md](CHANGELOG.md) lists the versions.
 
 ### What the scripts change
 

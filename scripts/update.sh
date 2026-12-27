@@ -91,6 +91,22 @@ restart_shell() {
   return 1
 }
 
+# Run this update in a terminal window, where sudo can ask for the password.
+# The window stays open until Enter, so the result can be read.
+in_terminal() {
+  local t
+  for t in xdg-terminal-exec ghostty kitty foot alacritty konsole; do
+    command -v "$t" >/dev/null || continue
+    case $t in xdg-terminal-exec|kitty|foot) set -- "$t" ;; *) set -- "$t" -e ;; esac
+    save idle "$latest needs new packages. Finish the update in the terminal"
+    say "$latest needs new packages. The update goes on in a terminal"
+    exec 9>&-                              # the new run takes the lock
+    setsid -f "$@" sh -c '"$1"; printf "\nPress Enter to close. "; read -r _' sh "$repo/scripts/update.sh" >/dev/null 2>&1 </dev/null
+    return
+  done
+  return 1
+}
+
 update() {
   local old missing p was=$current
   if ! newer "$latest" "$current" && [ -z "$branch" ]; then save idle ""; report; return; fi
@@ -101,18 +117,24 @@ update() {
   move
   if [ "$(git -C "$repo" rev-parse HEAD)" = "$old" ]; then save idle ""; report; return; fi
 
+  undo() { if [ -n "$branch" ]; then git -C "$repo" reset -q --keep "$old"; else git -C "$repo" -c advice.detachedHead=false checkout -q "$old"; fi; }
   back() { # back <why>: return to the old version
     say "$1. Going back to $was"
-    if [ -n "$branch" ]; then git -C "$repo" reset -q --keep "$old"; else git -C "$repo" -c advice.detachedHead=false checkout -q "$old"; fi
+    undo
     "$repo/install.sh" >/dev/null 2>&1 || true
     restart_shell || true
     fail "$1. DATUM $was is back"
   }
-  # sudo needs a terminal, so new packages cannot come in from Settings.
+  # sudo needs a terminal. From Settings, put the old files back and run the
+  # same update again in a terminal window.
   missing=$("$repo/scripts/deps-arch.sh" --list 2>/dev/null) || missing=""
   if grep -q '^From' <<<"$missing"; then
     if [ -t 0 ]; then "$repo/scripts/deps-arch.sh" || back "Packages are missing"
-    else back "This version needs new packages. Run in a terminal: datum update"; fi
+    else
+      undo
+      in_terminal || fail "This version needs new packages. Run in a terminal: datum update"
+      return
+    fi
   fi
   save updating "Installing $latest"
   "$repo/install.sh" >"$state/update.log" 2>&1 || back "The install failed (see $state/update.log)"
