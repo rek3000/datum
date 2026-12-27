@@ -98,6 +98,13 @@ ForegroundNormal=238,237,233
 ForegroundPositive=238,237,233
 ForegroundVisited=238,237,233
 
+[ColorEffects:Inactive][$i]
+Enable=true
+ChangeSelectionColor=true
+ColorEffect=0
+ContrastEffect=0
+IntensityEffect=0
+
 [WM][$i]
 activeBackground=238,237,233
 activeBlend=20,20,20

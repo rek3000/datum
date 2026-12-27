@@ -66,6 +66,11 @@ for mode in ("light", "dark"):
         group("Tooltip", raised, paper),
         group("Complementary", paper, raised),
         group("Selection", ink, mix(ink, paper, 0.85), paper, mix(paper, ink, 0.7), plain=True),
+        "[ColorEffects:Inactive][$i]\n" + "".join(f"{k}={v}\n" for k, v in {
+            # A selection without focus gets a soft fill. KDE apps write its text in
+            # the normal ink, which cannot be read on the full ink fill.
+            "Enable": "true", "ChangeSelectionColor": "true",
+            "ColorEffect": 0, "ContrastEffect": 0, "IntensityEffect": 0}.items()),
         "[WM][$i]\n" + "".join(f"{k}={csv(v)}\n" for k, v in {
             "activeBackground": paper, "activeBlend": ink, "activeForeground": ink,
             "inactiveBackground": paper, "inactiveBlend": muted, "inactiveForeground": muted}.items()),

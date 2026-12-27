@@ -23,8 +23,11 @@ case $1 in
         fi
       done
     done
-    mv "$dir/kdeglobals.tmp" "$dir/kdeglobals" ;;
-  off) rm -f "$dir/kdeglobals" ;;
+    mv "$dir/kdeglobals.tmp" "$dir/kdeglobals"
+    # The Darkly style can make Dolphin's file list see-through. The desktop
+    # behind it then hides the names, so the list is solid in this session.
+    printf '[Style]\nTransparentDolphinView[$i]=false\nDolphinViewOpacity[$i]=100\n' >"$dir/darklyrc" ;;
+  off) rm -f "$dir/kdeglobals" "$dir/darklyrc" ;;
   *) echo "usage: apply.sh light|dark|off" >&2; exit 2 ;;
 esac
 
