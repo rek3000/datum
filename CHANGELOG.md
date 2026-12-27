@@ -3,6 +3,11 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.4
+
+- Screens: when only one screen is connected, it is always on, also at login and
+  when you turned it off before. Your layout comes back with the other screen.
+
 ## 0.1.3
 
 - Brightness: a monitor that did not answer at login is found again, so its
