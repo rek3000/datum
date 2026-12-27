@@ -19,7 +19,7 @@ Singleton {
   // Short bar label for the main uplink.
   readonly property string summary: {
     const up = (t) => devices.find((d) => d.type === t && d.up);
-    return up("ethernet") ? "ETH" : up("wifi") ? "WLAN" : "OFF";
+    return up("ethernet") ? "ETH" : up("wifi") ? "WI-FI" : "OFF";
   }
 
   function refresh() { devs.running = true; radio.running = true; wifi.running = true; }

@@ -200,7 +200,7 @@ Rectangle {
       visible: opacity > 0
       Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
       Sep { visible: root.showTray }
-      Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary === "WLAN" ? "WI-FI" : Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
+      Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
       Readout {
         id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
         value: Audio.muted ? "MUTE" : Audio.volume
