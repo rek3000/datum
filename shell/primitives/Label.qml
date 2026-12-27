@@ -15,5 +15,6 @@ Text {
   color: ({ ink: Theme.ink, muted: Theme.inkMuted, signal: Theme.signalText,
             onSignal: Theme.onSignal, paper: Theme.paper })[tone] ?? Theme.ink
   renderType: Text.NativeRendering
+  style: Theme.textStyle; styleColor: "transparent"   // whole glyph tops, see Theme
   verticalAlignment: Text.AlignVCenter
 }

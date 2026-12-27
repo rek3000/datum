@@ -178,7 +178,7 @@ Rectangle {
     Text {
       readonly property real room: 2 * (Math.min(root.width / 2 - leftRow.x - leftRow.width, rightRow.x - root.width / 2) - Theme.gapL)
       anchors.centerIn: parent
-      visible: text !== "" && opacity > 0 && room > 48
+      visible: text !== "" && opacity > 0 && room > 120
       opacity: root.chrome
       text: Compositor.activeTitle
       width: Math.max(0, Math.min(implicitWidth, root.width * 0.36, room))

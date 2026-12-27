@@ -22,10 +22,14 @@ Tile {
     width: parent.width
     spacing: 12
     // Each new minute lands with the settle tick, on the digits that change.
+    // The figure is 150 px, or less when the tile is too narrow for the font.
+    TextMetrics { id: clockSize; text: "00:00"; font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 150; font.letterSpacing: clockDigits.tight * 150 }
     Item {
-      width: clockDigits.width; height: 150 * 0.9
+      width: clockDigits.width; height: clockDigits.px * 0.9
       Digits {
         id: clockDigits
+        readonly property real tight: Theme.display === "Geist" ? -0.045 : -0.06
+        readonly property int px: Math.min(150, Math.floor(150 * root.body.width / Math.max(1, clockSize.advanceWidth)))
         anchors.verticalCenter: parent.verticalCenter
         // Minutes since midnight set the direction (09:59 to 10:00 moves up).
         text: Time.time
@@ -33,7 +37,7 @@ Tile {
         distance: 10
         color: Theme.ink
         font.family: Theme.display; font.weight: Theme.figureWeight
-        font.pixelSize: 150; font.letterSpacing: -150 * (Theme.display === Theme.sans ? 0.045 : 0.06)
+        font.pixelSize: px; font.letterSpacing: px * tight
         font.features: { "tnum": 1 }
       }
     }

@@ -43,6 +43,7 @@ Row {
       font: root.font
       color: root.color
       renderType: root.renderType
+      style: Theme.textStyle; styleColor: "transparent"   // whole glyph tops, see Theme
       transform: Translate { id: tr }
       onTextChanged: { changed = true; Qt.callLater(root.settle); }
       NumberAnimation {
