@@ -53,6 +53,29 @@ Page {
     stdout: StdioCollector { onStreamFinished: root.lid = ({ suspend: "Sleep", hibernate: "Hibernate", ignore: "Nothing", poweroff: "Power off", lock: "Lock" })[text.trim() || "suspend"] ?? text.trim() }
   }
 
+  // Charge limit: UPower writes it to the battery, keeps it over a restart and
+  // needs no password. Only it knows the percentage, so that is not a choice.
+  property bool limitOk: false
+  property bool limitOn: false
+  property int limitAt: 0
+  readonly property string eachBattery: "d=org.freedesktop.UPower; i=$d.Device; get() { busctl get-property $d $o $i $1 2>/dev/null | cut -d' ' -f2; }; "
+    + "for o in $(busctl call $d /org/freedesktop/UPower $d EnumerateDevices 2>/dev/null | grep -o '/[^\"]*/battery_[^\"]*'); do [ \"$(get ChargeThresholdSupported)\" = true ] || continue; "
+  Process {
+    id: limitGet
+    running: true
+    command: ["sh", "-c", root.eachBattery + "echo $(get ChargeThresholdEnabled) $(get ChargeEndThreshold); break; done"]
+    stdout: StdioCollector {
+      onStreamFinished: {
+        const v = text.trim().split(" "), at = parseInt(v[1]);
+        root.limitOk = v[0] !== ""; root.limitOn = v[0] === "true"; root.limitAt = at > 0 && at < 100 ? at : 0;
+      }
+    }
+  }
+  Process {
+    id: limitSet
+    onExited: (code) => { if (code) Status.show("The charge limit did not change"); limitGet.running = true; }
+  }
+
   // Common idle times: every value shows at once. A value set by hand in
   // settings.json that is not in the list still shows, in its place.
   function times(key, base) {
@@ -93,6 +116,21 @@ Page {
   }
 
   Section { name: "BATTERY"; note: root.battery ? "" : "NO BATTERY" }
+  SettingRow {
+    label: "Charge limit"
+    visible: root.battery !== ""
+    dim: !root.limitOk
+    hint: !root.limitOk ? "This battery has no limit that DATUM can set."
+      : "Stops charging at " + (root.limitAt ? root.limitAt + " %" : "a lower level") + " so that the battery lasts longer. Turn it off before a trip."
+    Toggle {
+      checked: root.limitOn
+      onToggled: (c) => {
+        root.limitOn = c;
+        limitSet.exec(["sh", "-c", root.eachBattery + "busctl call $d $o $i EnableChargeThreshold b $1 || exit 1; done", "sh", String(c)]);
+        Status.show("Charge limit · " + (c ? "on" : "off"));
+      }
+    }
+  }
   SettingRow {
     label: "Warn when low"
     say: Settings.value("power.low") + " %"

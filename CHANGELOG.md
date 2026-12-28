@@ -3,6 +3,12 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.12
+
+- Charge limit, in Settings > Power: the battery stops charging at a lower level,
+  usually 80 percent, so that it lasts longer. It works on laptops where UPower
+  supports it.
+
 ## 0.1.11
 
 - A screen that you turn off stays off. It came back after 15 seconds unless you

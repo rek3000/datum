@@ -61,7 +61,7 @@ Bluetooth), Control (Input, Shortcuts) and System (the rest).
 | Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then APPLY and 15 s KEEP | monitors.lua, settings.json (primary) |
 | Brightness and night | Brightness per screen, night filter schedule and warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, volume per app, alert sounds | PipeWire (live) |
-| Power | Idle timers (dim, lock, screen off, suspend, which is off by default), lid action (read-only), power profile, battery warnings | settings.json, power-profiles-daemon |
+| Power | Idle timers (dim, lock, screen off, suspend, which is off by default), lid action (read-only), power profile, charge limit, battery warnings | settings.json, power-profiles-daemon, UPower |
 | Network | Wi-Fi list with signal, connect with password, forget. Ethernet, VPN status | NetworkManager (nmcli) |
 | Bluetooth | Pair, connect, battery, forget | BlueZ |
 | Input | Pointer speed and acceleration per device, natural scroll, tap to click, key repeat. Layouts and input method open the Plasma and fcitx5 tools | hypr-input.lua (live, UNDO) |

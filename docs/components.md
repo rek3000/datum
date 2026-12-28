@@ -348,7 +348,9 @@ keyboard and the files.
 - **Bluetooth.** Uses Quickshell's BlueZ module. The scan stops when the page
   closes.
 - **Input.** Writes `~/.local/state/datum/hypr-input.lua` and applies it live.
-- **Power.** The lid action comes from logind and is read-only.
+- **Power.** The lid action comes from logind and is read-only. The charge limit
+  is UPower's: UPower sets the percentage, applies it to the battery and keeps it
+  after a restart. The row is dim when the battery does not support a limit.
 - **Shortcuts.** Shows every bind, with a filter and a conflict check. You can
   change DATUM binds, which carry a description. Other Lua binds show their
   dispatcher.
