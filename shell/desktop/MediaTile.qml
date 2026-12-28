@@ -30,12 +30,14 @@ Tile {
     width: parent.width - x
     Text {
       width: parent.width; elide: Text.ElideRight
+      Tip { text: parent.truncated ? parent.text : "" }
       text: Media.title; color: Theme.ink
       font.family: Theme.sans; font.pixelSize: 28; font.weight: Font.Medium; font.letterSpacing: -0.5
       renderType: Text.NativeRendering
     }
     Text {
       width: parent.width; elide: Text.ElideRight
+      Tip { text: parent.truncated ? parent.text : "" }
       text: Media.artist; color: Theme.inkMuted
       font.family: Theme.sans; font.pixelSize: Theme.sizeBody
       topPadding: 4; bottomPadding: 14

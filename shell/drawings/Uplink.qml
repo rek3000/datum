@@ -35,6 +35,7 @@ Item {
       width: Math.min(implicitWidth, root.gap + root.node - 8); elide: Text.ElideRight
       horizontalAlignment: Text.AlignHCenter
       text: parent.caption; caps: parent.caps; size: Theme.sizeCaption; tone: parent.dim ? "muted" : "ink"
+      Tip { text: parent.truncated ? parent.text : "" }
     }
   }
 

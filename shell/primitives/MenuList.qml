@@ -3,6 +3,7 @@ import "../theme"
 
 // Menu list shared by the tour, the screenshot card and Settings search.
 // model: array of { label, right } objects, or "-" for a separator.
+// tip: a hover tip beside the row.
 // key instead of right draws a shortcut as a key cap.
 // Selection is a snap (no slide), with a ▶ cursor.
 FocusScope {
@@ -45,6 +46,7 @@ FocusScope {
         width: col.width
         height: sep ? 9 : Math.max(Theme.controlM, root.textSize + 13)
 
+        Tip { side: true; over: rowHit; text: row.modelData.tip ?? "" }
         Rule { visible: row.sep; faint: true; width: parent.width; anchors.verticalCenter: parent.verticalCenter }
 
         Rectangle {
@@ -73,10 +75,12 @@ FocusScope {
             sourceComponent: KeyCap { text: row.modelData.key; ink: row.on ? Theme.paper : Theme.inkMuted }
           }
           MouseArea {
+            id: rowHit
             anchors.fill: parent
             hoverEnabled: true
             cursorShape: Qt.PointingHandCursor
             onEntered: root.currentIndex = row.index
+            onPressed: Tips.dismiss()
             onClicked: root.activated(row.index)
           }
         }

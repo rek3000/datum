@@ -13,6 +13,9 @@ Box {
   property string kind: "occupied"
   property bool interactive: true
   property int textSize: Theme.sizeLabel
+  property string tip: ""               // hover tip, see Tip.qml
+  property var tipKeys: []
+  property bool tipBar: false
   property int hitPad: 0                // extra clickable pixels around a small cell
   default property alias content: inner.data
   signal clicked(var mouse)
@@ -53,6 +56,8 @@ Box {
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
 
+  Loader { active: cell.tip !== ""; sourceComponent: Tip { target: cell; over: mouse; text: cell.tip; keys: cell.tipKeys; bar: cell.tipBar } }
+
   MouseArea {
     id: mouse
     anchors.fill: parent; anchors.margins: -cell.hitPad
@@ -60,7 +65,8 @@ Box {
     hoverEnabled: true
     cursorShape: cell.interactive ? Qt.PointingHandCursor : Qt.ArrowCursor
     acceptedButtons: Qt.LeftButton | Qt.RightButton | Qt.MiddleButton
+    onPressed: Tips.dismiss()
     onClicked: (m) => cell.clicked(m)
-    onWheel: (w) => { w.accepted = false; cell.wheel(w); }     // a page under it still scrolls
+    onWheel: (w) => { Tips.dismiss(); w.accepted = false; cell.wheel(w); }     // a page under it still scrolls
   }
 }

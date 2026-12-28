@@ -89,6 +89,16 @@ Scope {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;
   }
+  function appsOn(id) {
+    const n = {};
+    for (const t of Hyprland.toplevels.values) {
+      if (t.workspace?.id !== id) continue;
+      const c = String(t.wayland?.appId || t.lastIpcObject?.class || "");
+      const name = DesktopEntries.heuristicLookup(c)?.name || c.replace(/^.*\./, "");
+      if (name) n[name] = (n[name] ?? 0) + 1;
+    }
+    return Object.keys(n).map((k) => n[k] > 1 ? k + " (" + n[k] + ")" : k).join(", ");
+  }
   // Focus the newest window of an app (notification click). Names are
   // matched against the window class, case-insensitive: desktop entry
   // first, then the app name. Returns false when no window matches.

@@ -74,6 +74,7 @@ Item {
         width: parent.width
         text: root.label
         elide: Text.ElideRight
+        Tip { text: parent.truncated ? parent.text : "" }
         font.family: root.mono ? Theme.mono : Theme.sans
         font.pixelSize: root.mono ? Theme.sizeBody : Theme.sizeRow
         opacity: root.fade

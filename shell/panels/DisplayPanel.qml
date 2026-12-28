@@ -90,6 +90,7 @@ Panel {
             x: nameLabel.width + 28; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - 56; elide: Text.ElideRight
             text: (mon.modelData.make + " " + mon.modelData.model).trim(); tone: "muted"; caps: false; size: Theme.sizeCaption
+            Tip { text: parent.truncated ? parent.text : "" }
           }
           Toggle {
             anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter

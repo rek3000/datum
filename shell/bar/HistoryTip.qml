@@ -6,21 +6,21 @@ import "../services"
 
 // Hover card under a bar readout: what the number did recently, drawn as a
 // barcode (one bar per sample, in the data channel color: link for the
-// network, store for the battery). Opens after 450 ms of
-// hover, closes on leave or click. kind: "net" | "battery".
+// network, store for the battery). Opens and
+// closes as the other tips do (Tips.qml). kind: "net" | "battery".
 PopupWindow {
   id: root
   property string kind: ""
-  property bool want: false
   function hover(k, item) {
     const moved = kind !== k || anchor.item !== item;
-    kind = k; anchor.item = item; want = true;
+    if (moved) Tips.leave(root);       // slid to the next readout
+    kind = k; anchor.item = item;
     if (k === "battery") History.readBattery();
-    if (visible && moved) { visible = false; place(); visible = true; }   // slid to the next readout
-    else if (!visible) openTimer.restart();
+    Tips.enter(root);
   }
-  function leave() { want = false; openTimer.stop(); visible = false; }
-  Timer { id: openTimer; interval: 450; onTriggered: if (root.want) { root.place(); root.visible = true; } }
+  function leave(item) { if (anchor.item === item) Tips.leave(root); }
+  readonly property bool shown: Tips.current === root
+  onShownChanged: { if (shown) place(); visible = shown; }
   function place() {
     anchor.rect.x = Theme.barLeft ? anchor.item.width + 7 : Math.round(anchor.item.width / 2 - implicitWidth / 2);
     anchor.rect.y = Theme.barLeft ? 0 : anchor.item.height + Theme.gapXs;

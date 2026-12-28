@@ -106,7 +106,8 @@ Panel {
             y: 6; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
             tone: mo.shown ? "ink" : "muted"; strong: mo.shown
           }
-          MouseArea { anchors.fill: parent; anchors.topMargin: -4; cursorShape: Qt.PointingHandCursor; onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
+          Tip { over: moHit; text: Qt.formatDate(new Date(root.today.getFullYear(), mo.index, 1), "MMMM") }
+          MouseArea { id: moHit; anchors.fill: parent; anchors.topMargin: -4; cursorShape: Qt.PointingHandCursor; onPressed: Tips.dismiss(); onClicked: root.sel = new Date(root.today.getFullYear(), mo.index, mo.index === root.today.getMonth() ? root.today.getDate() : 1) }
         }
       }
     }
@@ -117,7 +118,7 @@ Panel {
     // ---- month ----
     Item {
       width: parent.width; height: 24
-      Cell { width: 28; height: 24; hitPad: 2; text: "◀"; kind: "occupied"; onClicked: root.month(-1) }
+      Cell { width: 28; height: 24; hitPad: 2; text: "◀"; kind: "occupied"; tip: "Previous month"; tipKeys: ["PgUp"]; onClicked: root.month(-1) }
       Label {
         x: 36; anchors.verticalCenter: parent.verticalCenter
         text: Qt.formatDate(root.first, "MMMM yyyy"); strong: true
@@ -126,7 +127,7 @@ Panel {
         anchors.right: parent.right
         spacing: 4
         Button { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "TODAY"; onClicked: root.sel = root.dayOf(root.today) }
-        Cell { width: 28; height: 24; hitPad: 2; text: "▶"; kind: "occupied"; onClicked: root.month(1) }
+        Cell { width: 28; height: 24; hitPad: 2; text: "▶"; kind: "occupied"; tip: "Next month"; tipKeys: ["PgDn"]; onClicked: root.month(1) }
       }
     }
     Item { width: 1; height: 4 }
@@ -224,7 +225,7 @@ Panel {
           height: 24; hitPad: 2; text: "Clear"
           onClicked: Notifs.clearHistory()
         }
-        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; caps: false; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption }
+        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; caps: false; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
         Toggle { checked: Notifs.dnd; onToggled: (c) => Notifs.dnd = c }
       }
     }

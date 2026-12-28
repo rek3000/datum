@@ -55,7 +55,7 @@ to 9, and its bar shows only those.
   numbers on the screen that stays: its workspace 2 joins workspace 2. When the
   screen returns, its windows go back, except the ones you moved in the meantime.
 - The wheel on the cells moves through the workspaces of this screen only.
-- Hover on a cell shows a tooltip with the app class of each window.
+- Hover on a cell shows the names of the apps there.
 
 ### Overview
 
@@ -305,7 +305,7 @@ notification to read its full text and open its app. **OLDER** and **NEWER** tur
 the pages, five entries each.
 `qs -c datum ipc call notifs log` prints the log.
 
-**Hover history.** Hold the pointer on `NET` or `BAT` for 450 ms to see its recent
+**Hover history.** Hold the pointer on `NET` or `BAT` for half a second to see its recent
 values as a barcode, with the newest on the right (`bar/HistoryTip.qml`,
 `services/History.qml`). `NET` shows down plus up from `/proc/net/dev`, every 2 s
 for 2 minutes. `BAT` shows the charge in steps of 15 minutes over 6 hours. It

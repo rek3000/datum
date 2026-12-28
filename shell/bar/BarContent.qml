@@ -22,6 +22,7 @@ Rectangle {
     property string icon: ""          // pixel icon name; replaces the key text
     property string valueTone: "ink"
     property string history: ""       // "net" | "battery": hover shows recent values
+    property string say: ""           // hover tip
     signal clicked()
     signal wheel(int steps)
     // As tall as the bar, so the screen edge is part of the target.
@@ -43,12 +44,22 @@ Rectangle {
       anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7
       cursorShape: Qt.PointingHandCursor
       hoverEnabled: true
-      onEntered: if (ro.history !== "") tip.hover(ro.history, ro)
-      onExited: tip.leave()
-      onClicked: { tip.leave(); ro.clicked(); }
-      onWheel: (w) => ro.wheel(w.angleDelta.y > 0 ? 1 : -1)
+      onEntered: if (ro.history !== "" && !root.openPanel) tip.hover(ro.history, ro)
+      onExited: tip.leave(ro)
+      onClicked: { Tips.dismiss(); ro.clicked(); }
+      onWheel: (w) => { Tips.dismiss(); ro.wheel(w.angleDelta.y > 0 ? 1 : -1); }
     }
+    BarTip { target: ro; over: roMouse; say: ro.say }
   }
+  // Tips on the bar; none while a panel hangs there.
+  component BarTip: Tip { property string say: ""; bar: true; text: root.openPanel ? "" : say }
+  readonly property string logoTip: "Lock, log out, power"
+  readonly property var logoKeys: Binds.keys("DATUM session menu", "SUPER + Escape")
+  readonly property string volTip: (Audio.muted ? "Volume, muted" : "Volume") + " · scroll to change"
+  readonly property string briTip: Brightness.primaryValue < 0 ? "This screen has no brightness control"
+                                 : (Night.active ? "Brightness, night light on" : "Brightness") + " · scroll to change"
+  readonly property string dndTip: "Notifications are silent" + ({ "Focus": ": focus mode", "Screen sharing": " while you share the screen",
+    "Screens mirrored": " while screens are mirrored", "Fullscreen": " in fullscreen", "Schedule": ": on schedule" }[Notifs.autoReason] ?? "")
   // The same readout stacked for the left bar: icon (or key) over value.
   component VReadout: Item {
     id: vr
@@ -56,6 +67,7 @@ Rectangle {
     property string icon: ""
     property string valueTone: "ink"
     property string history: ""
+    property string say: ""           // hover tip
     signal clicked()
     signal wheel(int steps)
     width: Theme.barWidth; height: 40
@@ -73,22 +85,26 @@ Rectangle {
       anchors.fill: parent
       cursorShape: Qt.PointingHandCursor
       hoverEnabled: true
-      onEntered: if (vr.history !== "") tip.hover(vr.history, vr)
-      onExited: tip.leave()
-      onClicked: { tip.leave(); vr.clicked(); }
-      onWheel: (w) => vr.wheel(w.angleDelta.y > 0 ? 1 : -1)
+      onEntered: if (vr.history !== "" && !root.openPanel) tip.hover(vr.history, vr)
+      onExited: tip.leave(vr)
+      onClicked: { Tips.dismiss(); vr.clicked(); }
+      onWheel: (w) => { Tips.dismiss(); vr.wheel(w.angleDelta.y > 0 ? 1 : -1); }
     }
+    BarTip { target: vr; over: vrMouse; say: vr.say }
   }
   // Wraps a row of items in one click target.
   component Clickable: Item {
     id: ck
     default property alias items: rowIn.data
+    property string say: ""           // hover tip
+    property var sayKeys: []
     signal clicked()
     implicitWidth: rowIn.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
     Rectangle { anchors.fill: ckMouse; anchors.bottomMargin: Theme.hairline; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
-    MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: ck.clicked() }
+    MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
+    BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }
   }
   // `qs -c datum ipc call panel toggle network|audio|calendar|brightness|display|battery` (primary bar).
   IpcHandler {
@@ -158,12 +174,13 @@ Rectangle {
       spacing: 14
       // The mark opens the session menu.
       Clickable {
+        say: root.logoTip; sayKeys: root.logoKeys
         onClicked: Ui.sessionOpen = !Ui.sessionOpen
         Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
         Label { text: "DATUM"; strong: true; size: Theme.sizeHint; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
       }
       Sep { opacity: root.chrome; visible: opacity > 0 }
-      Workspaces { screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+      Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
       // Quiet: the current workspace number alone, the one red on the bar.
       Cell {
         visible: root.chrome < 1
@@ -181,6 +198,7 @@ Rectangle {
       visible: text !== "" && opacity > 0 && room > 120
       opacity: root.chrome
       text: Compositor.activeTitle
+      BarTip { say: parent.truncated ? parent.text : "" }
       width: Math.max(0, Math.min(implicitWidth, root.width * 0.36, room))
       elide: Text.ElideMiddle
       color: Theme.ink
@@ -198,7 +216,7 @@ Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       opacity: root.chrome
       visible: opacity > 0
-      Tray { visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
+      Tray { tips: !root.openPanel; visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
       Sep { visible: root.showTray }
       Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
       Readout {
@@ -206,6 +224,7 @@ Rectangle {
         value: Audio.muted ? "MUTE" : Audio.volume
         onClicked: audioPanel.toggle(vol)
         onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
+        say: root.volTip
       }
       // Battery value turns signal red when low and not charging.
       // Brightness of the primary screen (DDC/CI or backlight).
@@ -214,13 +233,14 @@ Rectangle {
         value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
         onClicked: briPanel.toggle(bri)
         onWheel: (s) => Brightness.nudgePrimary(5 * s)
+        say: root.briTip
       }
       Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
       // Do not disturb is on: say so, so silence is never a surprise.
-      Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter }
+      Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter; BarTip { say: root.dndTip } }
       Sep {}
       }
-      Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter }
+      Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter; BarTip { say: "Focus mode · turn it off in the launcher" } }
       Clickable {
         id: clock
         onClicked: calPanel.toggle(clock)
@@ -243,10 +263,11 @@ Rectangle {
       Item {
         width: parent.width; height: 20
         Mark { anchors.centerIn: parent; size: 8 }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Ui.sessionOpen = !Ui.sessionOpen }
+        MouseArea { id: vLogo; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); Ui.sessionOpen = !Ui.sessionOpen; } }
+        BarTip { over: vLogo; say: root.logoTip; keys: root.logoKeys }
       }
       Rule { x: 10; width: parent.width - 20; faint: true }
-      Workspaces { anchors.horizontalCenter: parent.horizontalCenter; screen: root.screen; vertical: true }
+      Workspaces { anchors.horizontalCenter: parent.horizontalCenter; screen: root.screen; vertical: true; tips: !root.openPanel }
     }
     Column {
       anchors.bottom: parent.bottom; anchors.bottomMargin: 12
@@ -257,13 +278,13 @@ Rectangle {
         spacing: 6
         opacity: root.chrome
         visible: opacity > 0
-        Tray { visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
+        Tray { tips: !root.openPanel; visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
         Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
         VReadout { id: vNet; key: "NET"; icon: net.icon; value: net.value; history: "net"; onClicked: netPanel.toggle(vNet) }
-        VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s) }
-        VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => Brightness.nudgePrimary(5 * s) }
+        VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s); say: root.volTip }
+        VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => Brightness.nudgePrimary(5 * s); say: root.briTip }
         VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }
-        Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.horizontalCenter: parent.horizontalCenter }
+        Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.horizontalCenter: parent.horizontalCenter; BarTip { say: root.dndTip } }
         Rule { x: 10; width: parent.width - 20; faint: true }
       }
       // Clock: hours over minutes, big, then the date.

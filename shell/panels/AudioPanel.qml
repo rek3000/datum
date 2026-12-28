@@ -40,6 +40,7 @@ Panel {
       width: parent.width; height: Theme.controlS
       Cell {
         width: Theme.controlS; height: Theme.controlS; kind: "outline"
+        tip: (strip.muted ? "Unmute " : "Mute ") + strip.name; tipKeys: strip.hero ? ["M"] : []
         onClicked: Audio.toggleMute(strip.node)
         PixelIcon { name: strip.muted ? "mute" : "vol"; color: parent.parent.textColor }
       }
@@ -49,6 +50,7 @@ Panel {
         width: parent.width - x - 52; elide: Text.ElideRight
         text: strip.name + (strip.muted ? " · muted" : "")
         tone: strip.muted ? "muted" : "ink"
+        Tip { text: parent.truncated ? parent.text : "" }
       }
       Digits {
         visible: !strip.hero
@@ -80,7 +82,8 @@ Panel {
       Speaker {
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
         level: Audio.volume; muted: Audio.muted
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Audio.toggleMute(Audio.sink) }
+        Tip { over: speaker; text: Audio.muted ? "Unmute" : "Mute"; keys: ["M"] }
+        MouseArea { id: speaker; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onPressed: Tips.dismiss(); onClicked: Audio.toggleMute(Audio.sink) }
       }
     }
     Item { width: 1; height: 6 }
@@ -97,7 +100,7 @@ Panel {
       Item {
         required property var modelData
         width: parent.width; height: Theme.controlM
-        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 84; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted" }
+        Label { anchors.verticalCenter: parent.verticalCenter; width: parent.width - 84; elide: Text.ElideRight; text: Audio.nodeName(modelData); tone: "muted"; Tip { text: parent.truncated ? parent.text : "" } }
         Button {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
           height: 24; hitPad: 2; text: "Use"
@@ -113,7 +116,7 @@ Panel {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 60; spacing: 2
         Label { text: "Microphone" + (mic.off ? " · muted" : ""); tone: mic.off ? "muted" : "ink" }
-        Label { width: parent.width; elide: Text.ElideRight; text: Audio.nodeName(Audio.source); caps: false; tone: "muted"; size: Theme.sizeCaption }
+        Label { width: parent.width; elide: Text.ElideRight; text: Audio.nodeName(Audio.source); caps: false; tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
       }
       // On: the microphone can hear you.
       Toggle {

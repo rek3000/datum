@@ -208,6 +208,7 @@ Scope {
         // Enter with no selection takes the whole screen.
         Keys.onReturnPressed: sel.w > 0 ? win.capture(sel.x, sel.y, sel.w, sel.h) : win.capture(0, 0, width, height)
         Keys.onPressed: (e) => {
+          Tips.dismiss();
           if (e.key === Qt.Key_W) win.pick("window");
           else if (e.key === Qt.Key_S) win.pick("screen");
           else if (e.key === Qt.Key_A) win.pick("all");
@@ -270,12 +271,12 @@ Scope {
               visible: root.mode === "pick" && !win.aim
               spacing: 4
               Cell { key: "Drag"; text: "REGION"; kind: "inverse"; height: Theme.controlM; interactive: false }
-              Cell { key: "W"; text: "WINDOW"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("window") }
-              Cell { key: "U"; text: "UNDER POINTER"; kind: "outline"; height: Theme.controlM; onClicked: root.delay > 0 ? win.pick("cursor") : win.aim = true }
-              Cell { key: "S"; text: "SCREEN"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("screen") }
-              Cell { key: "A"; text: "ALL"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("all") }
+              Cell { key: "W"; text: "WINDOW"; tip: "The window you used last"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("window") }
+              Cell { key: "U"; text: "UNDER POINTER"; tip: root.delay > 0 ? "The window under the pointer when the time is up" : "Click any window to take it"; kind: "outline"; height: Theme.controlM; onClicked: root.delay > 0 ? win.pick("cursor") : win.aim = true }
+              Cell { key: "S"; text: "SCREEN"; tip: "This whole screen"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("screen") }
+              Cell { key: "A"; text: "ALL"; tip: "All screens in one picture"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("all") }
               Item { width: 12; height: 1 }
-              Cell { key: "D"; text: "DELAY " + root.delay + " S"; kind: root.delay > 0 ? "inverse" : "outline"; height: Theme.controlM
+              Cell { key: "D"; text: "DELAY " + root.delay + " S"; tip: "Wait before the picture · click to change"; kind: root.delay > 0 ? "inverse" : "outline"; height: Theme.controlM
                      onClicked: root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4] }
             }
             KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: win.aim ? [["Choose a window", "Click"], ["Cancel", "Esc", () => root.quit()]]
@@ -318,13 +319,13 @@ Scope {
       color: Qt.alpha(Theme.paper, 0.6)
 
       readonly property var actions: [
-        { id: "save", label: "Save", key: "Ctrl+S" },
+        { id: "save", label: "Save", tip: "To " + root.dir.replace(Quickshell.env("HOME"), "~"), key: "Ctrl+S" },
         { id: "saveas", label: "Save as…", key: "Ctrl+Shift+S" },
         { id: "copy", label: "Copy image", key: "Ctrl+C" },
-        { id: "copypath", label: "Copy path", key: "Ctrl+Shift+C" },
+        { id: "copypath", label: "Copy path", tip: "Saves the picture and copies where it is", key: "Ctrl+Shift+C" },
         "-",
-        { id: "annotate", label: "Annotate", key: "Ctrl+E" },
-        { id: "open", label: "Open", key: "Ctrl+O" },
+        { id: "annotate", label: "Annotate", tip: "Saves the picture, then you can draw on it", key: "Ctrl+E" },
+        { id: "open", label: "Open", tip: "Saves the picture and shows it", key: "Ctrl+O" },
         "-",
         { id: "new", label: "New screenshot", key: "Ctrl+N" },
         { id: "discard", label: "Discard", key: "Esc" },

@@ -17,11 +17,11 @@ import "../services"
 // The header opens Settings (,) and the Help page (?, Help.qml).
 Scope {
   id: root
-  property alias open: state.open
-  QtObject { id: state; property bool open: Ui.sessionOpen; onOpenChanged: Ui.sessionOpen = open }
+  // Set Ui.sessionOpen, never this: a write here would cut it off from Ui.
+  readonly property bool open: Ui.sessionOpen
   property int armed: -1
   property bool help: false           // the Help page shows in place of the buttons
-  function settings() { open = false; Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]); }
+  function settings() { Ui.sessionOpen = false; Quickshell.execDetached([Quickshell.env("HOME") + "/.local/bin/datum", "settings"]); }
   onHelpChanged: armed = -1
 
   property int current: 0
@@ -38,14 +38,14 @@ Scope {
   function step(d) { current = (current + d + items.length) % items.length; }
   function press(i) { current = i; activate(i); }
 
-  function toggle() { open = !open; }
+  function toggle() { Ui.sessionOpen = !open; }
   onOpenChanged: { armed = -1; current = 0; if (!open) help = false; }
 
   function activate(i) {
     const it = items[i];
     if (it.confirm && armed !== i) { armed = i; disarm.restart(); return; }
     if (it.confirm) Sounds.play("confirm");
-    open = false;
+    Ui.sessionOpen = false;
     switch (it.act) {
     case "lock": run(["loginctl", "lock-session"]); break;
     case "suspend": run(["systemctl", "suspend"]); break;
@@ -62,9 +62,9 @@ Scope {
   IpcHandler {
     target: "session"
     function toggle(): void { root.toggle(); }
-    function open(): void { root.open = true; }
-    function help(): void { root.open = true; root.help = true; }
-    function close(): void { root.open = false; }
+    function open(): void { Ui.sessionOpen = true; }
+    function help(): void { Ui.sessionOpen = true; root.help = true; }
+    function close(): void { Ui.sessionOpen = false; }
   }
 
   LazyLoader {
@@ -78,7 +78,7 @@ Scope {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
       color: Qt.alpha(Theme.paper, 0.6)
 
-      MouseArea { anchors.fill: parent; onClicked: root.open = false }
+      MouseArea { anchors.fill: parent; onClicked: Ui.sessionOpen = false }
 
       Box {
         id: box
@@ -105,7 +105,7 @@ Scope {
           else if (e.text === ",") root.settings();
           // On the Help page the session keys do nothing, so R cannot reboot.
           else if (root.help) { if (e.key === Qt.Key_Escape) root.help = false; else if (!helpPage.item?.press(e.text.toUpperCase())) return; }
-          else if (e.key === Qt.Key_Escape) root.open = false;
+          else if (e.key === Qt.Key_Escape) Ui.sessionOpen = false;
           else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) root.step(-1);
           else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) root.step(1);
           else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) root.activate(root.current);
@@ -175,7 +175,7 @@ Scope {
             }
           }
           Rule { width: parent.width; weight: Theme.sectionRule }
-          Loader { id: helpPage; active: root.help; visible: active; width: parent.width; sourceComponent: Help { onDone: root.open = false } }
+          Loader { id: helpPage; active: root.help; visible: active; width: parent.width; sourceComponent: Help { onDone: Ui.sessionOpen = false } }
           Item { visible: !root.help; width: 1; height: 14 }
           Row {
             visible: !root.help
@@ -201,7 +201,7 @@ Scope {
             width: parent.width; height: Theme.controlL
             KeyLegend {
               x: Theme.gapM; anchors.verticalCenter: parent.verticalCenter
-              pairs: root.help ? [["Back", "Esc", () => root.help = false]] : [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], [root.items[root.current].label, "↵", () => root.activate(root.current)], ["Close", "Esc", () => root.open = false]]
+              pairs: root.help ? [["Back", "Esc", () => root.help = false]] : [["Select", ["◀", "▶"], (i) => root.step(i ? 1 : -1)], [root.items[root.current].label, "↵", () => root.activate(root.current)], ["Close", "Esc", () => Ui.sessionOpen = false]]
             }
           }
         }

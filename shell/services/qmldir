@@ -11,6 +11,7 @@ singleton Stats 1.0 Stats.qml
 singleton Media 1.0 Media.qml
 singleton Network 1.0 Network.qml
 singleton Ui 1.0 Ui.qml
+singleton Binds 1.0 Binds.qml
 singleton Privacy 1.0 Privacy.qml
 singleton Screens 1.0 Screens.qml
 singleton Night 1.0 Night.qml

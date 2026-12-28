@@ -71,7 +71,9 @@ Item {
     color: mouse.pressed ? Theme.ink : mouse.containsMouse && !root.open ? Theme.inkFaint : "transparent"
     line: root.open ? Theme.focusRing : Theme.hairline
     stroke: root.open ? Theme.signal : Theme.ink
+    Tip { over: mouse; text: value.truncated && !root.open ? value.text : "" }
     Text {
+      id: value
       x: 10; width: parent.width - 34; anchors.verticalCenter: parent.verticalCenter
       text: root.text
       elide: Text.ElideRight
@@ -79,7 +81,7 @@ Item {
       color: mouse.pressed ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
     }
     Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: Theme.sizeCaption; tone: mouse.pressed ? "paper" : root.open ? "signal" : "ink" }
-    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onClicked: root.open = !root.open }
+    MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onPressed: Tips.dismiss(); onClicked: root.open = !root.open }
   }
 
   Box {
@@ -103,13 +105,15 @@ Item {
         width: list.width; height: root.rowH
         color: hot ? Theme.inkFaint : "transparent"
         Rectangle { visible: parent.cur; width: 3; height: parent.height; color: Theme.signal }
+        Tip { side: true; over: rowHit; text: name.truncated ? name.text : "" }
         Text {
+          id: name
           x: 12; width: parent.width - 24; height: parent.height; verticalAlignment: Text.AlignVCenter
           text: parent.modelData; elide: Text.ElideRight
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: parent.cur ? Font.Medium : Font.Normal
           color: Theme.ink; renderType: Text.NativeRendering
         }
-        MouseArea { anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: if (!root.typed) root.hot = index; onClicked: { root.hot = index; root.accept(); } }
+        MouseArea { id: rowHit; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onEntered: if (!root.typed) root.hot = index; onClicked: { root.hot = index; root.accept(); } }
       }
     }
     ScrollBar { id: bar; view: list; anchors { right: parent.right; top: parent.top; bottom: parent.bottom; margins: 4 } }
@@ -120,6 +124,7 @@ Item {
       anchors.fill: parent
       acceptedButtons: Qt.NoButton
       onWheel: (w) => {
+        Tips.dismiss();
         const a = w.angleDelta.y, notch = a % 120 === 0;      // a wheel also reports pixels, too few
         const by = notch || !w.pixelDelta.y ? a / 40 * root.rowH : w.pixelDelta.y;
         list.contentY = Math.max(0, Math.min(Math.max(0, list.contentHeight - list.height), list.contentY - by));

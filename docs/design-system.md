@@ -317,6 +317,11 @@ shows the value under the pointer.
 - **Clickable or not.** Clickable cells have the hand cursor, a hover tint and a
   pressed state. Cells that only show a value set `interactive: false` and have
   none of these.
+- **Hover tips.** A tip (`primitives/Tip.qml`) says only what the screen does not:
+  the name behind an icon, a text that is cut off, a hidden action. It is one short
+  line, plus the shortcut if there is one. It opens after half a second beside the
+  item, and the next tip opens at once. A click, a scroll or a key closes it. A
+  button with a clear label has no tip, and nothing essential is only in a tip.
 - **Feedback.** Every change says what happened. Settings writes show
   "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
 - **Risky changes wait.** Display changes go to a draft with DISCARD and APPLY.

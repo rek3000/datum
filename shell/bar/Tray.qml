@@ -12,6 +12,7 @@ import "../primitives"
 Grid {
   id: root
   property bool vertical: false
+  property bool tips: true
   columns: vertical ? 1 : 99
   spacing: 2
   TrayMenu { id: trayMenu; anchor.window: QsWindow.window }
@@ -35,6 +36,7 @@ Grid {
       required property var modelData
       implicitWidth: 28
       implicitHeight: 26
+      tipBar: true; tip: root.tips && !trayMenu.visible ? cell.modelData.tooltipTitle || cell.modelData.title || cell.modelData.id : ""
       // Fixed-size box: Cell sizes its content box from childrenRect, so
       // children must not anchor to that box (binding loop).
       Item {

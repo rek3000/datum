@@ -10,6 +10,11 @@ the section of a new version.
 - When you go from two screens to one, the workspaces merge: windows from
   workspace 2 of the lost screen join workspace 2. They go back when the screen
   returns.
+- Hover tips: app names on tray icons and workspaces, what the DATUM logo, volume,
+  brightness and DND do, what each screenshot option does, and the full text of
+  titles and names that are cut off.
+- A click on the DATUM logo opens the menu every time. It worked only once after
+  login.
 - Two screens that ended up in the same place are moved side by side.
 
 ## 0.1.10

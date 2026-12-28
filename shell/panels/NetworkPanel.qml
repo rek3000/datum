@@ -68,6 +68,7 @@ Panel {
             text: modelData.up && modelData.type !== "tun" && modelData.connection ? modelData.connection : modelData.state
             tone: "muted"; caps: !(modelData.up && modelData.type !== "tun")
             width: Math.min(implicitWidth, 150); elide: Text.ElideRight
+            Tip { text: parent.truncated ? parent.text : "" }
           }
           Toggle {
             visible: parent.parent.switchable

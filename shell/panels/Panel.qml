@@ -40,6 +40,7 @@ PopupWindow {
   signal key(var event)
   property bool legend: false
   function handleKey(e) {
+    Tips.dismiss();
     if (Popup.key(e.key)) return;          // an open dropdown takes the keys
     if (e.key === Qt.Key_Escape) { close(); return; }
     if (e.text === "?") { legend = !legend; return; }
@@ -76,7 +77,7 @@ PopupWindow {
     shown = true;
   }
   // Close with a 140 ms fade (no slide), then unmap.
-  function close() { if (!visible) return; shown = false; hideTimer.restart(); }
+  function close() { if (!visible) return; Tips.dismiss(); shown = false; hideTimer.restart(); }
   property bool shown: false
   Timer { id: hideTimer; interval: Theme.durClose; onTriggered: root.visible = false }
   function toggle(item) {

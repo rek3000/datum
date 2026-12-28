@@ -27,3 +27,5 @@ Toggle 1.0 Toggle.qml
 Choice 1.0 Choice.qml
 Dropdown 1.0 Dropdown.qml
 singleton Popup 1.0 Popup.qml
+Tip 1.0 Tip.qml
+singleton Tips 1.0 Tips.qml
