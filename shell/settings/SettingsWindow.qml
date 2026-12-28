@@ -95,7 +95,7 @@ FloatingWindow {
     { page: "power", label: "Sleep", keys: "suspend idle" },
     { page: "power", label: "When the lid closes", keys: "laptop sleep" },
     { page: "power", label: "Power profile", keys: "performance balanced power saver" },
-    { page: "power", label: "Charge limit", keys: "battery charging threshold stop 80 health" },
+    { page: "power", label: "Charge limit", keys: "battery charging threshold stop percent 60 70 80 90 health" },
     { page: "power", label: "Warn when low", keys: "battery low warning" },
     { page: "power", label: "Warn when critical", keys: "battery warning" },
     { page: "apps", label: "Web browser", keys: "default browser http" },

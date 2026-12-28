@@ -3,6 +3,12 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.13
+
+- Choose the charge limit: 60, 70, 80 or 90 percent, or off. The system asks for
+  your password when you change the percentage, but not when you turn the limit on
+  or off.
+
 ## 0.1.12
 
 - Charge limit, in Settings > Power: the battery stops charging at a lower level,

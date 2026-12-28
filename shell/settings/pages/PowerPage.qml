@@ -53,27 +53,41 @@ Page {
     stdout: StdioCollector { onStreamFinished: root.lid = ({ suspend: "Sleep", hibernate: "Hibernate", ignore: "Nothing", poweroff: "Power off", lock: "Lock" })[text.trim() || "suspend"] ?? text.trim() }
   }
 
-  // Charge limit: UPower writes it to the battery, keeps it over a restart and
-  // needs no password. Only it knows the percentage, so that is not a choice.
+  // Charge limit: UPower writes it to the battery and keeps it over a restart.
+  // On and off need no password. The percentage does: it is a system file
+  // (scripts/charge-limit.sh), read when UPower starts.
   property bool limitOk: false
-  property bool limitOn: false
-  property int limitAt: 0
+  property bool limitAny: false         // the battery takes a percentage
+  property int limitAt: 0               // UPower's percentage, also while off
+  property int limitNow: 0              // what the control shows: 0 is off
   readonly property string eachBattery: "d=org.freedesktop.UPower; i=$d.Device; get() { busctl get-property $d $o $i $1 2>/dev/null | cut -d' ' -f2; }; "
     + "for o in $(busctl call $d /org/freedesktop/UPower $d EnumerateDevices 2>/dev/null | grep -o '/[^\"]*/battery_[^\"]*'); do [ \"$(get ChargeThresholdSupported)\" = true ] || continue; "
   Process {
     id: limitGet
     running: true
-    command: ["sh", "-c", root.eachBattery + "echo $(get ChargeThresholdEnabled) $(get ChargeEndThreshold); break; done"]
+    command: ["sh", "-c", root.eachBattery + "echo $(get ChargeThresholdEnabled) $(get ChargeEndThreshold) $(get ChargeThresholdSettingsSupported); break; done"]
     stdout: StdioCollector {
       onStreamFinished: {
         const v = text.trim().split(" "), at = parseInt(v[1]);
-        root.limitOk = v[0] !== ""; root.limitOn = v[0] === "true"; root.limitAt = at > 0 && at < 100 ? at : 0;
+        root.limitOk = v[0] !== "";
+        root.limitAny = (parseInt(v[2]) & 2) !== 0 && at > 0 && at < 100;   // bit 2: an end percentage
+        root.limitAt = root.limitAny ? at : 1;
+        root.limitNow = v[0] === "true" ? root.limitAt : 0;
       }
     }
   }
   Process {
     id: limitSet
     onExited: (code) => { if (code) Status.show("The charge limit did not change"); limitGet.running = true; }
+  }
+  function setLimit(v) {
+    if (limitSet.running) return;       // the password prompt is still open
+    const system = v > 0 && v !== limitAt;
+    limitNow = v;
+    limitSet.exec(["sh", "-c", (system ? "pkexec sh \"$2\" \"$3\" || exit 1; " : "")
+      + eachBattery + "busctl call $d $o $i EnableChargeThreshold b $1 || exit 1; done",
+      "sh", String(v > 0), Quickshell.shellPath("../scripts/charge-limit.sh"), String(v)]);
+    Status.show("Charge limit · " + (v === 0 ? "off" : limitAny ? v + " %" : "on"));
   }
 
   // Common idle times: every value shows at once. A value set by hand in
@@ -121,14 +135,18 @@ Page {
     visible: root.battery !== ""
     dim: !root.limitOk
     hint: !root.limitOk ? "This battery has no limit that DATUM can set."
-      : "Stops charging at " + (root.limitAt ? root.limitAt + " %" : "a lower level") + " so that the battery lasts longer. Turn it off before a trip."
-    Toggle {
-      checked: root.limitOn
-      onToggled: (c) => {
-        root.limitOn = c;
-        limitSet.exec(["sh", "-c", root.eachBattery + "busctl call $d $o $i EnableChargeThreshold b $1 || exit 1; done", "sh", String(c)]);
-        Status.show("Charge limit · " + (c ? "on" : "off"));
+      : "Stops charging early so that the battery lasts longer." + (root.limitAny ? " A new percentage needs your password." : "")
+    say: root.limitNow === 0 ? "off" : root.limitAny ? root.limitNow + " %" : "on"
+    Choice {
+      options: {
+        if (!root.limitAny) return [{ label: "OFF", value: 0 }, { label: "ON", value: 1 }];
+        const v = [60, 70, 80, 90];
+        if (!v.includes(root.limitAt)) v.push(root.limitAt);
+        v.sort((a, b) => a - b);
+        return [{ label: "OFF", value: 0 }].concat(v.map((p, i, a) => ({ label: i === a.length - 1 ? p + " %" : String(p), value: p })));
       }
+      current: root.limitNow
+      onPicked: (v) => root.setLimit(v)
     }
   }
   SettingRow {

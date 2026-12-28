@@ -349,8 +349,10 @@ keyboard and the files.
   closes.
 - **Input.** Writes `~/.local/state/datum/hypr-input.lua` and applies it live.
 - **Power.** The lid action comes from logind and is read-only. The charge limit
-  is UPower's: UPower sets the percentage, applies it to the battery and keeps it
-  after a restart. The row is dim when the battery does not support a limit.
+  is UPower's: UPower applies it to the battery and keeps it after a restart. On
+  and off need no password. A new percentage does: `scripts/charge-limit.sh`
+  writes `/etc/udev/hwdb.d/62-datum-battery.hwdb` as root and restarts UPower. The
+  row is dim when the battery does not support a limit.
 - **Shortcuts.** Shows every bind, with a filter and a conflict check. You can
   change DATUM binds, which carry a description. Other Lua binds show their
   dispatcher.
