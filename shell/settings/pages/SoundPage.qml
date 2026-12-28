@@ -10,6 +10,7 @@ import "../../drawings"
 Page {
   id: root
   hero: Audio.ready ? heroC : null
+  PwObjectTracker { objects: Audio.streams }
   Component {
     id: heroC
     Item {

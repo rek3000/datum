@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell.Services.Pipewire
 import "../theme"
 import "../primitives"
 import "../services"
@@ -24,6 +25,7 @@ Panel {
     return same.length > 1 ? name + " " + (same.indexOf(n) + 1) : name;
   }
   title: "Audio"
+  PwObjectTracker { objects: root.visible ? Audio.streams : [] }
 
   component Strip: Column {
     id: strip

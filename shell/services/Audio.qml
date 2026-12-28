@@ -30,6 +30,8 @@ Singleton {
   function setDefault(n) { Pipewire.preferredDefaultAudioSink = n; }
   function setDefaultSource(n) { Pipewire.preferredDefaultAudioSource = n; }
 
-  // Bind nodes so their audio properties stay live.
-  PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].concat(root.sinks).concat(root.sources).concat(root.streams) }
+  // Bind nodes so their audio properties stay live. App streams are bound only
+  // where they show (AudioPanel, SoundPage): binding a short sound that has
+  // already ended makes Quickshell drop and reopen its PipeWire connection.
+  PwObjectTracker { objects: [Pipewire.defaultAudioSink, Pipewire.defaultAudioSource].concat(root.sinks).concat(root.sources) }
 }

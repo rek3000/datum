@@ -28,9 +28,22 @@ Scope {
 
   Connections {
     target: Audio
-    function onVolumeChanged() { if (root.armed && Audio.ready) root.show("volume"); }
-    function onMutedChanged() { if (root.armed && Audio.ready) root.show("volume"); }
+    function onVolumeChanged() { Qt.callLater(root.checkVolume); }
+    function onMutedChanged() { Qt.callLater(root.checkVolume); }
+    function onSinkChanged() { settle.restart(); }
+    function onReadyChanged() { settle.restart(); }
   }
+  // Show only a value that differs from the last one. A new output, or the same
+  // one after PipeWire reconnects, first reports 0 and 100: wait until it settles.
+  property string seen: ""
+  function checkVolume() {
+    if (settle.running || !Audio.ready) return;
+    const now = Audio.volume + (Audio.muted ? " muted" : "");
+    if (now === seen) return;
+    if (armed && seen !== "") show("volume");
+    seen = now;
+  }
+  Timer { id: settle; interval: 300; running: true; onTriggered: root.checkVolume() }
   Connections {
     target: Brightness
     function onChanged() { if (root.armed && root.pendingBrightness) { root.pendingBrightness = false; root.show("brightness"); } }

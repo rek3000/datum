@@ -3,6 +3,11 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.14
+
+- A notification sound no longer opens the volume pop-up. It opens only when the
+  volume or mute really changes.
+
 ## 0.1.13
 
 - Choose the charge limit: 60, 70, 80 or 90 percent, or off. The system asks for
