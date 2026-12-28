@@ -51,6 +51,9 @@ to 9, and its bar shows only those.
 - The bar shows only occupied workspaces and the active one, so it stays short.
 - External screens come first and own 1 to 9, then 11 to 19, and so on. The
   laptop panel comes last.
+- When a screen turns off or is unplugged, its workspaces merge into the same
+  numbers on the screen that stays: its workspace 2 joins workspace 2. When the
+  screen returns, its windows go back, except the ones you moved in the meantime.
 - The wheel on the cells moves through the workspaces of this screen only.
 - Hover on a cell shows a tooltip with the app class of each window.
 
@@ -292,7 +295,7 @@ shows the rest.
 | Clock | A month grid with ISO weeks and today inverse. The wheel, PgUp and PgDn change the month. The log and do not disturb are below it |
 | `BRI` | Brightness per screen, and the night filter. The laptop uses its backlight and external screens use DDC/CI. DATUM dims in software where a screen ignores DDC/CI (`services/Brightness.qml`). The night filter runs by hand or on a schedule, 2500 to 6500 K. The wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
 | `BAT` or `CHG` | Charge as a number and a 20-step meter, which is red when the battery is low. Time left or time to full, power draw, energy now and full, and health when UPower knows it. Power profile (Saver, Balanced, Performance) through power-profiles-daemon, the same setting that Plasma uses. A link opens Settings > Power |
-| Display (from the brightness panel or `:`) | For each screen: on or off, mode (resolution and refresh rate) and scale 1, 1.25, 1.5 or 2. Every change applies at once and reverts after 15 s unless you press `KEEP`. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
+| Display (from the brightness panel or `:`) | For each screen: on or off, mode (resolution and refresh rate) and scale 1, 1.25, 1.5 or 2. A change applies at once and reverts after 15 s unless you press `KEEP`. Moving a screen or turning one off needs no `KEEP`, because another screen still works. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
 **Log.** The clock panel has one line per entry, such as
 `014  22:41  POWER  On battery`. It holds notifications and system events: power

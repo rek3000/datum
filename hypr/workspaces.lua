@@ -12,21 +12,91 @@
 
 local M = {}
 
-function M.slot(mon)
+-- The monitors that have their own workspaces, in slot order.
+local function monitors()
   local list = {}
   for _, m in ipairs(hl.get_monitors()) do
-    if m.enabled and not m.is_mirror then list[#list + 1] = m end
+    -- FALLBACK is Hyprland's stand-in when no screen is on.
+    if m.enabled and not m.is_mirror and m.name ~= "FALLBACK" then list[#list + 1] = m end
   end
   table.sort(list, function(a, b)
     local ea, eb = a.name:find("^eDP") ~= nil, b.name:find("^eDP") ~= nil
     if ea ~= eb then return eb end
     return a.name < b.name
   end)
-  for i, m in ipairs(list) do
+  return list
+end
+
+function M.slot(mon)
+  for i, m in ipairs(monitors()) do
     if m.name == mon.name then return i - 1 end
   end
   return 0
 end
+
+-- ---- a screen goes away or comes back ----
+-- Hyprland moves the workspaces of a lost screen to another one but keeps
+-- their numbers, so that screen would show two workspaces "1", and Super+1
+-- would reach only one. Merge them instead: the windows of the lost screen's
+-- workspace 2 join workspace 2. Each window remembers where it was, and goes
+-- back when the screen returns, unless you moved it in the meantime.
+local owner = {}                       -- slot -> monitor name, before the change
+local home = {}                        -- window address -> { mon, n, at }
+local function run(d) hl.dispatch(d) end
+local function send(w, id) run(hl.dsp.window.move({ window = "address:" .. w.address, workspace = id, follow = false })) end
+
+local function settle()
+  local list = monitors()
+  if #list == 0 then return end        -- no screen now: wait for one
+  local slot, focused = {}, hl.get_active_monitor()
+  for i, m in ipairs(list) do slot[m.name] = i - 1 end
+
+  -- Where each window belongs.
+  local moves, place, first, known = {}, {}, {}, {}
+  for _, w in ipairs(hl.get_windows()) do
+    local ws = w.workspace
+    local id = ws and ws.id or 0
+    if id > 0 and id % 10 > 0 and ws.monitor then
+      local h = home[w.address]
+      if not h or h.at ~= id then h = { mon = owner[id // 10] or ws.monitor.name, n = id % 10 } end
+      local on = slot[h.mon] and h.mon or ws.monitor.name
+      if slot[on] then
+        h.at = slot[on] * 10 + h.n
+        place[h.at] = on
+        first[on] = math.min(first[on] or h.at, h.at)
+        if h.at ~= id then moves[#moves + 1] = { w, h.at } end
+        known[w.address] = h
+      end
+    end
+  end
+  home = known
+  for _, m in ipairs(moves) do send(m[1], m[2]) end
+  for id, name in pairs(place) do
+    local ws = hl.get_workspace(tostring(id))
+    if ws and ws.monitor and ws.monitor.name ~= name then run(hl.dsp.workspace.move({ workspace = id, monitor = name })) end
+  end
+  -- A screen that shows a number of another screen: show its own, the first
+  -- one with windows.
+  for _, m in ipairs(monitors()) do
+    local a = m.active_workspace
+    if a and a.id and a.id > 0 and a.id // 10 ~= slot[m.name] then
+      run(hl.dsp.focus({ monitor = m.name }))
+      run(hl.dsp.focus({ workspace = first[m.name] or slot[m.name] * 10 + 1, on_current_monitor = true }))
+    end
+  end
+  if focused then run(hl.dsp.focus({ monitor = focused.name })) end
+  owner = {}
+  for name, s in pairs(slot) do owner[s] = name end
+end
+M.settle = settle
+
+local started = require("datum.started")
+-- After hypr/monitors.lua, which may first turn a screen on (700 ms).
+local function soon() if started() then hl.timer(settle, { timeout = 1000, type = "oneshot" }) end end
+hl.on("monitor.added", soon)
+hl.on("monitor.removed", soon)
+hl.on("hyprland.start", function() hl.timer(settle, { timeout = 2500, type = "oneshot" }) end)
+soon()
 
 function M.id(n)
   local mon = hl.get_active_monitor()

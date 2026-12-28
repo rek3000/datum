@@ -66,7 +66,7 @@ Page {
     const w = edits.filter((e) => e.key !== "primary").map((e) => e.what).join(", ");
     if (primary) Settings.set("displays.primary", primary);
     if (w) {
-      const safe = Displays.movesOnly(draft), before = Displays.monitors.map((m) => Object.assign({}, m));
+      const safe = Displays.safe(draft), before = Displays.monitors.map((m) => Object.assign({}, m));
       if (!Displays.apply(draft, w)) return;
       if (safe) Status.show("Layout saved", () => Displays.apply(before, "Layout"));
     }

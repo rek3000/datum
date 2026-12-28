@@ -10,7 +10,8 @@ for quick changes. Settings holds every option and has room to explain it.
 2. Never break Plasma. Settings shows what it shares with Plasma. It changes a
    shared value only where both sessions should change together.
 3. Apply every change live, and let the user undo it. Display changes revert
-   after 15 s unless you keep them. Input changes have UNDO.
+   after 15 s unless you keep them, except a move or a screen that you turn off.
+   Input changes have UNDO.
 4. The same look as the shell: ruled pages, mono captions, switches,
    `Fader` sliders and key hints, in light and dark.
 

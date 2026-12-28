@@ -320,7 +320,8 @@ shows the value under the pointer.
 - **Feedback.** Every change says what happened. Settings writes show
   "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
 - **Risky changes wait.** Display changes go to a draft with DISCARD and APPLY.
-  After APPLY they revert in 15 s unless you keep them. Destructive actions need
+  After APPLY they revert in 15 s unless you keep them. A move or a screen that
+  you turn off stays at once. Destructive actions need
   a second click.
 - **Live values.** Volume, brightness, warmth and pointer speed apply during the
   drag. They never wait for APPLY.

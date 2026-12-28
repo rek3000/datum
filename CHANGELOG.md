@@ -3,6 +3,15 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.11
+
+- A screen that you turn off stays off. It came back after 15 seconds unless you
+  pressed KEEP, and that button could be on the screen that had just turned off.
+- When you go from two screens to one, the workspaces merge: windows from
+  workspace 2 of the lost screen join workspace 2. They go back when the screen
+  returns.
+- Two screens that ended up in the same place are moved side by side.
+
 ## 0.1.10
 
 - Screenshots are correct at screen scales such as 125 percent. A region showed

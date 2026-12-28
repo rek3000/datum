@@ -5,8 +5,8 @@ import Quickshell.Io
 
 // Monitor layout through Hyprland. Changes apply at once with `hyprctl eval`
 // and revert after 15 s unless kept (like Plasma), so a bad mode can never
-// leave you without a screen. A change that only moves screens is safe, so it
-// is kept at once. Kept layouts are written to
+// leave you without a screen. A change that only moves screens or turns some
+// off is safe, because the others already work, so it is kept at once. Kept layouts are written to
 // ~/.local/state/datum/monitors.lua, which hypr/monitors.lua loads at start.
 Singleton {
   id: root
@@ -250,6 +250,31 @@ Singleton {
   // The fields for a new size, with the refresh rate nearest to the current one.
   function sized(m, p) { return { width: p.w, height: p.h, refresh: nearest(rates(m, p.w, p.h), m.refresh) }; }
 
+  // Two kept places can overlap: a layout saved while a screen was unplugged
+  // says nothing about that screen's old place. The pointer then cannot cross.
+  // Put the later screen right of the others; the laptop panel moves first.
+  // Only the shell does this (shell.qml), not the Settings app as well.
+  property bool tidy: false
+  onMonitorsChanged: if (tidy) tidySoon.restart()
+  onTidyChanged: if (tidy) tidySoon.restart()
+  Timer { id: tidySoon; interval: 1500; onTriggered: root.untangle() }
+  property string untangled: ""       // tried already: never fight Hyprland
+  function untangle() {
+    if (pendingConfirm) return;
+    const next = monitors.map((m) => Object.assign({}, m)), lap = (m) => /^eDP/.test(m.name) ? 1 : 0, done = [];
+    let moved = "";
+    for (const m of next.filter(isOn).sort((a, b) => lap(a) - lap(b))) {
+      if (done.some((d) => covers(rect(m), rect(d)))) {
+        m.x = Math.max(...done.map((d) => rect(d).x + rect(d).w)); m.y = done[0].y; moved = m.name;
+      }
+      done.push(m);
+    }
+    const key = JSON.stringify(monitors.map((m) => [m.name, m.x, m.y, m.scale, m.width]));
+    if (!moved || key === untangled) return;
+    untangled = key;
+    apply(repair(next, done[0].name, moved), "Layout");
+  }
+
   // ---- apply, keep, revert ----
   property string lastChange: ""
   // Change one screen at once (display panel).
@@ -265,6 +290,16 @@ Singleton {
         && Math.abs(a.refresh - b.refresh) < 0.02 && sameScale(a.scale, b.scale) && a.transform === b.transform && a.vrrRule === b.vrrRule;
     });
   }
+  // True when `next` needs no KEEP: screens only move or turn off. With a
+  // wait, KEEP was easy to miss (its card can sit on the screen that turned
+  // off) and the screen came back after 15 s. A pulled cable still turns the
+  // hidden screens on (hypr/monitors.lua).
+  function safe(next) {
+    return next.some(isOn) && movesOnly(next.map((a) => {
+      const b = monitors.find((m) => m.name === a.name);
+      return a.disabled && b ? Object.assign({}, b, { x: a.x, y: a.y }) : a;
+    }));
+  }
   // True when `next` is the live layout. Only relative places count.
   function same(next) {
     const edge = (l) => { const on = l.filter(isOn); return { x: Math.min(...on.map((m) => m.x)), y: Math.min(...on.map((m) => m.y)) }; };
@@ -274,14 +309,14 @@ Singleton {
   // Apply a whole layout (Settings saves several changes at once).
   function apply(next, what) {
     if (!next.some(isOn)) return false;                      // never lose the last screen
-    const safe = !pendingConfirm && movesOnly(next);
+    const now = !pendingConfirm && safe(next);
     if (!pendingConfirm) saved = monitors.map((m) => Object.assign({}, m));
     // A field left out keeps its value, so going back must name vrr as well.
     for (const m of saved) if (m.vrrRule === undefined && next.find((n) => n.name === m.name)?.vrrRule !== undefined) m.vrrRule = m.vrr ? 1 : 0;
     applied = next;
     lastChange = what;
     applyAll(next);
-    if (safe) keep(); else countdown = 15;
+    if (now) keep(); else countdown = 15;
     return true;
   }
   function keep() {
