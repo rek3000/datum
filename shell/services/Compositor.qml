@@ -24,7 +24,7 @@ Singleton {
   function focusApp(names) { return src.item?.focusApp(names) ?? false; }
   // Active workspace shown on a given screen (1 outside Hyprland).
   function workspaceOn(screen) { return src.item?.workspaceOn(screen) ?? 1; }
-  // This screen's own workspaces, [{ id, label, active, urgent }].
+  // This screen's own workspaces, [{ id, label, active, urgent, windows }].
   function workspacesOn(screen) { return src.item?.workspacesOn(screen) ?? [{ id: 1, label: 1, active: true, urgent: false }]; }
   // The apps on a workspace: "Zen, Dolphin (2)". "" when it is empty.
   function appsOn(id) { return src.item?.appsOn(id) ?? ""; }

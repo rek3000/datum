@@ -167,7 +167,7 @@ Check a new surface at a scale of 100 %, 125 % and 150 %.
   such as tickets and menus.
 - The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
   left (`barWidth`, `bar.side: left`).
-  - The column has 40 px workspace blocks. Read-outs stack the icon over the
+  - The column has workspace blocks 40 px wide. Read-outs stack the icon over the
     value, and the clock is thin hours over minutes.
   - Panels open under a read-out in the strip, and beside it in the column.
   - Code that places things under the bar reads `barTop` and `barInset`.

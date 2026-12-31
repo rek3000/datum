@@ -49,17 +49,20 @@ Scope {
     return list.sort((a, b) => a.id - b.id);
   }
 
-  // dwm style (hypr/workspaces.lua): each screen lists only its own
-  // workspaces, labelled 1-9 (11-19 on the second screen show as 1-9 too).
+  // dwm style (hypr/workspaces.lua): each screen has its own 1-9 (11-19 on the
+  // second screen show as 1-9 too). All nine are listed, also the empty ones,
+  // plus any other workspace that is on this screen now.
   function workspacesOn(screen) {
     const mon = Hyprland.monitorFor(screen);
     if (!mon) return workspaces;
-    const shown = mon.activeWorkspace?.id ?? 0;
-    const list = Hyprland.workspaces.values
-      .filter((w) => w.id > 0 && w.monitor === mon)
-      .map((w) => ({ id: w.id, label: w.id % 10 || w.id, active: w.id === shown, urgent: w.urgent ?? false }));
-    if (shown > 0 && !list.some((w) => w.active)) list.push({ id: shown, label: shown % 10 || shown, active: true, urgent: false });
-    return list.sort((a, b) => a.id - b.id);
+    const shown = mon.activeWorkspace?.id ?? 0, base = Math.floor(Math.max(0, shown) / 10) * 10;
+    const here = Hyprland.workspaces.values.filter((w) => w.id > 0 && w.monitor === mon);
+    const ids = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => base + n).concat(here.map((w) => w.id)));
+    if (shown > 0) ids.add(shown);
+    return [...ids].sort((a, b) => a - b).map((id) => {
+      const w = here.find((h) => h.id === id);
+      return { id, label: id % 10 || id, active: id === shown, urgent: w?.urgent ?? false, windows: (w?.toplevels.values.length ?? 0) > 0 };
+    });
   }
 
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).

@@ -46,9 +46,10 @@ to 9, and its bar shows only those.
 | Super+Tab | Go back to the previous workspace on this screen |
 | Super+W | Open the Overview |
 
-- Cells have four states: empty (`inkFaint`), occupied (`ink`), active (inverse
-  block in `signal`) and urgent (a `signal` outline that blinks 3 times at 2 Hz).
-- The bar shows only occupied workspaces and the active one, so it stays short.
+- The bar always shows 1 to 9. A short line under the number means that the
+  workspace has windows.
+- Cells have four states: empty (`inkMuted`), occupied (`ink`), active (a block in
+  `signal`) and urgent (an outline).
 - External screens come first and own 1 to 9, then 11 to 19, and so on. The
   laptop panel comes last.
 - When a screen turns off or is unplugged, its workspaces merge into the same
