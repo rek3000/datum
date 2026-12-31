@@ -3,6 +3,13 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.15
+
+- The bar shows all nine workspaces of the screen, also the empty ones. A short
+  line under the number marks a workspace that has windows.
+- `datum doctor` tells you when the screen share picker cannot start because its
+  package does not match the installed Hyprland libraries.
+
 ## 0.1.14
 
 - A notification sound no longer opens the volume pop-up. It opens only when the

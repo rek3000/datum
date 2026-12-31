@@ -146,6 +146,14 @@ if [ "$session" = hyprland ]; then
   elif [ -f /usr/share/dbus-1/services/org.freedesktop.impl.portal.desktop.hyprland.service ]; then
     pass "xdg-desktop-portal-hyprland installed (starts on first use)"
   else fail "xdg-desktop-portal-hyprland not installed (screen sharing breaks)"; fi
+  # A package built for another library version: the list of windows never opens.
+  # A script (a local replacement) has no libraries to check.
+  picker=$(command -v hyprland-share-picker)
+  if [ -n "$picker" ]; then
+    lib=$(ldd "$picker" 2>/dev/null | sed -n 's/^[[:space:]]*\(.*\) => not found/\1/p' | head -1)
+    if [ -z "$lib" ]; then pass "screen share picker starts"
+    else fail "screen share picker cannot start: $lib is missing (use portal and Hyprland packages that are both -git or both not)"; fi
+  fi
   if command -v fcitx5 >/dev/null; then pgrep -x fcitx5 >/dev/null && pass "fcitx5 running" || warn "fcitx5 not running"; fi
 fi
 
