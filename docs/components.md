@@ -46,8 +46,11 @@ to 9, and its bar shows only those.
 | Super+Tab | Go back to the previous workspace on this screen |
 | Super+W | Open the Overview |
 
-- The bar always shows 1 to 9. A short line under the number means that the
-  workspace has windows.
+- The bar always shows 1 to 9. Beside a number are the icons of the apps
+  on that workspace, one for each app. An app without an icon shows its first
+  letter.
+- The top bar has room for four icons on a workspace, and for fewer when many
+  apps are open. The left bar has room for two. `+2` means two more apps.
 - Cells have four states: empty (`inkMuted`), occupied (`ink`), active (a block in
   `signal`) and urgent (an outline).
 - External screens come first and own 1 to 9, then 11 to 19, and so on. The

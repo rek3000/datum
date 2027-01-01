@@ -3,6 +3,11 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.16
+
+- The bar shows which apps are on each workspace: their icons are beside the
+  number. They replace the short line.
+
 ## 0.1.15
 
 - The bar shows all nine workspaces of the screen, also the empty ones. A short

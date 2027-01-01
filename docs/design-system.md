@@ -167,7 +167,7 @@ Check a new surface at a scale of 100 %, 125 % and 150 %.
   such as tickets and menus.
 - The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
   left (`barWidth`, `bar.side: left`).
-  - The column has workspace blocks 40 px wide. Read-outs stack the icon over the
+  - The column has workspace blocks 50 px wide. Read-outs stack the icon over the
     value, and the clock is thin hours over minutes.
   - Panels open under a read-out in the strip, and beside it in the column.
   - Code that places things under the bar reads `barTop` and `barInset`.
@@ -238,8 +238,8 @@ desktop widgets, the Settings page header and Settings groups.
   decorative glyphs.
 - The workspace numeral is a solid tile figure, not an outline.
 - Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
-  ink. Tray icons are the exception: apps own them, so they keep their
-  own colors (ink silhouettes lost detail at 18 px).
+  ink. Tray icons and the app icons on the workspaces are the exception:
+  apps own them, so they keep their own colors (ink silhouettes lost detail at 18 px).
 
 ### Settings layout
 

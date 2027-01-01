@@ -92,15 +92,20 @@ Scope {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;
   }
+  // One entry per app. icon is "" when the theme has none for it.
   function appsOn(id) {
-    const n = {};
+    DesktopEntries.applications.values;   // run again when the app list has loaded
+    const apps = {};
     for (const t of Hyprland.toplevels.values) {
       if (t.workspace?.id !== id) continue;
       const c = String(t.wayland?.appId || t.lastIpcObject?.class || "");
-      const name = DesktopEntries.heuristicLookup(c)?.name || c.replace(/^.*\./, "");
-      if (name) n[name] = (n[name] ?? 0) + 1;
+      const entry = DesktopEntries.heuristicLookup(c);
+      const name = entry?.name || c.replace(/^.*\./, "");
+      if (!name) continue;
+      if (apps[name]) apps[name].count++;
+      else apps[name] = { name, count: 1, icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
     }
-    return Object.keys(n).map((k) => n[k] > 1 ? k + " (" + n[k] + ")" : k).join(", ");
+    return Object.values(apps);
   }
   // Focus the newest window of an app (notification click). Names are
   // matched against the window class, case-insensitive: desktop entry
