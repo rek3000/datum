@@ -22,8 +22,7 @@ Website: <https://datum.ratbase.workers.dev>
   battery. Each one opens from the bar and works with the keyboard.
 - **Notifications**: actions, history and do not disturb.
 - **Window tabs** (optional): a title tab on each window, drawn by Hyprland.
-- **Overview**: every workspace at once. Drag a window to move it, add or
-  remove workspaces.
+- **Overview**: every workspace at once. Drag a window to move it.
 - **Session menu**: shows how many windows will close, and asks for a second
   press before it closes them.
 - **Settings app**: look, devices, network, power, shortcuts and more.

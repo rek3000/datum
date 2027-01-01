@@ -50,33 +50,18 @@ Scope {
   }
 
   // dwm style (hypr/workspaces.lua): each screen has its own 1-9 (11-19 on the
-  // second screen show as 1-9 too). Listed: as many as the user keeps
-  // (workspaces.<screen>, 9 at first), also the empty ones, and more while a
-  // higher one is in use.
+  // second screen show as 1-9 too). Listed: all nine,
+  // also the empty ones.
   function workspacesOn(screen) {
     const mon = Hyprland.monitorFor(screen);
     if (!mon) return workspaces;
     const shown = mon.activeWorkspace?.id ?? 0, base = Math.floor(Math.max(0, shown) / 10) * 10;
     const here = Hyprland.workspaces.values.filter((w) => w.id > 0 && w.monitor === mon);
-    const own = here.map((w) => w.id).concat(shown).filter((id) => id > base && id < base + 10).map((id) => id - base);
-    const count = Math.max(1, Math.min(9, Settings.value("workspaces." + mon.name) ?? 9), ...own);
-    const ids = new Set(Array.from({ length: count }, (_, i) => base + i + 1).concat(here.map((w) => w.id)));
+    const ids = new Set(Array.from({ length: 9 }, (_, i) => base + i + 1).concat(here.map((w) => w.id)));
     return [...ids].sort((a, b) => a - b).map((id) => {
       const w = here.find((h) => h.id === id);
       return { id, label: id % 10 || id, active: id === shown, urgent: w?.urgent ?? false, windows: (w?.toplevels.values.length ?? 0) > 0 };
     });
-  }
-
-  // The number of workspaces of a screen, 1 to 9.
-  function countOn(screen) { return Math.min(9, workspacesOn(screen).filter((w) => w.id % 10 > 0).length); }
-  function setCount(screen, n) { const mon = Hyprland.monitorFor(screen); if (mon) Settings.set("workspaces." + mon.name, Math.max(1, Math.min(9, n))); }
-  function addWorkspace(screen) { setCount(screen, countOn(screen) + 1); }
-  // Its windows join the workspace before it (hypr/workspaces.lua).
-  function removeWorkspace(screen, id) {
-    const n = countOn(screen);
-    if (n < 2) return;
-    setCount(screen, n - 1);
-    Quickshell.execDetached(["hyprctl", "eval", 'require("datum.workspaces").remove(' + Number(id % 10) + ")"]);
   }
 
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).

@@ -3,6 +3,10 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.20
+
+- Each screen always has nine workspaces. The Overview no longer adds or removes them.
+
 ## 0.1.19
 
 - Overview: the keys also work while you hold Super.

@@ -29,9 +29,6 @@ Singleton {
   function focusNext(windows) { src.item?.focusNext(windows); }
   function sendWindows(windows, id) { src.item?.sendWindows(windows, id); }
   // 1 to 9 workspaces for each screen; the user adds and removes them.
-  function countOn(screen) { return src.item?.countOn(screen) ?? 1; }
-  function addWorkspace(screen) { src.item?.addWorkspace(screen); }
-  function removeWorkspace(screen, id) { src.item?.removeWorkspace(screen, id); }
   // The app of a Hyprland window, { name, icon }.
   function appOf(t) { return src.item?.appOf(t) ?? { name: "", icon: "" }; }
   // The apps on a workspace, [{ name, icon, windows: [address] }].

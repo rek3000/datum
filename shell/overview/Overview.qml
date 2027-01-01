@@ -11,7 +11,7 @@ import "../services"
 // Overview: every workspace in use as a numbered frame on one sheet, like a
 // contact sheet (docs/components.md). Windows sit at their real place and
 // size as live captures, with the app on a tab (titles are never shown).
-// Empty workspaces are small numbers below, with a + to add one.
+// Empty workspaces are small numbers below.
 // When one covers another (fullscreen, floating, groups), that workspace
 // spreads its windows side by side, so every window shows.
 // Runs in its own GPU-rendered process (shell/overview.qml), started by
@@ -19,9 +19,9 @@ import "../services"
 // toggle`. The shell itself renders in software, which cannot draw captures.
 //   click or ↵    focus that window
 //   click a frame go to that workspace
-//   drag a window onto a frame, a number or +: move it there
+//   drag a window onto a frame or a number: move it there
 //   arrows / Tab  select a window or an empty workspace   1-9 go to workspace   Shift+1-9 send the window
-//   Q close the window   + add a workspace   - remove the selected one   Esc close
+//   Q close the window   Esc close
 Scope {
   id: root
   property bool open: false
@@ -164,7 +164,7 @@ Scope {
       onStopsChanged: {
         const here = stops.find((p) => selected ? p.t === selected : spot && !p.t && p.id === spot);
         if (picked && here) { where = here.id; return; }
-        // The window closed, or the workspace was filled or removed: stay there.
+        // The window closed, or the workspace was filled: stay there.
         const near = picked && (stops.find((p) => p.id === where) ?? stops.filter((p) => p.id < where).pop());
         if (near) return choose(near);
         const age = (p) => p.t.lastIpcObject?.focusHistoryID ?? 1e9;
@@ -198,15 +198,6 @@ Scope {
       // ---- workspaces of this screen ----
       readonly property var spaces: Compositor.workspacesOn(screen)
       readonly property var spare: spaces.filter((w) => !sheets.some((s) => s.id === w.id))
-      readonly property int count: Compositor.countOn(screen)
-      function add() {
-        if (count >= 9) return;
-        const id = wsBase + count + 1;
-        Compositor.addWorkspace(screen);
-        Qt.callLater(() => pickSpot(id));
-      }
-      function remove(id) { if (count > 1 && spaces.some((w) => w.id === id)) { Compositor.removeWorkspace(screen, id); reread(); } }
-      function removeSelected() { remove(where || activeWs); }
       function enter() { if (selected) focusWindow(selected); else goTo(spot || activeWs); }
       function send(n) { if (selected) { picked = true; moveTo(selected, wsBase + n); } }
       function step(d) {
@@ -294,8 +285,6 @@ Scope {
             readonly property string monName: Hyprland.monitors.values.length > 1 ? (Hyprland.monitors.values.find((m) => m.id === modelData.monitor)?.name ?? "") : ""
             meta: [modelData.id === win.activeWs ? "Now" : "", monName].filter((x) => x).join(" · ")
             inverse: modelData.id === win.activeWs
-            readonly property bool removable: win.count > 1 && win.spaces.some((w) => w.id === modelData.id)
-            metaInset: removable ? 42 : 13
             ink: hot ? Theme.signal : Theme.ink
 
             // Frames rise in one after another when the overview opens
@@ -311,12 +300,6 @@ Scope {
                 Ease { target: frame; property: "opacity"; to: 1 }
                 Ease { target: rise; property: "y"; to: 0.02 }
               }
-            }
-            Cross {
-              parent: frame; visible: frame.removable
-              x: frame.width - width - 5; y: 4
-              wsId: frame.modelData.id; ink: frame.inverse ? Theme.paper : Theme.inkMuted
-              Tip { over: parent.children[1]; text: frame.modelData.windows.length ? "Remove. Its windows join " + String(frame.modelData.id % 10 > 1 ? frame.modelData.id % 10 - 1 : 2).padStart(2, "0") : "Remove" }
             }
             Item {
               width: win.frameW; height: win.frameH
@@ -397,7 +380,6 @@ Scope {
                       const to = ghost.Drag.target?.wsId;
                       ghost.Drag.drop();
                       const t = ghost.t; ghost.t = null;
-                      if (to > win.wsBase + win.count) win.add();       // dropped on +
                       if (to !== undefined && to !== frame.modelData.id) win.moveTo(t, to);
                     }
                   }
@@ -408,7 +390,7 @@ Scope {
         }
       }
 
-      // The empty workspaces, and + for one more. Each takes a dropped window.
+      // The empty workspaces. Each takes a dropped window.
       component Slot: Cell {
         id: slot
         property int wsId: 0
@@ -433,25 +415,9 @@ Scope {
             wsId: modelData.id
             text: String(modelData.label).padStart(2, "0")
             onClicked: win.goTo(modelData.id)
-            Cross { parent: one; anchors { right: parent.right; top: parent.top } z: 2; size: 20; visible: win.count > 1 && (one.hovered || over); wsId: one.wsId }
           }
         }
-        Slot { visible: win.count < 9; wsId: win.wsBase + win.count + 1; text: "+"; textSize: Theme.sizeRow; tip: "Add a workspace"; tipKeys: ["+"]; onClicked: win.add() }
-        Label { visible: win.count >= 9; height: 40; verticalAlignment: Text.AlignVCenter; leftPadding: Theme.gapS; text: "9 is the most"; caps: false; tone: "muted"; size: Theme.sizeHint }
       }
-      // Takes a workspace away.
-      component Cross: Rectangle {
-        id: cross
-        property int wsId: 0
-        property int size: 28
-        property color ink: Theme.ink
-        readonly property bool over: crossMouse.containsMouse
-        width: size; height: size
-        color: over ? Theme.signal : "transparent"
-        PixelIcon { anchors.centerIn: parent; name: "cross"; color: cross.over ? Theme.onSignal : cross.ink }
-        MouseArea { id: crossMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); win.remove(cross.wsId); } }
-      }
-
       // Drag layer: the lifted window, an outline with its class.
       Item {
         id: overlay
@@ -475,7 +441,7 @@ Scope {
         y: win.height - win.margin
         pairs: [["Focus", "↵", () => win.enter()], ["Select", ["◀", "▶", "▲", "▼"], (i) => win.toward([-1, 1, 0, 0][i], [0, 0, -1, 1][i])],
                 ["Go to", "1-9"], ["Send window", "⇧ 1-9"], ["Close window", "Q", () => { if (win.selected) win.closeWindow(win.selected); }],
-                ["Add workspace", "+", () => win.add()], ["Remove", "-", () => win.removeSelected()]].filter((p) => p[1] === "+" ? win.count < 9 : p[1] === "-" ? win.count > 1 : true).concat([["Close", "Esc", () => root.open = false]])
+                ["Close", "Esc", () => root.open = false]]
       }
 
       Item {
@@ -493,8 +459,6 @@ Scope {
           else if (e.key === Qt.Key_Down) win.toward(0, 1);
           else if (e.key === Qt.Key_Up) win.toward(0, -1);
           else if (e.key === Qt.Key_Q) { if (win.selected && !e.isAutoRepeat) win.closeWindow(win.selected); }
-          else if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) win.add();
-          else if (e.key === Qt.Key_Minus) { if (!e.isAutoRepeat) win.removeSelected(); }
           else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(win.wsBase + e.key - Qt.Key_0);
           else return;
           e.accepted = true;
