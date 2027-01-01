@@ -58,6 +58,7 @@ Rectangle {
   component BarTip: Tip { property string say: ""; bar: true; text: root.openPanel ? "" : say }
   readonly property string logoTip: "Lock, log out, power"
   readonly property var logoKeys: Binds.keys("DATUM session menu", "SUPER + Escape")
+  readonly property string songTip: [Media.title, Media.artist].filter((s) => s).join(" · ")
   readonly property string volTip: (Audio.muted ? "Volume, muted" : "Volume " + Audio.volume) + " · scroll to change"
   readonly property string briTip: Brightness.primaryValue < 0 ? "This screen has no brightness control"
                                  : "Brightness " + Brightness.primaryValue + (Night.active ? ", night light on" : "") + " · scroll to change"
@@ -237,6 +238,8 @@ Rectangle {
       visible: opacity > 0
       Tray { tips: !root.openPanel; visible: root.showTray; anchors.verticalCenter: parent.verticalCenter }
       Sep { visible: root.showTray }
+      // Music: only while it plays and for a while after.
+      Readout { visible: Media.recent; icon: Media.playing ? "pause" : "play"; say: root.songTip; onClicked: Media.toggle() }
       Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
       Readout {
         id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
@@ -301,6 +304,7 @@ Rectangle {
         visible: opacity > 0
         Tray { tips: !root.openPanel; visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
         Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
+        VReadout { visible: Media.recent; icon: Media.playing ? "pause" : "play"; say: root.songTip; onClicked: Media.toggle() }
         VReadout { id: vNet; key: "NET"; icon: net.icon; value: net.value; history: "net"; onClicked: netPanel.toggle(vNet) }
         VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s); say: root.volTip }
         VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => root.nudgeBrightness(s); figure: bri.figure; say: root.briTip }

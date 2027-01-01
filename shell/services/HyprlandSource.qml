@@ -102,10 +102,19 @@ Scope {
       const entry = DesktopEntries.heuristicLookup(c);
       const name = entry?.name || c.replace(/^.*\./, "");
       if (!name) continue;
-      if (apps[name]) apps[name].count++;
-      else apps[name] = { name, count: 1, icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
+      const address = "address:0x" + String(t.address).replace(/^0x/, "");
+      if (apps[name]) apps[name].windows.push(address);
+      else apps[name] = { name, windows: [address], icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
     }
     return Object.values(apps);
+  }
+  // A click on an app's icon: its window, and the next one on each new click.
+  function focusNext(windows) {
+    const now = "address:0x" + String(Hyprland.activeToplevel?.address ?? "").replace(/^0x/, "");
+    Hyprland.dispatch('hl.dsp.focus({ window = "' + windows[(windows.indexOf(now) + 1) % windows.length] + '" })');
+  }
+  function sendWindows(windows, id) {
+    for (const w of windows) Hyprland.dispatch("hl.dsp.window.move({ workspace = " + Number(id) + ', window = "' + w + '", follow = false })');
   }
   // Focus the newest window of an app (notification click). Names are
   // matched against the window class, case-insensitive: desktop entry

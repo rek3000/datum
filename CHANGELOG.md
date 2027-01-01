@@ -3,6 +3,19 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.17
+
+- Click an app icon on the bar to focus that app. Drag it to another workspace
+  number to send the app there.
+- While music plays, the bar has a pause button. Hover shows the song.
+- The player that you pause stays on the desktop and the bar. Another paused
+  player took its place before.
+- The Audio panel has one slider for each app, also when the app plays more than
+  one sound.
+- When an app changes its notification, the log shows the new text and the pop-up
+  stays longer. Temporary notifications do not go in the log.
+- The computer sleeps only after the lock covers every screen.
+
 ## 0.1.16
 
 - The bar shows which apps are on each workspace: their icons are beside the

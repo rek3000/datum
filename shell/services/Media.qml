@@ -25,8 +25,13 @@ Singleton {
     return false;
   }
   readonly property var players: Mpris.players.values.filter((p) => !isPrivate(p))
-  // Prefer the player that is playing; else the first one.
-  readonly property var player: players.find((p) => p.isPlaying) ?? players[0] ?? null
+  // The player that plays. After a pause it stays, until another one plays.
+  property var last: null
+  readonly property var player: players.find((p) => p.isPlaying) ?? players.find((p) => p === last) ?? players[0] ?? null
+  onPlayerChanged: Qt.callLater(() => { if (playing) last = player; })
+  // For the bar: while it plays, and for 10 minutes after.
+  readonly property bool recent: present && (playing || linger.running)
+  Timer { id: linger; interval: 600000 }
   readonly property bool present: player !== null && (player.trackTitle ?? "") !== ""
   readonly property bool playing: player?.isPlaying ?? false
   readonly property string title: player?.trackTitle ?? ""
@@ -103,7 +108,7 @@ Singleton {
     }
   }
   property var raw: new Array(historySize).fill(0)
-  onPlayingChanged: if (!playing) { raw = new Array(historySize).fill(0); levels = raw; }
+  onPlayingChanged: if (playing) last = player; else { linger.restart(); raw = new Array(historySize).fill(0); levels = raw; }
   // Position in whole seconds: the read-out shows no more than that.
   Timer {
     interval: 1000; repeat: true; triggeredOnStart: true

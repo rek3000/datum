@@ -29,7 +29,7 @@ Box {
   // Rise in under the bar: the panel motion (fade plus 8 px slide down).
   opacity: 0
   transform: Translate { id: rise; y: -Theme.slideOpen }
-  Component.onCompleted: { no = Notifs.seq; shownAt = Time.time; inAnim.start(); }
+  Component.onCompleted: { no = modelData.transient ? 0 : Notifs.seq; shownAt = Time.time; inAnim.start(); }
   ParallelAnimation {
     id: inAnim
     Ease { target: root; property: "opacity"; to: 1 }
@@ -45,6 +45,14 @@ Box {
     from: 1; to: 0; duration: root.timeout
     onFinished: root.modelData.expire()
   }
+
+  // The app changed the text: the full time again.
+  Connections {
+    target: root.modelData
+    function onSummaryChanged() { root.again(); }
+    function onBodyChanged() { root.again(); }
+  }
+  function again() { shownAt = Time.time; if (!critical) life.restart(); }
 
   function open() {
     const n = modelData;
@@ -70,7 +78,7 @@ Box {
       color: root.critical ? Theme.signal : "transparent"
       Label {
         x: Theme.gapM; height: parent.height; width: at.x - x - 8; elide: Text.ElideRight
-        text: String(root.no).padStart(3, "0") + "  " + (root.modelData.appName || "Notification")
+        text: (root.no > 0 ? String(root.no).padStart(3, "0") + "  " : "") + (root.modelData.appName || "Notification")
         tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption
       }
       Label {

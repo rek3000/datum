@@ -20,6 +20,8 @@ Appearance). It has a `paper` background and a 1 px `ink` rule on its inner edge
 - A click on a read-out opens its panel next to it.
 - Network, volume, brightness and battery are icons. Hover shows the value. The
   battery icon shows how full it is, and its number shows while it discharges.
+- While music plays, and for 10 minutes after, there is a pause or play button.
+  Hover shows the song.
 - The wheel on the volume icon changes the volume. The wheel on the workspaces changes the
   workspace.
 - Each screen has its own bar. Only the primary screen shows the tray.
@@ -60,6 +62,8 @@ to 9, and its bar shows only those.
 - When a screen turns off or is unplugged, its workspaces merge into the same
   numbers on the screen that stays: its workspace 2 joins workspace 2. When the
   screen returns, its windows go back, except the ones you moved in the meantime.
+- A click on an icon focuses that app, and the next click its next window. Drag an
+  icon to another number to send all windows of the app there.
 - The wheel on the cells moves through the workspaces of this screen only.
 - Hover on a cell shows the names of the apps there.
 

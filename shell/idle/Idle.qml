@@ -55,8 +55,9 @@ Scope {
       onRead: (line) => {
         if (line.includes("PrepareForSleep (true")) {
           root.lockCtx.lock();
-          release.restart();
+          root.sleeping = true;
         } else if (line.includes("PrepareForSleep (false")) {
+          root.sleeping = false;
           inhibitor.running = true;
           Compositor.dpms(true);
         } else if (root.lockCtx.sessionPath !== "" && line.startsWith(root.lockCtx.sessionPath + ":")) {
@@ -67,8 +68,11 @@ Scope {
       }
     }
   }
-  // Give the lock surface a few frames to render, then let the system sleep.
-  Timer { id: release; interval: 400; onTriggered: inhibitor.running = false }
+  // Let the system sleep when the compositor says that the lock covers every
+  // screen. The long timer is for a lock that fails: logind waits 5 s at most.
+  property bool sleeping: false
+  Timer { interval: 100; running: root.sleeping && root.lockCtx.secure; onTriggered: inhibitor.running = false }
+  Timer { interval: 4000; running: root.sleeping; onTriggered: inhibitor.running = false }
 
   // Dim overlay on every screen.
   Variants {

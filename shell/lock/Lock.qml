@@ -11,12 +11,14 @@ Scope {
   id: root
   readonly property alias ctx: lockContext
   LockContext { id: lockContext }
+  Binding { target: lockContext; property: "secure"; value: sessionLock.secure }
   Binding { target: Ui; property: "locked"; value: lockContext.locked }
 
   IpcHandler {
     target: "lock"
     function lock(): void { lockContext.lock(); }
     function isLocked(): bool { return lockContext.locked; }
+    function isSecure(): bool { return lockContext.secure; }
   }
 
   WlSessionLock {

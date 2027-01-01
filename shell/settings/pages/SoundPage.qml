@@ -28,6 +28,7 @@ Page {
   component Vol: Row {
     id: lv
     property var node
+    property var nodes: [node]
     property bool accent: false
     readonly property int vol: Math.round((node?.audio?.volume ?? 0) * 100)
     readonly property bool muted: node?.audio?.muted ?? false
@@ -36,11 +37,11 @@ Page {
       anchors.verticalCenter: parent.verticalCenter
       faderWidth: 200
       value: lv.vol; text: lv.vol; muted: lv.muted; accent: lv.accent; tint: Theme.link
-      onMoved: (v) => Audio.setVolume(lv.node, v)
-      onNudged: (d) => Audio.setVolume(lv.node, Math.max(0, Math.min(100, lv.vol + d * 5)))
+      onMoved: (v) => lv.nodes.forEach((n) => Audio.setVolume(n, v))
+      onNudged: (d) => lv.nodes.forEach((n) => Audio.setVolume(n, Math.max(0, Math.min(100, lv.vol + d * 5))))
     }
     // On: you hear it (or it hears you).
-    Toggle { anchors.verticalCenter: parent.verticalCenter; checked: !lv.muted; onToggled: Audio.toggleMute(lv.node) }
+    Toggle { anchors.verticalCenter: parent.verticalCenter; checked: !lv.muted; onToggled: Audio.toggleAll(lv.nodes) }
   }
 
   Section { name: "OUTPUT" }
@@ -96,11 +97,11 @@ Page {
   Section { name: "APPS" }
   SettingRow { visible: !Audio.streams.length; label: "Nothing is playing" }
   Repeater {
-    model: Audio.streams
+    model: Audio.apps
     SettingRow {
       required property var modelData
-      label: Audio.nodeName(modelData)      // app name only: tab titles can be private
-      Vol { node: modelData }
+      label: modelData.name      // app name only: tab titles can be private
+      Vol { node: modelData.nodes[0]; nodes: modelData.nodes }
     }
   }
 }

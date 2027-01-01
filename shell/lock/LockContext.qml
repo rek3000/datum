@@ -10,6 +10,7 @@ import Quickshell.Services.Pam
 Scope {
   id: root
   property bool locked: false
+  property bool secure: false         // the lock covers every screen now (Lock.qml)
   property string password: ""
   property bool busy: pam.active
   property string status: ""        // shown under the password row

@@ -87,9 +87,15 @@ Singleton {
     bodySupported: true
     onNotification: (n) => {
       const critical = n.urgency === NotificationUrgency.Critical;
-      root.seq += 1;
-      root.history = [{ no: root.seq, app: n.appName || "Notification", desktop: n.desktopEntry || "", summary: n.summary || "", body: n.body || "",
-                        time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
+      // A temporary one pops up, but does not go in the log.
+      if (!n.transient) {
+        const no = root.seq += 1;
+        root.history = [{ no, app: n.appName || "Notification", desktop: n.desktopEntry || "", summary: n.summary || "", body: n.body || "",
+                          time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
+        // An app can change its notification later (a download, a chat).
+        const update = () => root.history = root.history.map((h) => h.no === no ? Object.assign({}, h, { summary: n.summary || "", body: n.body || "", time: new Date() }) : h);
+        n.summaryChanged.connect(update); n.bodyChanged.connect(update);
+      }
       // Untracked notifications are closed at once, so they never pop up.
       if (critical) Sounds.play("error");
       n.tracked = critical || (!root.quiet && !root.muted.includes(n.appName || "Notification"));

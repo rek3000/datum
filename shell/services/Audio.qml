@@ -19,6 +19,17 @@ Singleton {
   readonly property var sources: Pipewire.nodes.values.filter((n) => !n.isSink && !n.isStream && n.audio && !(n.name ?? "").endsWith(".monitor"))
   readonly property var streams: Pipewire.nodes.values.filter((n) => n.isStream && n.isSink && n.audio)
 
+  // The same by app, [{ name, nodes }]: an app can play more than one sound.
+  readonly property var apps: {
+    const by = {};
+    for (const n of streams) {
+      const name = nodeName(n);
+      if (!by[name]) by[name] = { name, nodes: [] };
+      by[name].nodes.push(n);
+    }
+    return Object.values(by);
+  }
+
   function nodeName(n) {
     if (!n) return "";
     if (n.isStream) return n.properties["application.name"] || n.name || "";
@@ -27,6 +38,8 @@ Singleton {
   function setVolume(n, v) { if (n?.audio) { n.audio.muted = false; n.audio.volume = Math.max(0, Math.min(1.5, v / 100)); } }
   function nudge(n, d) { if (n?.audio) setVolume(n, Math.round(n.audio.volume * 100) + d); }
   function toggleMute(n) { if (n?.audio) n.audio.muted = !n.audio.muted; }
+  // All sounds of an app follow the first one.
+  function toggleAll(nodes) { const m = !(nodes[0]?.audio?.muted ?? false); for (const n of nodes) if (n?.audio) n.audio.muted = m; }
   function setDefault(n) { Pipewire.preferredDefaultAudioSink = n; }
   function setDefaultSource(n) { Pipewire.preferredDefaultAudioSource = n; }
 

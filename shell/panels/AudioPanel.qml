@@ -19,17 +19,13 @@ Panel {
     e.accepted = true;
   }
   function nextOutput() { Audio.setDefault(Audio.sinks[(Audio.sinks.indexOf(Audio.sink) + 1) % Audio.sinks.length]); }
-  // Two streams of one app: "Zen 1", "Zen 2".
-  function streamName(n) {
-    const name = Audio.nodeName(n), same = Audio.streams.filter((s) => Audio.nodeName(s) === name);
-    return same.length > 1 ? name + " " + (same.indexOf(n) + 1) : name;
-  }
   title: "Audio"
   PwObjectTracker { objects: root.visible ? Audio.streams : [] }
 
   component Strip: Column {
     id: strip
-    property var node
+    property var nodes: []
+    readonly property var node: nodes[0] ?? null
     property string name
     property bool selected: false
     property bool hero: false           // the figure above already shows the number
@@ -43,7 +39,7 @@ Panel {
       Cell {
         width: Theme.controlS; height: Theme.controlS; kind: "outline"
         tip: (strip.muted ? "Unmute " : "Mute ") + strip.name; tipKeys: strip.hero ? ["M"] : []
-        onClicked: Audio.toggleMute(strip.node)
+        onClicked: Audio.toggleAll(strip.nodes)
         PixelIcon { name: strip.muted ? "mute" : "vol"; color: parent.parent.textColor }
       }
       Label {
@@ -66,7 +62,7 @@ Panel {
       value: strip.vol
       accent: strip.selected && !strip.muted
       tint: Theme.link
-      onMoved: (v) => Audio.setVolume(strip.node, v)
+      onMoved: (v) => strip.nodes.forEach((n) => Audio.setVolume(n, v))
     }
   }
 
@@ -89,10 +85,10 @@ Panel {
       }
     }
     Item { width: 1; height: 6 }
-    Strip { node: Audio.sink; name: Audio.name; selected: true; hero: true }
+    Strip { nodes: [Audio.sink]; name: Audio.name; selected: true; hero: true }
     Repeater {
-      model: Audio.streams
-      Strip { required property var modelData; node: modelData; name: root.streamName(modelData) }
+      model: Audio.apps
+      Strip { required property var modelData; nodes: modelData.nodes; name: modelData.name }
     }
     Rule { width: parent.width; faint: true }
     Item { width: 1; height: 8 }
