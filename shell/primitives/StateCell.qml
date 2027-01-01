@@ -2,7 +2,7 @@ import QtQuick
 import "../theme"
 import "icons.js" as Icons
 
-// One named state in one cell (docs/design-v3.md, board 12). Motion uses
+// One named state in one cell . Motion uses
 // whole steps, not easing, so it ticks like a terminal.
 //   idle        one square
 //   busy        an arc steps around a faint ring, 12 steps a second

@@ -31,7 +31,7 @@ from the nested test session, with one screen and a fresh start:
 
 The full-screen grid Canvas held about 38 MB of image memory on the software
 renderer. The grid now uses plain rectangles, and a desktop tile exists only
-while it shows. Use Canvas for small drawings (pixel icons, hatching). Never use
+while it shows. Use Canvas for small drawings (pixel icons, processor history). Never use
 it full screen.
 
 ### Checks on 2026-12-26
@@ -57,7 +57,7 @@ reloads, private memory was 142 MB after 15 minutes.
 
 A bare Quickshell bar on the GPU path uses 205 MB RSS, because Qt loads Mesa and
 LLVM. DATUM redraws rarely and in small regions (a clock digit, a fader, the
-barcode). For that, Qt Quick's software renderer needs less memory and no more
+level bars). For that, Qt Quick's software renderer needs less memory and no more
 CPU. `hypr/run-shell.sh` sets `QT_QUICK_BACKEND=software`. To go back, set
 `DATUM_RENDERER=gpu` in the Hyprland environment.
 
@@ -70,8 +70,8 @@ counts private memory.
 - Stats (CPU, memory, temperature) poll every 2 s, and only while the desktop
   is visible on the primary screen.
 - The media tile has one clock with 12 ticks a second. It runs only while a
-  shown player plays and no tiled window covers the desktop. The barcode and the record move
-  on the same tick, so each tick is one redraw.
+  shown player plays and no tiled window covers the desktop. The level bars move
+  on that tick, so each tick is one redraw.
 - The desktop pauses behind the lock screen.
 - Network state comes from `nmcli monitor` events. Wi-Fi signal polls every
   5 s only while the network panel is open.

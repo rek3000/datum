@@ -7,13 +7,13 @@ are Quickshell modules unless the text says otherwise. Sizes and colors are in
 ## 1. Bar
 
 The bar is a 40 px strip along the top, or a 56 px column on the left (Settings >
-Appearance). It has a `paper` background and a 1 px `ink` rule on its inner edge.
+Appearance). It has the color of the screen and no edge.
 
 | Zone | Content |
 |---|---|
 | Left | Mark (opens the session menu), workspace cells |
 | Center | Title of the active window, if the windows have no title tabs |
-| Right | Tray icons, status read-outs, date and time |
+| Right | Tray icons, status read-outs, date and time. When the desktop shows the time, a calendar icon takes its place |
 
 - Data: `Quickshell.Hyprland` (workspaces, active window),
   `Quickshell.Services.UPower`, `Quickshell.Services.Pipewire` and `nmcli`.
@@ -60,8 +60,8 @@ to 9, and its bar shows only those.
   letter.
 - The top bar has room for four icons on a workspace, and for fewer when many
   apps are open. The left bar has room for two. `+2` means two more apps.
-- Cells have four states: empty (`inkMuted`), occupied (`ink`), active (a block in
-  `ink`) and urgent (an outline).
+- Cells have four states: empty (`inkMuted`), occupied (`ink`), active (a lit
+  bar) and urgent (a red fill).
 - External screens come first and own 1 to 9, then 11 to 19, and so on. The
   laptop panel comes last.
 - When a screen turns off or is unplugged, its workspaces merge into the same
@@ -74,9 +74,9 @@ to 9, and its bar shows only those.
 
 ### Overview
 
-The Overview (Super+W, `shell/overview/Overview.qml`) looks like a contact sheet.
-Each workspace in use is a numbered frame, and the current one has the inverse
-head. Windows are live captures at their real place and size, with the app icon
+The Overview (Super+W, `shell/overview/Overview.qml`) shows all windows.
+Each workspace in use is a numbered frame, and the current one has a lit lower
+edge. Windows are live captures at their real place and size, with the app icon
 and name on a tab. The Overview never shows window titles. When a window covers another
 one (fullscreen, floating or in a group), that workspace spreads its windows side
 by side, so every window shows.
@@ -86,7 +86,7 @@ by side, so every window shows.
 - Drag a window to another frame or number to move it there.
 - Q or a middle click closes the selected window.
 - Arrows or Tab select a window or an empty workspace. Left and right go on to the
-  next row at the end of a row. The selection has the red focus ring.
+  next row at the end of a row. The selection has the focus ring.
 - 1 to 9 jump, Shift+1 to 9 sends the selected window, and Esc closes.
 - The arrows and numbers also work while you hold Super. Hyprland gets those keys
   and passes them on (`keys.overview` in `hypr/keys.lua`).
@@ -98,8 +98,7 @@ uses no memory while closed.
 ## 4. Launcher
 
 The launcher is centered and 640 px wide, with 40 px rows. It shows up to 8 rows,
-or fewer on a small screen. The design is option A in
-`mockups/v3/15-launcher.html`.
+or fewer on a small screen.
 
 ```
  Search apps                              1 / 157
@@ -145,7 +144,7 @@ files and files that git ignores. Words match in order across the path, so
 - Lock, suspend
 - Restart the input method (fcitx5), reload Hyprland, restart the shell
 
-Toggles show their state (`ON` or `OFF`). `:vol 40` and `:bri 60` set a number.
+Toggles show their state (On or Off). `:vol 40` and `:bri 60` set a number.
 Log out, reboot and shut down go through the session menu, which asks for a
 second press. "Clear clipboard history" runs on the second Enter. Its row turns
 red and says "Press again" for 3 s.
@@ -163,8 +162,8 @@ as sensitive. Plasma keeps its own history in Klipper.
 
 ## 5. Window decoration
 
-By default a window has only a Hyprland border, colored from the tokens: `ink`
-when active, `inkFaint` when not, with no shadow. `datum decoration tab` adds a
+By default a window has only a Hyprland border, clear gray when
+active and almost none when not, with no shadow. `datum decoration tab` adds a
 tab with the window title. See
 [architecture.md](architecture.md#window-decoration-v3-title-tab).
 
@@ -173,48 +172,52 @@ DATUM does not use hyprbars. Group bars still have the Hyprland default look.
 ## 6. Lock screen
 
 The lock screen uses `WlSessionLock` (ext-session-lock) and
-`Quickshell.Services.Pam`. The layout follows an editorial poster:
+`Quickshell.Services.Pam`. It has:
 
-- The top line shows the host, the user and `LOCKED` in red.
-- Under it are the date, the uptime and the battery.
-- The time stands on the right in very large numerals, hours over minutes.
+- The host, the user, the uptime and the battery at the top.
+- The date and the time in large lit dots, at the lower left as on the desktop.
 - The password row shows one block per character. The key hints are below it.
 
 If the shell crashes, Hyprland keeps the session locked, and the restarted shell
 locks again. The lock must never fail open. Super+L, the idle timer,
 `loginctl lock-session` and sleep all lock the screen. See [lock.md](lock.md).
 
-## 7. Desktop tiles
+## 7. Desktop
 
-The tiles are on the background layer. Windows cover them.
+The desktop is on the background layer of the primary screen. It hides while tiled
+windows cover it.
 
-| Tile | Content |
+| Part | Content |
 |---|---|
-| 001 Today | Time, date, CPU, memory, disk and temperature, and the path of the sun. A line on the temperature scale (20 to 120 °C) marks the limit: the CPU sensor's own, or else where the firmware turns the computer off. The number turns red after 10 s within 2 °C of the limit. The temperature is left out on a computer without a CPU sensor. On Mondays the header shows the week number |
-| 002 Now playing | Title, artist, position, a turning record and the output level as a barcode (`PwNodePeakMonitor`). It shows only while a player exists |
-| 003 Workspace | The number of the active workspace as a very large solid numeral |
+| Display, along the bottom | Date, time and daylight on the left. Processor, memory, disk and temperature on the right. On a narrow screen they go under the time |
+| Now playing, above it | Title, artist, the output level as lit bars (`PwNodePeakMonitor`), position and controls. It shows only while a player exists |
 
-The numbers follow the tiles that show, so a hidden tile leaves no gap. Settings >
-Appearance turns each tile on or off. The calendar is in the clock
-panel. DATUM has no weather tile.
+- The processor shows its last samples as columns of blocks. Memory and disk show
+  how full they are.
+- The temperature scale goes from 20 to 120 °C. A line marks the limit: the CPU
+  sensor's own, or else where the firmware turns the computer off. The number turns
+  red after 10 s within 2 °C of the limit. A computer without a CPU sensor does not
+  show a temperature.
+- A click on the time opens the calendar.
+- Settings > Appearance turns each part on or off. DATUM has no weather.
 
 ## 8. Notifications
 
 - `Quickshell.Services.Notifications` owns `org.freedesktop.Notifications`. It
   must start before other apps. See [coexistence.md](coexistence.md).
-- A notification is a ticket at the top right, 352 px wide. It has a number, the
-  app and the time, then a rule, a summary, the body and action cells.
-- A critical notification has a `signal` header bar and stays until you dismiss
-  it.
+- A notification is a card at the top right, 352 px wide. It has the app's picture
+  or an icon, a summary, the body, the app and the time, and buttons for its
+  actions. The line along the bottom is the time left.
+- A critical notification has a red icon and stays until you close it.
 - The history is in the clock panel under the calendar. It keeps up to 50
-  entries in memory only, and `CLEAR` empties it.
+  entries in memory only, and Clear empties it.
 - Do not disturb is a cell in the same panel and a `:` action. While it is on,
   only critical notifications pop up. The rest go to the history, and the bar
-  shows `DND`.
+  shows `Silent`.
 - Do not disturb also turns on by itself, like the defaults in Plasma. This
   happens while a fullscreen window has focus, an app shares the screen
   (Hyprland `screencast` event), or screens mirror each other. The panel shows
-  the reason (`DND · AUTO: FULLSCREEN`).
+  the reason (`Silent · Fullscreen`).
 - `qs -c datum ipc call notifs status` prints the state without titles.
 
 ## 9. Volume and brightness pop-up
@@ -228,7 +231,7 @@ The code is in `shell/shot/`. The keys are the same as in Spectacle:
 
 | Key | Takes |
 |---|---|
-| Print | A frozen screen with a mode bar. Drag a region, or press W for a window, U for the window under the pointer, S for the screen, A for all. A click on UNDER POINTER asks you to click the window. D sets a delay (0, 3, 5, 10 s), and a countdown shows at the bottom right |
+| Print | A frozen screen with a mode bar. Drag a region, or press W for a window, U for the window under the pointer, S for the screen, A for all. A click on Under pointer asks you to click the window. D sets a delay (0, 3, 5, 10 s), and a countdown shows at the bottom right |
 | Super+Shift+Print | A region |
 | Super+Print | The active window |
 | Super+Ctrl+Print | The window under the pointer |
@@ -264,10 +267,9 @@ of windows. Use the arrows and Enter, a click, or one letter (L, S, O, R, P).
 
 A button that closes apps needs a second press within 3 s. It turns `signal` red,
 says "Press again" and shows the time left as a bar. If you move the selection,
-the button disarms. A held key never confirms. The design is option A in
-`mockups/v3/16-session.html`.
+the button disarms. A held key never confirms.
 
-The header has two buttons. SETTINGS (`,`) opens the Settings app. HELP (`?`)
+The header has two buttons. Settings (`,`) opens the Settings app. Help (`?`)
 shows the Help page (`Help.qml`): the main keys, and links to all shortcuts, the
 tour, the online docs and the issue page. The page reads the keys from Hyprland,
 so it shows the keys that you changed. Esc goes back to the buttons. The keys for
@@ -287,10 +289,9 @@ once, a few seconds after the first start, and never over a fullscreen window
 
 ## 13. Panels
 
-The code is in `shell/panels/`. A panel grows out of its bar read-out. The
-read-out becomes an open tab, and the card hangs from the bar with a gap in its
-border, so the two read as one shape. A panel has no header, because the read-out
-is the title. On and off is a `Toggle` switch.
+The code is in `shell/panels/`. A panel opens under its bar read-out, and
+the read-out keeps a fill while it is open. A panel has no header, because the
+read-out is the title. On and off is a `Toggle` switch.
 
 A click outside or Esc closes a panel. Scripts can use
 `qs -c datum ipc call panel toggle <name>` and
@@ -311,22 +312,19 @@ shows the rest.
 | Read-out | Panel |
 |---|---|
 | `NET` | Wi-Fi, Ethernet and VPN from NetworkManager. The Wi-Fi switch turns the radio on or off. Ethernet connects or disconnects. VPN tunnels are shown only. The panel counts bridges and veth links but does not list them |
-| `VOL` | The output device and each app that plays, with a `Fader` (click, drag or wheel). Click the icon before a name to mute it. `USE` makes another output the default |
-| Clock | A month grid with ISO weeks and today inverse. The wheel, PgUp and PgDn change the month. The log and do not disturb are below it |
+| `VOL` | The output device and each app that plays, with a `Fader` (click, drag or wheel). Click the icon before a name to mute it. Use makes another output the default |
+| Clock | A month grid with ISO weeks and today filled. The wheel, PgUp and PgDn change the month. The notifications and do not disturb are below it |
 | `BRI` | Brightness per screen, and the night filter. The laptop uses its backlight and external screens use DDC/CI. DATUM dims in software where a screen ignores DDC/CI (`services/Brightness.qml`). The night filter runs by hand or on a schedule, 2500 to 6500 K. The wheel on `BRI` changes the primary screen. The key reads `NIGHT` while the filter is on |
-| `BAT` or `CHG` | Charge as a number and a 20-step meter, which is red when the battery is low. Time left or time to full, power draw, energy now and full, and health when UPower knows it. Power profile (Saver, Balanced, Performance) through power-profiles-daemon, the same setting that Plasma uses. A link opens Settings > Power |
-| Display (from the brightness panel or `:`) | For each screen: on or off, mode (resolution and refresh rate) and scale 1, 1.25, 1.5 or 2. A change applies at once and reverts after 15 s unless you press `KEEP`. Moving a screen or turning one off needs no `KEEP`, because another screen still works. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
+| `BAT` or `CHG` | Charge as a number and ten cells, which is red when the battery is low. Time left or time to full, power draw, energy now and full, and health when UPower knows it. Power profile (Saver, Balanced, Performance) through power-profiles-daemon, the same setting that Plasma uses. A link opens Settings > Power |
+| Display (from the brightness panel or `:`) | For each screen: on or off, mode (resolution and refresh rate) and scale 1, 1.25, 1.5 or 2. A change applies at once and reverts after 15 s unless you press Keep. Moving a screen or turning one off needs no Keep, because another screen still works. Kept layouts go to `~/.local/state/datum/monitors.lua`, which `hypr/monitors.lua` loads |
 
-**Log.** The clock panel has one line per entry, such as
-`014  22:41  POWER  On battery`. It holds notifications and system events: power
-source, power profile, network and do not disturb. Every entry has a number for
-this session, and its notification ticket has the same number. Click a
-notification to read its full text and open its app. **OLDER** and **NEWER** turn
-the pages, five entries each.
-`qs -c datum ipc call notifs log` prints the log.
+**Notifications.** The clock panel lists notifications and system events: power
+source, power profile, network and do not disturb. Click a notification to read its
+full text and open its app. Older and Newer turn the pages, five entries each.
+`qs -c datum ipc call notifs log` prints the list.
 
 **Hover history.** Hold the pointer on `NET` or `BAT` for half a second to see its recent
-values as a barcode, with the newest on the right (`bar/HistoryTip.qml`,
+values as bars, with the newest on the right (`bar/HistoryTip.qml`,
 `services/History.qml`). `NET` shows down plus up from `/proc/net/dev`, every 2 s
 for 2 minutes. `BAT` shows the charge in steps of 15 minutes over 6 hours. It
 reads UPower's history file, so it has data from before the shell started. The

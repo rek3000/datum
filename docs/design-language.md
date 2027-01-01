@@ -5,18 +5,18 @@ How DATUM should feel, and why. The rules, tokens and component choices are in
 
 ## Principles
 
-1. **One reference point.** Every surface aligns to the same 8 px grid and the
-   same baseline. Parts line up across components as well as inside them.
-2. **Label everything, decorate nothing.** Captions, thin rules, indices and
-   units give the structure, as on a spec sheet. DATUM uses no gradients, no
-   glass and no shadows for depth.
-3. **One signal color.** Ink and paper do most of the work. Red marks what needs
-   attention: the focus ring, a second confirm, a critical alert.
-4. **Quiet until relevant.** At rest, the desktop shows a bar and its tiles.
+1. **A device, not a page.** The screen is dark glass. Values light up on it. There
+   are no outlines, no printed marks and no paper colors.
+2. **Lit means on.** What is current, on or full is lit. What is off or empty is
+   dark. You can see the state before you read a word.
+3. **Every value has a drawing.** The drawing fits the kind of value: history,
+   fill, or distance to a limit. All of it is real data.
+4. **Color has one job.** Three colors tell the kind of a value. Red tells that
+   something is wrong. Nothing else has a color.
+5. **Quiet until relevant.** At rest, the desktop shows a bar and one display.
    Panels appear when you ask for them.
-5. **Scale contrast.** Very large numbers sit next to small captions. Middle
-   sizes are rare. This contrast gives the look of a designed poster. Small text
-   must still be easy to read: 12 px is the limit.
+6. **Large or readable.** Main numbers are very large and in dots. All other text
+   is plain and never below 12 px.
 
 ## Modes
 
@@ -26,59 +26,26 @@ are in [design-system.md](design-system.md#2-color).
 
 ## Restraint rules
 
-1. Every label is real data. Do not add decorative serial numbers, fake
-   coordinates or invented codes.
-2. Line art (rulers, barcodes, dials) appears only when it shows a value.
-3. Use one red fill per surface. Red lines and marks show where attention is.
-   The full list is in [design-system.md](design-system.md#the-red-rules).
-4. If a component needs different art for each mode, redesign it.
+1. Every label is real data. Do not add decorative numbers, codes or marks.
+2. A drawing appears only when it shows a value.
+3. Glow is for lit things only, never for text that you read.
+4. Show one red fill at a time.
 
 ## Type
 
-Size tokens and their uses are in [design-system.md](design-system.md#3-type).
-All default faces have the OFL license, so the repo can ship them. The user can
-choose other fonts and the size of the interface, so a layout must not depend on
-one face or one size.
-
-| Role | Face | Notes |
-|---|---|---|
-| Interface labels | Geist Mono | Caps, tracking +4%. Sizes 12 and 13 |
-| Body and titles | Geist | Sentence case |
-| Display numerals | Geist | Clock, workspace number on the desktop, lock screen |
-| Read-outs | Doto | Dot-matrix digits for meters and pop-up values |
-
-- System labels, keys, units and section titles are mono in all caps.
-- Text that the user owns keeps its own case: window titles, file names,
-  messages.
-- Numbers that change are tabular, so read-outs do not jitter.
-- Units and indices sit next to the number in a smaller size: `62` `VOL`,
-  `03` `/ 09`.
+Geist sets all text, and Doto sets the time and the main numbers. Geist Mono is
+for keys, commands and code. All three have the OFL license, so the repo can ship
+them. The user can choose other fonts, so a layout must not depend on one face.
+Sizes are in [design-system.md](design-system.md#3-type).
 
 ## Grid and spacing
 
 - The base unit is 8 px. Gaps are 4, 8, 12, 16, 24 and 48.
 - The bar is 40 px high at the top, or 56 px wide on the left. Panel and card
   padding is 16 px.
-- Thin rules are 1 px. Section rules are 2 px.
+- Groups are kept apart by space and fill, not by lines.
 - All corners are square: windows, panels, tiles and controls. Sharp corners
   are part of the identity.
-
-## Component grammar
-
-Every component uses these primitives. One shared set keeps the system
-consistent.
-
-| Primitive | Description |
-|---|---|
-| `Rule` | Thin or section line, with an optional centered title: `-------- MENU --------` |
-| `Label` | Mono caps caption. Optional key and value pair: `BAT` `81` |
-| `Cell` | Fixed-width square or rectangle that holds a glyph or index. States: empty, occupied, active (inverse) |
-| `MenuList` | Vertical list with a `▶` cursor and an inverse selection bar that snaps and does not slide |
-| `KeyLegend` | Footer row of key hints. Each hint is a key cap, then the action, and you can click it |
-| `MetaBlock` | Two-line caption block: small title over value, like `PARAMETER / 394.41` |
-| `TickScale` | Ruler with major and minor ticks and a marker. Used for volume, brightness and progress |
-| `Barcode` | Not a primitive. The media tile and the hover history draw these vertical bars in place |
-| `Numeral` | Not a primitive. The clock and the workspace numeral set it in place |
 
 ## Icons
 
@@ -94,9 +61,9 @@ Motion should feel precise and fast, like a machine.
 | Kind | Spec |
 |---|---|
 | Default UI transition | 220 ms, cubic-bezier(0.2, 0, 0, 1) |
-| Panel open | 220 ms fade plus 8 px slide from its anchor edge |
+| Panel open | 220 ms fade |
 | Panel close | 140 ms fade, no slide |
-| Selection bar | Snaps at once (0 ms), like a terminal. This is deliberate |
+| Selection | Changes at once (0 ms). This is deliberate |
 | Hyprland windows | One spring: mass 1, stiffness 300, damping 30 (`hypr/look.lua`) |
 | Workspace change | The same spring, horizontal |
 | Settle tick | A changed number slides 4 px in from the side it moved toward (up when it rises), 220 ms. Used by bar read-outs, panel and pop-up values, and the clock each minute. `primitives/Digits.qml` |
@@ -115,12 +82,12 @@ After a minute without input, or in focus mode, the screen goes quiet:
 
 - The bar keeps only the mark, the current workspace number and
   the time.
-- The desktop tiles fade to 12 %.
+- The desktop display fades to 12 %.
 - Idle quiet fades in over 4 s. Any input brings everything back in 220 ms.
 - Nothing sleeps. Idle inhibitors (games, video) stop the quiet state.
 
 Focus mode also holds notifications, like do not disturb (auto reason
-"Focus"), and the bar shows `FOCUS` before the time. Turn it on with `:focus`
+"Focus"), and the bar shows `Focus` before the time. Turn it on with `:focus`
 in the launcher or `qs -c datum ipc call ui focus toggle`.
 
 ## Sound
@@ -142,10 +109,7 @@ No sound plays while do not disturb is on, and two sounds are never closer than
 
 These small things make DATUM easy to recognize:
 
-- The desktop shows the current workspace number as a very large solid numeral.
-  It changes with the workspace.
-- Panels grow out of their bar read-out as one shape (tab plus card). They have
-  no header.
-- The media tile shows the output level as a barcode, next to a record that
-  turns while music plays.
-- Key hints sit at the bottom of every surface that uses the keyboard.
+- The display along the bottom of the desktop, with the time in lit dots.
+- Segments that light up to the value, on every surface.
+- The lit bar at the current workspace, tab, choice or row.
+- Square corners everywhere.

@@ -1,6 +1,7 @@
 # Design v3: frames and tiles
 
-Status: built. This file records the review of 2026-12-24 and its result. The
+Status: replaced in 0.1.22 by the lit design, see
+[design-language.md](design-language.md). The pixel icons and named states stay. This file records the review of 2026-12-24 and its result. The
 review used six references: a stamp sheet, a sheet of state animations, a flight
 instrument panel, the Monorama ticket set, LCD pedal screens and specimen cards.
 

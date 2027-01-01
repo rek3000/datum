@@ -11,8 +11,8 @@ Singleton {
   property string text: ""
   property var undoFn: null
   property bool busy: false
-  // Named state for the StateCell in front of the text (design-v3 board
-  // 12): "" (none), "busy", "connecting", "done", "error".
+  // Named state for the StateCell in front of the text:
+  // "" (none), "busy", "connecting", "done", "error".
   property string kind: ""
   property var row: null
   // Unsaved edits a page holds until SAVE: { text, save(), discard() }.

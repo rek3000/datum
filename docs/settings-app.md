@@ -116,16 +116,16 @@ CONFIRM on an armed destructive button.
   with them. J and K move only in lists of up to 11 entries, or when no entry
   starts with that letter. Idle times, battery levels, history size and key
   repeat are choices.
-- **Accent.** Red lines mark attention: the focus ring, a focused text field, an
-  open dropdown, the current page bar, a 16 px tick on each section rule and a
-  dot on a fresh status line. Other fills are ink.
+- **Marks.** A lit bar marks the current page and the current choice. A light ring
+  shows the keyboard focus. Red marks only a problem, a fresh status line and the
+  second step of a dangerous button.
 - **Notifications** has a section, "Turns on by itself", for the automatic rules
   and the schedule.
 - **About** has a list, "Where settings live", with the file that each page
   writes.
 - **Displays** keeps edits in a draft. The canvas and the rows show them, and the
-  status bar says what changed, with DISCARD and APPLY. APPLY applies all
-  edits at once and starts the 15 s KEEP or REVERT. The page list and
+  status bar says what changed, with Discard and Apply. Apply applies all
+  edits at once and starts the 15 s Keep or Revert. The page list and
   ESC do not leave the page while there is a draft. The new primary
   screen is saved with the rest. The display panel in the shell still applies each change at once.
 - **Sliders** show the dragged value after release until the device reports it

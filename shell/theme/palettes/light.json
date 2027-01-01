@@ -8,9 +8,9 @@
   "ink": "#101619",
   "inkMutedAlpha": 0.74,
   "inkFaintAlpha": 0.1,
-  "signal": "#E0321A",
+  "signal": "#D62C15",
   "signalText": "#B3240F",
-  "onSignal": "#140300",
+  "onSignal": "#FFFFFF",
   "compute": "#2347C4",
   "store": "#0A6F40",
   "link": "#6730C0"

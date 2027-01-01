@@ -25,30 +25,36 @@ A value that is not a token is a bug, unless this file lists it as an exception.
 
 | Token | Light | Dark | Role. Use it for this only |
 |---|---|---|---|
-| `paper` | `#EEEDE9` | `#111111` | Background of every surface |
-| `paperRaised` | `#F6F5F2` | `#1A1A1A` | Surfaces over the desktop (panels, launcher, tickets, menus) and a highlighted row |
-| `ink` | `#141414` | `#E9E7E2` | Text, rules, outlines, the "on" side of a control |
-| `inkMuted` | ink at 70% | ink at 70% | Hints, captions, secondary values |
-| `inkFaint` | ink at 14% | ink at 14% | Hover tint, row separators, inactive ticks. Never text |
-| `signal` | `#F2361D` | `#FF4B2B` | Attention: fills, lines and marks. See the red rules below |
-| `signalText` | `#C92812` | `#FF4B2B` | Red words. `Label` uses it for `tone: "signal"` |
-| `onSignal` | `#141414` | `#111111` | Text on a `signal` fill |
-| `compute` | `#2B4FCC` | `#7C97FF` | Data channel: processor and power (CPU, temperature, watts) |
-| `store` | `#0F7A45` | `#4CCF88` | Data channel: things that fill (memory, disk, battery charge) |
-| `link` | `#7139C9` | `#B68CFF` | Data channel: things that flow (network, audio, display cables) |
+| `paper` | `#CFD5D7` | `#040506` | The screen: desktop, bar, lock screen |
+| `surface` | `#E2E7E8` | `#0D0F11` | What lies on the screen: desktop displays, groups in Settings, windows |
+| `paperRaised` | `#EEF2F2` | `#1A1E22` | What floats: panels, launcher, notifications, menus |
+| `well` | `#D3DADC` | `#2A3036` | Controls and the selected row |
+| `track` | `#C6CED0` | `#24292E` | The unlit part of a meter, a switch that is off, a text field |
+| `ink` | `#101619` | `#F1F6F8` | Text, and lit things without a color of their own |
+| `inkMuted` | ink at 74% | ink at 66% | Hints, captions, secondary values |
+| `inkFaint` | ink at 10% | ink at 12% | Hover tint. Never text |
+| `seam` | ink at 7% | ink at 7% | The line between two rows of a list |
+| `edge` | ink at 9% | ink at 9% | The quiet edge of a floating thing |
+| `focus` | ink | ink | Keyboard focus |
+| `signal` | `#D62C15` | `#FF4B2B` | A problem, or the second step of a dangerous action |
+| `signalText` | `#B3240F` | `#FF6A4D` | Red words. `Label` uses it for `tone: "signal"` |
+| `onSignal` | `#FFFFFF` | `#140300` | Text on a `signal` fill |
+| `compute` | `#2347C4` | `#7FA0FF` | Data channel: processor and power (CPU, temperature, watts) |
+| `store` | `#0A6F40` | `#4FE39A` | Data channel: things that fill (memory, disk, battery charge) |
+| `link` | `#6730C0` | `#BE95FF` | Data channel: things that flow (network, audio, display cables) |
 
 ### Data channels
 
 Each of the three channel colors stands for a kind of quantity, like the colored
 knobs on an OP-1. A channel color means the same thing on every surface.
 
-- Use them only for live data: a figure's caption, a meter fill, a history
-  barcode, the live parts of a drawing (charge cells, cables, packets).
+- Use them only for live data: a figure's caption, a meter fill, history
+  bars, the live parts of a drawing (charge cells, cables, packets).
 - Do not use them for the bar frame, buttons, body text or attention. Attention
   is red.
 - The number itself stays `ink`. The caption and the meter carry the color.
-- On `paper`, every channel measures 4.6:1 or more in both modes, so a channel
-  caption is readable text.
+- On `surface` and `paperRaised`, every channel measures 5.0:1 or more in both
+  modes, so a channel caption is readable text.
 
 ### Measured contrast
 
@@ -56,47 +62,40 @@ These values use the WCAG formula. Measure again after each palette change.
 
 | Pair | Light | Dark | Needed | Result |
 |---|---|---|---|---|
-| `ink` on `paper` | 15.7 | 15.3 | 4.5 | Pass |
-| `inkMuted` on `paper` | 6.4 | 7.8 | 4.5 (text) | Pass |
-| `inkMuted` on a hovered row, lowest | 5.5 | 5.6 | 4.5 (text) | Pass |
-| `signalText` on `paper` | 4.7 | 5.7 | 4.5 (text) | Pass |
-| `signal` on `paper` (rings, ticks) | 3.4 | 5.7 | 3.0 (UI) | Pass |
-| `onSignal` on `signal` (CONFIRM) | 4.7 | 5.7 | 4.5 | Pass |
-| `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
-
-Muted text must also pass on a hovered row, because the hover tint lowers the
-contrast. That is why `inkMuted` is 70% and not less.
+| `ink` on `paper` | 12.3 | 18.7 | 4.5 | Pass |
+| `inkMuted` on `paper` | 6.3 | 8.1 | 4.5 (text) | Pass |
+| `inkMuted` on `well` | 6.5 | 6.3 | 4.5 (text) | Pass |
+| `signalText` on `paper` | 4.5 | 7.2 | 4.5 (text) | Pass |
+| `signal` on `track` | 3.1 | 4.4 | 3.0 (UI) | Pass |
+| `onSignal` on `signal` | 5.0 | 6.0 | 4.5 | Pass |
+| Lowest channel on `track` (a meter) | 3.9 | 5.8 | 3.0 (UI) | Pass |
 
 ### The red rules
 
-Red (`signal`) means "look here". It comes in two kinds.
+Red (`signal`) means "there is a problem" or "this cannot be undone". Use it for:
 
-**Fills.** At most one red fill is visible on a surface at a time:
+- Confirm, the armed second step of a dangerous button.
+- A critical state: battery low, a critical notification, the processor at its
+  limit for 10 s, a wrong password, a field with a wrong value.
+- A small mark that something needs attention: a tray icon, a page in Settings,
+  the dot before a fresh status line.
 
-- CONFIRM, the armed second step of a destructive button. A main action
-  (APPLY, KEEP, JOIN) is ink filled, not red.
-- A critical state: low-battery OSD, a critical notification, a critical
-  figure (battery at the low threshold, CPU temperature at its limit for 10 s), hazard
-  `Stripes`.
+**Never** use red for decoration, success, hover, keyboard focus, a main action
+or the current one of several. Show one red fill at a time.
 
-**Lines and marks.** Several can appear together, because they do not compete
-with a fill:
+Color never carries meaning alone. Every red state also has a word, a shape or a
+position.
 
-- The keyboard focus ring (`Theme.focusRing`, 2 px).
-- A focused text field's border.
-- An open dropdown's border and its current-item bar.
-- The current page bar in the Settings page list.
-- The dot before a fresh status line, and the error and recording
-  StateCells.
-- A marker on a scale where the position is the value (night warmth).
+### Lit things
 
-**Never** use red for decoration, body text, success, a hover state, two peer
-buttons, or the current workspace. "You are here" is ink filled: it is always on
-the screen, and red that is always there stops meaning "look here".
+What is on, current or full is lit. What is off or empty is dark (`track`).
 
-Color never carries meaning alone. Every red state also has a word, a shape
-or a position: `CONFIRM` replaces `FORGET`, the ring is a frame, the tick is
-a position.
+- `Lit` is a 3 px bar. It marks the current workspace, tab, choice or row: under
+  it, or on its left in a list. A selected row also gets a `well` fill.
+- `Meter` is a row of segments, lit up to the value.
+- `Glow` puts light around a lit thing. It shows in dark mode only. The shell
+  draws without the GPU, so the light is a small image, not a blur. Run
+  `scripts/glow.py` after a change of the dark palette.
 
 ## 3. Type
 
@@ -107,36 +106,28 @@ Sizes are in logical pixels.
 
 | Token | Size | Face and case | Use |
 |---|---|---|---|
-| `sizeCaption` | 12 | Mono caps | Section names, notes, key legends, units |
-| `sizeLabel` | 13 | Mono caps | Bar keys, button text, choice text |
+| `sizeCaption` | 12 | Sans | Notes, units, key caps |
+| `sizeLabel` | 13 | Sans | Labels, buttons, choices, bar |
 | `sizeHint` | 14 | Sans | Hints under a label, secondary lines |
-| `sizeBody` | 15 | Sans | Values, inputs, menu and dropdown items, status line |
+| `sizeBody` | 15 | Sans | Values, inputs, menu items, names of groups |
 | `sizeRow` | 16 | Sans | Settings row labels, page summaries |
-| `sizeReadout` | 20 | Doto Black | Meter read-outs in panels and Settings sliders |
-| `sizeTitle` | 22 | Sans 500 | Panel and window titles |
-| `sizePage` | 32 | Sans 500, -0.6 px | Settings page titles |
-| `sizeDisplay` | 160 | Sans 500 | Workspace numeral (the clock is a figure, thin) |
-| `sizeFigure` | 56 | Sans ExtraLight | Hero figure in a panel (`Figure`) |
-| `sizeFigureL` | 72 | Sans ExtraLight | Hero figure on the desktop |
-
-The hero figure (`primitives/Figure.qml`) is the main number of a surface. It is
-thin and large, with a caption in the channel color above it and a muted unit
-after it. Use one or two per surface. Thin weights need size, so never set a
-figure below 40 px.
+| `sizeTitle` | 22 | Sans | Launcher input |
+| `sizePage` | 32 | Sans 500 | Settings page titles |
+| `sizeFigure` | 56 | Doto Black | The main number of a surface (`Figure`) |
 
 Rules:
 
-- **Mono caps is for the machine** (keys, units, section names, button text).
-  **Sans sentence case is for reading** (labels, hints, messages). Never set
-  a sentence in mono caps.
-- Text the user owns keeps its own case: window titles, SSIDs, app names,
-  file names.
-- Numbers that change are tabular (Geist Mono or Doto), so they do not jitter.
-- A unit sits after its number, one size smaller and muted: `64 %`, `2800 K`.
-- Only display text (19 px and up: clock, numerals, media title) may use a
-  literal size. Everything smaller uses a token. The lint checks this.
-- Do not go below 12 px. On a 15.6 inch full HD screen at 125%, capitals at
-  12 px are only 1.9 mm high.
+- The time and the main number of a surface are in dots. Dots are hard to read
+  when they are small, so never set them below 40 px. Use one or two figures for
+  each surface.
+- All other text is sans, with a capital only at the start. Do not write words in
+  capitals.
+- The fixed-width font is for keys, commands and code.
+- Text the user owns keeps its own case: window titles, SSIDs, app names, files.
+- Numbers that change are tabular, so they do not jitter.
+- A unit sits after its number, smaller and muted: `64 %`, `2800 K`.
+- Only text of 19 px and up may use a literal size. The lint checks this.
+- Do not go below 12 px.
 - Give text room to grow. Get a width from the text itself, not from the number
   of letters. Elide or wrap text that has a fixed width.
 
@@ -146,11 +137,11 @@ The Appearance page has two font settings. Both take any installed font.
 
 | Setting | Sets | Values |
 |---|---|---|
-| `look.face` | `Theme.sans`: names, sentences, large figures | `geist` (default), `sometype`, or a font name |
-| `look.mono` | `Theme.mono`: labels, numbers, buttons | empty (default) or a fixed-width font name |
+| `look.face` | `Theme.sans`: all text | `geist` (default), `sometype`, or a font name |
+| `look.mono` | `Theme.mono`: keys, commands, code | empty (default) or a fixed-width font name |
 
 When `look.mono` is empty, it follows `look.face`: Sometype Mono for `sometype`,
-Geist Mono for all others. Doto always sets the dot-matrix read-outs. Never
+Geist Mono for all others. Doto always sets the time and the figures. Never
 write a font name in a component. Use `Theme.sans`, `Theme.mono` or `Theme.dots`.
 
 ### Size
@@ -163,29 +154,23 @@ Check a new surface at a scale of 100 %, 125 % and 150 %.
 ## 4. Grid, lines and shape
 
 - Base unit 8 px. Gaps 4, 8, 12, 16, 24, 48 (`gapXs`, `gapS`, `gapSm`, `gapM`,
-  `gapL`, `gapXl`). Use 16 from a frame to its content, and 12 in small frames
-  such as tickets and menus.
+  `gapL`, `gapXl`). Use 16 from the edge of a surface to its content.
 - The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
   left (`barWidth`, `bar.side: left`).
   - The column has workspace blocks 50 px wide. Read-outs stack the icon over the
-    value, and the clock is thin hours over minutes.
+    value, and the clock is hours over minutes.
   - Panels open under a read-out in the strip, and beside it in the column.
   - Code that places things under the bar reads `barTop` and `barInset`.
-- Group with space first. The gap between groups is at least twice the gap
-  inside one. Add a rule only where space is not enough.
-- Lines: `hairline` 1 px for outlines and separators, `sectionRule` 2 px for
-  strong section edges, `focusRing` 2 px for focus.
-- Draw every outline with `Box` and every line with `Rule`. Do not use the
-  border of a `Rectangle`. At 125 % Qt draws that border 1 pixel thick on one
-  side and 2 pixels on another. `Box` and `Rule` always use whole pixels of the
-  screen. The lint checks this.
-- When content fills a `Box` to its edges, set `over: true`. Do not inset the
-  content by 1 px, because that leaves a gap at some scales.
+- Group with space and fill. Nothing has an outline, except a floating thing: it has
+  a 1 px `edge`, because an app of the same color can be under it. A list can have a
+  `seam` between its rows.
+- Draw every line with `Rule` and every outline with `Box`. At 125 % Qt draws the
+  border of a `Rectangle` 1 pixel thick on one side and 2 pixels on another. `Box`
+  and `Rule` always use whole pixels of the screen. The lint checks this.
+- When content fills a `Box` to its edges, set `over: true`.
 - All corners are square.
 - A list or page that can be longer than its space has a `ScrollBar`.
-- Do not use shadows, gradients or blur for depth on shell surfaces. A raised
-  thing gets an outline. Hyprland blurs only behind app windows that are
-  translucent by their own choice.
+- Do not use shadows, gradients or blur for depth. A higher layer is lighter.
 
 ### Control heights
 
@@ -195,51 +180,34 @@ Check a new surface at a scale of 100 %, 125 % and 150 %.
 | `controlM` | 32 | Buttons, choices, dropdowns, text fields, list and menu rows |
 | `controlL` | 40 | Launcher rows and footers |
 
-A `KeyCap` is 20 px high and at least 24 px wide. It is part of a hint, not a
+A `KeyCap` is 20 px high and at least 20 px wide. It is part of a hint, not a
 control of its own.
 
 ### Drawings
 
 A surface about a device shows a drawing of it (`shell/drawings/`): battery cell,
-screen layout, uplink path, speaker, sun, turntable, the sun's path.
+screen layout, uplink path, speaker, sun.
 
-- 1 px line art in `ink`. Only the live part takes a channel color (charge
-  cells, cables, packets, sound arcs, the record label).
+- Solid blocks or 2 px lines. Only the live part takes a channel color (charge
+  cells, cables, packets, sound arcs).
 - Drawings show real state. The screen layout is to scale and matches Hyprland.
-  The battery fills with the charge. The tonearm follows the track position.
+  The battery fills with the charge.
   Never add a decorative picture.
 - A drawing moves only while the surface is visible and the real thing moves
-  (packets with traffic, the record while music plays).
-- A `Leader` (callout line with a dot on the thing) ties a drawing to the
-  value that names it.
+  (packets with traffic).
+- Each kind of value has its own drawing: `Levels` for what the processor did, a
+  `Meter` for what fills, a `Meter` with a limit line for the temperature.
 
-### Texture and the open grid
+### Tiles
 
-| Primitive | Means | Use |
-|---|---|---|
-| `Hatch` | Empty, off, not available | Empty battery cells, an off screen, a missing network hop |
-| `Stripes` | Critical | Battery critical, a critical notification edge. Counts as the red fill |
-| `Ticks` | A framed area without a full box | Open frames inside a surface |
-| Desktop grid | The board everything sits on | Faint crosses every 96 px (`desktop.grid`) |
+`primitives/Tile.qml` is a surface on the screen: the desktop displays, the page
+header in Settings and the frames in the Overview. It has a fill and no outline.
 
-### Tiles (v3)
-
-The tile (`primitives/Tile.qml`, `docs/design-v3.md`) is the frame for
-desktop widgets, the Settings page header and Settings groups.
-
-- The frame is 1 px ink. An optional head row has a rule under
-  it. `inverse` fills the head with ink for an LCD-style header.
-- The index is the order of the tile on its surface (`001`, `01`), in a notch in
-  the top border. It counts as structure. Never use it as a serial number or ID.
-- Crop marks are optional, for the hero tile only. The live desktop has none.
-- The stub is a torn-off column of live values, with the key over the value. More
-  than two pairs make two columns. Never rotate text. Show real values only.
-- Keep tiles plain. Do not show a value twice on one surface, and do not add
-  decorative glyphs.
-- The workspace numeral is a solid tile figure, not an outline.
-- Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in
-  ink. Tray icons and the app icons on the workspaces are the exception:
-  apps own them, so they keep their own colors (ink silhouettes lost detail at 18 px).
+- The head line is optional and quiet. `on` lights the lower edge.
+- `stub` shows live facts on the right, with the key over the value.
+- Show real values only, and do not show a value twice on one surface.
+- Icons are 1-bit 12 by 12 pixel glyphs (`primitives/icons.js`), drawn in ink.
+  Tray and app icons keep their own colors, because apps own them.
 
 ### Settings layout
 
@@ -248,11 +216,9 @@ desktop widgets, the Settings page header and Settings groups.
   24 px apart. Minimum row height 48 px.
 - The control shows the state. Do not repeat it as text. A read-only fact
   sits where the control would be.
-- Page list groups: 01 LOOK, 02 DEVICES, 03 CONNECT, 04 SYSTEM.
-- The page header is a ticket: title, summary, and a stub with the page's
-  live values.
-- Each section heads a framed group with its number in the border. The frame
-  stands 16 px out from the rows.
+- The page header has the title, a summary and the page's live values.
+- Each section has a name over a group of rows. The group is a `surface`, 16 px
+  wider than the rows on both sides.
 - The bottom status bar is 48 px and always present.
 
 ## 5. Components
@@ -270,34 +236,34 @@ desktop widgets, the Settings page header and Settings groups.
 | A fact | `SettingRow { value: ... }` with no control | `settings/SettingRow.qml` |
 
 Bar panels and Settings use the same five controls. A button says what it does,
-never a state: "USE", not "IN USE". A state is a switch or plain text. The switch
-has the I and O marks of a power switch, so it does not depend on color.
+never a state: "Use", not "In use". A state is a switch or plain text. The knob of a
+switch is on the right when it is on, so it does not depend on color.
 
 `Cell` is the base for bar cells, calendar days, arrows and the screenshot bar.
 Other parts in `shell/primitives/`: `Fader`,
-`TickScale`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
+`Meter`, `Glow`, `Lit`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
 
 ### States every control has
 
 | State | Look |
 |---|---|
-| Rest | Ink outline, ink text |
+| Rest | `well` fill, ink text |
 | Hover | `inkFaint` tint and a hand cursor. Never red |
-| Pressed | The cell flips: an outline fills with ink, a filled cell opens |
+| Pressed | A lighter fill |
 | Main action | Ink fill, one per surface |
-| Selected / on | Ink fill, paper text |
-| Keyboard focus | 2 px `signal` ring on the row |
-| Open (dropdown) | 2 px `signal` border, list over everything |
+| Selected, current | Lit bar and ink text. A row also has a `well` fill |
+| On (a switch) | Ink fill, knob on the right |
+| Keyboard focus | 2 px `focus` ring on the row |
+| Open (dropdown) | 2 px `focus` ring, list over everything |
 | Disabled | Whole row at 45% opacity. Not reachable by Tab |
-| Armed (destructive) | `signal` fill, text `CONFIRM` |
+| Armed (destructive) | `signal` fill, text `Confirm` |
 
 ### Sliders
 
-DATUM has one slider design: `TickScale` ticks with a 3 px fill for levels, or a
-2 px marker for positions. Settings uses `Level` (240 px, Doto read-out). Panels
-use `Fader` at the panel width, with the read-out above. The fill is ink, or red
-for the current output. During a drag, and until the device confirms, the slider
-shows the value under the pointer.
+DATUM has one slider design: a `Meter` with lit segments for levels, or with one
+lit bar for positions. Settings uses `Level` (240 px, number on the right). Panels
+use `Fader` at the panel width, with the number above. During a drag, and until the
+device confirms, the slider shows the value under the pointer.
 
 ## 6. Interaction
 
@@ -323,13 +289,13 @@ shows the value under the pointer.
   item, and the next tip opens at once. A click, a scroll or a key closes it. A
   button with a clear label has no tip, and nothing essential is only in a tip.
 - **Feedback.** Every change says what happened. Settings writes show
-  "<row> · <value> · saved" with UNDO for 6 s (Ctrl+Z also undoes).
-- **Risky changes wait.** Display changes go to a draft with DISCARD and APPLY.
-  After APPLY they revert in 15 s unless you keep them. A move or a screen that
+  "<row> · <value> · saved" with Undo for 6 s (Ctrl+Z also undoes).
+- **Risky changes wait.** Display changes go to a draft with Discard and Apply.
+  After Apply they revert in 15 s unless you keep them. A move or a screen that
   you turn off stays at once. Destructive actions need
   a second click.
 - **Live values.** Volume, brightness, warmth and pointer speed apply during the
-  drag. They never wait for APPLY.
+  drag. They never wait for Apply.
 
 ## 7. Motion
 
@@ -338,14 +304,14 @@ shows the value under the pointer.
 | Default transition | `durDefault` 220 ms, `curveEmphasized` |
 | Close | `durClose` 140 ms, fade only |
 | Hover in, OSD | `durFast` 90 ms |
-| Panel open | Fade plus `slideOpen` 8 px from the anchor edge |
+| Panel open | Fade. Menus in the middle also rise `slideOpen` 8 px |
 | Selection bars, page switch, dropdown | 0 ms. Snap, like a terminal |
 | While dragging | No animation. The value follows the pointer |
 | Named states (`StateCell`) | Whole steps, no easing: busy, waiting, connecting, syncing, done, error, recording, idle |
 
 All durations scale with `Theme.speed`. Settings > Appearance > Reduce motion
 (`look.reduceMotion`) sets it to 0: panels, windows and workspaces change at once,
-and the record and the network drawing stand still. The idle dim still fades,
+and the network drawing stands still. The idle dim still fades,
 because it is a warning, and `StateCell` still steps, because it says that work
 goes on. A new animation must use `Theme.speed` or `Theme.still`. A state change never relies on motion
 alone: the end state is always visible without it.
@@ -366,7 +332,7 @@ alone: the end state is always visible without it.
 1. `scripts/design-lint.sh` passes.
 2. Every value comes from `Theme`, or is a display size of 19 px or more.
    Controls use `controlS`, `controlM` or `controlL`.
-3. At most one red fill is visible. Red lines follow section 2.
+3. Red follows the rules in section 2.
 4. The right control from the table in section 5.
 5. Keyboard path works, and the focus ring shows.
 6. Checked in light and dark, at 100 %, 125 % and 150 % scale, on
@@ -376,7 +342,7 @@ alone: the end state is always visible without it.
 
 ## 10. Known exceptions and open work
 
-- `SettingsWindow.qml` holds two filled buttons (APPLY and KEEP). They never show
+- `SettingsWindow.qml` holds two filled buttons (Apply and Keep). They never show
   at the same time.
 - The shell's display panel still applies changes at once. Settings Displays
   uses a draft.

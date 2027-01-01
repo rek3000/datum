@@ -95,7 +95,7 @@ datum/
     settings/           Settings window, row controls, pages/
     theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
-                        MetaBlock, TickScale, Tile, PixelIcon, StateCell,
+                        MetaBlock, Meter, Glow, Lit, Tile, PixelIcon, StateCell,
                         Ease, Digits (icons.js: 1-bit glyphs)
     services/           Audio, Brightness, Ctm, Displays, Network, Night,
                         Notifs, Power, Settings, ...
@@ -134,8 +134,8 @@ have them, and there the windows keep the plain border.
 - The label is the window title, cut to 60 columns and to the window's width.
   A window with no title shows its app class. The bar already shows the
   workspace number, so the tab does not. Screenshots can hold private titles.
-- The focused window has an ink fill and paper text. Other windows have a paper
-  fill, a faint outline and muted text. Colors follow
+- The focused window has a lighter tab with a lit line on top. Other windows have a
+  `surface` tab and muted text. Colors follow
   `~/.local/state/datum/mode`, which the tab reads once a second.
 - The tab has no bottom line, and windows with a tab have square corners. The
   tab and the window border read as one shape.
