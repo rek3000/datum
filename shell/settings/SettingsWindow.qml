@@ -45,6 +45,7 @@ FloatingWindow {
     { page: "appearance", label: "Text font", keys: "font face typeface sometype geist text" },
     { page: "appearance", label: "Label font", keys: "font face typeface mono numbers buttons" },
     { page: "appearance", label: "Apps follow the mode", keys: "colors theme gtk qt kde ghostty" },
+    { page: "appearance", label: "Reduce motion", keys: "animation animations accessibility still slide" },
     { page: "appearance", label: "Workspace numeral", keys: "desktop number background" },
     { page: "appearance", label: "Time", keys: "desktop time clock date widget" },
     { page: "appearance", label: "System", keys: "desktop cpu memory disk temperature widget" },

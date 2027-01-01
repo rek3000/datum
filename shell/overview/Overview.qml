@@ -295,7 +295,7 @@ Scope {
             Component.onCompleted: if (intro) introAnim.start()
             SequentialAnimation {
               id: introAnim
-              PauseAnimation { duration: Math.max(0, Math.min(8, win.sheets.findIndex((x) => x.id === frame.modelData.id))) * 24 }
+              PauseAnimation { duration: Math.max(0, Math.min(8, win.sheets.findIndex((x) => x.id === frame.modelData.id))) * 24 * Theme.speed }
               ParallelAnimation {
                 Ease { target: frame; property: "opacity"; to: 1 }
                 Ease { target: rise; property: "y"; to: 0.02 }

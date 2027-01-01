@@ -12,6 +12,13 @@ Singleton {
   property int mem: 0
   property int temp: 0
   property int disk: 0                 // % of / used
+  // The temperature limit: the CPU sensor's own, else where the firmware shuts
+  // the computer down, else 100. hot: within 2 degrees of it for 10 s, until it
+  // is 5 degrees below. A short peak under load is normal and is not hot.
+  property int tempLimit: 100
+  property bool hot: false
+  property int near: 0                 // samples in a row close to the limit
+  onActiveChanged: near = 0
 
   property var last: null              // previous /proc/stat totals
 
@@ -36,8 +43,12 @@ Singleton {
   property string tempPath: ""
   Process {
     running: true
-    command: ["sh", "-c", "for n in k10temp zenpower coretemp cpu_thermal acpitz; do for d in /sys/class/hwmon/hwmon*; do [ \"$(cat $d/name)\" = $n ] && [ -r $d/temp1_input ] && echo $d/temp1_input && exit; done; done"]
-    stdout: StdioCollector { onStreamFinished: root.tempPath = text.trim() }
+    command: ["sh", "-c", "for n in k10temp zenpower coretemp cpu_thermal acpitz; do for d in /sys/class/hwmon/hwmon*; do [ \"$(cat $d/name)\" = $n ] && [ -r $d/temp1_input ] && echo $d/temp1_input && break 2; done; done; [ -r $d/temp1_input ] || exit 0; cat $d/temp1_crit 2>/dev/null || for t in /sys/class/thermal/thermal_zone*/trip_point_*_type; do [ \"$(cat $t)\" = critical ] && cat ${t%type}temp && break; done"]
+    stdout: StdioCollector { onStreamFinished: {
+      const [path, limit] = text.trim().split("\n"), t = Math.round(Number(limit) / 1000);
+      root.tempPath = path;
+      if (t >= 80 && t <= 110) root.tempLimit = t;      // some firmware reports nonsense
+    } }
   }
 
   Timer {
@@ -56,7 +67,11 @@ Singleton {
       for (const l of meminfo.text().split("\n")) { const p = l.split(/:\s+/); if (p.length > 1) m[p[0]] = parseInt(p[1]); }
       if (m.MemTotal) root.mem = Math.round(100 * (m.MemTotal - m.MemAvailable) / m.MemTotal);
       const t = parseInt(tempFile.text());
-      if (!isNaN(t)) root.temp = Math.round(t / 1000);
+      if (isNaN(t)) return;
+      root.temp = Math.round(t / 1000);
+      root.near = root.temp >= root.tempLimit - 2 ? root.near + 1 : 0;
+      if (root.near >= 5) root.hot = true;
+      else if (root.temp < root.tempLimit - 5) root.hot = false;
     }
   }
 }

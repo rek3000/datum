@@ -47,11 +47,11 @@ Rectangle {
     color: Theme.paper
     Rule { visible: !root.side; anchors.bottom: parent.bottom; width: parent.width; end: true }
     Rule { visible: root.side; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
-    // Workspace blocks: the first is the current one (red).
+    // Workspace blocks: the first is the current one (ink).
     Grid {
       x: root.side ? 2 : 22; y: root.side ? 22 : 2
       columns: root.side ? 1 : 5; spacing: 2
-      Repeater { model: 3; Rectangle { width: root.side ? root.barW - 4 : 6; height: root.side ? 8 : root.barH - 4; color: index === 0 ? Theme.signal : Theme.inkFaint } }
+      Repeater { model: 3; Rectangle { width: root.side ? root.barW - 4 : 6; height: root.side ? 8 : root.barH - 4; color: index === 0 ? Theme.ink : Theme.inkFaint } }
     }
     // Read-outs and clock, as a line of ink.
     Rectangle {

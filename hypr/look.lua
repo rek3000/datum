@@ -35,9 +35,22 @@ hl.config({
   },
 })
 
+-- Settings > Appearance > Reduce motion: windows and workspaces change at once.
+local settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
+local function read_still()
+  local f = io.open(settings_file, "r")
+  if not f then return false end
+  local text = f:read("a"); f:close()
+  return text:match('"reduceMotion"%s*:%s*(%a+)') == "true"
+end
+local still = read_still()
+hl.config({ animations = { enabled = not still } })
+
 -- `datum mode` and DATUM Settings write the mode file. Lua has no file watch,
--- so a timer reads it once a second and recolours the borders on change.
+-- so a timer reads both files once a second and applies a change.
 require("datum.repeat_every")(1000, function()
+  local s = read_still()
+  if s ~= still then still = s; hl.config({ animations = { enabled = not s } }) end
   local m = read_mode()
   if m == border_mode then return end
   border_mode = m

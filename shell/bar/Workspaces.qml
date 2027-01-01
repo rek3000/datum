@@ -63,7 +63,7 @@ Item {
         readonly property int shown: ws.apps.length <= root.most ? ws.apps.length : root.most - 1
         implicitWidth: root.vertical ? 50 : Math.max(30, items.width + 12)
         implicitHeight: root.vertical ? 30 : 26
-        kind: ws.active ? "active" : ws.urgent ? "outline" : ws.windows ? "occupied" : "empty"
+        kind: ws.active ? "inverse" : ws.urgent ? "outline" : ws.windows ? "occupied" : "empty"
         line: kind === "outline" || target ? Theme.focusRing : 0
         tipBar: true
         tip: root.tips && !root.carried ? ws.apps.map((a) => a.windows.length > 1 ? a.name + " (" + a.windows.length + ")" : a.name).join(", ") : ""

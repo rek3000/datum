@@ -110,7 +110,7 @@ Item {
     Rule { width: parent.width; color: root.lineCol; opacity: link.on ? 1 : 0.5 }
     property real phase: 0
     NumberAnimation on phase {
-      running: root.live && link.on && link.rate > 512; loops: Animation.Infinite
+      running: root.live && link.on && link.rate > 512 && !Theme.still; loops: Animation.Infinite
       from: 0; to: 1
       // 1 KB/s crawls, 10 MB/s rushes.
       duration: Math.max(300, 2400 - 500 * Math.log10(Math.max(1, link.rate / 1024)))

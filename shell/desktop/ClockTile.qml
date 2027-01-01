@@ -48,17 +48,25 @@ Tile {
       spacing: 0
       Repeater {
         model: [
-          { k: "CPU", v: Stats.cpu, u: "%", c: Theme.compute, max: 100 },
-          { k: "Memory", v: Stats.mem, u: "%", c: Theme.store, max: 100 },
-          { k: "Disk", v: Stats.disk, u: "%", c: Theme.store, max: 100 },
-          { k: "Temp", v: Stats.temp, u: "°C", c: Theme.compute, max: 100 },
+          { k: "CPU", v: Stats.cpu, u: "%", c: Theme.compute },
+          { k: "Memory", v: Stats.mem, u: "%", c: Theme.store },
+          { k: "Disk", v: Stats.disk, u: "%", c: Theme.store },
+          { k: "Temp", v: Stats.temp, u: "°C", c: Theme.compute, from: 20, limit: Stats.tempLimit },
         ].filter((f) => f.k !== "Temp" || Stats.tempPath !== "")
         Column {
           required property var modelData
           width: (root.body.width + 24) / 4
           spacing: 6
-          Figure { caption: modelData.k; value: modelData.v; unit: modelData.u; channel: modelData.c; size: 40; critical: modelData.k === "Temp" && modelData.v >= 95 }
-          TickScale { width: parent.width - 24; height: 10; divisions: 20; value: modelData.v * 100 / modelData.max; tint: modelData.c }
+          // The limit of the temperature is a line on its scale, 20 to 120 °C.
+          readonly property int from: modelData.from ?? 0
+          Figure {
+            id: fig
+            caption: modelData.k; value: modelData.v; unit: modelData.u; channel: modelData.c; size: 40
+            critical: modelData.k === "Temp" && Stats.hot
+          }
+          TickScale { width: parent.width - 24; height: 10; divisions: 20; value: modelData.v - parent.from; mark: modelData.limit ? modelData.limit - parent.from : -1; tint: modelData.c
+            Label { visible: !!modelData.limit; anchors.right: parent.right; y: -fig.height - 6; text: "Max " + modelData.limit; tone: "muted"; size: Theme.sizeCaption }
+          }
         }
       }
     }

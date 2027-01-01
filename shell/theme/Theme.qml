@@ -82,6 +82,7 @@ Singleton {
         const d = JSON.parse(text());
         root.lookFace = d?.look?.face || "geist";
         root.lookMono = d?.look?.mono ?? "";
+        root.still = d?.look?.reduceMotion === true;
         root.barSide = d?.bar?.side === "left" ? "left" : "top";
       } catch (e) {}
     }
@@ -129,13 +130,16 @@ Singleton {
   readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)
 
   // Motion (see docs/design-language.md)
-  property real speed: 1.0
+  // Reduce motion (look.reduceMotion): every change shows at once, nothing
+  // slides or spins. The slow idle dim stays: it is a warning, and only fades.
+  property bool still: false
+  readonly property real speed: still ? 0 : 1
   readonly property int durDefault: Math.round(220 * speed)
   readonly property int durClose: Math.round(140 * speed)
   readonly property int durFast: Math.round(90 * speed)      // OSD and hover in
   readonly property int durTypeOnPerChar: 12
   readonly property int durBlink: 530                        // text cursor half period
   readonly property int durDim: 4000                         // idle dim fade
-  readonly property int slideOpen: 8                         // px a panel travels when opening
+  readonly property int slideOpen: still ? 0 : 8                         // px a panel travels when opening
   readonly property var curveEmphasized: [0.2, 0, 0, 1, 1, 1]
 }

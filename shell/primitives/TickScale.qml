@@ -11,6 +11,7 @@ Item {
   property int divisions: 40
   property bool accent: true           // colored; red signal unless tint is set
   property color tint: Theme.signal    // a data channel color (Theme.link, ...) for data levels
+  property real mark: -1               // a limit on the scale, 0..100: a full-height ink line
   // While dragging (Fader), draw the pointer's value at once, not animated
   // and not waiting for the service to echo it back.
   property bool live: false
@@ -34,6 +35,13 @@ Item {
       anchors.bottom: parent.bottom
       opacity: major ? 0.999 : 0.55
     }
+  }
+  Rectangle {
+    visible: root.mark >= 0
+    anchors.bottom: parent.bottom
+    x: Math.round(root.width * root.mark / 100) - 1
+    width: 2; height: 14
+    color: Theme.ink
   }
   Rectangle {
     visible: root.mode === "fill"

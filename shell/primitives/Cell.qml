@@ -2,7 +2,7 @@ import QtQuick
 import "../theme"
 
 // Small labelled cell used by workspaces, tray, buttons and toggles.
-// kind: "empty" | "occupied" | "active" (signal fill) | "inverse" (ink fill) | "outline"
+// kind: "empty" | "occupied" | "active" (signal fill, for attention only) | "inverse" (ink fill) | "outline"
 // Clickable cells show a hand cursor, a faint tint on hover, and flip while
 // pressed: outline turns ink, a filled cell opens to an outline.
 // interactive: false is for display only, and gives none of these.

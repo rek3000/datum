@@ -30,8 +30,16 @@ PopupWindow {
   readonly property real peak: Math.max(1, ...series)
   readonly property string title: kind === "net" ? ({ "ETH": "Ethernet", "WI-FI": "Wi-Fi" }[Network.summary] ?? "Offline") + " / last 2 min" : "Battery " + Power.percent + " % / last 6 h"
   readonly property var facts: kind === "net"
-    ? [["Down", History.rate(History.netRx[History.netRx.length - 1] ?? 0)], ["Up", History.rate(History.netTx[History.netTx.length - 1] ?? 0)], ["Peak", History.rate(peak)]]
-    : [["Low", Math.round(Math.min(...series.filter((v) => v >= 0), Power.percent)) + " %"], ["High", Math.round(Math.max(...series, Power.percent)) + " %"], ["6 h ago", series[0] >= 0 ? Math.round(series[0]) + " %" : "--"]]
+    ? [["Down", History.rate(History.netRx[History.netRx.length - 1] ?? 0)], ["Up", History.rate(History.netTx[History.netTx.length - 1] ?? 0)]]
+    : [["6 h ago", series[0] >= 0 ? Math.round(series[0]) + " %" : "--"]]
+  // The highest and the lowest value, written at their own bars. The newest of
+  // equal ones. The network has no lowest: it is almost always nothing.
+  readonly property int highAt: series.length && Math.max(...series) > 0 ? series.lastIndexOf(Math.max(...series)) : -1
+  readonly property int lowAt: {
+    const known = series.filter((v) => v >= 0);
+    return kind === "battery" && known.length && Math.min(...known) < Math.max(...known) ? series.lastIndexOf(Math.min(...known)) : -1;
+  }
+  function say(v) { return kind === "net" ? History.rate(v) : Math.round(v) + " %"; }
 
   color: "transparent"
   implicitWidth: 353
@@ -53,12 +61,13 @@ PopupWindow {
       }
       // Barcode: battery scale is 0-100, network scales to the peak.
       Item {
-        width: parent.width; height: 52
+        width: parent.width; height: root.kind === "net" ? 66 : 84
         Row {
           id: bars
           // Newest sample on the right.
           anchors.right: parent.right; anchors.rightMargin: Theme.gapM
-          anchors.bottom: parent.bottom; anchors.bottomMargin: 6
+          anchors.bottom: parent.bottom; anchors.bottomMargin: root.kind === "net" ? 6 : 24
+          height: 40
           spacing: root.kind === "net" ? 1 : 2
           Repeater {
             model: root.series
@@ -71,6 +80,24 @@ PopupWindow {
             }
           }
         }
+        // A word at a bar: above for the highest, below for the lowest.
+        component Note: Item {
+          property int at: -1
+          property string word: ""
+          property bool below: false
+          readonly property Item bar: at >= 0 && at < bars.children.length ? bars.children[at] : null
+          visible: at >= 0
+          x: bars.x + (bar ? bar.x + Math.floor(bar.width / 2) : 0)
+          y: below ? bars.y + 42 : bars.y + 38 - (bar?.height ?? 0)
+          Rule { vertical: true; y: parent.below ? 0 : bars.y - 2 - parent.y; height: parent.below ? 4 : -y }
+          Label {
+            x: Math.max(Theme.gapM - parent.x, Math.min(card.width - Theme.gapM - width - parent.x, -Math.round(width / 2)))
+            y: parent.below ? 4 : bars.y - 4 - height - parent.y
+            text: parent.word + " " + (parent.at >= 0 ? root.say(root.series[parent.at]) : ""); size: Theme.sizeCaption; caps: false
+          }
+        }
+        Note { at: root.highAt; word: root.kind === "net" ? "Peak" : "High" }
+        Note { at: root.lowAt; word: "Low"; below: true }
       }
       Rule { width: parent.width; faint: true }
       Row {

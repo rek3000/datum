@@ -71,6 +71,12 @@ Page {
     }
   }
 
+  SettingRow {
+    label: "Reduce motion"
+    hint: "Panels, windows and workspaces change at once. Nothing slides or spins."
+    Toggle { checked: Settings.value("look.reduceMotion"); onToggled: (c) => Settings.set("look.reduceMotion", c) }
+  }
+
   Section { name: "DESKTOP"; note: "EMPTY WORKSPACES" }
   SettingRow {
     label: "Workspace numeral"

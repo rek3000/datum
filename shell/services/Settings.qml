@@ -16,7 +16,7 @@ Singleton {
     // face: text font, "geist" | "sometype" | an installed font. mono: font for
     // labels and numbers, "" follows face.
     // appColors: apps follow the mode (apps/).
-    look: { face: "geist", mono: "", appColors: true },
+    look: { face: "geist", mono: "", appColors: true, reduceMotion: false },
     bar: { side: "top" },              // top | left
     displays: { primary: "" },
     notifications: {

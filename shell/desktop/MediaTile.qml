@@ -23,7 +23,7 @@ Tile {
     width: 150; height: 124
     progress: Media.length > 0 ? Media.position / Media.length : 0
     playing: Media.playing
-    angle: Media.ticks * 7.5 % 360   // one turn in 4 s
+    angle: Theme.still ? 0 : Media.ticks * 7.5 % 360   // one turn in 4 s
   }
   Column {
     x: deck.visible ? deck.width + 20 : 0
