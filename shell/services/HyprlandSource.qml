@@ -108,13 +108,13 @@ Scope {
   }
   // The app of a window. icon is "" when the theme has none for it.
   function appOf(t) {
+    DesktopEntries.applications.values;   // run again when the app list has loaded
     const c = String(t.wayland?.appId || t.lastIpcObject?.class || "");
     const entry = DesktopEntries.heuristicLookup(c);
     return { name: entry?.name || c.replace(/^.*\./, ""), icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
   }
   // One entry per app.
   function appsOn(id) {
-    DesktopEntries.applications.values;   // run again when the app list has loaded
     const apps = {};
     for (const t of Hyprland.toplevels.values) {
       if (t.workspace?.id !== id) continue;
