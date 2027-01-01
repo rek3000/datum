@@ -103,6 +103,30 @@ function M.id(n)
   return (mon and M.slot(mon) or 0) * 10 + n
 end
 
+-- Take workspace n of this monitor away (the Overview calls it). Its windows
+-- join the one before, and the later workspaces move up one number.
+function M.remove(n)
+  local mon = hl.get_active_monitor()
+  if not mon then return end
+  local base = M.slot(mon) * 10
+  local function at(k) return hl.get_workspace(tostring(base + k)) end
+  local function empty(from, to)
+    for _, w in ipairs(hl.get_windows()) do
+      if w.workspace and w.workspace.id == base + from then send(w, base + to) end
+    end
+    local now = hl.get_active_monitor().active_workspace
+    if now and now.id == base + from then run(hl.dsp.focus({ workspace = base + to, on_current_monitor = true })) end
+  end
+  empty(n, n > 1 and n - 1 or 2)
+  for k = n + 1, 9 do
+    if at(k) then
+      -- A new number keeps the layout. If Hyprland refuses, move the windows.
+      if not at(k - 1) then pcall(run, hl.dsp.workspace.change_id({ workspace = base + k, id = base + k - 1 })) end
+      if at(k) then empty(k, k - 1) end
+    end
+  end
+end
+
 -- keys.bind: Settings > Shortcuts can change these (hypr/keys.lua).
 local keys = require("datum.keys")
 for n = 1, 9 do

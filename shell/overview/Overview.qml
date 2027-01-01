@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import Quickshell.Widgets
 import Quickshell.Wayland
 import Quickshell.Hyprland
 import "../theme"
@@ -9,7 +10,8 @@ import "../services"
 
 // Overview: every workspace in use as a numbered frame on one sheet, like a
 // contact sheet (docs/components.md). Windows sit at their real place and
-// size as live captures, with the class on a tab (titles are never shown).
+// size as live captures, with the app on a tab (titles are never shown).
+// Empty workspaces are small numbers below, with a + to add one.
 // When one covers another (fullscreen, floating, groups), that workspace
 // spreads its windows side by side, so every window shows.
 // Runs in its own GPU-rendered process (shell/overview.qml), started by
@@ -17,8 +19,9 @@ import "../services"
 // toggle`. The shell itself renders in software, which cannot draw captures.
 //   click or ↵    focus that window
 //   click a frame go to that workspace
-//   drag a window onto another frame: move it there
-//   arrows / Tab  select   1-9 go to workspace   Shift+1-9 send the window   Esc close
+//   drag a window onto a frame, a number or +: move it there
+//   arrows / Tab  select   1-9 go to workspace   Shift+1-9 send the window
+//   Q close the window   + add a workspace   - remove the selected one   Esc close
 Scope {
   id: root
   property bool open: false
@@ -155,13 +158,44 @@ Scope {
       function goTo(id) { leave(() => Compositor.focusWorkspace(id)); }
       function moveTo(t, id) {
         Hyprland.dispatch('hl.dsp.window.move({ workspace = ' + Number(id) + ', window = "' + addr(t) + '", follow = false })');
-        refresh.restart();
+        reread();
       }
-      Timer { id: refresh; interval: 120; onTriggered: Hyprland.refreshToplevels() }
+      // Twice: an app can need a moment to close, and a layout to settle.
+      property int again: 0
+      function reread() { again = 2; refresh.restart(); }
+      Timer { id: refresh; interval: 120; onTriggered: { Hyprland.refreshToplevels(); Hyprland.refreshMonitors(); Hyprland.refreshWorkspaces(); if (--win.again > 0) restart(); } }
+      // A window that opens now has no place yet.
+      readonly property int opened: Hyprland.toplevels.values.length
+      onOpenedChanged: reread()
+      function closeWindow(t) { Hyprland.dispatch('hl.dsp.window.close({ window = "' + addr(t) + '" })'); reread(); }
+
+      // ---- workspaces of this screen ----
+      readonly property var spaces: Compositor.workspacesOn(screen)
+      readonly property var spare: spaces.filter((w) => !sheets.some((s) => s.id === w.id))
+      readonly property int count: Compositor.countOn(screen)
+      function add() { if (count < 9) Compositor.addWorkspace(screen); }
+      function remove(id) { if (count > 1 && spaces.some((w) => w.id === id)) { Compositor.removeWorkspace(screen, id); reread(); } }
+      function removeSelected() { remove(selected?.lastIpcObject?.workspace?.id ?? activeWs); }
       function step(d) {
         if (!order.length) return;
         const i = order.indexOf(selected);
         pick(order[(Math.max(0, i) + d + order.length) % order.length]);
+      }
+      // The nearest window that way on the sheet, also in another frame.
+      function toward(dx, dy) {
+        const at = [];
+        Array.from(sheets).forEach((s, i) => {
+          const k = frameW / (monitors[s.monitor]?.w ?? 1920);
+          for (const p of s.windows) at.push({ t: p.t, x: (i % cols) * (frameW + gutter) + (p.x + p.w / 2) * k, y: Math.floor(i / cols) * (frameH + headH + gutter) + (p.y + p.h / 2) * k });
+        });
+        const me = at.find((p) => p.t === selected);
+        if (!me) return step(1);
+        let best = null, least = 1e9;
+        for (const p of at) {
+          const ahead = (p.x - me.x) * dx + (p.y - me.y) * dy, off = Math.abs((p.x - me.x) * dy) + Math.abs((p.y - me.y) * dx);
+          if (ahead > 4 && off <= ahead * 3 && ahead + off * 2 < least) { best = p; least = ahead + off * 2; }
+        }
+        if (best) pick(best.t);
       }
 
       // ---- layout ----
@@ -173,7 +207,8 @@ Scope {
       readonly property real headH: 36                   // Tile.headHeight
       readonly property real top: head.y + head.height + Theme.gapL   // the legend takes the same space below
       readonly property real availW: (width - margin * 2 - gutter * (cols - 1)) / cols
-      readonly property real availH: (height - top - Theme.gapL - margin - gutter * (rows - 1)) / rows - headH - 2
+      readonly property int stripH: 40 + Theme.gapL     // the empty workspaces
+      readonly property real availH: (height - top - Theme.gapL - margin - stripH - gutter * (rows - 1)) / rows - headH - 2
       readonly property real frameW: Math.floor(Math.min(availW, availH * aspect, cols === 1 ? width * 0.6 : 1e9))
       readonly property real frameH: Math.floor(frameW / aspect)
 
@@ -197,7 +232,7 @@ Scope {
       Grid {
         id: grid
         anchors.horizontalCenter: parent.horizontalCenter
-        y: win.top + Math.round((win.height - win.top - Theme.gapL - win.margin - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2)
+        y: win.top + Math.round((win.height - win.top - Theme.gapL - win.margin - win.stripH - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2)
         columns: win.cols
         columnSpacing: win.gutter; rowSpacing: win.gutter
         Repeater {
@@ -217,6 +252,8 @@ Scope {
             readonly property string monName: Hyprland.monitors.values.length > 1 ? (Hyprland.monitors.values.find((m) => m.id === modelData.monitor)?.name ?? "") : ""
             meta: [modelData.id === win.activeWs ? "Now" : "", monName].filter((x) => x).join(" · ")
             inverse: modelData.id === win.activeWs
+            readonly property bool removable: win.count > 1 && win.spaces.some((w) => w.id === modelData.id)
+            metaInset: removable ? 42 : 13
             ink: hot ? Theme.signal : Theme.ink
 
             // Frames rise in one after another when the overview opens
@@ -232,6 +269,12 @@ Scope {
                 Ease { target: frame; property: "opacity"; to: 1 }
                 Ease { target: rise; property: "y"; to: 0.02 }
               }
+            }
+            Cross {
+              parent: frame; visible: frame.removable
+              x: frame.width - width - 5; y: 4
+              wsId: frame.modelData.id; ink: frame.inverse ? Theme.paper : Theme.inkMuted
+              Tip { over: parent.children[1]; text: frame.modelData.windows.length ? "Remove. Its windows join " + String(frame.modelData.id % 10 > 1 ? frame.modelData.id % 10 - 1 : 2).padStart(2, "0") : "Remove" }
             }
             Item {
               width: win.frameW; height: win.frameH
@@ -272,12 +315,18 @@ Scope {
                   // Class tab, as on the window decoration.
                   Box {
                     x: 0; y: 0
-                    width: cls.implicitWidth + 12; height: 20
+                    width: tab.width + 12; height: 24
                     color: shot.sel ? Theme.ink : Theme.paper
-                    Label {
-                      id: cls; anchors.centerIn: parent; size: Theme.sizeCaption
-                      text: (shot.o.class || shot.o.initialClass || "?").replace(/^.*\./, "")
-                      tone: shot.sel ? "paper" : "ink"
+                    readonly property var app: Compositor.appOf(shot.t)
+                    Row {
+                      id: tab
+                      anchors.centerIn: parent; spacing: 6
+                      IconImage { visible: source != ""; anchors.verticalCenter: parent.verticalCenter; implicitSize: 16; mipmap: true; source: parent.parent.app.icon }
+                      Label {
+                        id: cls; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter
+                        text: tab.parent.app.name || "?"
+                        tone: shot.sel ? "paper" : "ink"
+                      }
                     }
                   }
                   // Click focuses; a drag past 8 px lifts a ghost that can be
@@ -285,23 +334,27 @@ Scope {
                   MouseArea {
                     anchors.fill: parent
                     hoverEnabled: true
+                    acceptedButtons: Qt.LeftButton | Qt.MiddleButton
                     property point start
                     onEntered: win.hover(shot.t, mapToItem(overlay, mouseX, mouseY))
                     onPressed: (e) => start = Qt.point(e.x, e.y)
                     onPositionChanged: (e) => {
                       if (!pressed) { win.hover(shot.t, mapToItem(overlay, e.x, e.y)); return; }
                       const p = mapToItem(overlay, e.x, e.y);
-                      if (!ghost.t && Math.hypot(e.x - start.x, e.y - start.y) > 8) {
-                        ghost.width = shot.width; ghost.height = shot.height;
+                      if (!ghost.t && pressedButtons & Qt.LeftButton && Math.hypot(e.x - start.x, e.y - start.y) > 8) {
+                        // Small, so that the numbers below stay in sight.
+                        ghost.width = Math.min(160, shot.width); ghost.height = Math.round(ghost.width * shot.height / shot.width);
                         ghost.label = cls.text; ghost.t = shot.t;
                       }
                       if (ghost.t) { ghost.x = p.x - ghost.width / 2; ghost.y = p.y - ghost.height / 2; }
                     }
-                    onReleased: {
+                    onReleased: (e) => {
+                      if (e.button === Qt.MiddleButton) { if (!ghost.t) win.closeWindow(shot.t); return; }
                       if (!ghost.t) { win.focusWindow(shot.t); return; }
                       const to = ghost.Drag.target?.wsId;
                       ghost.Drag.drop();
                       const t = ghost.t; ghost.t = null;
+                      if (to > win.wsBase + win.count) win.add();       // dropped on +
                       if (to !== undefined && to !== frame.modelData.id) win.moveTo(t, to);
                     }
                   }
@@ -310,6 +363,47 @@ Scope {
             }
           }
         }
+      }
+
+      // The empty workspaces, and + for one more. Each takes a dropped window.
+      component Slot: Cell {
+        id: slot
+        property int wsId: 0
+        readonly property bool hot: slotDrop.containsDrag
+        width: 64; height: 40
+        kind: "outline"; textSize: Theme.sizeHint
+        line: hot ? Theme.focusRing : Theme.hairline
+        stroke: hot ? Theme.signal : Theme.ink
+        DropArea { id: slotDrop; parent: slot; anchors.fill: parent; keys: ["datum-window"]; readonly property int wsId: slot.wsId }
+      }
+      Row {
+        anchors.horizontalCenter: parent.horizontalCenter
+        y: win.height - win.margin - win.stripH
+        spacing: Theme.gapS
+        Repeater {
+          model: win.spare
+          Slot {
+            id: one
+            required property var modelData
+            wsId: modelData.id
+            text: String(modelData.label).padStart(2, "0")
+            onClicked: win.goTo(modelData.id)
+            Cross { parent: one; anchors { right: parent.right; top: parent.top } z: 2; size: 20; visible: win.count > 1 && (one.hovered || over); wsId: one.wsId }
+          }
+        }
+        Slot { visible: win.count < 9; wsId: win.wsBase + win.count + 1; text: "+"; textSize: Theme.sizeRow; tip: "Add a workspace"; tipKeys: ["+"]; onClicked: win.add() }
+      }
+      // Takes a workspace away.
+      component Cross: Rectangle {
+        id: cross
+        property int wsId: 0
+        property int size: 28
+        property color ink: Theme.ink
+        readonly property bool over: crossMouse.containsMouse
+        width: size; height: size
+        color: over ? Theme.signal : "transparent"
+        PixelIcon { anchors.centerIn: parent; name: "cross"; color: cross.over ? Theme.onSignal : cross.ink }
+        MouseArea { id: crossMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); win.remove(cross.wsId); } }
       }
 
       // Drag layer: the lifted window, an outline with its class.
@@ -325,7 +419,7 @@ Scope {
           Drag.active: visible
           Drag.keys: ["datum-window"]
           Drag.hotSpot.x: width / 2; Drag.hotSpot.y: height / 2
-          Box { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.85); line: Theme.focusRing; stroke: Theme.signal }
+          Box { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.5); line: Theme.focusRing; stroke: Theme.signal }
           Label { x: 6; y: 4; text: ghost.label; size: Theme.sizeCaption }
         }
       }
@@ -333,8 +427,9 @@ Scope {
       KeyLegend {
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height - win.margin
-        pairs: [["Focus", "↵", () => win.selected ? win.focusWindow(win.selected) : win.goTo(win.activeWs)], ["Select", ["◀", "▶"], (i) => win.step(i ? 1 : -1)],
-                ["Workspace", "1-9"], ["Send", "⇧ 1-9"], ["Move", "Drag"], ["Close", "Esc", () => root.open = false]]
+        pairs: [["Focus", "↵", () => win.selected ? win.focusWindow(win.selected) : win.goTo(win.activeWs)], ["Select", ["◀", "▶"], (i) => win.toward(i ? 1 : -1, 0)],
+                ["Go to", "1-9"], ["Send window", "⇧ 1-9"], ["Close window", "Q", () => { if (win.selected) win.closeWindow(win.selected); }],
+                ["Add workspace", "+", () => win.add()], ["Remove", "-", () => win.removeSelected()], ["Close", "Esc", () => root.open = false]]
       }
 
       Item {
@@ -345,8 +440,15 @@ Scope {
           if (e.key === Qt.Key_Escape) root.open = false;
           else if (e.modifiers & Qt.ShiftModifier && n >= 1 && n <= 9) { if (win.selected) { win.picked = true; win.moveTo(win.selected, win.wsBase + n); } }
           else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (win.selected) win.focusWindow(win.selected); else win.goTo(win.activeWs); }
-          else if (e.key === Qt.Key_Right || e.key === Qt.Key_Down || e.key === Qt.Key_Tab) win.step(1);
-          else if (e.key === Qt.Key_Left || e.key === Qt.Key_Up || e.key === Qt.Key_Backtab) win.step(-1);
+          else if (e.key === Qt.Key_Tab) win.step(1);
+          else if (e.key === Qt.Key_Backtab) win.step(-1);
+          else if (e.key === Qt.Key_Right) win.toward(1, 0);
+          else if (e.key === Qt.Key_Left) win.toward(-1, 0);
+          else if (e.key === Qt.Key_Down) win.toward(0, 1);
+          else if (e.key === Qt.Key_Up) win.toward(0, -1);
+          else if (e.key === Qt.Key_Q) { if (win.selected && !e.isAutoRepeat) win.closeWindow(win.selected); }
+          else if (e.key === Qt.Key_Plus || e.key === Qt.Key_Equal) win.add();
+          else if (e.key === Qt.Key_Minus) { if (!e.isAutoRepeat) win.removeSelected(); }
           else if (e.key >= Qt.Key_1 && e.key <= Qt.Key_9) win.goTo(win.wsBase + e.key - Qt.Key_0);
           else return;
           e.accepted = true;

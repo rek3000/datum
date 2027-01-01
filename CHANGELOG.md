@@ -3,6 +3,17 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.18
+
+- Overview: empty workspaces show as small numbers, and you can drop a window on
+  them. `+` adds a workspace, and a cross or `-` removes one. Its windows join the
+  workspace before it. Each screen can have 1 to 9.
+- Overview: app icons and names on the windows, arrows that go the way they point,
+  and Q or a middle click to close a window.
+- Super+arrows also reach floating windows. Super+G switches between floating and
+  tiled windows, and Alt+Tab goes to the next window.
+- Super+Shift+arrows move a window.
+
 ## 0.1.17
 
 - Click an app icon on the bar to focus that app. Drag it to another workspace

@@ -22,7 +22,8 @@ Website: <https://datum.ratbase.workers.dev>
   battery. Each one opens from the bar and works with the keyboard.
 - **Notifications**: actions, history and do not disturb.
 - **Window tabs** (optional): a title tab on each window, drawn by Hyprland.
-- **Overview**: every workspace at once. Drag a window to move it.
+- **Overview**: every workspace at once. Drag a window to move it, add or
+  remove workspaces.
 - **Session menu**: shows how many windows will close, and asks for a second
   press before it closes them.
 - **Settings app**: look, devices, network, power, shortcuts and more.
@@ -191,6 +192,10 @@ On other distributions, install the packages listed in
 | `Super+;` | Settings and actions in the launcher |
 | `Super+Shift+V` | Clipboard history |
 | `Super+W` | Overview |
+| `Super+arrows` | Focus the window that way, floating ones too |
+| `Super+Shift+arrows` | Move the window that way |
+| `Super+G` | Switch between floating and tiled windows |
+| `Alt+Tab` | Next window |
 | `Super+F` | Fullscreen on or off |
 | `Super+,` | Settings app |
 | `Super+L` | Lock |

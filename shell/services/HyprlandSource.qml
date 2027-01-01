@@ -50,19 +50,33 @@ Scope {
   }
 
   // dwm style (hypr/workspaces.lua): each screen has its own 1-9 (11-19 on the
-  // second screen show as 1-9 too). All nine are listed, also the empty ones,
-  // plus any other workspace that is on this screen now.
+  // second screen show as 1-9 too). Listed: as many as the user keeps
+  // (workspaces.<screen>, 9 at first), also the empty ones, and more while a
+  // higher one is in use.
   function workspacesOn(screen) {
     const mon = Hyprland.monitorFor(screen);
     if (!mon) return workspaces;
     const shown = mon.activeWorkspace?.id ?? 0, base = Math.floor(Math.max(0, shown) / 10) * 10;
     const here = Hyprland.workspaces.values.filter((w) => w.id > 0 && w.monitor === mon);
-    const ids = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9].map((n) => base + n).concat(here.map((w) => w.id)));
-    if (shown > 0) ids.add(shown);
+    const own = here.map((w) => w.id).concat(shown).filter((id) => id > base && id < base + 10).map((id) => id - base);
+    const count = Math.max(1, Math.min(9, Settings.value("workspaces." + mon.name) ?? 9), ...own);
+    const ids = new Set(Array.from({ length: count }, (_, i) => base + i + 1).concat(here.map((w) => w.id)));
     return [...ids].sort((a, b) => a - b).map((id) => {
       const w = here.find((h) => h.id === id);
       return { id, label: id % 10 || id, active: id === shown, urgent: w?.urgent ?? false, windows: (w?.toplevels.values.length ?? 0) > 0 };
     });
+  }
+
+  // The number of workspaces of a screen, 1 to 9.
+  function countOn(screen) { return Math.min(9, workspacesOn(screen).filter((w) => w.id % 10 > 0).length); }
+  function setCount(screen, n) { const mon = Hyprland.monitorFor(screen); if (mon) Settings.set("workspaces." + mon.name, Math.max(1, Math.min(9, n))); }
+  function addWorkspace(screen) { setCount(screen, countOn(screen) + 1); }
+  // Its windows join the workspace before it (hypr/workspaces.lua).
+  function removeWorkspace(screen, id) {
+    const n = countOn(screen);
+    if (n < 2) return;
+    setCount(screen, n - 1);
+    Quickshell.execDetached(["hyprctl", "eval", 'require("datum.workspaces").remove(' + Number(id % 10) + ")"]);
   }
 
   // Hyprland 0.55+ takes Lua dispatchers; it wraps the string as hl.dispatch(<string>).
@@ -92,19 +106,23 @@ Scope {
     const w = Hyprland.monitorFor(screen)?.activeWorkspace;
     return !w || w.toplevels.values.length === 0;
   }
-  // One entry per app. icon is "" when the theme has none for it.
+  // The app of a window. icon is "" when the theme has none for it.
+  function appOf(t) {
+    const c = String(t.wayland?.appId || t.lastIpcObject?.class || "");
+    const entry = DesktopEntries.heuristicLookup(c);
+    return { name: entry?.name || c.replace(/^.*\./, ""), icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
+  }
+  // One entry per app.
   function appsOn(id) {
     DesktopEntries.applications.values;   // run again when the app list has loaded
     const apps = {};
     for (const t of Hyprland.toplevels.values) {
       if (t.workspace?.id !== id) continue;
-      const c = String(t.wayland?.appId || t.lastIpcObject?.class || "");
-      const entry = DesktopEntries.heuristicLookup(c);
-      const name = entry?.name || c.replace(/^.*\./, "");
+      const { name, icon } = appOf(t);
       if (!name) continue;
       const address = "address:0x" + String(t.address).replace(/^0x/, "");
       if (apps[name]) apps[name].windows.push(address);
-      else apps[name] = { name, windows: [address], icon: Quickshell.iconPath(entry?.icon || c.replace(/^steam_app_/, "steam_icon_"), true) };
+      else apps[name] = { name, windows: [address], icon };
     }
     return Object.values(apps);
   }

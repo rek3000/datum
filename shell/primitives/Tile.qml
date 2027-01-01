@@ -16,6 +16,7 @@ Item {
   property string index: ""
   property string title: ""
   property string meta: ""
+  property int metaInset: 13          // more when something sits at the right of the head
   property bool inverse: false
   property bool crop: false
   property var stub: []
@@ -46,7 +47,7 @@ Item {
     Rectangle { x: -1; y: -1; width: parent.width + (root.stubWidth ? 1 : 2); height: parent.height + 2; visible: root.inverse; color: root.ink }
     Label { x: 13; anchors.verticalCenter: parent.verticalCenter; text: root.title; tone: root.inverse ? "paper" : "ink" }
     Label {
-      anchors { right: parent.right; rightMargin: 13; verticalCenter: parent.verticalCenter }
+      anchors { right: parent.right; rightMargin: root.metaInset; verticalCenter: parent.verticalCenter }
       text: root.meta; tone: root.inverse ? "paper" : "muted"
     }
     Rule { x: -1; y: parent.height; width: parent.width + (root.stubWidth ? 1 : 2); color: root.ink }

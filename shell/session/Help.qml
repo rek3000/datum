@@ -30,14 +30,14 @@ Column {
   readonly property var groups: [
     { name: "Open", rows: [["Launcher", "DATUM launcher"], ["Find files", "Launcher: search files"], ["Quick settings", "Launcher: settings and actions"],
       ["Clipboard history", "Clipboard history"], ["Settings", "DATUM Settings"], ["This menu", "DATUM session menu"], ["Lock", "Lock the screen"], ["Next power profile", "Next power profile"]] },
-    { name: "Windows", rows: [["Close", "(close)"], ["Fullscreen", "Fullscreen the active window"], ["Float or tile", "(float)"], ["Move", "(drag)"], ["Resize", "(resize)"]] },
+    { name: "Windows", rows: [["Close", "(close)"], ["Fullscreen", "Fullscreen the active window"], ["Float or tile", "(float)"], ["Go to the next", "Next window on this workspace"], ["Go that way", "Focus the window on the left", "arrows"], ["Move that way", "Move the window left", "arrows"], ["Floating or tiled", "Switch between floating and tiled windows"], ["Drag", "(drag)"], ["Resize", "(resize)"]] },
     { name: "Workspaces", rows: [["Overview", "Overview"], ["Previous", "Previous workspace on this monitor"], ["Go to", "Workspace 1 on this monitor", true], ["Send window to", "Send window to workspace 1 on this monitor", true]] },
     { name: "Screenshot", rows: [["Choose", "Screenshot: choose region, window or screen"], ["Region", "Screenshot of a region"], ["Window", "Screenshot of the active window"], ["This screen", "Screenshot of the current monitor"], ["All screens", "Screenshot of all monitors"]] },
   ]
   readonly property var names: ({ "mouse:272": "Left drag", "mouse:273": "Right drag", slash: "/", comma: ",", semicolon: ";", Escape: "Esc" })
   function keysOf(b, range) {
     const mods = [[64, "Super"], [4, "Ctrl"], [8, "Alt"], [1, "Shift"]].filter(([m]) => b.modmask & m).map(([, n]) => n);
-    return mods.concat([(names[b.key] ?? b.key) + (range && b.key === "1" ? " to 9" : "")]);
+    return mods.concat([range === "arrows" && b.key.toLowerCase() === "left" ? "arrows" : (names[b.key] ?? b.key) + (range && b.key === "1" ? " to 9" : "")]);
   }
   function rowsOf(g) {
     return g.rows.map(([label, want, range]) => {

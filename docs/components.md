@@ -49,8 +49,15 @@ to 9, and its bar shows only those.
 | Super+Shift+1..9 | Send the window to workspace N on this screen, without following it |
 | Super+Tab | Go back to the previous workspace on this screen |
 | Super+W | Open the Overview |
+| Super+arrows | Focus the nearest window that way, tiled or floating, then the next screen |
+| Super+Shift+arrows | Move the window that way |
+| Super+G | Switch between the floating and the tiled windows, as in niri |
+| Alt+Tab | Focus the next window on this workspace, also a floating one, as in dwm |
 
-- The bar always shows 1 to 9. Beside a number are the icons of the apps
+- Each screen has nine workspaces at first. Add or remove them in the Overview,
+  from 1 to 9. The number is in `settings.json` (`workspaces.<screen>`).
+- Super+N also opens a number above that. The bar shows it while you use it.
+- The bar shows all the workspaces, also the empty ones. Beside a number are the icons of the apps
   on that workspace, one for each app. An app without an icon shows its first
   letter.
 - The top bar has room for four icons on a workspace, and for fewer when many
@@ -71,13 +78,18 @@ to 9, and its bar shows only those.
 
 The Overview (Super+W, `shell/overview/Overview.qml`) looks like a contact sheet.
 Each workspace in use is a numbered frame, and the current one has the inverse
-head. Windows are live captures at their real place and size, with the app class
-on a tab. The Overview never shows window titles. When a window covers another
+head. Windows are live captures at their real place and size, with the app icon
+and name on a tab. The Overview never shows window titles. When a window covers another
 one (fullscreen, floating or in a group), that workspace spreads its windows side
 by side, so every window shows.
 
 - A click or Enter focuses a window. A click on a frame goes to that workspace.
-- Drag a window to another frame to move it there.
+- Empty workspaces are small numbers below the frames. Click one to go there.
+- Drag a window to another frame or number to move it there. Drop it on `+` to put
+  it on a new workspace.
+- `+` adds a workspace. The cross of a frame or number, or `-`, removes one: its
+  windows join the workspace before it, and the later ones move up one number.
+- Q or a middle click closes the selected window.
 - Arrows or Tab select, 1 to 9 jump, and Esc closes. Shift+1 to 9 sends the
   selected window to that workspace. The selected window has the red focus ring.
 
