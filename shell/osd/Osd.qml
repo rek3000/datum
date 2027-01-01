@@ -68,7 +68,9 @@ Scope {
     PanelWindow {
       screen: Quickshell.screens.find((s) => s.name === (Compositor.isHyprland ? Hyprland.focusedMonitor?.name : "")) ?? Quickshell.screens[0]
       anchors.bottom: true
-      margins.bottom: Math.round((screen?.height ?? 1080) * 0.12)
+      // Above the desktop display while it shows there; otherwise lower center.
+      readonly property bool onPrimary: Screens.isPrimary(screen)
+      margins.bottom: Math.max(Math.round((screen?.height ?? 1080) * 0.12), onPrimary ? Ui.desktopBand + Theme.gapS : 0)
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "datum-osd"

@@ -222,8 +222,9 @@ windows cover it.
 
 ## 9. Volume and brightness pop-up
 
-The pop-up shows volume (with mute), brightness and power profile. It is at the
-bottom center for 1.4 s and never takes focus.
+The pop-up shows volume (with mute), brightness and power profile. It shows for
+1.4 s and never takes focus. It sits at the bottom center, and above the desktop
+display while that display can be seen, so it never covers the time.
 
 ## 10. Screenshots
 

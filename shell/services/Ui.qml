@@ -10,6 +10,10 @@ Singleton {
   property bool sessionOpen: false
   property bool locked: false         // set by lock/Lock.qml; the desktop pauses behind it
   property bool tourOpen: false       // first-run tour (tour/Tour.qml)
+  // Room the desktop display takes at the bottom of the primary screen, in
+  // pixels from its bottom edge. 0 when nothing shows there. The OSD sits
+  // above it, so a volume change never covers the time.
+  property int desktopBand: 0
   // Ask the primary bar to open a panel: "network" | "audio" | "calendar" | "brightness" | "display" | "battery".
   signal openPanel(string name)
 

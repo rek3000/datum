@@ -38,15 +38,23 @@ PanelWindow {
   // Tiles exist on the primary screen only: Stats and Media are shared
   // singletons, and a hidden copy would switch their polling off.
   Loader {
+    id: tiles
     active: root.primary
     x: root.left; width: root.room
     anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
     // Quiet: it fades back slowly (4 s, like the idle dim) and returns fast.
     opacity: Ui.quiet ? 0.12 : 1
     // Not in the gaps between tiled windows.
-    visible: !Compositor.tiledOn(root.modelData)
+    readonly property bool shown: !Compositor.tiledOn(root.modelData)
+    visible: shown
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
+      id: column
+      // Tell the OSD how much room the display takes, while it can be seen.
+      readonly property int band: tiles.shown ? clock.height + 2 * root.margin : 0
+      onBandChanged: Ui.desktopBand = band
+      Component.onCompleted: Ui.desktopBand = band
+      Component.onDestruction: Ui.desktopBand = 0
       // Each part exists only while shown, so a hidden one holds no memory.
       // The land stands on the display, beside the song.
       Item {
@@ -61,6 +69,7 @@ PanelWindow {
         }
       }
       Loader {
+        id: clock
         active: Settings.clockWidget || Settings.systemWidget; visible: active
         sourceComponent: ClockTile { width: Settings.systemWidget ? root.room : Math.min(root.room, 456); clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing }
       }

@@ -115,6 +115,7 @@ Plan and acceptance criteria in [settings-app.md](settings-app.md).
 - [x] Time and place page: clock, date, week start, week numbers, time zone, place. Night filter at sunset
 - [x] Notifications page: send a test, app icons
 - [x] Launcher and session v4: app icons, most used first, mode tabs. Session buttons in two groups
+- [x] Lit design (0.1.22, `docs/design-language.md`): dark glass, lit means on, one desktop display with dot pictures, left bar option, softer sounds
 - [x] Buttons and key hints: pressed state, filled main action, 28 px targets, clickable key caps everywhere
 - [x] Red dot on pages that need attention (battery, network, key conflicts, display KEEP)
 - [x] S5. Default apps, Startup, performance check (about 135 MB RSS while open, 0 when closed)

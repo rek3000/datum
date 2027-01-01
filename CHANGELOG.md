@@ -3,6 +3,19 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.22
+
+- A new look. Screens are dark glass, and what is on, current or full is lit. There are no more outlines, paper colors, hatches or stripes. All corners are square.
+- Light mode is cool gray instead of cream.
+- The bar can be on the left (Settings > Appearance). It is quieter: an icon once, a number only while it matters.
+- The desktop shows one display along the bottom: the date, the time in lit dots, the daylight, and four system values (processor, memory, disk, temperature) with their own drawings. The big workspace number is gone.
+- A small picture made of dots stands on the display: a survey station on a hill, the sun by day and the moon and stars by night, at your place.
+- The now playing card is simpler. The record drawing is gone.
+- Pop-ups, panels, the launcher, the session menu, Overview and the lock screen follow the new look. Red now means only that something needs your attention.
+- The volume and brightness pop-up sits above the desktop display, so it no longer covers the time.
+- Interface sounds are softer: one small wooden bar, struck once for a tick and twice for confirm or error.
+- Ghostty, Qt and KDE app colors match the new look.
+
 ## 0.1.21
 
 - The current workspace in the bar is ink, not red. Red now only means that something needs attention.
