@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Shapes
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -7,6 +6,8 @@ import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
+import "../drawings/art.js" as Art
 
 // Session menu, centered on the focused monitor: five large buttons in two
 // groups, "Apps stay open" and "Closes N windows" (the real count). Arrows
@@ -27,13 +28,13 @@ Scope {
   property int current: 0
   onCurrentChanged: if (current !== armed) armed = -1
 
-  // icon: line drawing on a 40 px grid; left: its left edge there.
+  // act is also the name of the picture (art.js).
   readonly property var items: [
-    { label: "Lock", key: "L", act: "lock", left: 9, icon: "M9 18H31V34H9Z M13 18V13A7 7 0 0 1 27 13V18 M20 24V29" },
-    { label: "Suspend", key: "S", act: "suspend", left: 3, icon: "M27 25A12 12 0 1 1 17 9A10 10 0 0 0 27 25Z" },
-    { label: "Log out", key: "O", act: "logout", confirm: true, left: 8, icon: "M22 7H8V33H22 M16 20H34 M28 14L34 20L28 26" },
-    { label: "Reboot", key: "R", act: "reboot", confirm: true, left: 8, icon: "M32 20A12 12 0 1 1 28 11 M29 5V12H22" },
-    { label: "Shut down", key: "P", act: "poweroff", confirm: true, left: 8, icon: "M20 6V20 M12 11A12 12 0 1 0 28 11" },
+    { label: "Lock", key: "L", act: "lock" },
+    { label: "Suspend", key: "S", act: "suspend" },
+    { label: "Log out", key: "O", act: "logout", confirm: true },
+    { label: "Reboot", key: "R", act: "reboot", confirm: true },
+    { label: "Shut down", key: "P", act: "poweroff", confirm: true },
   ]
   function step(d) { current = (current + d + items.length) % items.length; }
   function press(i) { current = i; activate(i); }
@@ -124,11 +125,7 @@ Scope {
           width: 138; height: 132
           color: hot ? Theme.signal : on ? Qt.tint(Theme.well, Theme.inkFaint) : Theme.track
           Lit { visible: tab.on && !tab.hot }
-          Shape {
-            x: 12 - tab.it.left; y: 12; width: 40; height: 40
-            preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: tab.ink; strokeWidth: 2; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
-          }
+          Dots { x: 12; y: 22; pitch: 3.2; rows: Art.scene(tab.it.act); color: tab.ink }
           KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink }
           Column {
             x: 12; width: parent.width - 24

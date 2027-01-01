@@ -15,7 +15,6 @@ Row {
   property font font
   property color color: Theme.ink
   property real distance: 4
-  property bool glow: false            // dot digits in ink only (Doto)
   property int renderType: Text.NativeRendering
   property real last: NaN
   baselineOffset: rep.count ? (rep.itemAt(0)?.baselineOffset ?? 0) : 0
@@ -47,13 +46,6 @@ Row {
       style: Theme.textStyle; styleColor: "transparent"   // whole glyph tops, see Theme
       transform: Translate { id: tr }
       onTextChanged: { changed = true; Qt.callLater(root.settle); }
-      Image {
-        readonly property string mark: root.glow && Theme.lit && "0123456789:".includes(parent.text) ? parent.text : ""
-        z: -1; visible: mark !== ""
-        readonly property real pad: 0.3 * root.font.pixelSize
-        x: -pad; y: -pad; width: parent.implicitWidth + 2 * pad; height: parent.height + 2 * pad
-        source: mark ? "glow/dot" + (mark === ":" ? "colon" : mark) + ".png" : ""
-      }
       NumberAnimation {
         id: anim
         target: tr; property: "y"; to: 0

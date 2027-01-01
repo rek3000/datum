@@ -3,6 +3,8 @@ import Quickshell.Services.Notifications
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
+import "../drawings/art.js" as Art
 
 // One notification: a picture or an icon, what happened, when, and the app.
 // Extra actions are buttons under it. The default action has no button, because
@@ -80,8 +82,9 @@ Box {
         readonly property bool shown: src !== "" && img.status !== Image.Error
         x: Theme.gapM; y: 1; width: 36; height: 36
         color: root.critical ? Theme.signal : Theme.well
-        Glow { visible: root.critical && name !== ""; tint: Theme.signal }
-        PixelIcon { visible: !pic.shown; anchors.centerIn: parent; name: root.critical ? "warn" : "bell"; color: root.critical ? Theme.signalInk : Theme.ink }
+        PixelIcon { visible: !pic.shown && root.critical; anchors.centerIn: parent; name: "warn"; color: Theme.signalInk }
+        // No picture: the cairn of the app. Each app has its own.
+        Dots { visible: !pic.shown && !root.critical; anchors.centerIn: parent; pitch: 2.4; rows: Art.cairn(root.modelData.appName || "app", 12) }
         Image {
           id: img
           visible: pic.shown

@@ -3,6 +3,8 @@ import Quickshell
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
+import "../drawings/art.js" as Art
 
 // Calendar. Top: today as a hero figure, and the year as twelve month
 // bars filled up to today. Then the month grid with ISO week numbers;
@@ -229,10 +231,11 @@ Panel {
         Toggle { checked: Notifs.dnd; onToggled: (c) => Notifs.dnd = c }
       }
     }
-    Label {
+    Item {
       visible: Notifs.history.length === 0
-      height: 22
-      text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint
+      width: parent.width; height: quiet.height
+      Label { text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint }
+      Dots { id: quiet; anchors.right: parent.right; pitch: 3.2; rows: Art.scene("quiet") }
     }
     Repeater {
       model: root.openNo >= 0 ? Notifs.history.filter((h) => h.no === root.openNo) : Notifs.history.slice(root.page * root.perPage, (root.page + 1) * root.perPage)

@@ -10,7 +10,6 @@ KeyLegend 1.0 KeyLegend.qml
 KeyCap 1.0 KeyCap.qml
 MetaBlock 1.0 MetaBlock.qml
 Meter 1.0 Meter.qml
-Glow 1.0 Glow.qml
 Lit 1.0 Lit.qml
 Fader 1.0 Fader.qml
 Tile 1.0 Tile.qml

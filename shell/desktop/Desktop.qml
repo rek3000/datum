@@ -4,6 +4,7 @@ import Quickshell.Wayland
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Background layer for one screen. Primary screen: a display along the bottom
 // with the time and the system (ClockTile), and now playing above it. Other
@@ -46,9 +47,19 @@ PanelWindow {
     visible: !Compositor.tiledOn(root.modelData)
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
-      spacing: Theme.gapS
-      // Each tile exists only while shown, so a hidden tile holds no memory.
-      Loader { active: root.media; visible: active; sourceComponent: MediaTile { width: Math.min(640, root.room); live: root.clear } }
+      // Each part exists only while shown, so a hidden one holds no memory.
+      // The land stands on the display, beside the song.
+      Item {
+        readonly property bool land: Settings.sunWidget && Settings.clockWidget && root.height > 760
+        width: root.room; height: Math.max(player.active ? player.height + Theme.gapS : 0, sky.active ? sky.height : 0)
+        Loader { id: player; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.gapS; active: root.media; visible: active; sourceComponent: MediaTile { width: Math.min(640, root.room); live: root.clear } }
+        Loader {
+          id: sky
+          active: parent.land; visible: active
+          anchors.right: parent.right; anchors.bottom: parent.bottom
+          sourceComponent: Land { room: root.room - (player.active ? player.width + Theme.gapM : 0); song: root.media ? Media.title : "" }
+        }
+      }
       Loader {
         active: Settings.clockWidget || Settings.systemWidget; visible: active
         sourceComponent: ClockTile { width: Settings.systemWidget ? root.room : Math.min(root.room, 456); clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing }

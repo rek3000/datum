@@ -4,6 +4,8 @@ import Quickshell.Widgets
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
+import "../drawings/art.js" as Art
 
 // The launcher box: prompt, mode tabs, results with app icons, key hints.
 // Pure view plus keyboard handling; Launcher.qml owns the window.
@@ -280,6 +282,7 @@ Box {
           visible: root.results.length === 0
           height: root.rowH; x: 12
           text: "No matches"; tone: "muted"; size: Theme.sizeBody
+          Dots { x: 0; y: parent.height + 4; pitch: 4; rows: Art.scene("empty").slice(8) }
         }
       }
 

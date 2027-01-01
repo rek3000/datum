@@ -2,6 +2,8 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
+import "../drawings/art.js" as Art
 
 // Now playing: title, artist, the output level of the last seconds as lit
 // bars, where the song is, and the controls. Hidden with no player.
@@ -14,8 +16,10 @@ Tile {
   Component.onDestruction: Media.active = false
   pad: 20
 
+  // The cairn of the song: the same song always has the same stones.
+  Dots { pitch: 5.6; rows: Art.cairn(Media.title || "song", 12) }
   Item {
-    width: parent.width; height: 68
+    x: 88; width: parent.width - x; height: 68
     component Line: Text {
       elide: Text.ElideRight; textFormat: Text.PlainText
       font.family: Theme.sans

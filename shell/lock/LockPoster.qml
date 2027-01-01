@@ -2,6 +2,7 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Lock screen: the time in lit dots, and the password row. Real data only.
 Rectangle {
@@ -12,15 +13,24 @@ Rectangle {
 
   readonly property int m: Math.round(width * 0.04)
 
+  // The station, on the line under the time.
+  Land {
+    visible: room > 300
+    anchors.right: parent.right
+    anchors.bottom: time.bottom; anchors.bottomMargin: Math.round(root.height * 0.06)
+    pitch: Math.max(6, Math.round(root.width / 240))
+    room: root.width - time.x - time.width - root.m
+  }
   // The same place as on the desktop: the lower left.
   Column {
+    id: time
     x: root.m; anchors.bottom: bottom.top; anchors.bottomMargin: Math.round(root.height * 0.05)
     Label { text: Qt.formatDateTime(Time.now, "dddd d MMMM") + (Time.ampm ? "  ·  " + Time.ampm : ""); size: 22; tone: "muted" }
     Digits {
       x: -Math.round(font.pixelSize * 0.04)
       text: Time.time
       value: Time.now.getHours() * 60 + Time.now.getMinutes()
-      distance: 12; glow: true
+      distance: 12
       font.family: Theme.dots; font.weight: Font.Black
       font.pixelSize: Math.round(Math.min(root.height * 0.36, root.width * 0.24)); font.letterSpacing: -3
     }

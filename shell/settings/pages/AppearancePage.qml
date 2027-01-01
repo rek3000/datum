@@ -89,7 +89,7 @@ Page {
   }
   SettingRow {
     label: "Daylight"
-    hint: "Sunrise, sunset and the light left, at the place in Time and place."
+    hint: "The station, with the sun and the moon of your place. Sunrise and sunset under the time."
     Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
   }
   SettingRow {

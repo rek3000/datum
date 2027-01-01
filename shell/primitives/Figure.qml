@@ -23,7 +23,6 @@ Column {
       text: root.value
       distance: Math.round(root.size / 8)
       color: root.critical ? Theme.signal : Theme.ink
-      glow: !root.critical
       font.family: Theme.dots; font.weight: Font.Black
       font.pixelSize: root.size; font.letterSpacing: -root.size * 0.02
     }

@@ -27,8 +27,8 @@ are in [design-system.md](design-system.md#2-color).
 ## Restraint rules
 
 1. Every label is real data. Do not add decorative numbers, codes or marks.
-2. A drawing appears only when it shows a value.
-3. Glow is for lit things only, never for text that you read.
+2. A drawing shows a value, a state or a name. See [The station](#the-station).
+3. Nothing glows. A lit thing is bright, with a sharp edge.
 4. Show one red fill at a time.
 
 ## Type
@@ -90,11 +90,30 @@ Focus mode also holds notifications, like do not disturb (auto reason
 "Focus"), and the bar shows `Focus` before the time. Turn it on with `:focus`
 in the launcher or `qs -c datum ipc call ui focus toggle`.
 
+## The station
+
+DATUM has its own pictures. A datum is the fixed mark that a survey measures
+from, so all pictures show one place: a survey station on a hill. They are made
+of square dots, like the time. `shell/drawings/art.js` draws all of them.
+
+- **The land** is on the desktop and the lock screen. The sun goes from left to
+  right between the real sunrise and sunset. At night the windows are lit, and
+  the moon shows its real phase. The hills are new every day.
+- **A cairn** is a stack of stones made from a name. Each song has its own, and so
+  has each app that sends a notification without a picture. The same name
+  always gives the same stones.
+- **Scenes** show the station in a state: closed for Lock, lit under the moon for
+  Suspend, a person who leaves for Log out, a new sun for Reboot, dark for Shut
+  down.
+
+The height of the sun and the way of the moon are simplified. Do not read
+exact times from the picture.
+
 ## Sound
 
 Interface sounds are off by default (Settings > Sound > Interface sounds). There
-are three. Each one is a pure tone with a fast decay, like a switch on a
-machine. `scripts/make-sounds.sh` builds them into `shell/sounds/`.
+are three. Each one is the same small wooden bar, struck with a soft mallet, so
+the sounds are low, short and quiet. `scripts/make-sounds.py` builds them into `shell/sounds/`.
 
 | Sound | When |
 |---|---|

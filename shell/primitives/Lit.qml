@@ -10,5 +10,4 @@ Rectangle {
   y: side ? 6 : parent.height - height
   width: side ? 3 : parent.width - 12
   height: side ? parent.height - 12 : 3
-  Glow {}
 }

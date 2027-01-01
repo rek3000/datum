@@ -4,6 +4,8 @@ import Quickshell.Io
 import "../../theme"
 import "../../primitives"
 import "../../services"
+import "../../drawings"
+import "../../drawings/art.js" as Art
 import ".."
 
 // Versions, GPUs, the shell's own memory and CPU, and the files Settings writes.
@@ -17,6 +19,7 @@ Page {
   readonly property int budget: 100
   readonly property int mb: root.info.anon ? Math.round(parseInt(root.info.anon) / 1024) : -1
   stub: [["RSS", root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…"], ["Renderer", root.info.backend === "software" ? "Software" : root.info.rss ? "GPU" : "…"], ["CPU", root.info.cpu ? root.info.cpu + " %" : "…"]]
+  aside: Component { Dots { pitch: 4; rows: Art.scene("about") } }
   hero: mb >= 0 ? heroC : null
   Component {
     id: heroC

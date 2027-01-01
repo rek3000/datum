@@ -58,12 +58,6 @@ Singleton {
   readonly property color seam: Qt.alpha(ink, 0.07)            // between rows of a list
   readonly property color edge: Qt.tint(paperRaised, Qt.alpha(ink, 0.09))    // around a floating thing
   readonly property color focus: ink                           // keyboard focus
-  // Lit things glow in dark mode (Glow.qml). "" for no glow.
-  readonly property bool lit: themeName === "dark"
-  function glowOf(c) {
-    if (!lit) return "";
-    return ["compute", "store", "link", "signal", "ink"].find((n) => Qt.colorEqual(c, root[n])) ?? "";
-  }
   readonly property color signal: t.signal ?? "#F2361D"     // fills and lines
   readonly property color signalText: t.signalText ?? signal   // red words: 4.5:1 on paper
   readonly property color signalInk: t.signalInk ?? "#FFFFFF"   // on a red fill. Not "onSignal": QML reads on... as a handler

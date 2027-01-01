@@ -43,21 +43,17 @@ Tile {
         x: -6
         text: Time.time
         value: root.nowMin            // the direction: 09:59 to 10:00 moves up
-        distance: 10; glow: true
+        distance: 10
         font.family: Theme.dots; font.weight: Font.Black
         font.pixelSize: 148; font.letterSpacing: -2
       }
-      // Daylight, from sunrise to sunset.
-      Column {
+      // Daylight. The land above shows where the sun is (Land.qml).
+      Item {
         visible: root.sun && Sun.ready && Sun.rise >= 0
-        width: parent.width; spacing: 8
-        Meter { width: parent.width; height: 6; divisions: 40; value: root.nowMin < Sun.rise ? 0 : 100 * (root.nowMin - Sun.rise) / Math.max(1, Sun.set - Sun.rise) }
-        Item {
-          width: parent.width; height: 18
-          Label { text: "Sunrise " + Sun.hm(Sun.rise); tone: "muted" }
-          Label { anchors.horizontalCenter: parent.horizontalCenter; text: root.day ? Math.floor(root.remain / 60) + " h " + String(root.remain % 60).padStart(2, "0") + " of light left" : "Dark" }
-          Label { anchors.right: parent.right; text: "Sunset " + Sun.hm(Sun.set); tone: "muted" }
-        }
+        width: parent.width; height: 18
+        Label { text: "Sunrise " + Sun.hm(Sun.rise); tone: "muted" }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: root.day ? Math.floor(root.remain / 60) + " h " + String(root.remain % 60).padStart(2, "0") + " of light left" : "Dark" }
+        Label { anchors.right: parent.right; text: "Sunset " + Sun.hm(Sun.set); tone: "muted" }
       }
       MouseArea { parent: today.parent; width: today.width; height: today.height; cursorShape: Qt.PointingHandCursor; onClicked: Ui.openPanel("calendar") }
     }

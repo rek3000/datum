@@ -93,9 +93,7 @@ What is on, current or full is lit. What is off or empty is dark (`track`).
 - `Lit` is a 3 px bar. It marks the current workspace, tab, choice or row: under
   it, or on its left in a list. A selected row also gets a `well` fill.
 - `Meter` is a row of segments, lit up to the value.
-- `Glow` puts light around a lit thing. It shows in dark mode only. The shell
-  draws without the GPU, so the light is a small image, not a blur. Run
-  `scripts/glow.py` after a change of the dark palette.
+- Nothing glows, in both modes.
 
 ## 3. Type
 
@@ -192,7 +190,9 @@ screen layout, uplink path, speaker, sun.
   cells, cables, packets, sound arcs).
 - Drawings show real state. The screen layout is to scale and matches Hyprland.
   The battery fills with the charge.
-  Never add a decorative picture.
+- `Dots` draws a picture from `art.js`: the land, the cairns, the scenes and the
+  speaker. Dots are whole screen pixels. See
+  [The station](design-language.md#the-station) for what each picture means.
 - A drawing moves only while the surface is visible and the real thing moves
   (packets with traffic).
 - Each kind of value has its own drawing: `Levels` for what the processor did, a
@@ -241,7 +241,7 @@ switch is on the right when it is on, so it does not depend on color.
 
 `Cell` is the base for bar cells, calendar days, arrows and the screenshot bar.
 Other parts in `shell/primitives/`: `Fader`,
-`Meter`, `Glow`, `Lit`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
+`Meter`, `Lit`, `MenuList`, `KeyLegend`, `KeyCap`, `Label`, `Rule`, `MetaBlock`, `Mark`.
 
 ### States every control has
 

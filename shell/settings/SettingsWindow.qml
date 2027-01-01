@@ -49,7 +49,7 @@ FloatingWindow {
     { page: "appearance", label: "Workspace numeral", keys: "desktop number background" },
     { page: "appearance", label: "Time", keys: "desktop time clock date widget" },
     { page: "appearance", label: "System", keys: "desktop cpu memory disk temperature widget" },
-    { page: "appearance", label: "Sun path", keys: "desktop sunrise sunset daylight widget" },
+    { page: "appearance", label: "Daylight", keys: "sun path station hills moon desktop sunrise sunset daylight widget" },
     { page: "appearance", label: "Grid", keys: "desktop grid crosses drawing board" },
     { page: "appearance", label: "Bar", keys: "bar position top left vertical side column workspace blocks" },
     { page: "appearance", label: "Now playing", keys: "desktop media music widget" },

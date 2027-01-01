@@ -95,7 +95,7 @@ datum/
     settings/           Settings window, row controls, pages/
     theme/              tokens and palettes (light, dark)
     primitives/         Rule, Label, Cell, Fader, Mark, MenuList, KeyLegend,
-                        MetaBlock, Meter, Glow, Lit, Tile, PixelIcon, StateCell,
+                        MetaBlock, Meter, Lit, Tile, PixelIcon, StateCell,
                         Ease, Digits (icons.js: 1-bit glyphs)
     services/           Audio, Brightness, Ctm, Displays, Network, Night,
                         Notifs, Power, Settings, ...

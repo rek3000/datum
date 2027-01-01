@@ -24,11 +24,6 @@ Item {
   implicitWidth: 240
   implicitHeight: 16
 
-  Item {
-    visible: root.mode === "fill"
-    width: root.width * root.shown / 100; height: root.height
-    Glow { tint: root.lit }
-  }
   // Segments start and end on whole device pixels, so the gaps are even. The
   // 0.03 keeps a scale that starts on half a pixel from rounding both ways.
   readonly property real k: QsWindow.window?.devicePixelRatio ?? 1
@@ -55,7 +50,6 @@ Item {
     x: (root.width - width) * root.shown / 100; y: -3
     width: 4; height: root.height + 6
     color: root.lit
-    Glow { tint: root.lit }
   }
   Rectangle {
     visible: root.mark >= 0
