@@ -118,12 +118,10 @@ function M.remove(n)
     if now and now.id == base + from then run(hl.dsp.focus({ workspace = base + to, on_current_monitor = true })) end
   end
   empty(n, n > 1 and n - 1 or 2)
+  -- Move the windows. Hyprland can also renumber a workspace (change_id), which
+  -- keeps split sizes, but it tells no one: the bar then shows the old number.
   for k = n + 1, 9 do
-    if at(k) then
-      -- A new number keeps the layout. If Hyprland refuses, move the windows.
-      if not at(k - 1) then pcall(run, hl.dsp.workspace.change_id({ workspace = base + k, id = base + k - 1 })) end
-      if at(k) then empty(k, k - 1) end
-    end
+    if at(k) then empty(k, k - 1) end
   end
 end
 
@@ -131,9 +129,11 @@ end
 local keys = require("datum.keys")
 for n = 1, 9 do
   keys.bind("SUPER + " .. n, function()
+    if keys.overview("go " .. n) then return end
     hl.dispatch(hl.dsp.focus({ workspace = M.id(n), on_current_monitor = true }))
   end, { description = "Workspace " .. n .. " on this monitor" })
   keys.bind("SUPER + SHIFT + " .. n, function()
+    if keys.overview("send " .. n) then return end
     hl.dispatch(hl.dsp.window.move({ workspace = M.id(n), follow = false }))
   end, { description = "Send window to workspace " .. n .. " on this monitor" })
 end

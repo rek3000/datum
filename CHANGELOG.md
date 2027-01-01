@@ -3,6 +3,15 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.19
+
+- Overview: the keys also work while you hold Super.
+- Overview: arrows also select empty workspaces, and do not stop at the end of a row.
+- Overview: `-` and Enter work on an empty workspace, and `+` selects the new one.
+- Overview: a mouse at rest no longer takes the selection from the keys.
+- Removing a workspace: the bar shows the new numbers, and `-` works again and again.
+- Overview: with nine workspaces it says that nine is the most.
+
 ## 0.1.18
 
 - Overview: empty workspaces show as small numbers, and you can drop a window on

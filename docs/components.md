@@ -90,8 +90,11 @@ by side, so every window shows.
 - `+` adds a workspace. The cross of a frame or number, or `-`, removes one: its
   windows join the workspace before it, and the later ones move up one number.
 - Q or a middle click closes the selected window.
-- Arrows or Tab select, 1 to 9 jump, and Esc closes. Shift+1 to 9 sends the
-  selected window to that workspace. The selected window has the red focus ring.
+- Arrows or Tab select a window or an empty workspace. Left and right go on to the
+  next row at the end of a row. The selection has the red focus ring.
+- 1 to 9 jump, Shift+1 to 9 sends the selected window, and Esc closes.
+- The arrows and numbers also work while you hold Super. Hyprland gets those keys
+  and passes them on (`keys.overview` in `hypr/keys.lua`).
 
 The Overview is its own process on the GPU (`shell/overview.qml`), because the
 software renderer of the shell draws captures blank. It opens in about 0.3 s and

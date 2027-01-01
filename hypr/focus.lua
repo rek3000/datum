@@ -66,6 +66,7 @@ local function nearest(list, me, dir)
 end
 
 local function go(dir)
+  if keys.overview(dir) then return end
   local me = hl.get_active_window()
   if not me or not me.workspace or (me.fullscreen or 0) > 0 then return hl.dispatch(hl.dsp.focus({ direction = dir })) end
   local list = windows(me.workspace)
@@ -86,7 +87,9 @@ end
 for _, dir in ipairs({ "left", "right", "up", "down" }) do
   local key = dir:sub(1, 1):upper() .. dir:sub(2)
   keys.bind("SUPER + " .. key, function() go(dir) end, { description = "Focus the window " .. (dir == "up" and "above" or dir == "down" and "below" or "on the " .. dir), repeating = true })
-  keys.bind("SUPER + SHIFT + " .. key, hl.dsp.window.move({ direction = dir }), { description = "Move the window " .. dir, repeating = true })
+  keys.bind("SUPER + SHIFT + " .. key, function()
+    if not keys.overview(dir) then hl.dispatch(hl.dsp.window.move({ direction = dir })) end
+  end, { description = "Move the window " .. dir, repeating = true })
 end
 
 keys.bind("SUPER + G", function()
@@ -98,6 +101,7 @@ keys.bind("SUPER + G", function()
 end, { description = "Switch between floating and tiled windows" })
 
 keys.bind("ALT + Tab", function()
+  if keys.overview("next") then return end
   local me = hl.get_active_window()
   local ws = me and me.workspace or hl.get_active_workspace()
   if not ws then return end

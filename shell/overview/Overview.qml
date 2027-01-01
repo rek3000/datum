@@ -20,7 +20,7 @@ import "../services"
 //   click or ↵    focus that window
 //   click a frame go to that workspace
 //   drag a window onto a frame, a number or +: move it there
-//   arrows / Tab  select   1-9 go to workspace   Shift+1-9 send the window
+//   arrows / Tab  select a window or an empty workspace   1-9 go to workspace   Shift+1-9 send the window
 //   Q close the window   + add a workspace   - remove the selected one   Esc close
 Scope {
   id: root
@@ -128,21 +128,47 @@ Scope {
       // Reading order for the keyboard: workspace, then left to right, top to bottom.
       readonly property var order: [].concat(...Array.from(sheets).map((s) => s.windows.slice().sort((a, b) =>
         Math.abs(a.y - b.y) > 40 ? a.y - b.y : a.x - b.x).map((p) => p.t)))
-      // Starts on the window that had focus last, until the user picks another.
+      // All that the keys can select, in reading order: windows, the empty
+      // frame, then the empty workspaces below. Places are on the grid.
+      readonly property var stops: {
+        const out = [];
+        Array.from(sheets).forEach((s, i) => {
+          const k = frameW / (monitors[s.monitor]?.w ?? 1920), row = Math.floor(i / cols);
+          const x = (i % cols) * (frameW + gutter), y = row * (frameH + headH + gutter);
+          if (!s.windows.length) out.push({ t: null, id: s.id, row: row, x: x + frameW / 2, y: y + frameH / 2 });
+          for (const t of order) {
+            const p = s.windows.find((w) => w.t === t);
+            if (p) out.push({ t: t, id: s.id, row: row, x: x + (p.x + p.w / 2) * k, y: y + (p.y + p.h / 2) * k });
+          }
+        });
+        spare.forEach((w, i) => out.push({ t: null, id: w.id, row: rows, x: slots.x - grid.x + i * (64 + slots.spacing) + 32, y: rows * (frameH + headH + gutter) + 20 }));
+        return out;
+      }
+      // The selection: a window, or (spot) an empty workspace.
+      // Starts on the window in use, or on the empty workspace you are on.
       property var selected: null
+      property int spot: 0
+      property int where: 0              // the workspace of the selection
       property bool picked: false
-      function pick(t) { picked = true; selected = t; }
-      // The sheet can open with the pointer already on a window. That is no
-      // choice: hovering counts once the pointer has moved.
+      function choose(p) { selected = p?.t ?? null; spot = p && !p.t ? p.id : 0; where = p?.id ?? 0; }
+      function pick(t) { picked = true; choose(stops.find((p) => p.t === t) ?? { t: t, id: where }); }
+      function pickSpot(id) { picked = true; choose({ t: null, id: id }); }
+      function keyPick(p) { rest = null; picked = true; choose(p); }
+      // Only a pointer that moves selects. A frame that is drawn again under a
+      // pointer at rest does not take the selection from the keys.
       property var rest: null
       function hover(t, p) {
-        if (!rest) rest = p;
-        else if (selected !== t && Math.hypot(p.x - rest.x, p.y - rest.y) > 4) pick(t);
+        if (!rest || selected === t) rest = p;
+        else if (Math.hypot(p.x - rest.x, p.y - rest.y) > 4) { rest = p; pick(t); }
       }
-      onOrderChanged: {
-        if (picked && order.includes(selected)) return;
-        const age = (t) => t.lastIpcObject?.focusHistoryID ?? 1e9;
-        selected = order.reduce((a, b) => a && age(a) <= age(b) ? a : b, null);
+      onStopsChanged: {
+        const here = stops.find((p) => selected ? p.t === selected : spot && !p.t && p.id === spot);
+        if (picked && here) { where = here.id; return; }
+        // The window closed, or the workspace was filled or removed: stay there.
+        const near = picked && (stops.find((p) => p.id === where) ?? stops.filter((p) => p.id < where).pop());
+        if (near) return choose(near);
+        const age = (p) => p.t.lastIpcObject?.focusHistoryID ?? 1e9;
+        choose(stops.find((p) => !p.t && p.id === activeWs) ?? stops.filter((p) => p.t).reduce((a, b) => a && age(a) <= age(b) ? a : b, null));
       }
 
       function addr(t) { return "address:0x" + String(t.address).replace(/^0x/, ""); }
@@ -173,29 +199,45 @@ Scope {
       readonly property var spaces: Compositor.workspacesOn(screen)
       readonly property var spare: spaces.filter((w) => !sheets.some((s) => s.id === w.id))
       readonly property int count: Compositor.countOn(screen)
-      function add() { if (count < 9) Compositor.addWorkspace(screen); }
-      function remove(id) { if (count > 1 && spaces.some((w) => w.id === id)) { Compositor.removeWorkspace(screen, id); reread(); } }
-      function removeSelected() { remove(selected?.lastIpcObject?.workspace?.id ?? activeWs); }
-      function step(d) {
-        if (!order.length) return;
-        const i = order.indexOf(selected);
-        pick(order[(Math.max(0, i) + d + order.length) % order.length]);
+      function add() {
+        if (count >= 9) return;
+        const id = wsBase + count + 1;
+        Compositor.addWorkspace(screen);
+        Qt.callLater(() => pickSpot(id));
       }
-      // The nearest window that way on the sheet, also in another frame.
+      function remove(id) { if (count > 1 && spaces.some((w) => w.id === id)) { Compositor.removeWorkspace(screen, id); reread(); } }
+      function removeSelected() { remove(where || activeWs); }
+      function enter() { if (selected) focusWindow(selected); else goTo(spot || activeWs); }
+      function send(n) { if (selected) { picked = true; moveTo(selected, wsBase + n); } }
+      function step(d) {
+        const i = stops.findIndex((p) => selected ? p.t === selected : !p.t && p.id === spot);
+        if (stops.length) keyPick(stops[(Math.max(0, i) + d + stops.length) % stops.length]);
+      }
+      // The nearest one that way. Left and right stay in the row, and go on to
+      // the next or previous one at its end.
       function toward(dx, dy) {
-        const at = [];
-        Array.from(sheets).forEach((s, i) => {
-          const k = frameW / (monitors[s.monitor]?.w ?? 1920);
-          for (const p of s.windows) at.push({ t: p.t, x: (i % cols) * (frameW + gutter) + (p.x + p.w / 2) * k, y: Math.floor(i / cols) * (frameH + headH + gutter) + (p.y + p.h / 2) * k });
-        });
-        const me = at.find((p) => p.t === selected);
+        const me = stops.find((p) => selected ? p.t === selected : !p.t && p.id === spot);
         if (!me) return step(1);
         let best = null, least = 1e9;
-        for (const p of at) {
+        for (const p of stops) {
           const ahead = (p.x - me.x) * dx + (p.y - me.y) * dy, off = Math.abs((p.x - me.x) * dy) + Math.abs((p.y - me.y) * dx);
-          if (ahead > 4 && off <= ahead * 3 && ahead + off * 2 < least) { best = p; least = ahead + off * 2; }
+          if (ahead > 4 && (dx ? p.row === me.row && off <= ahead * 3 : true) && ahead + off * 2 < least) { best = p; least = ahead + off * 2; }
         }
-        if (best) pick(best.t);
+        if (best) keyPick(best); else if (dx) step(dx);
+      }
+      // With Super still down, Hyprland gets the key. Its binds pass it on
+      // (keys.overview in hypr/keys.lua): "go 3", "send 3", "left", "next".
+      Connections {
+        target: Hyprland
+        function onRawEvent(e) {
+          const m = e.name === "custom" && /^datum-overview (\w+) ?(\d?)$/.exec(e.data);
+          if (!m) return;
+          const n = Number(m[2]);
+          if (m[1] === "go") win.goTo(win.wsBase + n);
+          else if (m[1] === "send") win.send(n);
+          else if (m[1] === "next") win.step(1);
+          else win.toward(m[1] === "right" ? 1 : m[1] === "left" ? -1 : 0, m[1] === "down" ? 1 : m[1] === "up" ? -1 : 0);
+        }
       }
 
       // ---- layout ----
@@ -280,6 +322,7 @@ Scope {
               width: win.frameW; height: win.frameH
               clip: true
               MouseArea { anchors.fill: parent; onClicked: win.goTo(frame.modelData.id) }
+              Box { anchors.fill: parent; visible: win.spot === frame.modelData.id; color: "transparent"; line: Theme.focusRing; stroke: Theme.signal }
               DropArea { id: dropArea; anchors.fill: parent; keys: ["datum-window"]; readonly property int wsId: frame.modelData.id }
 
               Repeater {
@@ -370,13 +413,15 @@ Scope {
         id: slot
         property int wsId: 0
         readonly property bool hot: slotDrop.containsDrag
+        readonly property bool sel: win.spot > 0 && win.spot === wsId
         width: 64; height: 40
         kind: "outline"; textSize: Theme.sizeHint
-        line: hot ? Theme.focusRing : Theme.hairline
-        stroke: hot ? Theme.signal : Theme.ink
+        line: hot || sel ? Theme.focusRing : Theme.hairline
+        stroke: hot || sel ? Theme.signal : Theme.ink
         DropArea { id: slotDrop; parent: slot; anchors.fill: parent; keys: ["datum-window"]; readonly property int wsId: slot.wsId }
       }
       Row {
+        id: slots
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height - win.margin - win.stripH
         spacing: Theme.gapS
@@ -392,6 +437,7 @@ Scope {
           }
         }
         Slot { visible: win.count < 9; wsId: win.wsBase + win.count + 1; text: "+"; textSize: Theme.sizeRow; tip: "Add a workspace"; tipKeys: ["+"]; onClicked: win.add() }
+        Label { visible: win.count >= 9; height: 40; verticalAlignment: Text.AlignVCenter; leftPadding: Theme.gapS; text: "9 is the most"; caps: false; tone: "muted"; size: Theme.sizeHint }
       }
       // Takes a workspace away.
       component Cross: Rectangle {
@@ -427,9 +473,9 @@ Scope {
       KeyLegend {
         anchors.horizontalCenter: parent.horizontalCenter
         y: win.height - win.margin
-        pairs: [["Focus", "↵", () => win.selected ? win.focusWindow(win.selected) : win.goTo(win.activeWs)], ["Select", ["◀", "▶"], (i) => win.toward(i ? 1 : -1, 0)],
+        pairs: [["Focus", "↵", () => win.enter()], ["Select", ["◀", "▶", "▲", "▼"], (i) => win.toward([-1, 1, 0, 0][i], [0, 0, -1, 1][i])],
                 ["Go to", "1-9"], ["Send window", "⇧ 1-9"], ["Close window", "Q", () => { if (win.selected) win.closeWindow(win.selected); }],
-                ["Add workspace", "+", () => win.add()], ["Remove", "-", () => win.removeSelected()], ["Close", "Esc", () => root.open = false]]
+                ["Add workspace", "+", () => win.add()], ["Remove", "-", () => win.removeSelected()]].filter((p) => p[1] === "+" ? win.count < 9 : p[1] === "-" ? win.count > 1 : true).concat([["Close", "Esc", () => root.open = false]])
       }
 
       Item {
@@ -438,8 +484,8 @@ Scope {
           // Shift changes the digit's key on most layouts: read the key's place (1 is 10).
           const n = e.nativeScanCode - 9;
           if (e.key === Qt.Key_Escape) root.open = false;
-          else if (e.modifiers & Qt.ShiftModifier && n >= 1 && n <= 9) { if (win.selected) { win.picked = true; win.moveTo(win.selected, win.wsBase + n); } }
-          else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) { if (win.selected) win.focusWindow(win.selected); else win.goTo(win.activeWs); }
+          else if (e.modifiers & Qt.ShiftModifier && n >= 1 && n <= 9) win.send(n);
+          else if (e.key === Qt.Key_Return || e.key === Qt.Key_Enter) win.enter();
           else if (e.key === Qt.Key_Tab) win.step(1);
           else if (e.key === Qt.Key_Backtab) win.step(-1);
           else if (e.key === Qt.Key_Right) win.toward(1, 0);

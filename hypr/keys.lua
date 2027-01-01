@@ -28,4 +28,12 @@ function M.bind(keys, action, opts)
   hl.bind(combo, action, opts)
 end
 
+-- The Overview covers the windows, so a bind for them would act out of sight.
+-- While it is open, tell it about the key instead (Overview.qml, onRawEvent).
+function M.overview(msg)
+  if #hl.get_layers({ namespace = "datum-overview" }) == 0 then return false end
+  hl.dispatch(hl.dsp.event("datum-overview " .. msg))
+  return true
+end
+
 return M
