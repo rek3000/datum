@@ -29,7 +29,7 @@ Page {
     id: lv
     property var node
     property var nodes: [node]
-    property bool accent: false
+    property bool accent: true
     readonly property int vol: Math.round((node?.audio?.volume ?? 0) * 100)
     readonly property bool muted: node?.audio?.muted ?? false
     spacing: 12
@@ -47,7 +47,7 @@ Page {
   Section { name: "Output" }
   SettingRow {
     label: "Volume"
-    Vol { node: Audio.sink; accent: true }
+    Vol { node: Audio.sink }
   }
   Repeater {
     model: Audio.sinks

@@ -12,7 +12,7 @@ Singleton {
   property int uptimeSec: 0
   readonly property string uptime: {
     const h = Math.floor(uptimeSec / 3600), m = Math.floor(uptimeSec % 3600 / 60);
-    return h > 0 ? h + "H " + m + "M" : m + "M";
+    return h > 0 ? h + " h " + m + " min" : m + " min";
   }
 
   FileView { id: hostFile; path: "/etc/hostname"; blockLoading: true }

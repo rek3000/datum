@@ -5,7 +5,7 @@ import "../services"
 import "../drawings"
 
 // Screens: on/off, resolution, refresh rate, scale, position. Every change
-// applies at once and reverts after 15 s unless you press KEEP.
+// applies at once and reverts after 15 s unless you press Keep.
 Panel {
   id: root
   title: "Display"

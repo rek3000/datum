@@ -2,7 +2,7 @@ import QtQuick
 import "../theme"
 
 // Text button. primary: filled with ink, for the one main
-// action of a surface (APPLY, KEEP, JOIN). Red is only for the armed second
+// action of a surface (Apply, Keep, Join). Red is only for the armed second
 // step of ConfirmButton.
 Cell {
   property bool primary: false

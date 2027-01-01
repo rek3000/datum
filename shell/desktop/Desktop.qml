@@ -31,7 +31,8 @@ PanelWindow {
   readonly property int left: Theme.barInset + margin    // past a left bar
   readonly property real room: width - left - margin
 
-  readonly property bool media: Settings.mediaWidget && Media.present
+  // No room for both on a small screen.
+  readonly property bool media: Settings.mediaWidget && Media.present && (height > 760 || room >= 1080)
 
   // Tiles exist on the primary screen only: Stats and Media are shared
   // singletons, and a hidden copy would switch their polling off.
@@ -41,6 +42,8 @@ PanelWindow {
     anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
     // Quiet: it fades back slowly (4 s, like the idle dim) and returns fast.
     opacity: Ui.quiet ? 0.12 : 1
+    // Not in the gaps between tiled windows.
+    visible: !Compositor.tiledOn(root.modelData)
     Behavior on opacity { Ease { duration: Ui.quiet ? Theme.durDim : Theme.durDefault } }
     sourceComponent: Column {
       spacing: Theme.gapS
@@ -48,7 +51,7 @@ PanelWindow {
       Loader { active: root.media; visible: active; sourceComponent: MediaTile { width: Math.min(640, root.room); live: root.clear } }
       Loader {
         active: Settings.clockWidget || Settings.systemWidget; visible: active
-        sourceComponent: ClockTile { width: root.room; clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing }
+        sourceComponent: ClockTile { width: Settings.systemWidget ? root.room : Math.min(root.room, 456); clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing }
       }
     }
   }

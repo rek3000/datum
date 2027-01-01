@@ -58,7 +58,7 @@ Item {
       model: root.stub
       MetaBlock {
         required property var modelData
-        width: stubCol.width / root.stubCols
+        width: stubCol.width / root.stubCols; limit: width - 8
         caption: modelData[0]; value: modelData[1]
       }
     }

@@ -2,7 +2,7 @@ import QtQuick
 import "../theme"
 
 // Button for actions that cannot be undone: the first click arms it (red,
-// "CONFIRM"), a second click within 3 s runs it.
+// "Confirm"), a second click within 3 s runs it.
 Cell {
   id: root
   property string label: "Forget"

@@ -96,7 +96,7 @@ Page {
     const cur = Settings.value("power." + key);
     const v = base.includes(cur) ? base : base.concat([cur]).sort((a, b) => a - b);
     return v.map((s) => ({ label: s === 0 ? "Never" : s % 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s / 60), value: s }))
-            .map((o, i, a) => i === a.length - 1 && o.value ? Object.assign(o, { label: o.label + " MIN" }) : o);
+            .map((o, i, a) => i === a.length - 1 && o.value ? Object.assign(o, { label: o.label + " min" }) : o);
   }
   component TimeRow: SettingRow {
     id: tr

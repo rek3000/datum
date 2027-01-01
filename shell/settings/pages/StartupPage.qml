@@ -13,7 +13,7 @@ Page {
   id: root
   readonly property var list: Settings.value("startup.apps") ?? []
   function save(next) { Settings.set("startup.apps", next); }
-  // Every write (UNDO too) rewrites the Lua file.
+  // Every write (Undo too) rewrites the Lua file.
   Connections { target: Settings; function onWritten(key) { if (key === "startup.apps") root.write(Settings.value("startup.apps") ?? []); } }
   function write(next) {
     const L = ["-- Written by DATUM Settings > Startup. Runs once per Hyprland session.",

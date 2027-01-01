@@ -65,7 +65,7 @@ Item {
         implicitHeight: root.vertical ? 32 : 30
         kind: ws.active ? "on" : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
         line: target ? Theme.focusRing : 0
-        tipBar: true
+        tipBar: true; litSide: root.vertical
         tip: root.tips && !root.carried ? ws.apps.map((a) => a.windows.length > 1 ? a.name + " (" + a.windows.length + ")" : a.name).join(", ") : ""
         onClicked: Compositor.focusWorkspace(ws.id)
         onWheel: (w) => Compositor.cycleWorkspace(w.angleDelta.y < 0 ? 1 : -1)

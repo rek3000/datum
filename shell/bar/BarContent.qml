@@ -33,7 +33,7 @@ Rectangle {
     implicitWidth: kv.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
     Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ro; color: Theme.well }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ro; color: Qt.alpha(Theme.ink, 0.18) }
     Row {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
@@ -82,7 +82,7 @@ Rectangle {
     signal clicked()
     signal wheel(int steps)
     width: Theme.barWidth; height: figure ? 40 : 32
-    Rectangle { anchors.fill: parent; anchors.margins: 3; visible: vrMouse.containsMouse || root.opener === vr; color: root.opener === vr ? Theme.well : Theme.inkFaint }
+    Rectangle { anchors.fill: parent; anchors.margins: 3; visible: vrMouse.containsMouse || root.opener === vr; color: root.opener === vr ? Qt.alpha(Theme.ink, 0.18) : Theme.inkFaint }
     Column {
       anchors.centerIn: parent
       spacing: 4
@@ -113,7 +113,7 @@ Rectangle {
     implicitWidth: rowIn.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
     Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ck; color: Theme.well }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ck; color: Qt.alpha(Theme.ink, 0.18) }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
     MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
     BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }
@@ -308,9 +308,11 @@ Rectangle {
       // Clock: hours over minutes, big, then the date.
       Item {
         id: vClock
-        width: parent.width; height: clockCol.height
+        width: parent.width; height: root.desk ? 32 : clockCol.height
+        PixelIcon { visible: root.desk; name: "calendar"; anchors.centerIn: parent }
         Column {
           id: clockCol
+          visible: !root.desk
           anchors.horizontalCenter: parent.horizontalCenter
           Text {
             anchors.horizontalCenter: parent.horizontalCenter

@@ -70,7 +70,7 @@ Page {
                              code.split("\n").filter((l) => !l.startsWith("--")).join("\n")]);
   }
   function setInput(key, v) { Settings.set("input." + key, v); }
-  // Every input.* write (UNDO too) rewrites the Lua and applies it.
+  // Every input.* write (Undo too) rewrites the Lua and applies it.
   Connections { target: Settings; function onWritten(key) { if (key.startsWith("input.")) root.apply(); } }
   function opts(base, cur, unit) {
     const v = base.includes(cur) ? base : base.concat([cur]).sort((a, b) => a - b);
@@ -115,7 +115,7 @@ Page {
   SettingRow {
     label: "Repeat rate"
     hint: "Repeats per second."
-    Choice { options: root.opts([20, 25, 30, 40, 50], root.rate, "/ S"); current: root.rate; onPicked: (v) => root.setInput("repeatRate", v) }
+    Choice { options: root.opts([20, 25, 30, 40, 50], root.rate, "/ s"); current: root.rate; onPicked: (v) => root.setInput("repeatRate", v) }
   }
   SettingRow {
     label: "Layouts"

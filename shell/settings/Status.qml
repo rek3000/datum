@@ -3,7 +3,7 @@ import QtQuick
 import Quickshell
 
 // The status line at the bottom of the Settings window: what just changed,
-// with UNDO for 6 s, or the progress of a slow action ("Joining …").
+// with Undo for 6 s, or the progress of a slow action ("Joining …").
 // `row` is the SettingRow the pointer or keyboard is on, so a change can
 // be named after it.
 Singleton {

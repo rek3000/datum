@@ -22,7 +22,7 @@ Row {
   Fader {
     wheel: false
     width: root.faderWidth; anchors.verticalCenter: parent.verticalCenter
-    value: root.value; mode: root.mode; accent: root.accent && !root.muted; tint: root.tint
+    value: root.value; mode: root.mode; tint: root.muted ? Theme.inkMuted : root.accent ? root.tint : Theme.ink
     onMoved: (v) => root.moved(v)
   }
   Row {

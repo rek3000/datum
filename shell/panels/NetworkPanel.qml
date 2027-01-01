@@ -65,7 +65,7 @@ Panel {
           spacing: 8
           Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: modelData.up && modelData.type !== "tun" && modelData.connection ? modelData.connection : modelData.state
+            text: modelData.up && modelData.type !== "tun" && modelData.connection ? modelData.connection : modelData.state[0].toUpperCase() + modelData.state.slice(1)
             tone: "muted"
             width: Math.min(implicitWidth, 150); elide: Text.ElideRight
             Tip { text: parent.truncated ? parent.text : "" }

@@ -8,7 +8,7 @@ import ".."
 
 // Screens: a layout canvas at true logical sizes (drag to arrange), a shelf
 // for screens that are off or mirror another one, then the settings of the
-// selected screen. Edits wait in `draft` until APPLY in the status bar. Then
+// selected screen. Edits wait in `draft` until Apply in the status bar. Then
 // they apply together, and revert after 15 s unless kept. Displays.qml has
 // the geometry: an edit moves other screens only when they no longer fit.
 Page {

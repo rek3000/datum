@@ -15,7 +15,7 @@ Singleton {
   //    modes: ["1920x1080@100.00Hz", ...] }]
   property var monitors: []
   property var saved: null            // layout before the pending change
-  property var applied: null          // layout that waits for KEEP
+  property var applied: null          // layout that waits for Keep
   property int countdown: 0           // seconds left to keep or revert
   readonly property bool pendingConfirm: countdown > 0
 
@@ -290,8 +290,8 @@ Singleton {
         && Math.abs(a.refresh - b.refresh) < 0.02 && sameScale(a.scale, b.scale) && a.transform === b.transform && a.vrrRule === b.vrrRule;
     });
   }
-  // True when `next` needs no KEEP: screens only move or turn off. With a
-  // wait, KEEP was easy to miss (its card can sit on the screen that turned
+  // True when `next` needs no Keep: screens only move or turn off. With a
+  // wait, Keep was easy to miss (its card can sit on the screen that turned
   // off) and the screen came back after 15 s. A pulled cable still turns the
   // hidden screens on (hypr/monitors.lua).
   function safe(next) {

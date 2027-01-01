@@ -46,7 +46,7 @@ Item {
     if (c) { c.kbActivate(); return; }
     find(slot, "forceActiveFocus")?.forceActiveFocus();
   }
-  // What the control shows now: "5 MIN", "ON". For the status line.
+  // What the control shows now: "5 min", "On". For the status line.
   function shown() {
     const c = find(slot, "kbStep") ?? find(slot, "kbActivate");
     return say || (c?.shown ?? "");

@@ -14,6 +14,7 @@ Box {
   property string key: ""               // shortcut, drawn as a cap before the text
   property string kind: "occupied"
   property bool interactive: true
+  property bool litSide: false          // "on": the lit bar on the left, for a stack
   property int textSize: Theme.sizeLabel
   property string tip: ""               // hover tip, see Tip.qml
   property var tipKeys: []
@@ -58,7 +59,7 @@ Box {
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
 
-  Lit { parent: cell; visible: cell.kind === "on" }
+  Lit { parent: cell; side: cell.litSide; visible: cell.kind === "on" }
 
   Loader { active: cell.tip !== ""; sourceComponent: Tip { target: cell; over: mouse; text: cell.tip; keys: cell.tipKeys; bar: cell.tipBar } }
 

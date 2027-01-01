@@ -189,7 +189,7 @@ Scope {
               Label {
                 readonly property int n: ToplevelManager.toplevels.values.length
                 text: n === 0 ? "Ends the session" : "Closes " + n + (n === 1 ? " window" : " windows")
-                tone: "muted"; size: Theme.sizeCaption
+                tone: "muted"
               }
               Row { spacing: 8; Tab { index: 2 } Tab { index: 3 } Tab { index: 4 } }
             }

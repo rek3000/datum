@@ -60,8 +60,7 @@ Panel {
     Fader {
       width: parent.width
       value: strip.vol
-      accent: strip.selected && !strip.muted
-      tint: Theme.link
+      tint: strip.muted ? Theme.inkMuted : Theme.link
       onMoved: (v) => strip.nodes.forEach((n) => Audio.setVolume(n, v))
     }
   }

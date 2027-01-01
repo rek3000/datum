@@ -24,7 +24,7 @@ FloatingWindow {
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
     { id: "appearance", group: "This computer", title: "Appearance", summary: "Fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for Apply.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
     { id: "power", title: "Power", summary: "Idle timers, power profile, charge limit and battery warnings.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
@@ -115,7 +115,7 @@ FloatingWindow {
 
   // Pages that need attention get a red dot in the list (no values there):
   // battery low and draining, no network, keys bound twice, a display
-  // change waiting for KEEP, a new DATUM version. Checked every 15 s while the window is open.
+  // change waiting for Keep, a new DATUM version. Checked every 15 s while the window is open.
   property var alerts: ({})
   readonly property var attention: Object.assign({}, alerts, Displays.pendingConfirm ? { displays: true } : {}, Updates.available ? { about: true } : {})
   Process {
@@ -179,12 +179,12 @@ FloatingWindow {
   }
   function clearFocus() { if (focusRow) focusRow.focused = false; focusRow = null; }
 
-  // ---- status line: every settings.json write gets a line and UNDO ----
+  // ---- status line: every settings.json write gets a line and Undo ----
   Connections {
     target: Settings
     function onWritten(key, before, after) {
       if (Status.suppress) return;
-      // A drag writes many times: UNDO goes back to where it started.
+      // A drag writes many times: Undo goes back to where it started.
       const first = Status.key === key && Status.undoFn ? Status.first : before;
       const row = Status.row;
       Qt.callLater(() => {
@@ -364,15 +364,15 @@ FloatingWindow {
     Component { id: apps; AppsPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
     Component { id: startup; StartupPage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }
 
-    // Status line: the last change with UNDO, progress, and the keys.
-    // Display changes take it over: they wait for KEEP and revert on their
-    // own after 15 s. APPLY and KEEP are the filled (primary) buttons.
+    // Status line: the last change with Undo, progress, and the keys.
+    // Display changes take it over: they wait for Keep and revert on their
+    // own after 15 s. Apply and Keep are the filled (primary) buttons.
     Rectangle {
       id: statusBar
       anchors { left: side.right; right: parent.right; bottom: parent.bottom }
       height: 48
       color: Theme.paper
-      // Unsaved edits (Displays): APPLY, then the revert bar.
+      // Unsaved edits (Displays): Apply, then the revert bar.
       Row {
         visible: !!Status.draft && !Displays.pendingConfirm
         x: 40; anchors.verticalCenter: parent.verticalCenter
@@ -400,7 +400,7 @@ FloatingWindow {
         x: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 14
         // Named state (busy, connecting, done, error) as a StateCell; a
-        // change with UNDO keeps the plain red square.
+        // change with Undo keeps the plain red square.
         Item {
           visible: !!Status.kind || !!Status.undoFn
           anchors.verticalCenter: parent.verticalCenter

@@ -62,7 +62,7 @@ Panel {
       level: Power.percent; low: Power.low
     }
     Label { visible: text !== ""; anchors.right: parent.right; anchors.rightMargin: 8; topPadding: 8; text: root.timeText }
-    Item { width: 1; height: 6 }
+    Item { width: 1; height: 12 }
     Rule { width: parent.width }
     Item { width: 1; height: 6 }
 

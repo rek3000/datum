@@ -42,7 +42,7 @@ Page {
   SettingRow {
     label: "Clock"
     hint: "Bar, desktop clock and lock screen."
-    Choice { options: [{ label: "24 H", value: "24" }, { label: "12 H", value: "12" }]; current: Settings.value("time.clock"); onPicked: (v) => Settings.set("time.clock", v) }
+    Choice { options: [{ label: "24 h", value: "24" }, { label: "12 h", value: "12" }]; current: Settings.value("time.clock"); onPicked: (v) => Settings.set("time.clock", v) }
   }
   SettingRow {
     label: "Date"
