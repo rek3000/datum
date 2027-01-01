@@ -218,7 +218,7 @@ Box {
           readonly property bool head: modelData.kind === "head"
           readonly property bool on: index === root.current && root.selectable(index)
           readonly property bool armed: on && !!modelData.armed
-          readonly property color textOn: armed ? Theme.onSignal : Theme.ink
+          readonly property color textOn: armed ? Theme.signalInk : Theme.ink
           readonly property bool app: modelData.kind === "app"
           readonly property bool mono: ["cmd", "cmdterm", "clip", "calc"].includes(modelData.kind)
           width: list.width; height: root.rowH

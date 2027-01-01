@@ -27,7 +27,7 @@ Box {
   readonly property bool hovered: mouse.containsMouse
   readonly property bool down: interactive && mouse.pressed
   readonly property bool filled: kind === "active" || kind === "inverse"
-  readonly property color textColor: kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
+  readonly property color textColor: kind === "active" ? Theme.signalInk : kind === "inverse" ? Theme.paper
     : kind === "empty" ? Theme.inkMuted : Theme.ink
   readonly property real lineWidth: Math.ceil(line.implicitWidth)
   implicitHeight: 20

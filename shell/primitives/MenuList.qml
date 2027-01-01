@@ -57,12 +57,12 @@ FocusScope {
           Label {
             x: 16; height: parent.height
             text: row.sep ? "" : (row.modelData.label ?? row.modelData)
-            tone: row.on && parent.hot ? "onSignal" : "ink"; size: root.textSize
+            tone: row.on && parent.hot ? "signalInk" : "ink"; size: root.textSize
           }
           Label {
             anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
             text: row.sep ? "" : (row.modelData.right ?? "")
-            tone: row.on && parent.hot ? "onSignal" : "muted"; size: root.textSize
+            tone: row.on && parent.hot ? "signalInk" : "muted"; size: root.textSize
           }
           Loader {
             active: !row.sep && !!row.modelData.key

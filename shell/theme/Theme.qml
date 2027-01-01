@@ -66,7 +66,7 @@ Singleton {
   }
   readonly property color signal: t.signal ?? "#F2361D"     // fills and lines
   readonly property color signalText: t.signalText ?? signal   // red words: 4.5:1 on paper
-  readonly property color onSignal: t.onSignal ?? "#141414"
+  readonly property color signalInk: t.signalInk ?? "#FFFFFF"   // on a red fill. Not "onSignal": QML reads on... as a handler
   // Data channels: one fixed color per kind of quantity, for lines, meters
   // and drawings that carry live data. Never for chrome or attention.
   //   compute  processor and power: CPU, watts, power profile

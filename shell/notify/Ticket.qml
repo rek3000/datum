@@ -81,7 +81,7 @@ Box {
         x: Theme.gapM; y: 1; width: 36; height: 36
         color: root.critical ? Theme.signal : Theme.well
         Glow { visible: root.critical && name !== ""; tint: Theme.signal }
-        PixelIcon { visible: !pic.shown; anchors.centerIn: parent; name: root.critical ? "warn" : "bell"; color: root.critical ? Theme.onSignal : Theme.ink }
+        PixelIcon { visible: !pic.shown; anchors.centerIn: parent; name: root.critical ? "warn" : "bell"; color: root.critical ? Theme.signalInk : Theme.ink }
         Image {
           id: img
           visible: pic.shown

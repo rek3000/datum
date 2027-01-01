@@ -47,7 +47,7 @@ Panel {
       visible: Displays.pendingConfirm
       width: parent.width; height: Theme.controlM
       color: Theme.signal
-      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Reverts in " + Displays.countdown + " s"; tone: "onSignal" }
+      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Reverts in " + Displays.countdown + " s"; tone: "signalInk" }
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6

@@ -120,7 +120,7 @@ Scope {
           readonly property var it: root.items[index]
           readonly property bool on: root.current === index
           readonly property bool hot: root.armed === index
-          readonly property color ink: hot ? Theme.onSignal : Theme.ink
+          readonly property color ink: hot ? Theme.signalInk : Theme.ink
           width: 138; height: 132
           color: hot ? Theme.signal : on ? Qt.tint(Theme.well, Theme.inkFaint) : Theme.track
           Lit { visible: tab.on && !tab.hot }
@@ -143,7 +143,7 @@ Scope {
             // Time left to confirm.
             Rectangle {
               visible: tab.hot
-              height: 3; color: Theme.onSignal
+              height: 3; color: Theme.signalInk
               NumberAnimation on width { running: tab.hot; from: tab.width - 24; to: 0; duration: disarm.interval }
             }
           }

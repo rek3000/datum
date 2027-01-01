@@ -38,7 +38,7 @@ A value that is not a token is a bug, unless this file lists it as an exception.
 | `focus` | ink | ink | Keyboard focus |
 | `signal` | `#D62C15` | `#FF4B2B` | A problem, or the second step of a dangerous action |
 | `signalText` | `#B3240F` | `#FF6A4D` | Red words. `Label` uses it for `tone: "signal"` |
-| `onSignal` | `#FFFFFF` | `#140300` | Text on a `signal` fill |
+| `signalInk` | `#FFFFFF` | `#140300` | Text on a `signal` fill |
 | `compute` | `#2347C4` | `#7FA0FF` | Data channel: processor and power (CPU, temperature, watts) |
 | `store` | `#0A6F40` | `#4FE39A` | Data channel: things that fill (memory, disk, battery charge) |
 | `link` | `#6730C0` | `#BE95FF` | Data channel: things that flow (network, audio, display cables) |
@@ -67,7 +67,7 @@ These values use the WCAG formula. Measure again after each palette change.
 | `inkMuted` on `well` | 6.5 | 6.3 | 4.5 (text) | Pass |
 | `signalText` on `paper` | 4.5 | 7.2 | 4.5 (text) | Pass |
 | `signal` on `track` | 3.1 | 4.4 | 3.0 (UI) | Pass |
-| `onSignal` on `signal` | 5.0 | 6.0 | 4.5 | Pass |
+| `signalInk` on `signal` | 5.0 | 6.0 | 4.5 | Pass |
 | Lowest channel on `track` (a meter) | 3.9 | 5.8 | 3.0 (UI) | Pass |
 
 ### The red rules

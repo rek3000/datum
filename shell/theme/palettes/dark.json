@@ -10,7 +10,7 @@
   "inkFaintAlpha": 0.12,
   "signal": "#FF4B2B",
   "signalText": "#FF6A4D",
-  "onSignal": "#140300",
+  "signalInk": "#140300",
   "compute": "#7FA0FF",
   "store": "#4FE39A",
   "link": "#BE95FF"
