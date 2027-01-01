@@ -11,7 +11,7 @@ How DATUM should feel, and why. The rules, tokens and component choices are in
    units give the structure, as on a spec sheet. DATUM uses no gradients, no
    glass and no shadows for depth.
 3. **One signal color.** Ink and paper do most of the work. Red marks what needs
-   attention: the active workspace, the focus ring, a critical alert.
+   attention: the focus ring, a second confirm, a critical alert.
 4. **Quiet until relevant.** At rest, the desktop shows a bar and its tiles.
    Panels appear when you ask for them.
 5. **Scale contrast.** Very large numbers sit next to small captions. Middle
@@ -103,7 +103,8 @@ Motion should feel precise and fast, like a machine.
 | Notification | Rises in like a panel (fade plus 8 px slide down from the bar) |
 | Overview | Frames rise in one after another, 24 ms apart, at most 8 steps |
 
-All durations come from `Theme` and scale with one speed factor. In QML every
+All durations come from `Theme` and scale with one speed factor. Reduce motion
+sets the factor to 0. In QML every
 animation is `Ease {}` (`primitives/Ease.qml`), which has the default duration
 and the emphasized curve. Motions that close something pass
 `duration: Theme.durClose`.
@@ -112,7 +113,7 @@ and the emphasized curve. Motions that close something pass
 
 After a minute without input, or in focus mode, the screen goes quiet:
 
-- The bar keeps only the mark, the current workspace number (the one red) and
+- The bar keeps only the mark, the current workspace number and
   the time.
 - The desktop tiles fade to 12 %.
 - Idle quiet fades in over 4 s. Any input brings everything back in 220 ms.

@@ -69,12 +69,13 @@ PopupWindow {
           anchors.bottom: parent.bottom; anchors.bottomMargin: root.kind === "net" ? 6 : 24
           height: 40
           spacing: root.kind === "net" ? 1 : 2
+          readonly property int barW: Math.floor((card.width - 2 * Theme.gapM + spacing) / Math.max(1, root.kind === "net" ? History.netSamples : root.series.length)) - spacing
+          function tall(v) { return v < 0 ? 1 : Math.max(1, 40 * v / (root.kind === "net" ? root.peak : 100)); }
           Repeater {
             model: root.series
             Rectangle {
               required property var modelData
-              width: Math.floor((card.width - 2 * Theme.gapM + bars.spacing) / Math.max(1, root.kind === "net" ? History.netSamples : root.series.length)) - bars.spacing
-              height: modelData < 0 ? 1 : Math.max(1, 40 * modelData / (root.kind === "net" ? root.peak : 100))
+              width: bars.barW; height: bars.tall(modelData)
               anchors.bottom: parent.bottom
               color: modelData < 0 ? Theme.inkFaint : root.kind === "net" ? Theme.link : Theme.store
             }
@@ -85,14 +86,14 @@ PopupWindow {
           property int at: -1
           property string word: ""
           property bool below: false
-          readonly property Item bar: at >= 0 && at < bars.children.length ? bars.children[at] : null
           visible: at >= 0
-          x: bars.x + (bar ? bar.x + Math.floor(bar.width / 2) : 0)
-          y: below ? bars.y + 42 : bars.y + 38 - (bar?.height ?? 0)
-          Rule { vertical: true; y: parent.below ? 0 : bars.y - 2 - parent.y; height: parent.below ? 4 : -y }
+          x: bars.x + at * (bars.barW + bars.spacing) + Math.floor(bars.barW / 2)
+          y: below ? bars.y + 42 : bars.y - 4
+          // The line from the word to the top of its bar.
+          Rule { vertical: true; height: parent.below ? 4 : Math.max(2, 42 - bars.tall(root.series[parent.at] ?? 0)) }
           Label {
             x: Math.max(Theme.gapM - parent.x, Math.min(card.width - Theme.gapM - width - parent.x, -Math.round(width / 2)))
-            y: parent.below ? 4 : bars.y - 4 - height - parent.y
+            y: parent.below ? 4 : -height
             text: parent.word + " " + (parent.at >= 0 ? root.say(root.series[parent.at]) : ""); size: Theme.sizeCaption; caps: false
           }
         }

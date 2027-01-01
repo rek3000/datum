@@ -61,7 +61,7 @@ These values use the WCAG formula. Measure again after each palette change.
 | `inkMuted` on a hovered row, lowest | 5.5 | 5.6 | 4.5 (text) | Pass |
 | `signalText` on `paper` | 4.7 | 5.7 | 4.5 (text) | Pass |
 | `signal` on `paper` (rings, ticks) | 3.4 | 5.7 | 3.0 (UI) | Pass |
-| `onSignal` on `signal` (CONFIRM, active workspace) | 4.7 | 5.7 | 4.5 | Pass |
+| `onSignal` on `signal` (CONFIRM) | 4.7 | 5.7 | 4.5 | Pass |
 | `inkFaint` on `paper` | 1.3 | 1.4 | none | Decoration only. Never the only edge of a control |
 
 Muted text must also pass on a hovered row, because the hover tint lowers the
@@ -73,11 +73,10 @@ Red (`signal`) means "look here". It comes in two kinds.
 
 **Fills.** At most one red fill is visible on a surface at a time:
 
-- The active workspace cell in the bar.
 - CONFIRM, the armed second step of a destructive button. A main action
   (APPLY, KEEP, JOIN) is ink filled, not red.
 - A critical state: low-battery OSD, a critical notification, a critical
-  figure (battery at the low threshold, temperature 95 °C or more), hazard
+  figure (battery at the low threshold, CPU temperature at its limit for 10 s), hazard
   `Stripes`.
 
 **Lines and marks.** Several can appear together, because they do not compete
@@ -91,8 +90,9 @@ with a fill:
   StateCells.
 - A marker on a scale where the position is the value (night warmth).
 
-**Never** use red for decoration, body text, success, a hover state, or two
-peer buttons.
+**Never** use red for decoration, body text, success, a hover state, two peer
+buttons, or the current workspace. "You are here" is ink filled: it is always on
+the screen, and red that is always there stops meaning "look here".
 
 Color never carries meaning alone. Every red state also has a word, a shape
 or a position: `CONFIRM` replaces `FORGET`, the ring is a frame, the tick is
@@ -343,7 +343,11 @@ shows the value under the pointer.
 | While dragging | No animation. The value follows the pointer |
 | Named states (`StateCell`) | Whole steps, no easing: busy, waiting, connecting, syncing, done, error, recording, idle |
 
-All durations scale with `Theme.speed`. A state change never relies on motion
+All durations scale with `Theme.speed`. Settings > Appearance > Reduce motion
+(`look.reduceMotion`) sets it to 0: panels, windows and workspaces change at once,
+and the record and the network drawing stand still. The idle dim still fades,
+because it is a warning, and `StateCell` still steps, because it says that work
+goes on. A new animation must use `Theme.speed` or `Theme.still`. A state change never relies on motion
 alone: the end state is always visible without it.
 
 ## 8. Writing

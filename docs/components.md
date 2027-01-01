@@ -61,7 +61,7 @@ to 9, and its bar shows only those.
 - The top bar has room for four icons on a workspace, and for fewer when many
   apps are open. The left bar has room for two. `+2` means two more apps.
 - Cells have four states: empty (`inkMuted`), occupied (`ink`), active (a block in
-  `signal`) and urgent (an outline).
+  `ink`) and urgent (an outline).
 - External screens come first and own 1 to 9, then 11 to 19, and so on. The
   laptop panel comes last.
 - When a screen turns off or is unplugged, its workspaces merge into the same
@@ -190,7 +190,7 @@ The tiles are on the background layer. Windows cover them.
 
 | Tile | Content |
 |---|---|
-| 001 Today | Time, date, CPU, memory, disk and temperature, and the path of the sun. The temperature is left out on a computer without a CPU sensor. On Mondays the header shows the week number |
+| 001 Today | Time, date, CPU, memory, disk and temperature, and the path of the sun. A line on the temperature scale (20 to 120 °C) marks the limit: the CPU sensor's own, or else where the firmware turns the computer off. The number turns red after 10 s within 2 °C of the limit. The temperature is left out on a computer without a CPU sensor. On Mondays the header shows the week number |
 | 002 Now playing | Title, artist, position, a turning record and the output level as a barcode (`PwNodePeakMonitor`). It shows only while a player exists |
 | 003 Workspace | The number of the active workspace as a very large solid numeral |
 
@@ -329,7 +329,8 @@ the pages, five entries each.
 values as a barcode, with the newest on the right (`bar/HistoryTip.qml`,
 `services/History.qml`). `NET` shows down plus up from `/proc/net/dev`, every 2 s
 for 2 minutes. `BAT` shows the charge in steps of 15 minutes over 6 hours. It
-reads UPower's history file, so it has data from before the shell started.
+reads UPower's history file, so it has data from before the shell started. The
+highest value is written above its bar, and for `BAT` the lowest below its bar.
 
 **Low battery.** `BAT` turns red at 15 % or less while the battery discharges. A
 notification warns at 15 % and a critical one at 5 %, once per discharge.

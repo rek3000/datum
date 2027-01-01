@@ -3,6 +3,13 @@
 One section per version, newest first. `datum update` and Settings > About show
 the section of a new version.
 
+## 0.1.21
+
+- The current workspace in the bar is ink, not red. Red now only means that something needs attention.
+- Settings > Appearance > Reduce motion: panels, windows and workspaces change at once.
+- The temperature scale shows the limit of your CPU. The number turns red only when it stays there for 10 s, not at every short peak.
+- The network and battery history show the highest value at its bar, and the battery also the lowest.
+
 ## 0.1.20
 
 - Each screen always has nine workspaces. The Overview no longer adds or removes them.
