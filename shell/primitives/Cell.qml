@@ -2,9 +2,11 @@ import QtQuick
 import "../theme"
 
 // Small labelled cell used by workspaces, tray, buttons and toggles.
-// kind: "empty" | "occupied" | "active" (signal fill, for attention only) | "inverse" (ink fill) | "outline"
-// Clickable cells show a hand cursor, a faint tint on hover, and flip while
-// pressed: outline turns ink, a filled cell opens to an outline.
+// kind: "empty" | "occupied" | "on" (the current one: lit bar under it) |
+//   "outline" (a button) | "inverse" (ink fill: the main action, today) |
+//   "active" (signal fill, for attention only)
+// Clickable cells show a hand cursor, get lighter on hover, and more so while
+// pressed.
 // interactive: false is for display only, and gives none of these.
 Box {
   id: cell
@@ -24,17 +26,16 @@ Box {
   readonly property bool hovered: mouse.containsMouse
   readonly property bool down: interactive && mouse.pressed
   readonly property bool filled: kind === "active" || kind === "inverse"
-  readonly property color textColor: down ? (filled ? Theme.ink : Theme.paper)
-    : kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
+  readonly property color textColor: kind === "active" ? Theme.onSignal : kind === "inverse" ? Theme.paper
     : kind === "empty" ? Theme.inkMuted : Theme.ink
   readonly property real lineWidth: Math.ceil(line.implicitWidth)
   implicitHeight: 20
   implicitWidth: Math.max(26, Math.ceil(text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
-  color: down ? (filled ? Theme.paper : Theme.ink)
-       : kind === "active" ? Theme.signal
-       : kind === "inverse" ? (hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
-       : hovered && interactive ? Theme.inkFaint : "transparent"
-  line: kind === "outline" || (down && filled) ? Theme.hairline : 0
+  readonly property color light: Qt.alpha(Theme.ink, !interactive ? 0 : down ? 0.3 : hovered ? 0.12 : 0)
+  color: kind === "active" ? Qt.tint(Theme.signal, light)
+       : kind === "inverse" ? (down ? Qt.alpha(Theme.ink, 0.7) : hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
+       : kind === "outline" ? Qt.tint(Theme.well, light) : light
+  stroke: Theme.focus
   Behavior on color { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }
 
   Row {
@@ -45,16 +46,19 @@ Box {
     Loader {
       active: cell.key !== ""; visible: active
       anchors.verticalCenter: parent.verticalCenter
-      sourceComponent: KeyCap { text: cell.key; ink: cell.textColor; ground: cell.down === cell.filled ? Theme.paper : cell.kind === "active" && !cell.down ? Theme.signal : Theme.ink }
+      sourceComponent: KeyCap { text: cell.key; ink: cell.textColor }
     }
     Label {
       anchors.verticalCenter: parent.verticalCenter
       text: cell.text
       size: cell.textSize
+      font.weight: cell.filled || cell.kind === "outline" ? Font.Medium : Font.Normal
       color: cell.textColor
     }
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
+
+  Lit { parent: cell; visible: cell.kind === "on" }
 
   Loader { active: cell.tip !== ""; sourceComponent: Tip { target: cell; over: mouse; text: cell.tip; keys: cell.tipKeys; bar: cell.tipBar } }
 

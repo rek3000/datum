@@ -8,7 +8,7 @@ import "icons.js" as Icons
 //   busy        an arc steps around a faint ring, 12 steps a second
 //   waiting     three squares light one after another
 //   connecting  Wi-Fi arcs build from the dot up
-//   syncing     a red marker sweeps a tick scale
+//   syncing     a lit part moves along a row of segments
 //   done        a pixel check
 //   error       a red cross blinks twice, then stays
 //   recording   a red square blinks once a second
@@ -36,8 +36,7 @@ Item {
   Box {
     visible: root.framed
     anchors.fill: parent
-    color: Theme.paperRaised
-    stroke: Theme.inkFaint
+    color: Theme.well
   }
 
   Canvas {
@@ -67,9 +66,7 @@ Item {
       } else if (k === "connecting") {
         pixel("wifi", ink, 2, 0, 0, [3, 5, 8, 10, 12][f]);
       } else if (k === "syncing") {
-        ctx.fillStyle = ink;
-        for (let i = 0; i <= 10; i++) ctx.fillRect(1 + i * 2.2, i % 5 === 0 ? 8 : 12, 1, i % 5 === 0 ? 8 : 4);
-        ctx.fillStyle = red; ctx.fillRect(1 + f * 1.1, 6, 2, 12);
+        for (let i = 0; i < 5; i++) { ctx.fillStyle = i === Math.floor(f / 4) ? ink : faint; ctx.fillRect(1 + i * 4.5, 8, 3.5, 8); }
       } else if (k === "done") {
         pixel("check", ink, 2, 0, 0);
       } else if (k === "error") {

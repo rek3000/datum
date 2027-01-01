@@ -11,7 +11,7 @@ Singleton {
   // Qt's "h" stays 0..23 unless the format has AP, so 12 hour is built here.
   readonly property string time: h12 ? ((now.getHours() + 11) % 12 + 1) + ":" + String(now.getMinutes()).padStart(2, "0") : Qt.formatDateTime(now, "HH:mm")
   readonly property string ampm: h12 ? (now.getHours() < 12 ? "AM" : "PM") : ""
-  readonly property string day: Qt.formatDateTime(now, "ddd").toUpperCase()
+  readonly property string day: Qt.formatDateTime(now, "ddd")
   readonly property string date: Qt.formatDateTime(now, Settings.value("time.date") || "dd.MM.yy")
   // Week start: 1 Monday (ISO), 0 Sunday.
   readonly property int weekStart: Settings.value("time.weekStart") === "sunday" ? 0 : 1

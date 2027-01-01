@@ -77,7 +77,7 @@ Page {
   Component.onDestruction: Status.draft = null
 
   // ---- layout canvas ----
-  Section { name: "LAYOUT" }
+  Section { name: "Layout" }
   Item { width: 1; height: 12 }
   Item {
     width: parent.width; height: 28
@@ -86,14 +86,13 @@ Page {
       text: root.shown.length > 1 ? "Drag a screen to where it stands on your desk." : "One screen is on."
       font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: Theme.inkMuted; renderType: Text.NativeRendering
     }
-    Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "IDENTIFY"; visible: root.shown.length > 1; onClicked: identify.restart() }
+    Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: "Identify"; visible: root.shown.length > 1; onClicked: identify.restart() }
   }
   Item { width: 1; height: 12 }
   Box {
     id: grid
     width: parent.width; height: root.draft.length < 2 ? 200 : 280
-    color: "transparent"
-    stroke: Theme.inkFaint
+    color: Theme.surface
     clip: true
     // Bounding box of all screens, fitted with a margin.
     readonly property var box: {
@@ -116,7 +115,7 @@ Page {
       visible: !!grid.target
       x: grid.ox + (grid.target?.x ?? 0) * grid.k; y: grid.oy + (grid.target?.y ?? 0) * grid.k
       width: (grid.target?.w ?? 0) * grid.k; height: (grid.target?.h ?? 0) * grid.k
-      color: Theme.inkFaint; line: 2; stroke: Theme.signal
+      color: Theme.inkFaint; line: 2; stroke: Theme.ink
     }
     Repeater {
       // A count, not the list: the tiles stay, so a drag is never cut off.
@@ -137,18 +136,18 @@ Page {
         height: Math.round(grid.oy + (r.y + r.h) * grid.k) - Math.round(grid.oy + r.y * grid.k)
         opacity: mouse.dragging ? 0.85 : 1
         clip: true
-        color: sel || mouse.containsMouse ? Theme.paperRaised : Theme.paper
-        line: sel ? 2 : Theme.hairline
+        color: sel || mouse.containsMouse ? Qt.tint(Theme.well, Theme.inkFaint) : Theme.well
+        line: sel ? 2 : 0; stroke: Theme.ink
         Column {
           x: 10; y: 8; width: parent.width - 20; spacing: 3
-          Label { width: parent.width; elide: Text.ElideRight; text: (tile.index + 1) + "  " + (tile.m?.name ?? ""); caps: false; strong: true }
-          Label { width: parent.width; elide: Text.ElideRight; text: tile.m?.model ?? ""; caps: false; tone: "muted"; size: Theme.sizeCaption }
+          Label { width: parent.width; elide: Text.ElideRight; text: (tile.index + 1) + "  " + (tile.m?.name ?? ""); strong: true }
+          Label { width: parent.width; elide: Text.ElideRight; text: tile.m?.model ?? ""; tone: "muted"; size: Theme.sizeCaption }
         }
         Column {
           x: 10; anchors.bottom: parent.bottom; anchors.bottomMargin: 8; width: parent.width - 20; spacing: 3
           visible: tile.height > 84
           Label { visible: tile.m?.name === root.primaryName; text: "Primary"; size: Theme.sizeCaption; strong: true }
-          Label { width: parent.width; elide: Text.ElideRight; caps: false; tone: "muted"; size: Theme.sizeCaption
+          Label { width: parent.width; elide: Text.ElideRight; tone: "muted"; size: Theme.sizeCaption
             text: tile.m ? tile.m.width + "×" + tile.m.height + "  " + Math.round(tile.m.scale * 100) + "%" : "" }
         }
         MouseArea {
@@ -193,20 +192,19 @@ Page {
       id: off
       required property var modelData
       width: parent?.width ?? 0; height: 48
-      Hatch { anchors.fill: parent; anchors.margins: 1; anchors.topMargin: 0 }
-      Box { anchors.fill: parent; anchors.topMargin: -1; color: "transparent"; stroke: off.modelData.name === root.selected ? Theme.ink : Theme.inkFaint }
+      Rectangle { anchors.fill: parent; anchors.topMargin: 2; color: off.modelData.name === root.selected ? Theme.track : Theme.surface }
       MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.selected = off.modelData.name }
       Rectangle {
-        x: 10; anchors.verticalCenter: parent.verticalCenter; width: offText.implicitWidth + 12; height: 24; color: Theme.paper
-        Label { id: offText; anchors.centerIn: parent; caps: false; strong: true
+        x: 10; anchors.verticalCenter: parent.verticalCenter; width: offText.implicitWidth + 12; height: 24; color: "transparent"
+        Label { id: offText; anchors.centerIn: parent; strong: true
           text: root.numberOf(off.modelData.name) + "  " + off.modelData.name + (off.modelData.disabled ? " is off" : " mirrors " + off.modelData.mirror) }
       }
       Rectangle {
         anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter
-        width: back.width; height: back.height; color: Theme.paper
+        width: back.width; height: back.height; color: "transparent"
         Button {
           id: back
-          text: off.modelData.disabled ? "TURN ON" : "STOP MIRROR"
+          text: off.modelData.disabled ? "Turn on" : "Stop mirror"
           onClicked: {
             const n = off.modelData.name;
             root.selected = n;
@@ -219,7 +217,7 @@ Page {
 
   // ---- screen tabs ----
   Item { width: 1; height: 16 }
-  Section { name: "SCREEN"; note: root.draft.length < 2 ? [root.mon?.model ?? "", root.mon?.inches ? root.mon.inches + " inch" : ""].filter((s) => s).join(" · ") : "" }
+  Section { name: "Screen"; note: root.draft.length < 2 ? [root.mon?.model ?? "", root.mon?.inches ? root.mon.inches + " inch" : ""].filter((s) => s).join(" · ") : "" }
   Item {
     visible: root.draft.length > 1
     width: parent.width; height: 32
@@ -233,13 +231,13 @@ Page {
           required property int index
           readonly property bool cur: modelData.name === root.selected
           width: tabLabel.implicitWidth + 32; height: 32
-          color: cur ? Theme.ink : tabMouse.containsMouse ? Theme.inkFaint : "transparent"
-          Label { id: tabLabel; anchors.centerIn: parent; text: (tab.index + 1) + "  " + tab.modelData.name + (tab.modelData.disabled ? " (off)" : ""); caps: false; tone: tab.cur ? "paper" : "ink" }
+          color: cur ? Theme.well : tabMouse.containsMouse ? Theme.inkFaint : "transparent"
+          Label { id: tabLabel; anchors.centerIn: parent; text: (tab.index + 1) + "  " + tab.modelData.name + (tab.modelData.disabled ? " (off)" : ""); tone: tab.cur ? "ink" : "muted" }
+          Lit { visible: tab.cur }
           MouseArea { id: tabMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.selected = tab.modelData.name }
         }
       }
     }
-    Rule { anchors.bottom: parent.bottom; width: parent.width }
   }
 
   // ---- settings of the selected screen ----
@@ -327,14 +325,14 @@ Page {
     label: "Primary"
     hint: "Desktop widgets, notifications and the tray show here."
     value: root.primaryName === root.selected ? "This screen" : ""
-    Button { visible: root.primaryName !== root.selected; text: "MAKE PRIMARY"; onClicked: root.setPrimary(root.selected) }
+    Button { visible: root.primaryName !== root.selected; text: "Make primary"; onClicked: root.setPrimary(root.selected) }
   }
   SettingRow {
     visible: !(root.mon?.disabled ?? true) && root.shown.some((m) => m.name !== root.selected)
     label: "Mirror"
     hint: "Show another screen's picture on this one."
     Choice {
-      options: [{ label: "OFF", value: "" }].concat(root.shown.filter((m) => m.name !== root.selected).map((m) => ({ label: m.name, value: m.name })))
+      options: [{ label: "Off", value: "" }].concat(root.shown.filter((m) => m.name !== root.selected).map((m) => ({ label: m.name, value: m.name })))
       current: root.mon?.mirror ?? ""
       onPicked: (v) => { if (v !== current) root.edit(root.selected, { mirror: v }, v ? root.selected + " mirrors " + v : root.selected + " mirror off"); }
     }
@@ -359,12 +357,11 @@ Page {
       WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
       mask: Region {}
       implicitWidth: 320; implicitHeight: 200
-      color: Theme.paper
-      Box { anchors.fill: parent; color: "transparent"; line: 2 }
+      color: Theme.paperRaised
       Column {
         anchors.centerIn: parent; spacing: 8
-        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.numberOf(modelData.name); font.family: Theme.sans; font.pixelSize: Theme.sizeFigureL; font.weight: Theme.figureWeight; color: Theme.ink; renderType: Text.NativeRendering }
-        Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; caps: false; strong: true; size: Theme.sizeBody }
+        Text { anchors.horizontalCenter: parent.horizontalCenter; text: root.numberOf(modelData.name); font.family: Theme.dots; font.pixelSize: 96; font.weight: Font.Black; color: Theme.ink; renderType: Text.NativeRendering }
+        Label { anchors.horizontalCenter: parent.horizontalCenter; text: modelData.name; strong: true; size: Theme.sizeBody }
       }
     }
   }

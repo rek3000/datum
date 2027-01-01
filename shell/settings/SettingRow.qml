@@ -15,7 +15,6 @@ Item {
   property string hint: ""
   property string value: ""
   property bool dim: false
-  property bool caps: true              // unused, kept for old pages
   property bool mono: false             // key combos, commands
   property int bars: -1                 // Wi-Fi signal 0..100 before the label
   property string icon: ""              // app icon path before the label
@@ -55,9 +54,9 @@ Item {
 
   Box {
     anchors.fill: parent; anchors.leftMargin: -12; anchors.rightMargin: -12
-    color: root.highlight ? Theme.paperRaised : "transparent"
-    line: root.focused && root.ring ? Theme.focusRing : root.highlight ? Theme.hairline : 0
-    stroke: root.focused && root.ring ? Theme.signal : Theme.ink
+    color: root.highlight ? Theme.well : "transparent"
+    line: root.focused && root.ring ? Theme.focusRing : 0
+    stroke: Theme.focus
   }
   Row {
     id: left
@@ -110,5 +109,5 @@ Item {
     width: childrenRect.width; height: childrenRect.height
   }
   MouseArea { anchors.fill: slot; visible: root.dim; hoverEnabled: true }   // no clicks while dimmed
-  Rule { anchors.bottom: parent.bottom; width: parent.width; faint: true }
+  Rule { anchors.bottom: parent.bottom; width: parent.width; }
 }

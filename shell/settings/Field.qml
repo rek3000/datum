@@ -15,9 +15,9 @@ Box {
   readonly property string shown: input.text
   implicitWidth: fieldWidth
   implicitHeight: Theme.controlM
-  color: "transparent"
-  line: input.activeFocus || !valid ? Theme.focusRing : Theme.hairline
-  stroke: input.activeFocus || !valid ? Theme.signal : Theme.ink
+  color: Theme.track
+  line: input.activeFocus || !valid ? Theme.focusRing : 0
+  stroke: valid ? Theme.focus : Theme.signal
   onTextChanged: if (!input.activeFocus) input.text = text
   function kbActivate() { input.forceActiveFocus(); }
 

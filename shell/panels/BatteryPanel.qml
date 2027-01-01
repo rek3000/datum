@@ -34,14 +34,13 @@ Panel {
     visible: value !== ""
     width: parent.width; height: 24
     Label { anchors.verticalCenter: parent.verticalCenter; text: parent.key; tone: "muted" }
-    Label { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: parent.value; caps: false }
+    Label { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: parent.value }
   }
 
   Column {
     width: parent.width
 
-    // Charge and draw as hero figures, then the cell drawing. A leader runs
-    // from the charge edge to the time left (or to full).
+    // Charge and draw as hero figures, then the cell drawing.
     Item {
       width: parent.width; height: charge.height
       Figure {
@@ -60,22 +59,9 @@ Panel {
     BatteryCell {
       id: cell
       width: parent.width; height: 40
-      level: Power.percent; low: Power.low; critical: Power.critical; charging: Power.charging
+      level: Power.percent; low: Power.low
     }
-    Item {
-      id: callout
-      width: parent.width; height: root.timeText !== "" ? 34 : 6
-      Leader {
-        visible: root.timeText !== ""
-        points: [[cell.fillEdge, 0], [cell.fillEdge, 22], [timeLabel.x - 6, 22]]
-      }
-      Label {
-        id: timeLabel
-        visible: root.timeText !== ""
-        x: Math.min(cell.fillEdge + 16, parent.width - implicitWidth); y: 22 - height / 2
-        text: root.timeText; caps: false
-      }
-    }
+    Label { visible: text !== ""; anchors.right: parent.right; anchors.rightMargin: 8; topPadding: 8; text: root.timeText }
     Item { width: 1; height: 6 }
     Rule { width: parent.width }
     Item { width: 1; height: 6 }
@@ -102,7 +88,6 @@ Panel {
     }
 
     Item { width: 1; height: 12 }
-    Rule { width: parent.width; faint: true }
     Item { width: 1; height: 10 }
     Button {
       width: parent.width; text: "Power settings ▸"

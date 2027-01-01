@@ -12,7 +12,7 @@ Box {
   property int value: 0               // < 0 shows "--"
   property bool muted: false
   implicitWidth: 352; implicitHeight: 104
-  color: Theme.paperRaised
+  color: Theme.paperRaised; line: Theme.hairline
 
   Figure {
     x: Theme.gapM; y: 8
@@ -33,8 +33,8 @@ Box {
     width: 44; height: 44
     level: Math.max(0, box.value)
   }
-  TickScale {
-    x: Theme.gapM; y: 76; width: parent.width - 2 * Theme.gapM; height: 18
+  Meter {
+    x: Theme.gapM; y: 76; width: parent.width - 2 * Theme.gapM; height: 14
     value: Math.min(100, Math.max(0, parent.value))
     tint: box.kind === "volume" ? Theme.link : Theme.ink
     opacity: muted ? 0.35 : 1

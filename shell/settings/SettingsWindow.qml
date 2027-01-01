@@ -23,16 +23,16 @@ FloatingWindow {
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", group: "THIS PC", title: "Appearance", summary: "Fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "appearance", group: "This computer", title: "Appearance", summary: "Fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
     { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for APPLY.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
     { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
     { id: "power", title: "Power", summary: "Idle timers, power profile, charge limit and battery warnings.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
-    { id: "network", group: "CONNECT", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
+    { id: "network", group: "Connect", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
     { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
-    { id: "input", group: "CONTROL", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "input", group: "Control", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
     { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "notifications", group: "SYSTEM", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
+    { id: "notifications", group: "System", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
     { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
     { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
     { id: "time", title: "Time and place", summary: "Clock, calendar, time zone and the place for the sun.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
@@ -147,8 +147,6 @@ FloatingWindow {
     return out;
   }
   function pageOf(id) { return pages.find((p) => p.id === id) ?? pages[0]; }
-  // Order of the page's group in the list: "01" for LOOK, and so on.
-  function groupNo(i) { let n = 0; for (let j = 0; j <= i; j++) if (pages[j].group) n++; return String(n).padStart(2, "0"); }
   function open(id, anchor) {
     const i = pages.findIndex((p) => p.id === id);
     if (i >= 0 && !go(i)) return;
@@ -232,15 +230,16 @@ FloatingWindow {
     Item {
       id: side
       width: root.narrow ? 208 : 240; height: parent.height
+      Rectangle { anchors.fill: parent; color: Theme.surface }
       Row {
         x: 16; y: 18; spacing: 10
         Mark { anchors.verticalCenter: parent.verticalCenter }
-        Label { text: "SETTINGS"; strong: true }
+        Label { text: "Settings"; strong: true }
       }
       Box {
         x: 16; y: 48; width: parent.width - 32; height: Theme.controlM
-        color: "transparent"
-        line: search.activeFocus ? Theme.focusRing : Theme.hairline; stroke: search.activeFocus ? Theme.signal : Theme.ink
+        color: Theme.track
+        line: search.activeFocus ? Theme.focusRing : 0; stroke: Theme.focus
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
         TextInput {
           id: search
@@ -265,7 +264,6 @@ FloatingWindow {
           }
         }
       }
-      Rule { y: 92; width: parent.width }
       // Page list in groups: click or ▲ ▼ to switch. Hover only tints, so
       // moving the mouse across the list never changes the page.
       Flickable {
@@ -290,17 +288,17 @@ FloatingWindow {
             Item {
               visible: !!item.modelData.group
               width: parent.width; height: item.index === 0 ? 32 : 40
-              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? root.groupNo(item.index) + " " + item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted" }
+              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted" }
             }
             Rectangle {
               width: parent.width; height: Theme.controlM
-              color: item.on ? Theme.ink : hover.containsMouse ? Theme.inkFaint : "transparent"
-              Rectangle { visible: item.on; width: 3; height: parent.height; color: Theme.signal }
+              color: item.on ? Theme.well : hover.containsMouse ? Theme.inkFaint : "transparent"
+              Lit { side: true; visible: item.on }
               Text {
                 x: 16; height: parent.height; verticalAlignment: Text.AlignVCenter
                 text: item.modelData.title
                 font.family: Theme.sans; font.pixelSize: Theme.sizeBody
-                color: item.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
+                color: Theme.ink; renderType: Text.NativeRendering
               }
               Rectangle {   // needs attention
                 visible: !!root.attention[item.modelData.id]
@@ -332,17 +330,16 @@ FloatingWindow {
           required property int index
           readonly property bool on: ListView.isCurrentItem
           width: ListView.view.width; height: 48
-          color: on ? Theme.ink : hitMouse.containsMouse ? Theme.inkFaint : "transparent"
+          color: on ? Theme.well : hitMouse.containsMouse ? Theme.inkFaint : "transparent"
           Column {
             x: 16; width: parent.width - 32; anchors.verticalCenter: parent.verticalCenter
-            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.label; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: hit.on ? Theme.paper : Theme.ink; renderType: Text.NativeRendering }
-            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.right; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: hit.on ? Theme.paper : Theme.inkMuted; opacity: hit.on ? 0.7 : 1; renderType: Text.NativeRendering }
+            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.label; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: Theme.ink; renderType: Text.NativeRendering }
+            Text { width: parent.width; elide: Text.ElideRight; text: hit.modelData.right; font.family: Theme.sans; font.pixelSize: Theme.sizeHint; color: Theme.inkMuted; renderType: Text.NativeRendering }
           }
           MouseArea { id: hitMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open(hit.modelData.page, hit.modelData.anchor) }
         }
       }
       ScrollBar { view: results.visible ? results : list; anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 97; bottom: parent.bottom; bottomMargin: 4 } }
-      Rule { anchors.right: parent.right; vertical: true; height: parent.height; end: true }
     }
 
     // ---- page ----
@@ -375,7 +372,6 @@ FloatingWindow {
       anchors { left: side.right; right: parent.right; bottom: parent.bottom }
       height: 48
       color: Theme.paper
-      Rule { width: parent.width }
       // Unsaved edits (Displays): APPLY, then the revert bar.
       Row {
         visible: !!Status.draft && !Displays.pendingConfirm
@@ -396,8 +392,8 @@ FloatingWindow {
         visible: !!Status.draft && !Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
-        Button { text: "DISCARD"; onClicked: Status.draft?.discard() }
-        Button { text: "APPLY"; primary: true; onClicked: Status.draft?.save() }
+        Button { text: "Discard"; onClicked: Status.draft?.discard() }
+        Button { text: "Apply"; primary: true; onClicked: Status.draft?.save() }
       }
       Row {
         visible: !Status.draft && !Displays.pendingConfirm
@@ -420,7 +416,7 @@ FloatingWindow {
           font.family: Theme.sans; font.pixelSize: Theme.sizeBody
           color: Theme.ink; renderType: Text.NativeRendering
         }
-        Button { id: undo; visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "UNDO"; onClicked: Status.undo() }
+        Button { id: undo; visible: !!Status.undoFn; anchors.verticalCenter: parent.verticalCenter; text: "Undo"; onClicked: Status.undo() }
       }
       KeyLegend {
         id: legend
@@ -447,8 +443,8 @@ FloatingWindow {
         visible: Displays.pendingConfirm
         anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
         spacing: 12
-        Button { text: "REVERT"; key: "Esc"; onClicked: Displays.revert() }
-        Button { text: "KEEP"; key: "↵"; primary: true; onClicked: Displays.keep() }
+        Button { text: "Revert"; key: "Esc"; onClicked: Displays.revert() }
+        Button { text: "Keep"; key: "↵"; primary: true; onClicked: Displays.keep() }
       }
     }
     Component { id: appearance; AppearancePage { number: root.current + 1; total: root.pages.length; page: pageLoader.page } }

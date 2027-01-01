@@ -2,9 +2,8 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// Page header as a ticket (design-v3 board 14): title and summary, and a
-// stub on the right with the page's live values, read sideways.
-// stub: [[key, value], ...]; empty hides the stub.
+// Page header: title and summary, and the page's live values on the right.
+// stub: [[key, value], ...]. Empty hides them.
 // hero: the page's main value as a figure and drawing (like the panels),
 // under the summary. A value in the hero is not repeated in the stub.
 Item {

@@ -13,9 +13,9 @@ palettes = here.parent / "shell/theme/palettes"
 # Terminal colors 1-6 and 9-14, readable on each paper. The other ones come
 # from the palette.
 ANSI = {
-    "light": ["#C22A14", "#0F7A45", "#8A5A00", "#2B4FCC", "#7139C9", "#0B6E80",
-              "#A3200D", "#0B6337", "#6F4800", "#203FAB", "#5C2BA8", "#085867"],
-    "dark": ["#FF6A4D", "#4CCF88", "#E0B050", "#7C97FF", "#B68CFF", "#5CC4D6",
+    "light": ["#AE220E", "#0A6239", "#6F4800", "#2347C4", "#6730C0", "#085A69",
+              "#951B0A", "#08522F", "#5C3B00", "#1C3AA3", "#54269E", "#064A57"],
+    "dark": ["#FF6A4D", "#4FE39A", "#E6B655", "#7FA0FF", "#BE95FF", "#5CC4D6",
              "#FF8F78", "#7ADFA8", "#EBC67E", "#A0B4FF", "#CBADFF", "#8AD7E4"],
 }
 
@@ -41,6 +41,8 @@ def hexa(c):
 
 for mode in ("light", "dark"):
     p = json.loads((palettes / f"{mode}.json").read_text())
+    # Windows stand on the surface layer, a step over the screen.
+    p["paper"] = p["surface"]
     paper, raised, ink = rgb(p["paper"]), rgb(p["paperRaised"]), rgb(p["ink"])
     muted = mix(ink, paper, p["inkMutedAlpha"])
 

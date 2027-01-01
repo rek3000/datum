@@ -1,92 +1,103 @@
 import QtQuick
 import "../theme"
 import "../primitives"
-import "../services"
 import "../drawings"
+import "../services"
 
-// 001 TODAY: the time, the date, and under a rule four system figures and
-// the day drawn as the sun's path. The system line polls
-// only while live. On Mondays the header carries the week number.
+// The display along the bottom of the desktop: the date, the time in lit dots
+// and the daylight on the left, four system values on the right. Each value
+// has its own drawing. On a narrow screen the values go under the time.
+// The values are read only while live.
 Tile {
   id: root
   property bool live: true
+  property bool clock: true
   property bool system: true
   property bool sun: true
   readonly property bool polling: live && system
   onPollingChanged: Stats.active = polling
   Component.onCompleted: Stats.active = polling
   Component.onDestruction: Stats.active = false
-  index: "001"; title: Qt.formatDateTime(Time.now, "dddd d MMMM") + (Time.now.getDay() === 1 ? "  ·  Week " + Time.week : ""); meta: Time.tz + (Time.ampm ? "  ·  " + Time.ampm : "")
-  pad: 13                                 // lines up with the title
-  Column {
+  pad: Theme.gapL
+  readonly property bool wide: !clock || !system || width >= 1080
+  readonly property real gap: 36
+  readonly property int nowMin: Time.now.getHours() * 60 + Time.now.getMinutes()
+  readonly property int remain: Sun.set - nowMin
+  readonly property bool day: nowMin >= Sun.rise && remain > 0
+
+  Item {
     width: parent.width
-    spacing: 12
-    // Each new minute lands with the settle tick, on the digits that change.
-    // The figure is 150 px, or less when the tile is too narrow for the font.
-    TextMetrics { id: clockSize; text: "00:00"; font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 150; font.letterSpacing: clockDigits.tight * 150 }
-    Item {
-      width: clockDigits.width; height: clockDigits.px * 0.9
-      Digits {
-        id: clockDigits
-        readonly property real tight: Theme.display === "Geist" ? -0.045 : -0.06
-        readonly property int px: Math.min(150, Math.floor(150 * root.body.width / Math.max(1, clockSize.advanceWidth)))
-        anchors.verticalCenter: parent.verticalCenter
-        // Minutes since midnight set the direction (09:59 to 10:00 moves up).
-        text: Time.time
-        value: Time.now.getHours() * 60 + Time.now.getMinutes()
-        distance: 10
-        color: Theme.ink
-        font.family: Theme.display; font.weight: Theme.figureWeight
-        font.pixelSize: px; font.letterSpacing: px * tight
-        font.features: { "tnum": 1 }
+    height: root.wide ? Math.max(today.visible ? today.height : 0, facts.visible ? facts.height : 0) : today.height + 28 + facts.height
+
+    Column {
+      id: today
+      visible: root.clock
+      width: 408
+      Item {
+        width: parent.width; height: 24
+        Label { text: Qt.formatDateTime(Time.now, "dddd d MMMM"); size: Theme.sizeRow; tone: "muted" }
+        Label { anchors.right: parent.right; visible: Time.ampm !== ""; text: Time.ampm; size: Theme.sizeRow; tone: "muted" }
       }
-    }
-    Rule { visible: root.system || sunBlock.visible; width: parent.width }
-    // System: four figures, each with its channel color and a small scale.
-    Row {
-      visible: root.system
-      spacing: 0
-      Repeater {
-        model: [
-          { k: "CPU", v: Stats.cpu, u: "%", c: Theme.compute },
-          { k: "Memory", v: Stats.mem, u: "%", c: Theme.store },
-          { k: "Disk", v: Stats.disk, u: "%", c: Theme.store },
-          { k: "Temp", v: Stats.temp, u: "°C", c: Theme.compute, from: 20, limit: Stats.tempLimit },
-        ].filter((f) => f.k !== "Temp" || Stats.tempPath !== "")
-        Column {
-          required property var modelData
-          width: (root.body.width + 24) / 4
-          spacing: 6
-          // The limit of the temperature is a line on its scale, 20 to 120 °C.
-          readonly property int from: modelData.from ?? 0
-          Figure {
-            id: fig
-            caption: modelData.k; value: modelData.v; unit: modelData.u; channel: modelData.c; size: 40
-            critical: modelData.k === "Temp" && Stats.hot
-          }
-          TickScale { width: parent.width - 24; height: 10; divisions: 20; value: modelData.v - parent.from; mark: modelData.limit ? modelData.limit - parent.from : -1; tint: modelData.c
-            Label { visible: !!modelData.limit; anchors.right: parent.right; y: -fig.height - 6; text: "Max " + modelData.limit; tone: "muted"; size: Theme.sizeCaption }
-          }
+      // Each new minute moves only the digits that change.
+      Digits {
+        x: -6
+        text: Time.time
+        value: root.nowMin            // the direction: 09:59 to 10:00 moves up
+        distance: 10; glow: true
+        font.family: Theme.dots; font.weight: Font.Black
+        font.pixelSize: 148; font.letterSpacing: -2
+      }
+      // Daylight, from sunrise to sunset.
+      Column {
+        visible: root.sun && Sun.ready && Sun.rise >= 0
+        width: parent.width; spacing: 8
+        Meter { width: parent.width; height: 6; divisions: 40; value: root.nowMin < Sun.rise ? 0 : 100 * (root.nowMin - Sun.rise) / Math.max(1, Sun.set - Sun.rise) }
+        Item {
+          width: parent.width; height: 18
+          Label { text: "Sunrise " + Sun.hm(Sun.rise); tone: "muted" }
+          Label { anchors.horizontalCenter: parent.horizontalCenter; text: root.day ? Math.floor(root.remain / 60) + " h " + String(root.remain % 60).padStart(2, "0") + " of light left" : "Dark" }
+          Label { anchors.right: parent.right; text: "Sunset " + Sun.hm(Sun.set); tone: "muted" }
         }
       }
+      MouseArea { parent: today.parent; width: today.width; height: today.height; cursorShape: Qt.PointingHandCursor; onClicked: Ui.openPanel("calendar") }
     }
-    // The day: sun path from sunrise to sunset, and where the sun is now.
-    // Light left counts down until sunset. Place: the time zone's city.
-    Column {
-      id: sunBlock
-      visible: root.sun && Sun.ready && Sun.rise >= 0
-      width: parent.width
-      spacing: 4
-      readonly property int nowMin: Time.now.getHours() * 60 + Time.now.getMinutes()
-      readonly property int remain: Sun.set - nowMin
-      Label {
-        text: (sunBlock.nowMin < Sun.rise ? "Dark" : sunBlock.remain > 0 ? "Light left " + Math.floor(sunBlock.remain / 60) + " h " + String(sunBlock.remain % 60).padStart(2, "0") : "Dark") + "   " + Sun.place
-        tone: "muted"
+
+    Row {
+      id: facts
+      visible: root.system
+      readonly property real from: root.wide && root.clock ? today.width + root.gap + 12 : 0
+      readonly property int count: Stats.tempPath !== "" ? 4 : 3
+      readonly property real each: (parent.width - from - (count - 1) * root.gap) / count
+      x: from; y: root.wide ? 0 : today.height + 28
+      spacing: root.gap
+      component Fact: Column {
+        property alias figure: fig
+        property alias name: fig.caption
+        property alias value: fig.value
+        property alias unit: fig.unit
+        property alias channel: fig.channel
+        width: facts.each
+        Figure { id: fig; unit: "%"; bottomPadding: 14 }
       }
-      SunArc {
-        width: parent.width; height: 56
-        rise: Sun.rise; set: Sun.set; now: sunBlock.nowMin
-        riseText: "Sunrise " + Sun.hm(Sun.rise); setText: "Sunset " + Sun.hm(Sun.set)
+      Fact {
+        name: "Processor"; value: Stats.cpu; channel: Theme.compute
+        Levels { width: parent.width; height: 72; columns: Math.round(width / 11); values: Stats.cpuPast }
+      }
+      Fact {
+        name: "Memory"; value: Stats.mem; channel: Theme.store
+        Meter { width: parent.width; height: 22; value: Stats.mem; tint: Theme.store }
+      }
+      Fact {
+        name: "Disk"; value: Stats.disk; channel: Theme.store
+        Meter { width: parent.width; height: 22; value: Stats.disk; tint: Theme.store }
+      }
+      // 20 to 120 °C, with a line at the limit.
+      Fact {
+        visible: Stats.tempPath !== ""
+        name: "Temperature"; value: Stats.temp; unit: "°C"; channel: Theme.compute
+        figure.critical: Stats.hot
+        Meter { width: parent.width; height: 22; value: Stats.temp - 20; mark: Stats.tempLimit - 20; tint: Stats.hot ? Theme.signal : Theme.compute }
+        Label { topPadding: 12; text: "Limit " + Stats.tempLimit; tone: "muted" }
       }
     }
   }

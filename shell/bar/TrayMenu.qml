@@ -70,7 +70,7 @@ PopupWindow {
 
   Box {
     id: box
-    over: true
+    over: true; line: Theme.hairline
     width: 320
     height: col.implicitHeight
     color: Theme.paperRaised
@@ -98,7 +98,6 @@ PopupWindow {
           width: parent.width - 24; elide: Text.ElideRight
         }
         MouseArea { id: backHover; anchors.fill: parent; hoverEnabled: true; onClicked: root.back() }
-        Rule { anchors.bottom: parent.bottom; width: parent.width }
       }
       Item { width: 1; height: 4 }
 
@@ -113,20 +112,19 @@ PopupWindow {
           width: col.width
           height: sep ? 9 : 26
 
-          Rule { visible: row.sep; faint: true; width: parent.width - 16; x: 8; anchors.verticalCenter: parent.verticalCenter }
+          Rule { visible: row.sep; width: parent.width - 16; x: 8; anchors.verticalCenter: parent.verticalCenter }
 
           Rectangle {
             visible: !row.sep
             anchors.fill: parent
-            color: row.on ? Theme.ink : "transparent"
+            Lit { side: true; visible: row.on }
+            color: row.on ? Theme.well : "transparent"
             // ▶ cursor, or the check / radio state
             Label {
               x: 0; width: 24; height: parent.height
               horizontalAlignment: Text.AlignHCenter
               size: Theme.sizeCaption
-              tone: row.on ? "paper" : "ink"
-              text: row.on ? "▶"
-                  : row.modelData.buttonType === QsMenuButtonType.CheckBox ? (row.modelData.checkState === Qt.Checked ? "■" : "□")
+              text: row.modelData.buttonType === QsMenuButtonType.CheckBox ? (row.modelData.checkState === Qt.Checked ? "■" : "□")
                   : row.modelData.buttonType === QsMenuButtonType.RadioButton ? (row.modelData.checkState === Qt.Checked ? "●" : "○")
                   : ""
             }
@@ -134,12 +132,12 @@ PopupWindow {
               x: 24; width: parent.width - 24 - 28; height: parent.height
               elide: Text.ElideRight
               text: root.clean(row.modelData.text)
-              tone: row.on ? "paper" : row.modelData.enabled ? "ink" : "muted"
+              tone: row.modelData.enabled ? "ink" : "muted"
             }
             Label {
               visible: row.modelData.hasChildren
               anchors.right: parent.right; anchors.rightMargin: 10; height: parent.height
-              text: "▸"; tone: row.on ? "paper" : "muted"
+              text: "▸"; tone: "muted"
             }
             MouseArea {
               anchors.fill: parent

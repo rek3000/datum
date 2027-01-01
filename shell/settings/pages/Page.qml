@@ -67,9 +67,8 @@ Flickable {
     for (const c of body.children) if (c.visible && c.isSection === true) secs.push(c);
     const out = [];
     secs.forEach((s, i) => {
-      s.number = i + 1;
-      const top = s.y + 28;
-      const bottom = i + 1 < secs.length ? secs[i + 1].y : body.height;   // on the last row's rule
+      const top = s.y + s.height;
+      const bottom = i + 1 < secs.length ? secs[i + 1].y : body.height;   
       out.push({ y: body.y + top, h: bottom - top });
     });
     frames = out;
@@ -82,10 +81,10 @@ Flickable {
     x: col.x; y: col.y
     Repeater {
       model: root.frames
-      Box {
+      Rectangle {
         required property var modelData
         x: -16; y: modelData.y; width: col.width + 32; height: modelData.h
-        color: "transparent"
+        color: Theme.surface
       }
     }
   }

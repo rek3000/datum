@@ -11,7 +11,7 @@ import ".."
 // NetworkManager stores them. DATUM keeps no secrets.
 Page {
   id: root
-  stub: [["NEARBY", String(root.nets.length)]]
+  stub: [["Nearby", String(root.nets.length)]]
   readonly property real down: History.netRx.length ? History.netRx[History.netRx.length - 1] : 0
   readonly property real up: History.netTx.length ? History.netTx[History.netTx.length - 1] : 0
   function split(b) { const r = History.rate(b).split(" "); return { v: r[0], u: r[1] }; }
@@ -133,7 +133,7 @@ Page {
             onConfirmed: root.run("Forgetting " + net.modelData.ssid, ["nmcli", "connection", "delete", "id", net.modelData.ssid])
           }
           Button {
-            text: net.modelData.inUse ? "DISCONNECT" : "CONNECT"
+            text: net.modelData.inUse ? "Disconnect" : "Connect"
             onClicked: net.modelData.inUse ? root.run("Disconnecting " + net.modelData.ssid, ["nmcli", "connection", "down", "id", net.modelData.ssid]) : root.connect(net.modelData)
           }
         }
@@ -149,7 +149,7 @@ Page {
           spacing: 8
           Box {
             width: 340; height: Theme.controlM; color: "transparent"
-            line: pw.activeFocus ? Theme.focusRing : Theme.hairline; stroke: pw.activeFocus ? Theme.signal : Theme.ink
+            line: pw.activeFocus ? Theme.focusRing : 0; stroke: Theme.focus
             TextInput {
               id: pw
               x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true
@@ -165,8 +165,8 @@ Page {
               }
             }
           }
-          Button { text: "JOIN"; primary: true; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
-          Button { text: "CANCEL"; onClicked: { pw.text = ""; root.joining = ""; } }
+          Button { text: "Join"; primary: true; onClicked: { root.submit(net.modelData.ssid, pw.text); pw.text = ""; } }
+          Button { text: "Cancel"; onClicked: { pw.text = ""; root.joining = ""; } }
         }
         Text {
           text: "The password goes to NetworkManager."
@@ -177,7 +177,7 @@ Page {
     }
   }
 
-  Section { name: "OTHER DEVICES"; note: Network.hiddenCount ? Network.hiddenCount + " HIDDEN" : "" }
+  Section { name: "Other devices"; note: Network.hiddenCount ? Network.hiddenCount + " hidden" : "" }
   Repeater {
     model: Network.devices
     SettingRow {
@@ -195,7 +195,7 @@ Page {
     }
   }
 
-  Section { visible: root.vpns.length > 0; name: "VPN"; note: root.vpns.length + " SAVED" }
+  Section { visible: root.vpns.length > 0; name: "VPN"; note: root.vpns.length + " saved" }
   Repeater {
     model: root.vpns
     SettingRow {

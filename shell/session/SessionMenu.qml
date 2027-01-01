@@ -85,7 +85,7 @@ Scope {
         anchors.centerIn: parent
         width: 772
         height: col.implicitHeight + 2
-        color: Theme.paperRaised
+        color: Theme.paperRaised; line: Theme.hairline
         MouseArea { anchors.fill: parent }   // swallow clicks inside
         // Open: fade plus 8 px rise.
         opacity: 0
@@ -114,22 +114,22 @@ Scope {
           e.accepted = true;
         }
 
-        component Tab: Box {
+        component Tab: Rectangle {
           id: tab
           required property int index
           readonly property var it: root.items[index]
           readonly property bool on: root.current === index
           readonly property bool hot: root.armed === index
-          readonly property color ink: hot ? Theme.onSignal : on ? Theme.paper : Theme.ink
+          readonly property color ink: hot ? Theme.onSignal : Theme.ink
           width: 138; height: 132
-          color: hot ? Theme.signal : on ? Theme.ink : "transparent"
-          stroke: hot ? Theme.signal : Theme.ink
+          color: hot ? Theme.signal : on ? Qt.tint(Theme.well, Theme.inkFaint) : Theme.track
+          Lit { visible: tab.on && !tab.hot }
           Shape {
             x: 12 - tab.it.left; y: 12; width: 40; height: 40
             preferredRendererType: Shape.CurveRenderer
-            ShapePath { strokeColor: tab.ink; strokeWidth: 1.4; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
+            ShapePath { strokeColor: tab.ink; strokeWidth: 2; fillColor: "transparent"; PathSvg { path: tab.it.icon } }
           }
-          KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink; ground: tab.hot ? Theme.signal : tab.on ? Theme.ink : Theme.paperRaised }
+          KeyCap { anchors.right: parent.right; anchors.rightMargin: 12; y: 12; text: tab.it.key; ink: tab.ink }
           Column {
             x: 12; width: parent.width - 24
             anchors.bottom: parent.bottom; anchors.bottomMargin: 12
@@ -170,11 +170,10 @@ Scope {
             Row {
               anchors.right: parent.right; anchors.rightMargin: Theme.gapM; anchors.verticalCenter: parent.verticalCenter
               spacing: 8
-              Button { key: ","; text: "SETTINGS"; onClicked: root.settings() }
-              Button { key: "?"; text: "HELP"; primary: root.help; onClicked: root.help = !root.help }
+              Button { key: ","; text: "Settings"; onClicked: root.settings() }
+              Button { key: "?"; text: "Help"; primary: root.help; onClicked: root.help = !root.help }
             }
           }
-          Rule { width: parent.width; weight: Theme.sectionRule }
           Loader { id: helpPage; active: root.help; visible: active; width: parent.width; sourceComponent: Help { onDone: Ui.sessionOpen = false } }
           Item { visible: !root.help; width: 1; height: 14 }
           Row {
@@ -182,7 +181,7 @@ Scope {
             x: Theme.gapM; spacing: 24
             Column {
               spacing: 8
-              Label { text: "Apps stay open"; tone: "muted"; size: Theme.sizeCaption }
+              Label { text: "Apps stay open"; tone: "muted"; size: Theme.sizeLabel }
               Row { spacing: 8; Tab { index: 0 } Tab { index: 1 } }
             }
             Column {
@@ -196,7 +195,6 @@ Scope {
             }
           }
           Item { visible: !root.help; width: 1; height: 18 }
-          Rule { width: parent.width; faint: true }
           Item {
             width: parent.width; height: Theme.controlL
             KeyLegend {

@@ -43,7 +43,7 @@ Item {
     IconImage { anchors.fill: parent; visible: source != ""; source: parent.of?.icon ?? ""; implicitSize: 16; mipmap: true }
     Box {
       anchors.fill: parent; visible: !parent.of?.icon
-      color: "transparent"; line: Theme.hairline; stroke: parent.ink
+      color: Theme.well
       Label { anchors.centerIn: parent; text: (parent.parent.of?.name ?? "").charAt(0).toUpperCase(); size: Theme.sizeCaption; color: parent.parent.ink }
     }
   }
@@ -62,9 +62,9 @@ Item {
         // "+2" takes the place of an icon, so it is never "+1".
         readonly property int shown: ws.apps.length <= root.most ? ws.apps.length : root.most - 1
         implicitWidth: root.vertical ? 50 : Math.max(30, items.width + 12)
-        implicitHeight: root.vertical ? 30 : 26
-        kind: ws.active ? "inverse" : ws.urgent ? "outline" : ws.windows ? "occupied" : "empty"
-        line: kind === "outline" || target ? Theme.focusRing : 0
+        implicitHeight: root.vertical ? 32 : 30
+        kind: ws.active ? "on" : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
+        line: target ? Theme.focusRing : 0
         tipBar: true
         tip: root.tips && !root.carried ? ws.apps.map((a) => a.windows.length > 1 ? a.name + " (" + a.windows.length + ")" : a.name).join(", ") : ""
         onClicked: Compositor.focusWorkspace(ws.id)
@@ -75,9 +75,9 @@ Item {
           spacing: root.vertical ? 2 : 4
           Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.vertical ? String(cell.ws.label) : String(cell.ws.label).padStart(2, "0")
+            text: root.vertical ? String(cell.ws.label) : String(cell.ws.label)
             size: root.vertical ? Theme.sizeRow : Theme.sizeHint
-            color: cell.textColor
+            color: cell.textColor; strong: cell.ws.active
           }
           Repeater {
             model: cell.shown

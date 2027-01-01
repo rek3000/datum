@@ -77,7 +77,7 @@ Page {
     return v.map((x, i) => ({ label: i === v.length - 1 ? x + " " + unit : String(x), value: x }));
   }
 
-  Section { name: "POINTERS" }
+  Section { name: "Pointers" }
   Repeater {
     model: root.groups
     SettingRow {
@@ -96,21 +96,21 @@ Page {
           onMoved: (v) => root.setDev(row.modelData, { speed: Math.round((v / 50 - 1) * 20) / 20 })
           onNudged: (d) => root.setDev(row.modelData, { speed: Math.max(-1, Math.min(1, Math.round((row.d.speed + d * 0.05) * 20) / 20)) })
         }
-        Choice { anchors.verticalCenter: parent.verticalCenter; options: ["FLAT", "ADAPTIVE"]; current: row.d.profile.toUpperCase(); onPicked: (v) => root.setDev(row.modelData, { profile: v.toLowerCase() }) }
+        Choice { anchors.verticalCenter: parent.verticalCenter; options: ["Flat", "Adaptive"]; current: row.d.profile === "flat" ? "Flat" : "Adaptive"; onPicked: (v) => root.setDev(row.modelData, { profile: v.toLowerCase() }) }
       }
     }
   }
 
-  Section { name: "TOUCHPAD" }
+  Section { name: "Touchpad" }
   SettingRow { label: "Tap to click"; Toggle { checked: root.tp.tap; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { tap: c })) } }
   SettingRow { label: "Natural scroll"; Toggle { checked: root.tp.natural; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { natural: c })) } }
   SettingRow { label: "Disable while typing"; Toggle { checked: root.tp.dwt; onToggled: (c) => root.setInput("touchpad", Object.assign({}, root.tp, { dwt: c })) } }
 
-  Section { name: "KEYBOARD" }
+  Section { name: "Keyboard" }
   SettingRow {
     label: "Repeat delay"
     hint: "Wait before a held key repeats."
-    Choice { options: root.opts([200, 250, 300, 400, 500, 600], root.delay, "MS"); current: root.delay; onPicked: (v) => root.setInput("repeatDelay", v) }
+    Choice { options: root.opts([200, 250, 300, 400, 500, 600], root.delay, "ms"); current: root.delay; onPicked: (v) => root.setInput("repeatDelay", v) }
   }
   SettingRow {
     label: "Repeat rate"

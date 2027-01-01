@@ -5,12 +5,10 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Card that grows out of a bar readout: the bar draws the readout as an
-// open tab (BarContent, `opener`), and the card hangs from the bar's edge
-// with a gap in its border where the tab meets it, so tab and card read as
-// one shape. No header: the readout is the title. Click outside or Esc
-// closes it. Clicking the same readout again closes it
-// too (the outside click already closed it, so toggle() ignores that click).
+// Card under a bar readout, a small step from the bar. The readout keeps a
+// fill while it is open (BarContent, `opener`). No header: the readout is the
+// title. Click outside or Esc closes it. Clicking the same readout again closes
+// it too (the outside click already closed it, so toggle() ignores that click).
 // Outside clicks come from a Hyprland focus grab, which works however the
 // panel was opened (click, launcher or IPC). Qt's popup grab only works
 // right after a click on the bar.
@@ -18,14 +16,8 @@ PopupWindow {
   id: root
   property string title: ""             // for IPC and tests; not drawn
   property string right: ""             // unused, kept for old panels
-  // The readout this panel hangs from, while open (the bar draws its tab).
+  // The readout this panel hangs from, while open.
   property Item opener: null
-  // The tab's span along the card's top (or left) edge, in card pixels.
-  property real tabFrom: 0
-  property real tabTo: 0
-  // The same span in the bar window's coordinates, for the bar's tab.
-  property rect tabWin: Qt.rect(0, 0, 0, 0)
-  readonly property int tabPad: 8
   property int panelWidth: 352
   // Opens a page of the Settings app.
   function settings(page) { close(); Run.cmd([Quickshell.env("HOME") + "/.local/bin/datum", "settings", page]); }
@@ -55,22 +47,16 @@ PopupWindow {
     anchor.item = item;
     // The card's edge sits on the bar's outer edge; it is centred on the
     // readout and kept on screen here, so the compositor never slides it
-    // away from its tab.
     const win = item.Window.window, p = item.mapToItem(null, 0, 0);
     const W = win?.width ?? 1920, H = win?.screen?.height ?? 1080;
     if (Theme.barLeft) {
       const top = Math.max(Theme.gapS, Math.min(H - card.height - Theme.gapS, p.y + item.height / 2 - 40));
-      anchor.rect.x = Theme.barWidth - p.x;
+      anchor.rect.x = Theme.barWidth + Theme.gapXs - p.x;
       anchor.rect.y = top - p.y;
-      tabFrom = Math.max(0, p.y - top); tabTo = Math.min(card.height, p.y - top + item.height);
-      tabWin = Qt.rect(0, top + tabFrom, Theme.barWidth, tabTo - tabFrom);
     } else {
       const left = Math.max(Theme.gapS, Math.min(W - panelWidth - Theme.gapS, Math.round(p.x + item.width / 2 - panelWidth / 2)));
       anchor.rect.x = left - p.x;
-      anchor.rect.y = Theme.barHeight - p.y;
-      // The tab never runs past the card's ends.
-      tabFrom = Math.max(0, p.x - tabPad - left); tabTo = Math.min(panelWidth, p.x + item.width + tabPad - left);
-      tabWin = Qt.rect(left + tabFrom, 0, tabTo - tabFrom, Theme.barHeight);
+      anchor.rect.y = Theme.barHeight + Theme.gapXs - p.y;
     }
     opener = item;
     visible = true;
@@ -97,28 +83,20 @@ PopupWindow {
   implicitWidth: panelWidth + 1     // spare column and row: a fractional scale
   implicitHeight: card.height + 1   // cuts the last ones, with the border
 
-  Rectangle {
+  Box {
     id: card
     width: root.panelWidth
     height: Math.ceil(body.childrenRect.height) + 2 * pad + legendBox.height
     readonly property int pad: Theme.gapM
-    color: Theme.paperRaised
+    color: Theme.paperRaised; line: Theme.hairline
     focus: true
     Keys.onPressed: (e) => root.handleKey(e)
-    // Open: 220 ms fade, attached to the tab (no slide). Close: fade only.
+    // Open: 220 ms fade (no slide). Close: fade only.
     opacity: root.shown ? 1 : 0
     Behavior on opacity { Ease { duration: root.shown ? Theme.durDefault : Theme.durClose } }
 
     // A click beside the controls closes an open dropdown.
     MouseArea { anchors.fill: parent; enabled: !!Popup.current; onPressed: Popup.close() }
-
-    // Border on three sides. On the fourth the bar's own edge is the border,
-    // open under the tab.
-    readonly property bool side: Theme.barLeft
-    Rule { visible: card.side; width: card.width }
-    Rule { visible: !card.side; vertical: true; height: card.height }
-    Rule { x: card.width - 1; vertical: true; height: card.height; end: true }
-    Rule { y: card.height - 1; width: card.width; end: true }
 
     Item {
       id: body
@@ -134,7 +112,6 @@ PopupWindow {
       readonly property var all: root.keyMap.concat([["Close", "Esc", () => root.close()]])
       // Three hints fit; with more, two and the More key.
       readonly property int first: all.length > 3 ? 2 : 3
-      Rule { width: parent.width; faint: true }
       Item {
         width: parent.width; height: Theme.controlL
         KeyLegend { x: card.pad; anchors.verticalCenter: parent.verticalCenter; pairs: legendBox.all.slice(0, legendBox.first) }

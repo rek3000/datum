@@ -81,7 +81,7 @@ Panel {
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 8
         spacing: 6
         Label { anchors.right: parent.right; text: "Week " + root.isoWeek(root.today) }
-        Label { anchors.right: parent.right; text: "Day " + root.dayOfYear + " / " + root.yearDays; tone: "muted"; size: Theme.sizeCaption }
+        Label { anchors.right: parent.right; text: "Day " + root.dayOfYear + " / " + root.yearDays; tone: "muted" }
       }
     }
     Item { width: 1; height: 6 }
@@ -100,7 +100,7 @@ Panel {
           readonly property real fill: index < root.today.getMonth() ? 1 : index > root.today.getMonth() ? 0 : root.today.getDate() / len
           readonly property bool shown: index === root.sel.getMonth() && root.sel.getFullYear() === root.today.getFullYear()
           width: len * year.unit; height: parent.height
-          Rectangle { width: parent.width; height: 4; color: Theme.inkFaint }
+          Rectangle { width: parent.width; height: 4; color: Theme.track }
           Rectangle { width: parent.width * mo.fill; height: 4; color: Theme.ink }
           Label {
             y: 6; text: "JFMAMJJASOND"[mo.index]; size: Theme.sizeCaption
@@ -126,7 +126,7 @@ Panel {
       Row {
         anchors.right: parent.right
         spacing: 4
-        Button { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "TODAY"; onClicked: root.sel = root.dayOf(root.today) }
+        Button { visible: !root.same(root.sel, root.today); height: 24; hitPad: 2; text: "Today"; onClicked: root.sel = root.dayOf(root.today) }
         Cell { width: 28; height: 24; hitPad: 2; text: "▶"; kind: "occupied"; tip: "Next month"; tipKeys: ["PgDn"]; onClicked: root.month(1) }
       }
     }
@@ -137,7 +137,7 @@ Panel {
       width: parent.width
       readonly property real wk: root.wkOn ? 30 : 0
       readonly property real cw: (width - wk) / 7
-      Label { visible: root.wkOn; width: grid.wk; height: 18; text: "WK"; tone: "muted"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
+      Label { visible: root.wkOn; width: grid.wk; height: 18; text: "Wk"; tone: "muted"; size: Theme.sizeCaption; verticalAlignment: Text.AlignVCenter }
       Repeater {
         // Sunday is day 0.
         model: [0, 1, 2, 3, 4, 5, 6].map((i) => (i + Time.weekStart) % 7)
@@ -172,8 +172,8 @@ Panel {
             visible: slot.col > 0
             anchors.centerIn: parent
             width: grid.cw - 4; height: 20; hitPad: 2
-            text: String(slot.date.getDate()).padStart(2, "0")
-            kind: slot.isToday ? "inverse" : slot.isSel ? "outline" : slot.inMonth ? "occupied" : "empty"
+            text: String(slot.date.getDate())
+            kind: slot.isToday ? "inverse" : slot.isSel ? "on" : slot.inMonth ? "occupied" : "empty"
             onClicked: root.sel = slot.date
           }
         }
@@ -185,7 +185,7 @@ Panel {
       width: parent.width; height: 20
       Label {
         anchors.verticalCenter: parent.verticalCenter
-        text: root.delta === 0 ? root.deltaText : Qt.formatDate(root.sel, "ddd dd.MM") + "  ·  " + root.deltaText; caps: false
+        text: root.delta === 0 ? root.deltaText : Qt.formatDate(root.sel, "ddd dd.MM") + "  ·  " + root.deltaText
       }
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
@@ -197,15 +197,15 @@ Panel {
           visible: root.delta === 0      // no room beside a date
           anchors.verticalCenter: parent.verticalCenter
           text: Math.floor((root.set - root.rise) / 60) + " h " + String((root.set - root.rise) % 60).padStart(2, "0")
-          tone: "muted"; size: Theme.sizeCaption; caps: false
+          tone: "muted"; size: Theme.sizeCaption
         }
       }
     }
   }
 
   // ---- log ----
-  // Newest first. Each entry: what happened on top, in body text; source,
-  // time and log number under it. System events (power, network, profile)
+  // Newest first. Each entry: what happened on top, in body text; source
+  // and time under it. System events (power, network, profile)
   // are muted; critical ones have a red source. A click on a notification
   // shows its full text and a button to open the app.
   Column {
@@ -215,7 +215,7 @@ Panel {
     Rule { width: parent.width }
     Item {
       width: parent.width; height: 32
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Log" }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; strong: true }
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         spacing: 10
@@ -225,14 +225,14 @@ Panel {
           height: 24; hitPad: 2; text: "Clear"
           onClicked: Notifs.clearHistory()
         }
-        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; caps: false; text: Notifs.autoReason ? "DND · " + Notifs.autoReason : "DND"; tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
+        Label { anchors.verticalCenter: parent.verticalCenter; width: Math.min(implicitWidth, 150); elide: Text.ElideRight; text: Notifs.autoReason ? "Silent · " + Notifs.autoReason : "Silent"; tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
         Toggle { checked: Notifs.dnd; onToggled: (c) => Notifs.dnd = c }
       }
     }
     Label {
       visible: Notifs.history.length === 0
       height: 22
-      text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint; caps: false
+      text: "Nothing yet"; tone: "muted"; size: Theme.sizeHint
     }
     Repeater {
       model: root.openNo >= 0 ? Notifs.history.filter((h) => h.no === root.openNo) : Notifs.history.slice(root.page * root.perPage, (root.page + 1) * root.perPage)
@@ -256,7 +256,7 @@ Panel {
           anchors.right: parent.right; y: 8
           text: entry.open ? "▲" : "▼"; tone: "muted"; size: Theme.sizeCaption
         }
-        Rule { visible: entry.index > 0; width: parent.width; faint: true }
+        Rule { visible: entry.index > 0; width: parent.width; }
         Column {
           id: lines
           y: 6; width: parent.width
@@ -275,7 +275,6 @@ Panel {
             spacing: 8
             Label { text: entry.modelData.app; size: Theme.sizeCaption; tone: entry.modelData.critical ? "signal" : "muted" }
             Label { text: Time.h12 ? ((entry.modelData.time.getHours() + 11) % 12 + 1) + ":" + String(entry.modelData.time.getMinutes()).padStart(2, "0") : Qt.formatTime(entry.modelData.time, "HH:mm"); size: Theme.sizeCaption; tone: "muted" }
-            Label { text: String(entry.modelData.no ?? 0).padStart(3, "0"); size: Theme.sizeCaption; tone: "muted" }
           }
           Text {
             visible: entry.open && text !== ""
@@ -288,7 +287,7 @@ Panel {
           Item { visible: entry.open && !!entry.app; width: 1; height: 6 }
           Button {
             visible: entry.open && !!entry.app
-            height: 24; hitPad: 2; text: "OPEN APP"
+            height: 24; hitPad: 2; text: "Open app"
             onClicked: { if (!Compositor.focusApp([entry.modelData.desktop, entry.modelData.app])) Run.app(entry.app); root.close(); }
           }
         }
@@ -301,8 +300,8 @@ Panel {
       Row {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         spacing: 4
-        Button { visible: root.page > 0; height: 24; hitPad: 2; text: "NEWER"; onClicked: root.page -= 1 }
-        Button { visible: root.page < root.pages - 1; height: 24; hitPad: 2; text: "OLDER"; onClicked: root.page += 1 }
+        Button { visible: root.page > 0; height: 24; hitPad: 2; text: "Newer"; onClicked: root.page -= 1 }
+        Button { visible: root.page < root.pages - 1; height: 24; hitPad: 2; text: "Older"; onClicked: root.page += 1 }
       }
     }
   }

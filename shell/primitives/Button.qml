@@ -1,7 +1,7 @@
 import QtQuick
 import "../theme"
 
-// Text button. Outlined by default; primary: ink filled, for the one main
+// Text button. primary: filled with ink, for the one main
 // action of a surface (APPLY, KEEP, JOIN). Red is only for the armed second
 // step of ConfirmButton.
 Cell {

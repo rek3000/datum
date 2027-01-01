@@ -2,15 +2,14 @@ import QtQuick
 import Quickshell
 import "../theme"
 
-// A straight line, horizontal or vertical. weight: Theme.hairline or
-// Theme.sectionRule. faint for lines inside panels.
+// A straight line, horizontal or vertical. By default the quiet seam between
+// two rows of a list. Groups are kept apart by space and fill, not by lines.
 // It is a whole number of device pixels thick, wherever it stands. Without
 // that, Qt draws a 1 px line 1 or 2 device pixels thick at 125 %. end: the
 // line keeps to the bottom (or right) side of its place, for a line on the
 // far edge of a box.
 Rectangle {
   id: root
-  property bool faint: false
   property bool vertical: false
   property bool end: false
   property int weight: Theme.hairline
@@ -18,7 +17,7 @@ Rectangle {
   readonly property real fit: Math.max(1, Math.round(weight * k)) / Math.max(1, weight * k)
   implicitWidth: vertical ? weight : 100
   implicitHeight: vertical ? 100 : weight
-  color: faint ? Theme.inkFaint : Theme.ink
+  color: Theme.seam
   // Not quite solid: Qt leaves out what is under a solid item, counted in
   // whole logical pixels, and the line is thinner than that.
   opacity: 0.999

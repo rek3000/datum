@@ -54,7 +54,7 @@ Panel {
         visible: !strip.hero
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.vol; color: strip.muted ? Theme.inkMuted : Theme.ink
-        font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
+        font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.features: { "tnum": 1 }
       }
     }
     Fader {
@@ -90,7 +90,6 @@ Panel {
       model: Audio.apps
       Strip { required property var modelData; nodes: modelData.nodes; name: modelData.name }
     }
-    Rule { width: parent.width; faint: true }
     Item { width: 1; height: 8 }
     // Other outputs: click to switch.
     Repeater {
@@ -114,7 +113,7 @@ Panel {
         anchors.verticalCenter: parent.verticalCenter
         width: parent.width - 60; spacing: 2
         Label { text: "Microphone" + (mic.off ? " · muted" : ""); tone: mic.off ? "muted" : "ink" }
-        Label { width: parent.width; elide: Text.ElideRight; text: Audio.nodeName(Audio.source); caps: false; tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
+        Label { width: parent.width; elide: Text.ElideRight; text: Audio.nodeName(Audio.source); tone: "muted"; size: Theme.sizeCaption; Tip { text: parent.truncated ? parent.text : "" } }
       }
       // On: the microphone can hear you.
       Toggle {

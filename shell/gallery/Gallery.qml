@@ -23,7 +23,7 @@ Rectangle {
       Label { text: title; strong: true; width: parent.width - mode.width }
       Label { id: mode; text: Theme.themeName; tone: "muted" }
     }
-    Rule { width: parent.width; weight: Theme.sectionRule }
+    Rule { width: parent.width }
     Item { width: 1; height: Theme.gapXs }
     Row { id: holder; spacing: Theme.gapXl }
   }
@@ -49,17 +49,13 @@ Rectangle {
       Figure { caption: "Charge"; value: "84"; unit: "%"; channel: Theme.store }
       Figure { caption: "Draw"; value: "12.4"; unit: "W"; channel: Theme.compute }
       Figure { caption: "Charge"; value: "4"; unit: "%"; channel: Theme.store; critical: true }
-      Item { width: 120; height: 80; Ticks { anchors.fill: parent } Label { anchors.centerIn: parent; text: "ticks"; tone: "muted" } }
-      Item { width: 120; height: 80; Hatch { anchors.fill: parent } }
-      Item { width: 120; height: 80; Stripes { anchors.fill: parent } }
-      Item { width: 160; height: 80; Leader { points: [[10, 10], [10, 60], [150, 60]] } }
     }
 
     Section {
       title: "Drawings"
       Column { spacing: 6; BatteryCell { width: 260; level: 64 } Label { text: "battery · 64"; tone: "muted"; size: Theme.sizeCaption } }
-      Column { spacing: 6; BatteryCell { width: 260; level: 42; charging: true } Label { text: "charging · 42"; tone: "muted"; size: Theme.sizeCaption } }
-      Column { spacing: 6; BatteryCell { width: 260; level: 4; low: true; critical: true } Label { text: "critical · 4"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; BatteryCell { width: 260; level: 42 } Label { text: "charging · 42"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; BatteryCell { width: 260; level: 4; low: true } Label { text: "low · 4"; tone: "muted"; size: Theme.sizeCaption } }
     }
     Section {
       title: "Drawings, more"
@@ -79,7 +75,6 @@ Rectangle {
         Uplink { width: 280; via: "wifi"; viaName: "Home"; signal: 62; down: 2000; up: 800 }
         Uplink { width: 280; via: "" }
       }
-      Turntable { width: 180; height: 130; progress: 0.3; playing: true }
     }
 
     Section {
@@ -125,8 +120,8 @@ Rectangle {
       Column {
         spacing: 12; width: 260
         Rule { width: parent.width }
-        Rule { width: parent.width; faint: true }
-        Rule { width: parent.width; weight: Theme.sectionRule }
+        Rule { width: parent.width;  }
+        Rule { width: parent.width }
       }
       Row {
         spacing: Theme.gapL
@@ -139,9 +134,9 @@ Rectangle {
 
     Section {
       title: "Tick scale"
-      Column { spacing: 6; TickScale { width: 240; value: 64 } Label { text: "fill · 64"; tone: "muted"; size: Theme.sizeCaption } }
-      Column { spacing: 6; TickScale { width: 240; value: 54; mode: "marker" } Label { text: "marker · 54"; tone: "muted"; size: Theme.sizeCaption } }
-      Column { spacing: 6; TickScale { width: 240; value: 0 } Label { text: "fill · 0"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; Meter { width: 240; value: 64 } Label { text: "fill · 64"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; Meter { width: 240; value: 54; mode: "marker" } Label { text: "marker · 54"; tone: "muted"; size: Theme.sizeCaption } }
+      Column { spacing: 6; Meter { width: 240; value: 0 } Label { text: "fill · 0"; tone: "muted"; size: Theme.sizeCaption } }
     }
 
     Section {
@@ -156,13 +151,12 @@ Rectangle {
           model: [{ label: "Lock" }, { label: "Suspend" }, { label: "Log out" }, "-",
                   { label: "Reboot", right: "↵↵" }, { label: "Shut down", right: "↵↵" }]
         }
-        Rule { id: r; faint: true; x: 10; width: parent.width - 20; anchors.top: menu.bottom; anchors.topMargin: 6 }
+        Rule { id: r; x: 10; width: parent.width - 20; anchors.top: menu.bottom; anchors.topMargin: 6 }
         KeyLegend { id: legend; x: 10; anchors.top: r.bottom; anchors.topMargin: 8; pairs: [["Select", ["▲", "▼"], () => {}], ["Confirm", "↵", () => {}]] }
       }
       MenuList {
         width: 300
         currentIndex: 2
-        cursor: false
         model: [{ label: "Firefox", right: "app" }, { label: "Firefox Developer Edition", right: "app" }, { label: "firecrawl", right: "dir" }]
       }
     }

@@ -16,11 +16,11 @@ Item {
   Shape {
     anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
     ShapePath {
-      strokeColor: Theme.ink; strokeWidth: 1; fillColor: "transparent"
+      strokeColor: Theme.ink; strokeWidth: 2; fillColor: "transparent"
       PathAngleArc { centerX: root.c; centerY: root.c; radiusX: root.r0; radiusY: root.r0; startAngle: 0; sweepAngle: 360 }
     }
     ShapePath {
-      strokeColor: Theme.ink; strokeWidth: 1; fillColor: "transparent"
+      strokeColor: Theme.ink; strokeWidth: 2; fillColor: "transparent"
       PathMultiline {
         paths: [...Array(12).keys()].map((i) => {
           const a = i * Math.PI / 6;
@@ -35,6 +35,6 @@ Item {
     visible: root.night
     x: root.c - root.r0 * 0.2; y: root.c - root.r0 * 1.1
     width: root.r0 * 1.8; height: width; radius: width / 2
-    color: Theme.paperRaised; border.width: 1; border.color: Theme.ink
+    color: Theme.paperRaised; border.width: 2; border.color: Theme.ink
   }
 }

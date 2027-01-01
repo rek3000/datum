@@ -1,9 +1,8 @@
 -- DATUM look. Border colours follow the DATUM mode (shell/theme/palettes):
--- active border is ink, inactive is ink at 14% (0x24). Dark ink is light, so
--- borders stay visible on dark windows.
+-- the active window has a clear gray edge, the other ones almost none.
 local BORDER = {
-  light = { active = "rgb(141414)", inactive = "rgba(14141424)" },
-  dark  = { active = "rgb(E9E7E2)", inactive = "rgba(E9E7E224)" },
+  light = { active = "rgb(4F5B61)", inactive = "rgba(1016191A)" },
+  dark  = { active = "rgb(7D8A92)", inactive = "rgba(F1F6F81A)" },
 }
 local mode_file = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/mode"
 local function read_mode()

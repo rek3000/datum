@@ -1,24 +1,23 @@
 import QtQuick
 import "../theme"
 
-// One key drawn as a small cap: [ESC], [CTRL+S]. The one way to show a key
-// anywhere in the shell. `ink` is the color of the text and outline, so a
-// cap inside a filled button can follow the button. down: pressed look.
-Box {
+// One key: a small block with the key name. The one way to show a key anywhere
+// in the shell. ink is the color of the text, and the block is a little of the
+// same color, so it fits on any fill. down: pressed look.
+Rectangle {
   id: root
   property string text: ""
   property color ink: Theme.ink
-  property color fill: "transparent"
-  property color ground: Theme.paper    // what it stands on, for the outline
+  property bool hot: false              // the pointer is on it
   property bool down: false
-  implicitWidth: Math.max(Theme.controlS, Math.ceil(label.implicitWidth) + 10)
+  implicitWidth: Math.max(20, Math.ceil(label.implicitWidth) + 10)
   implicitHeight: 20
-  color: down ? ink : fill
-  stroke: Qt.tint(ground, Qt.alpha(ink, 0.55))      // solid: the corners overlap
+  color: Qt.alpha(ink, down ? 0.5 : hot ? 0.28 : 0.14)
   Label {
     id: label
     anchors.centerIn: parent
     text: root.text; size: Theme.sizeCaption; strong: true
-    color: root.down ? Theme.paper : root.ink
+    font.family: Theme.mono
+    color: root.ink
   }
 }

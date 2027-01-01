@@ -1,7 +1,7 @@
 import QtQuick
 import "../theme"
 
-// Scroll bar for a Flickable or ListView: faint track, ink thumb. Shows only
+// Scroll bar for a Flickable or ListView: dark track, light thumb. Shows only
 // when there is more than fits. Click the track to jump, drag the thumb.
 Rectangle {
   id: root
@@ -10,7 +10,7 @@ Rectangle {
   readonly property bool needed: span > 1
   visible: needed
   width: 6
-  color: Theme.inkFaint
+  color: Theme.track
   function to(y) { view.contentY = view.originY + Math.round(Math.max(0, Math.min(span, y))); }
   Rectangle {
     id: thumb

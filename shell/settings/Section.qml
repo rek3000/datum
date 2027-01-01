@@ -2,33 +2,15 @@ import QtQuick
 import "../theme"
 import "../primitives"
 
-// Head of a framed group (design-v3 board 14):
-//   ┌ 01 ┐────────────────────────────┐
-//   SECTION NAME              note
-//   ├─────────────────────────────────┤
-// Page draws the frame from this head down to the next Section and sets
-// `number`, the group's order on the page. The frame and the rule stand
-// 16 px out from the rows on both sides.
+// Name of a group of rows, and a note on the right. Page draws the surface of
+// the group under it, down to the next Section, 16 px wider on both sides.
 Item {
   id: root
   readonly property bool isSection: true
-  property string tag: ""          // unused, kept for old pages
   property string name: ""
   property string note: ""
-  property int number: 0
   width: parent?.width ?? 0
   height: 64
-  Label { anchors.left: parent.left; anchors.leftMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.name; size: Theme.sizeCaption; strong: true }
-  Label { anchors.right: parent.right; anchors.rightMargin: -2; anchors.bottom: rule.top; anchors.bottomMargin: 9; text: root.note; size: Theme.sizeCaption; tone: "muted" }
-  Rule { id: rule; x: -16; anchors.bottom: parent.bottom; width: parent.width + 32; end: true }
-  // index notch in the frame's top border
-  Rectangle {
-    visible: root.number > 0
-    x: -2; y: 20; height: 17
-    width: Math.ceil(idx.implicitWidth) + 10
-    color: Theme.paper
-    Rule { vertical: true; height: parent.height }
-    Rule { anchors.right: parent.right; vertical: true; height: parent.height; end: true }
-    Label { id: idx; anchors.centerIn: parent; text: String(root.number).padStart(2, "0"); size: Theme.sizeCaption }
-  }
+  Label { x: -4; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: root.name; size: Theme.sizeBody; strong: true }
+  Label { anchors.right: parent.right; anchors.rightMargin: -4; anchors.bottom: parent.bottom; anchors.bottomMargin: 10; text: root.note; tone: "muted" }
 }

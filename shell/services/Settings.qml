@@ -12,7 +12,7 @@ Singleton {
   readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum"
   readonly property var defaults: ({
     version: 1,
-    desktop: { numeral: true, clock: true, system: true, sun: true, media: true, grid: true },
+    desktop: { clock: true, system: true, sun: true, media: true },
     // face: text font, "geist" | "sometype" | an installed font. mono: font for
     // labels and numbers, "" follows face.
     // appColors: apps follow the mode (apps/).
@@ -36,7 +36,7 @@ Singleton {
   })
   property var data: ({})
 
-  // value("desktop.numeral")
+  // value("desktop.clock")
   function value(key) {
     let a = data, b = defaults;
     for (const k of key.split(".")) { a = a?.[k]; b = b?.[k]; }
@@ -56,7 +56,6 @@ Singleton {
     written(key, before, v);
   }
 
-  readonly property bool numeral: value("desktop.numeral")
   readonly property bool clockWidget: value("desktop.clock")
   readonly property bool systemWidget: value("desktop.system")
   readonly property bool sunWidget: value("desktop.sun")

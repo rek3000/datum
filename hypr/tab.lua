@@ -6,8 +6,8 @@
 -- The label is the window title, as the app wrote it, cut to M.MAX columns
 -- and to the window's width. A window with no title shows its app class.
 -- The workspace number is left out: the bar already shows it.
--- Focused window: ink fill, paper text. Other windows: paper fill, faint
--- outline, muted text. Pressing the tab and dragging moves the window.
+-- Focused window: raised fill, lit line on top, ink text. Other windows:
+-- surface fill, muted text. Pressing the tab and dragging moves the window.
 local ok, ht = pcall(require, "hyprtoolkit")
 if not ok then return end -- Hyprland without custom decorations: keep border only
 
@@ -24,9 +24,10 @@ M.mode_file = state_dir() .. "mode" -- tests point this elsewhere
 M.settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
 
 -- Typeface follows look.face in settings.json, like the shell (Theme.qml).
--- Advance at M.FONT (12 px): Geist Mono 7.2, Sometype Mono 6.96.
+-- Advance at M.FONT (12 px): Sometype Mono 6.96. Geist is not fixed width: 7.2 is
+-- a safe width for most titles.
 local FACES = {
-  geist    = { family = "Geist Mono",    char = 7.2 },
+  geist    = { family = "Geist",         char = 7.2 },
   sometype = { family = "Sometype Mono", char = 6.96 },
 }
 local function face()
@@ -39,8 +40,8 @@ end
 
 -- Colours mirror shell/theme/palettes/{light,dark}.json.
 local PALETTE = {
-  light = { ink = 0xFF141414, paper = 0xFFEEEDE9, muted = 0xB3141414, faint = 0x24141414 },
-  dark  = { ink = 0xFFE9E7E2, paper = 0xFF111111, muted = 0xB3E9E7E2, faint = 0x24E9E7E2 },
+  light = { ink = 0xFF101619, on = 0xFFEEF2F2, off = 0xFFE2E7E8, muted = 0xBD101619 },
+  dark  = { ink = 0xFFF1F6F8, on = 0xFF2A3036, off = 0xFF0D0F11, muted = 0xA8F1F6F8 },
 }
 
 local function mode()
@@ -113,26 +114,21 @@ function M.register(name, match)
       -- decoration, so a change replaces the whole element instead.
       local function build(text, cols, active, c)
         local box = ht.RectangleBuilder.begin()
-          :color(ht.color(active and c.ink or c.paper))
+          :color(ht.color(active and c.on or c.off))
           :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(cols), 1))
           :commence()
-        -- Outline on three sides, drawn as lines. The bottom stays open, so
-        -- the tab stands on the window's own border and reads as one shape.
-        local function line(w_, h_, ...)
+        if active then -- the lit line
           local l = ht.RectangleBuilder.begin()
-            :color(ht.color(active and c.ink or c.faint))
-            :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, w_, h_))
+            :color(ht.color(c.ink))
+            :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, width(cols), 2))
             :commence()
           l:set_position_mode(ht.HT_POSITION_ABSOLUTE)
-          for _, flag in ipairs({ ... }) do l:set_position_flag(flag, true) end
+          l:set_position_flag(ht.HT_POSITION_FLAG_TOP, true)
           box:add_child(l)
         end
-        line(width(cols), 1, ht.HT_POSITION_FLAG_TOP)
-        line(1, M.HEIGHT - 1, ht.HT_POSITION_FLAG_LEFT, ht.HT_POSITION_FLAG_BOTTOM)
-        line(1, M.HEIGHT - 1, ht.HT_POSITION_FLAG_RIGHT, ht.HT_POSITION_FLAG_BOTTOM)
         local txt = ht.TextBuilder.begin()
           :text(text)
-          :color(ht.color(active and c.paper or c.muted))
+          :color(ht.color(active and c.ink or c.muted))
           :font_family(FACES[last_face].family)
           :font_size(ht.font_size(ht.HT_FONT_ABSOLUTE, M.FONT))
           :no_ellipsize(true)

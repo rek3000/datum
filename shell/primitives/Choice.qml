@@ -1,12 +1,11 @@
 import QtQuick
 import "../theme"
 
-// Pick one of 2 to 7 short values: joined cells in one outline, the current
-// one filled with ink. fill: share the given width equally.
+// Pick one of 2 to 7 short values: cells on one dark track, the
+// current one raised and lit. fill: share the given width equally.
 // ← → on the focused row move to the next option.
-Box {
+Rectangle {
   id: root
-  over: true
   property var options: []           // strings, or { label, value }
   property var current
   property bool fill: false
@@ -16,7 +15,7 @@ Box {
   readonly property string shown: at >= 0 ? String(options[at]?.label ?? options[at]) : ""
   implicitWidth: row.implicitWidth
   implicitHeight: Theme.controlM
-  color: "transparent"
+  color: Theme.track
 
   function kbStep(d) {
     if (!values.length) return;
@@ -37,9 +36,9 @@ Box {
         readonly property bool on: index === root.at
         readonly property string text: String(modelData?.label ?? modelData)
         width: root.fill ? Math.round((index + 1) * root.width / root.options.length) - Math.round(index * root.width / root.options.length) : Math.max(34, Math.ceil(label.implicitWidth) + 20); height: row.height
-        Rectangle { anchors.fill: parent; color: opt.on || mouse.pressed ? Theme.ink : mouse.containsMouse ? Theme.inkFaint : "transparent" }
-        Rule { visible: opt.index > 0; vertical: true; height: parent.height; color: Theme.inkMuted; opacity: 0.5 }
-        Label { id: label; anchors.centerIn: parent; text: opt.text; tone: opt.on || mouse.pressed ? "paper" : "ink" }
+        Rectangle { anchors.fill: parent; color: opt.on ? Qt.tint(Theme.well, Qt.alpha(Theme.ink, 0.12)) : mouse.pressed ? Qt.alpha(Theme.ink, 0.3) : mouse.containsMouse ? Theme.inkFaint : "transparent" }
+        Lit { visible: opt.on }
+        Label { id: label; anchors.centerIn: parent; text: opt.text; tone: opt.on ? "ink" : "muted" }
         MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.picked(root.values[opt.index]) }
       }
     }

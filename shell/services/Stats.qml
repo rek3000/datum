@@ -9,6 +9,7 @@ Singleton {
   id: root
   property bool active: false          // widgets set this while visible
   property int cpu: 0
+  property var cpuPast: []             // the last samples, newest last
   property int mem: 0
   property int temp: 0
   property int disk: 0                 // % of / used
@@ -61,6 +62,7 @@ Singleton {
       if (root.last) {
         const dt = total - root.last.total, di = idle - root.last.idle;
         root.cpu = dt > 0 ? Math.round(100 * (dt - di) / dt) : 0;
+        root.cpuPast = root.cpuPast.slice(-39).concat(root.cpu);
       }
       root.last = { total, idle };
       const m = {};

@@ -44,7 +44,7 @@ Page {
     Toggle { anchors.verticalCenter: parent.verticalCenter; checked: !lv.muted; onToggled: Audio.toggleAll(lv.nodes) }
   }
 
-  Section { name: "OUTPUT" }
+  Section { name: "Output" }
   SettingRow {
     label: "Volume"
     Vol { node: Audio.sink; accent: true }
@@ -57,11 +57,11 @@ Page {
       readonly property bool isDefault: modelData === Audio.sink
       label: Audio.nodeName(modelData)
       value: dev.isDefault ? "In use" : ""
-      Button { visible: !dev.isDefault; text: "USE"; onClicked: Audio.setDefault(modelData) }
+      Button { visible: !dev.isDefault; text: "Use"; onClicked: Audio.setDefault(modelData) }
     }
   }
 
-  Section { name: "INPUT" }
+  Section { name: "Input" }
   SettingRow {
     label: "Volume"
     Vol { node: Audio.source }
@@ -74,11 +74,11 @@ Page {
       readonly property bool isDefault: modelData === Audio.source
       label: Audio.nodeName(modelData)
       value: dev.isDefault ? "In use" : ""
-      Button { visible: !dev.isDefault; text: "USE"; onClicked: Audio.setDefaultSource(modelData) }
+      Button { visible: !dev.isDefault; text: "Use"; onClicked: Audio.setDefaultSource(modelData) }
     }
   }
 
-  Section { name: "INTERFACE" }
+  Section { name: "Interface" }
   SettingRow {
     label: "Interface sounds"
     hint: "A tick, a confirm and an error. Quiet during do not disturb."
@@ -88,13 +88,13 @@ Page {
     label: "Play a sound"
     Row {
       spacing: 8
-      Button { text: "TICK"; onClicked: Sounds.preview("tick") }
-      Button { text: "CONFIRM"; onClicked: Sounds.preview("confirm") }
-      Button { text: "ERROR"; onClicked: Sounds.preview("error") }
+      Button { text: "Tick"; onClicked: Sounds.preview("tick") }
+      Button { text: "Confirm"; onClicked: Sounds.preview("confirm") }
+      Button { text: "Error"; onClicked: Sounds.preview("error") }
     }
   }
 
-  Section { name: "APPS" }
+  Section { name: "Apps" }
   SettingRow { visible: !Audio.streams.length; label: "Nothing is playing" }
   Repeater {
     model: Audio.apps

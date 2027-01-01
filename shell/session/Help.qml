@@ -13,10 +13,10 @@ Column {
   signal done()                       // a link was opened: close the menu
   property var binds: []
   readonly property var links: [
-    { key: "K", label: "ALL SHORTCUTS", cmd: [Quickshell.env("HOME") + "/.local/bin/datum", "settings", "shortcuts"] },
-    { key: "T", label: "TOUR", run: () => { Ui.tourOpen = true; } },
-    { key: "D", label: "ONLINE DOCS", cmd: ["xdg-open", "https://github.com/rek3000/datum#readme"] },
-    { key: "R", label: "REPORT A PROBLEM", cmd: ["xdg-open", "https://github.com/rek3000/datum/issues"] },
+    { key: "K", label: "All shortcuts", cmd: [Quickshell.env("HOME") + "/.local/bin/datum", "settings", "shortcuts"] },
+    { key: "T", label: "Tour", run: () => { Ui.tourOpen = true; } },
+    { key: "D", label: "Online docs", cmd: ["xdg-open", "https://github.com/rek3000/datum#readme"] },
+    { key: "R", label: "Report a problem", cmd: ["xdg-open", "https://github.com/rek3000/datum/issues"] },
   ]
   function open(link) {
     done();                           // first: the tour needs the keyboard
@@ -42,7 +42,7 @@ Column {
   function rowsOf(g) {
     return g.rows.map(([label, want, range]) => {
       const b = binds.find((x) => want.startsWith("(") ? !x.description && (x.dispatcher ?? "").includes(want) : x.description === want);
-      return b ? { label, caps: keysOf(b, range) } : null;
+      return b ? { label, keys: keysOf(b, range) } : null;
     }).filter((r) => r);
   }
   Process {
@@ -58,7 +58,6 @@ Column {
     visible: rows.length > 0
     width: parent.width
     Label { height: 24; text: group.info.name; strong: true }
-    Rule { width: parent.width }
     Repeater {
       model: group.rows
       Item {
@@ -73,9 +72,9 @@ Column {
         Row {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
           spacing: 3
-          Repeater { model: modelData.caps; KeyCap { required property string modelData; text: modelData } }
+          Repeater { model: modelData.keys; KeyCap { required property string modelData; text: modelData } }
         }
-        Rule { anchors.bottom: parent.bottom; width: parent.width; faint: true }
+        Rule { anchors.bottom: parent.bottom; width: parent.width; }
       }
     }
   }

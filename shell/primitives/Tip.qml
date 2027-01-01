@@ -48,7 +48,7 @@ Item {
 
       Box {
         id: card
-        over: true
+        over: true; line: Theme.hairline
         width: Math.ceil(line.width) + 20; height: Math.ceil(line.height) + 12
         color: Theme.paperRaised
         Row {
@@ -68,7 +68,7 @@ Item {
             visible: root.keys.length > 0
             anchors.verticalCenter: parent.verticalCenter
             spacing: 4
-            Repeater { model: root.keys; KeyCap { required property string modelData; text: modelData; ground: Theme.paperRaised } }
+            Repeater { model: root.keys; KeyCap { required property string modelData; text: modelData } }
           }
         }
       }

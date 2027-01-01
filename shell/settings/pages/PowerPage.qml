@@ -22,12 +22,12 @@ Page {
       BatteryCell {
         anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 6
         width: Math.min(300, parent.width - fig.width - 40); height: 40
-        level: root.charge; charging: root.battery.includes(" · CHARGING")
-        low: root.charge <= Settings.value("power.low"); critical: root.charge <= Settings.value("power.critical")
+        level: root.charge
+        low: root.charge <= Settings.value("power.low")
       }
     }
   }
-  stub: [["STATE", root.battery.split(" · ")[1] ?? "AC"]]
+  stub: [["State", root.battery ? root.battery.split(" · ")[1][0] + root.battery.split(" · ")[1].slice(1).toLowerCase() : "Plugged in"]]
 
   property string profile: ""
   property var profiles: []
@@ -95,7 +95,7 @@ Page {
   function times(key, base) {
     const cur = Settings.value("power." + key);
     const v = base.includes(cur) ? base : base.concat([cur]).sort((a, b) => a - b);
-    return v.map((s) => ({ label: s === 0 ? "NEVER" : s % 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s / 60), value: s }))
+    return v.map((s) => ({ label: s === 0 ? "Never" : s % 60 ? Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0") : String(s / 60), value: s }))
             .map((o, i, a) => i === a.length - 1 && o.value ? Object.assign(o, { label: o.label + " MIN" }) : o);
   }
   component TimeRow: SettingRow {
@@ -107,18 +107,18 @@ Page {
     Choice { options: root.times(tr.key, tr.base); current: Settings.value("power." + tr.key); onPicked: (v) => Settings.set("power." + tr.key, v) }
   }
 
-  Section { name: "PROFILE" }
+  Section { name: "Profile" }
   SettingRow {
     label: "Power profile"
     dim: !root.profiles.length
     Choice {
-      options: root.profiles.map((p) => ({ label: p === "power-saver" ? "SAVER" : p.toUpperCase(), value: p }))
+      options: root.profiles.map((p) => ({ label: p === "power-saver" ? "Saver" : p[0].toUpperCase() + p.slice(1), value: p }))
       current: root.profile
       onPicked: (v) => { ppSet.command = ["powerprofilesctl", "set", v]; ppSet.running = true; root.profile = v; Status.show("Power profile · " + v); }
     }
   }
 
-  Section { name: "WHEN IDLE" }
+  Section { name: "When idle" }
   TimeRow { label: "Dim the screen"; key: "dim"; hint: "Video and calls stop these timers." }
   TimeRow { label: "Lock"; key: "lock" }
   TimeRow { label: "Turn screens off"; key: "off" }
@@ -129,7 +129,7 @@ Page {
     value: root.lid
   }
 
-  Section { name: "BATTERY"; note: root.battery ? "" : "NO BATTERY" }
+  Section { name: "Battery"; note: root.battery ? "" : "No battery" }
   SettingRow {
     label: "Charge limit"
     visible: root.battery !== ""
@@ -139,11 +139,11 @@ Page {
     say: root.limitNow === 0 ? "off" : root.limitAny ? root.limitNow + " %" : "on"
     Choice {
       options: {
-        if (!root.limitAny) return [{ label: "OFF", value: 0 }, { label: "ON", value: 1 }];
+        if (!root.limitAny) return [{ label: "Off", value: 0 }, { label: "On", value: 1 }];
         const v = [60, 70, 80, 90];
         if (!v.includes(root.limitAt)) v.push(root.limitAt);
         v.sort((a, b) => a - b);
-        return [{ label: "OFF", value: 0 }].concat(v.map((p, i, a) => ({ label: i === a.length - 1 ? p + " %" : String(p), value: p })));
+        return [{ label: "Off", value: 0 }].concat(v.map((p, i, a) => ({ label: i === a.length - 1 ? p + " %" : String(p), value: p })));
       }
       current: root.limitNow
       onPicked: (v) => root.setLimit(v)

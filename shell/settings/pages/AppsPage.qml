@@ -61,7 +61,7 @@ Page {
   }
   function nameOf(id) { return apps.find((a) => a.id === id)?.name ?? (id ? id.replace(/\.desktop$/, "") : "None"); }
 
-  Section { name: "OPEN WITH"; note: "SHARED WITH PLASMA" }
+  Section { name: "Open with"; note: "Shared with Plasma" }
   Repeater {
     model: root.kinds
     SettingRow {

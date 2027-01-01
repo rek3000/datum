@@ -29,7 +29,7 @@ Page {
       spacing: 6
       ConfirmButton { visible: row.modelData.paired; onConfirmed: row.modelData.forget() }
       Button {
-        text: row.modelData.connected ? "DISCONNECT" : row.modelData.paired ? "CONNECT" : row.modelData.pairing ? "CANCEL" : "PAIR"
+        text: row.modelData.connected ? "Disconnect" : row.modelData.paired ? "Connect" : row.modelData.pairing ? "Cancel" : "Pair"
         onClicked: {
           const d = row.modelData;
           if (d.connected) d.disconnect();
@@ -41,7 +41,7 @@ Page {
     }
   }
 
-  Section { name: "ADAPTER"; note: root.adapter ? root.adapter.name : "NO ADAPTER" }
+  Section { name: "Adapter"; note: root.adapter ? root.adapter.name : "No adapter" }
   SettingRow {
     label: "Bluetooth"
     dim: !root.adapter
@@ -55,11 +55,11 @@ Page {
     Toggle { checked: root.adapter?.discovering ?? false; onToggled: (c) => { if (root.adapter?.enabled) root.adapter.discovering = c; } }
   }
 
-  Section { name: "PAIRED" }
+  Section { name: "Paired" }
   SettingRow { visible: !root.paired.length; label: "No paired devices" }
   Repeater { model: root.paired; DeviceRow {} }
 
-  Section { name: "NEARBY" }
+  Section { name: "Nearby" }
   SettingRow { visible: !root.found.length; label: root.adapter?.discovering ? "Looking for devices …" : "Turn on the scan to find devices" }
   Repeater { model: root.found; DeviceRow {} }
 }

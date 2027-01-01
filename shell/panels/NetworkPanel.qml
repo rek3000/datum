@@ -59,14 +59,14 @@ Panel {
         readonly property bool on: wifi ? Network.wifiEnabled : modelData.up
         readonly property bool switchable: modelData.type !== "tun"
         width: parent.width; height: Theme.controlM
-        Label { anchors.verticalCenter: parent.verticalCenter; text: root.label(modelData); caps: modelData.type !== "tun" }
+        Label { anchors.verticalCenter: parent.verticalCenter; text: root.label(modelData) }
         Row {
           anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
           spacing: 8
           Label {
             anchors.verticalCenter: parent.verticalCenter
             text: modelData.up && modelData.type !== "tun" && modelData.connection ? modelData.connection : modelData.state
-            tone: "muted"; caps: !(modelData.up && modelData.type !== "tun")
+            tone: "muted"
             width: Math.min(implicitWidth, 150); elide: Text.ElideRight
             Tip { text: parent.truncated ? parent.text : "" }
           }
@@ -77,7 +77,7 @@ Panel {
             onToggled: parent.parent.wifi ? Network.setWifi(!Network.wifiEnabled) : Network.setDevice(modelData.name, !modelData.up)
           }
         }
-        Rule { anchors.bottom: parent.bottom; width: parent.width; faint: true }
+        Rule { anchors.bottom: parent.bottom; width: parent.width; }
       }
     }
     Item { width: 1; height: 10 }
@@ -85,14 +85,14 @@ Panel {
       visible: Network.ssid !== ""
       width: parent.width; height: 20
       Label { anchors.verticalCenter: parent.verticalCenter; text: "Signal"; tone: "muted" }
-      TickScale { anchors.right: sig.left; anchors.rightMargin: 10; anchors.bottom: parent.bottom; width: 150; value: Network.signal; mode: "marker" }
-      Label { id: sig; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: String(Network.signal).padStart(2, "0") }
+      Meter { anchors.right: sig.left; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; width: 150; height: 12; value: Network.signal; tint: Theme.link }
+      Label { id: sig; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; text: Network.signal + " %" }
     }
     Label {
       visible: Network.hiddenCount > 0
       topPadding: 8
       text: "+" + Network.hiddenCount + " bridges and virtual links hidden"
-      caps: false; tone: "muted"; size: Theme.sizeCaption
+      tone: "muted"; size: Theme.sizeCaption
     }
     Item { width: 1; height: 12 }
     Button { width: parent.width; text: "Network settings ▸"; onClicked: root.settings("network") }

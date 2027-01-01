@@ -13,9 +13,9 @@ import ".."
 Page {
   id: root
   stub: [
-    ["ZONE", Time.tz],
-    ["PLACE", (Sun.place || "—").toUpperCase()],
-    ["SUN", Sun.ready ? Sun.hm(Sun.rise) + "–" + Sun.hm(Sun.set) : "—"],
+    ["Zone", Time.tz],
+    ["Place", Sun.place || "—"],
+    ["Sun", Sun.ready ? Sun.hm(Sun.rise) + "–" + Sun.hm(Sun.set) : "—"],
   ]
 
   // Zones from zone1970.tab, sorted.
@@ -38,7 +38,7 @@ Page {
   }
   function num(t) { const v = parseFloat(String(t).replace(",", ".")); return isNaN(v) ? NaN : v; }
 
-  Section { name: "CLOCK" }
+  Section { name: "Clock" }
   SettingRow {
     label: "Clock"
     hint: "Bar, desktop clock and lock screen."
@@ -53,10 +53,10 @@ Page {
     }
   }
 
-  Section { name: "CALENDAR" }
+  Section { name: "Calendar" }
   SettingRow {
     label: "Week starts on"
-    Choice { options: [{ label: "MONDAY", value: "monday" }, { label: "SUNDAY", value: "sunday" }]; current: Settings.value("time.weekStart"); onPicked: (v) => Settings.set("time.weekStart", v) }
+    Choice { options: [{ label: "Monday", value: "monday" }, { label: "Sunday", value: "sunday" }]; current: Settings.value("time.weekStart"); onPicked: (v) => Settings.set("time.weekStart", v) }
   }
   SettingRow {
     label: "Week numbers"
@@ -64,7 +64,7 @@ Page {
     Toggle { checked: Settings.value("time.weekNumbers"); onToggled: (c) => Settings.set("time.weekNumbers", c) }
   }
 
-  Section { name: "TIME ZONE" }
+  Section { name: "Time zone" }
   SettingRow {
     label: "Time zone"
     hint: "Asks for your password. The shell restarts to follow."
@@ -78,12 +78,12 @@ Page {
     }
   }
 
-  Section { name: "PLACE"; note: Sun.ready ? Sun.lat.toFixed(2) + ", " + Sun.lon.toFixed(2) : "" }
+  Section { name: "Place"; note: Sun.ready ? Sun.lat.toFixed(2) + ", " + Sun.lon.toFixed(2) : "" }
   SettingRow {
     label: "Place"
     hint: "For the sun path, the calendar's daylight and the night filter at sunset. No location service: the time zone's city, or a place you set."
     Choice {
-      options: [{ label: "TIME ZONE", value: "zone" }, { label: "BY HAND", value: "manual" }]
+      options: [{ label: "Time zone", value: "zone" }, { label: "By hand", value: "manual" }]
       current: Settings.value("place.mode")
       onPicked: (v) => {
         // Start from the zone's city, so the first switch changes nothing.

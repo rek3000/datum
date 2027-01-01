@@ -28,10 +28,10 @@ Page {
   readonly property var monoNames: ["Same family as text"].concat(monos)
   function faceKey(n) { return n === "Geist" ? "geist" : n === "Sometype Mono" ? "sometype" : n; }
 
-  Section { name: "TEXT" }
+  Section { name: "Text" }
   SettingRow {
     label: "Text font"
-    hint: "Names, sentences and large figures."
+    hint: "All text. The time and large values are always in dots."
     Dropdown {
       textWidth: 240
       text: Theme.sans; options: root.faceNames; index: root.faceNames.indexOf(Theme.sans)
@@ -40,8 +40,8 @@ Page {
     }
   }
   SettingRow {
-    label: "Label font"
-    hint: "Labels, numbers and buttons. Fixed-width fonts only."
+    label: "Key font"
+    hint: "Keys, commands and code. Fixed-width fonts only."
     Dropdown {
       textWidth: 240
       text: Settings.value("look.mono") || root.monoNames[0]; options: root.monoNames
@@ -51,10 +51,10 @@ Page {
     }
   }
 
-  Section { name: "STYLE" }
+  Section { name: "Style" }
   SettingRow {
     label: "Light or dark"
-    Choice { options: ["LIGHT", "DARK"]; current: Theme.themeName.toUpperCase(); onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
+    Choice { options: ["Light", "Dark"]; current: Theme.themeName === "dark" ? "Dark" : "Light"; onPicked: (v) => { const was = Theme.themeName; root.setMode(v.toLowerCase()); Status.show("Mode · " + v.toLowerCase(), () => root.setMode(was)); } }
   }
   SettingRow {
     label: "Apps follow the mode"
@@ -65,7 +65,7 @@ Page {
     label: "Bar"
     hint: "A strip along the top, or a column on the left with big workspace blocks."
     Choice {
-      options: [{ label: "TOP", value: "top" }, { label: "LEFT", value: "left" }]
+      options: [{ label: "Top", value: "top" }, { label: "Left", value: "left" }]
       current: Theme.barSide
       onPicked: (v) => Settings.set("bar.side", v)
     }
@@ -77,30 +77,20 @@ Page {
     Toggle { checked: Settings.value("look.reduceMotion"); onToggled: (c) => Settings.set("look.reduceMotion", c) }
   }
 
-  Section { name: "DESKTOP"; note: "EMPTY WORKSPACES" }
-  SettingRow {
-    label: "Workspace numeral"
-    hint: "The large solid number of the current workspace."
-    Toggle { checked: Settings.numeral; onToggled: (c) => Settings.set("desktop.numeral", c) }
-  }
+  Section { name: "Desktop"; note: "Empty workspaces" }
   SettingRow {
     label: "Time"
     Toggle { checked: Settings.clockWidget; onToggled: (c) => Settings.set("desktop.clock", c) }
   }
   SettingRow {
     label: "System"
-    hint: "CPU, memory, disk and temperature under the time."
+    hint: "Processor, memory, disk and temperature."
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
-    label: "Sun path"
-    hint: "The sun's path from sunrise to sunset, at the place in Time and place."
+    label: "Daylight"
+    hint: "Sunrise, sunset and the light left, at the place in Time and place."
     Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
-  }
-  SettingRow {
-    label: "Grid"
-    hint: "Faint crosses on the desktop every 96 px."
-    Toggle { checked: Settings.value("desktop.grid"); onToggled: (c) => Settings.set("desktop.grid", c) }
   }
   SettingRow {
     label: "Now playing"

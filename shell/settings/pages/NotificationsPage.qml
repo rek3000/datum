@@ -40,13 +40,13 @@ Page {
     return Quickshell.iconPath(e?.icon || name.toLowerCase(), true);
   }
 
-  Section { name: "DO NOT DISTURB" }
+  Section { name: "Do not disturb" }
   SettingRow {
     label: "Do not disturb"
     hint: "Only critical notifications pop up. The rest go to history."
     Toggle { checked: root.st.dnd; onToggled: (c) => { root.ipc(["dnd", c ? "on" : "off"]); Status.show("Do not disturb · " + (c ? "on" : "off"), () => root.ipc(["dnd", c ? "off" : "on"])); } }
   }
-  Section { name: "TURNS ON BY ITSELF"; note: root.st.auto ? "ON NOW · " + root.st.auto.toUpperCase() : "" }
+  Section { name: "Turns on by itself"; note: root.st.auto ? "On now · " + root.st.auto : "" }
   SettingRow {
     label: "When a window is fullscreen"
     Toggle { checked: Settings.value("notifications.auto.fullscreen"); onToggled: (c) => Settings.set("notifications.auto.fullscreen", c) }
@@ -78,7 +78,7 @@ Page {
       onPicked: (i) => Settings.set("notifications.schedule.to", root.halfHours[i]) }
   }
 
-  Section { name: "POPUPS PER APP" }
+  Section { name: "Popups per app" }
   SettingRow { visible: !root.appList.length; label: "No app has sent a notification yet" }
   Repeater {
     model: root.appList
@@ -94,7 +94,7 @@ Page {
     }
   }
 
-  Section { name: "HISTORY" }
+  Section { name: "History" }
   SettingRow {
     label: "History size"
     hint: "Memory only. Cleared on restart."
@@ -102,15 +102,15 @@ Page {
   }
   SettingRow {
     label: "Clear history"
-    ConfirmButton { label: "CLEAR"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
+    ConfirmButton { label: "Clear"; onConfirmed: { root.ipc(["clear"]); Status.show("History cleared"); } }
   }
 
-  Section { name: "TEST" }
+  Section { name: "Test" }
   SettingRow {
     label: "Send a test"
     hint: "Shows a real notification with a button. Click it to come back here."
     Button {
-      text: "SEND"
+      text: "Send"
       onClicked: Quickshell.execDetached(["notify-send", "-a", "DATUM Settings", "-h", "string:desktop-entry:org.quickshell", "-A", "default=Open", "-A", "ok=Looks good", "Test notification", "This is how notifications look. Hover to hold it, × to close."])
     }
   }

@@ -42,11 +42,28 @@ Singleton {
   }
 
   // Color
-  readonly property color paper: t.paper ?? "#EEEDE9"
-  readonly property color paperRaised: t.paperRaised ?? "#F6F5F2"
-  readonly property color ink: t.ink ?? "#141414"
-  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.62)
-  readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.14)
+  // Four layers, darkest first in dark mode: the screen (paper), what lies on
+  // it (surface: desktop displays, settings groups, windows), what floats
+  // (paperRaised: panels, menus, notifications), and controls (well). Layers
+  // differ in fill. Nothing has an outline but floating things, which get one
+  // quiet edge, because an app's own color can be under them.
+  readonly property color paper: t.paper ?? "#CFD5D7"
+  readonly property color surface: t.surface ?? "#E2E7E8"
+  readonly property color paperRaised: t.paperRaised ?? "#EEF2F2"
+  readonly property color well: t.well ?? "#D3DADC"
+  readonly property color track: t.track ?? "#C6CED0"          // the unlit part of a meter
+  readonly property color ink: t.ink ?? "#101619"
+  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.74)
+  readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.10)   // hover
+  readonly property color seam: Qt.alpha(ink, 0.07)            // between rows of a list
+  readonly property color edge: Qt.tint(paperRaised, Qt.alpha(ink, 0.09))    // around a floating thing
+  readonly property color focus: ink                           // keyboard focus
+  // Lit things glow in dark mode (Glow.qml). "" for no glow.
+  readonly property bool lit: themeName === "dark"
+  function glowOf(c) {
+    if (!lit) return "";
+    return ["compute", "store", "link", "signal", "ink"].find((n) => Qt.colorEqual(c, root[n])) ?? "";
+  }
   readonly property color signal: t.signal ?? "#F2361D"     // fills and lines
   readonly property color signalText: t.signalText ?? signal   // red words: 4.5:1 on paper
   readonly property color onSignal: t.onSignal ?? "#141414"
@@ -61,14 +78,12 @@ Singleton {
 
   // Type
   // Fonts for the whole shell, chosen on the Appearance page and read from
-  // settings.json here so Theme stays a leaf. look.face sets text and figures:
-  // "geist", "sometype" or the name of an installed font. look.mono sets
-  // labels, numbers and buttons: "" follows look.face. Doto stays for the
-  // dot-matrix read-outs.
+  // settings.json here so Theme stays a leaf. look.face sets all text: "geist",
+  // "sometype" or the name of an installed font. look.mono sets keys and
+  // commands: "" follows look.face. Doto draws the clock and large values.
   readonly property string sans: lookFace === "geist" ? "Geist" : lookFace === "sometype" ? "Sometype Mono" : lookFace
   readonly property string mono: lookMono || (lookFace === "sometype" ? "Sometype Mono" : "Geist Mono")
   readonly property string dots: "Doto"
-  readonly property string display: sans
   property string lookFace: "geist"
   property string lookMono: ""
   FileView {
@@ -87,21 +102,15 @@ Singleton {
       } catch (e) {}
     }
   }
-  readonly property real tracking: 0.04   // em, for caps labels
   readonly property int sizeCaption: 12
   readonly property int sizeLabel: 13
   readonly property int sizeHint: 14      // sans: hints, secondary lines
   readonly property int sizeBody: 15      // sans: body, values, inputs, menu items
   readonly property int sizeRow: 16       // sans: Settings row labels, page summaries
-  readonly property int sizeReadout: 20   // Doto: meter read-outs (panels, Settings sliders)
   readonly property int sizePage: 32      // sans 500: Settings page titles
   readonly property int sizeTitle: 22
-  readonly property int sizeDisplay: 160
-  // Hero figures: the one number a surface is about, set thin and large
-  // (panels 56, desktop 72). Thin needs size; never below 40.
+  // The one number a surface is about, in dots. Dots need size: never below 40.
   readonly property int sizeFigure: 56
-  readonly property int sizeFigureL: 72
-  readonly property int figureWeight: Font.ExtraLight
 
   // Grid
   readonly property int unit: 8
@@ -126,8 +135,7 @@ Singleton {
   readonly property int controlM: 32
   readonly property int controlL: 40
   readonly property int hairline: 1
-  readonly property int sectionRule: 2
-  readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field (signal)
+  readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field
 
   // Motion (see docs/design-language.md)
   // Reduce motion (look.reduceMotion): every change shows at once, nothing

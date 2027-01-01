@@ -24,7 +24,7 @@ Page {
     Quickshell.execDetached(["sh", "-c", 'mkdir -p "$(dirname "$1")" && printf "%s\\n" "$2" > "$1"', "sh", path, L.join("\n")]);
   }
 
-  Section { name: "YOUR APPS" }
+  Section { name: "Your apps" }
   Repeater {
     model: root.list
     SettingRow {
@@ -34,7 +34,7 @@ Page {
       mono: true
       Row {
         spacing: 6
-        ConfirmButton { label: "REMOVE"; onConfirmed: root.save(root.list.filter((_, i) => i !== index)) }
+        ConfirmButton { label: "Remove"; onConfirmed: root.save(root.list.filter((_, i) => i !== index)) }
         Toggle { checked: modelData.on; onToggled: (c) => root.save(root.list.map((a, i) => i === index ? Object.assign({}, a, { on: c }) : a)) }
       }
     }
@@ -46,7 +46,7 @@ Page {
       spacing: 6
       Box {
         width: 300; height: Theme.controlM; color: "transparent"
-        line: cmd.activeFocus ? Theme.focusRing : Theme.hairline; stroke: cmd.activeFocus ? Theme.signal : Theme.ink
+        line: cmd.activeFocus ? Theme.focusRing : 0; stroke: Theme.focus
         TextInput {
           id: cmd
           x: 10; width: parent.width - 20; anchors.verticalCenter: parent.verticalCenter; clip: true
@@ -55,7 +55,7 @@ Page {
           Keys.onEscapePressed: { text = ""; focus = false; }
         }
       }
-      Button { id: add; text: "ADD"; onClicked: { const c = cmd.text.trim(); if (c) { root.save(root.list.concat([{ cmd: c, on: true }])); cmd.text = ""; } } }
+      Button { id: add; text: "Add"; onClicked: { const c = cmd.text.trim(); if (c) { root.save(root.list.concat([{ cmd: c, on: true }])); cmd.text = ""; } } }
     }
   }
 }

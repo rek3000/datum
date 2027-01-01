@@ -36,7 +36,7 @@ ShellRoot {
     Bar {}
   }
 
-  // Wallpaper layer with the workspace numeral and widgets.
+  // Wallpaper layer with the time, the system and now playing.
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens
     Desktop {}

@@ -6,7 +6,7 @@ import "../primitives"
 // Line drawing of the real screen layout, to scale: the laptop panel (eDP)
 // as a laptop, other outputs as monitors on stands, placed where Hyprland
 // has them. A cable (link color) runs from the laptop to each external
-// screen. Off screens are hatched and parked on the right. Each screen
+// screen. Off screens are dark and parked on the right. Each screen
 // carries its name and refresh rate.
 Item {
   id: root
@@ -48,18 +48,14 @@ Item {
       readonly property bool off: modelData.m.disabled || modelData.m.mirror !== ""
       x: Math.round(r.x); y: Math.round(r.y); width: Math.round(r.w); height: Math.round(r.h)      // whole, so the corners meet
 
-      Box {
-        anchors.fill: parent
-        color: "transparent"; stroke: scr.off ? Theme.inkMuted : Theme.ink
-      }
-      Hatch { anchors.fill: parent; anchors.margins: 1; visible: scr.off }
+      Rectangle { anchors.fill: parent; color: scr.off ? Theme.track : Qt.tint(Theme.well, Theme.inkFaint) }
       Column {
         anchors.centerIn: parent
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: scr.modelData.m.name; strong: true; size: Theme.sizeCaption; tone: scr.off ? "muted" : "ink" }
         Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: scr.modelData.m.disabled ? "Off" : scr.off ? "Mirror" : Math.round(scr.modelData.m.refresh) + " Hz"
-          caps: false; tone: "muted"; size: Theme.sizeCaption
+      tone: "muted"; size: Theme.sizeCaption
         }
       }
       // Laptop base: a trapezoid under the panel. Monitor: neck and foot.
@@ -67,7 +63,7 @@ Item {
         y: parent.height; width: parent.width; height: 22
         preferredRendererType: Shape.CurveRenderer
         ShapePath {
-          strokeColor: scr.off ? Theme.inkMuted : Theme.ink; strokeWidth: 1; fillColor: "transparent"
+          strokeColor: scr.off ? Theme.inkMuted : Theme.ink; strokeWidth: 2; fillColor: "transparent"
           startX: scr.lap ? 2 : scr.width / 2; startY: 0
           PathLine { x: scr.lap ? -8 : scr.width / 2; y: scr.lap ? 10 : 14 }
           PathLine { x: scr.lap ? scr.width + 8 : scr.width / 2 - 18; y: scr.lap ? 10 : 14 }
@@ -93,7 +89,7 @@ Item {
       anchors.fill: parent
       preferredRendererType: Shape.CurveRenderer
       ShapePath {
-        strokeColor: Theme.link; strokeWidth: 1; fillColor: "transparent"
+        strokeColor: Theme.link; strokeWidth: 2; fillColor: "transparent"
         startX: cable.ax; startY: cable.ay
         PathCubic {
           x: cable.bx; y: cable.by

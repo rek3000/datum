@@ -238,34 +238,19 @@ Scope {
       readonly property int rows: Math.ceil(sheets.length / cols)
       readonly property real aspect: (monitors[Hyprland.focusedMonitor?.id]?.w ?? 16) / (monitors[Hyprland.focusedMonitor?.id]?.h ?? 9)
       readonly property real headH: 36                   // Tile.headHeight
-      readonly property real top: head.y + head.height + Theme.gapL   // the legend takes the same space below
+      readonly property real top: Theme.gapL   // the legend takes the same space below
       readonly property real availW: (width - margin * 2 - gutter * (cols - 1)) / cols
       readonly property int stripH: 40 + Theme.gapL     // the empty workspaces
-      readonly property real availH: (height - top - Theme.gapL - margin - stripH - gutter * (rows - 1)) / rows - headH - 2
+      readonly property real availH: (height - top - Theme.gapL - margin - stripH - gutter * (rows - 1)) / rows - headH
       readonly property real frameW: Math.floor(Math.min(availW, availH * aspect, cols === 1 ? width * 0.6 : 1e9))
       readonly property real frameH: Math.floor(frameW / aspect)
 
       MouseArea { anchors.fill: parent; onClicked: root.open = false }
 
-      // Header: OVERVIEW with dashed rules, and the key legend at the bottom.
-      Row {
-        id: head
-        x: win.margin; y: Theme.gapL
-        width: win.width - win.margin * 2; height: 18; spacing: 14
-        component Dash: Row {
-          width: (head.width - title.width - 28) / 2; spacing: 4; clip: true
-          anchors.verticalCenter: parent.verticalCenter
-          Repeater { model: Math.max(0, Math.ceil(parent.width / 10)); Rectangle { width: 6; height: 2; color: Theme.ink } }
-        }
-        Dash {}
-        Label { id: title; text: "Overview"; size: Theme.sizeHint }
-        Dash {}
-      }
-
       Grid {
         id: grid
         anchors.horizontalCenter: parent.horizontalCenter
-        y: win.top + Math.round((win.height - win.top - Theme.gapL - win.margin - win.stripH - (win.frameH + win.headH + 2) * win.rows - win.gutter * (win.rows - 1)) / 2)
+        y: win.top + Math.round((win.height - win.top - Theme.gapL - win.margin - win.stripH - (win.frameH + win.headH) * win.rows - win.gutter * (win.rows - 1)) / 2)
         columns: win.cols
         columnSpacing: win.gutter; rowSpacing: win.gutter
         Repeater {
@@ -276,16 +261,16 @@ Scope {
             readonly property var m: win.monitors[modelData.monitor] ?? { x: 0, y: 0, w: 1920, h: 1080 }
             readonly property real s: win.frameW / m.w
             readonly property bool hot: dropArea.containsDrag
-            width: win.frameW + 2
-            height: win.frameH + win.headH + 2
+            width: win.frameW
+            height: win.frameH + win.headH
             pad: 0
-            index: String(modelData.id % 10 || modelData.id).padStart(2, "0")   // dwm style: 1-9 per screen
+            lead: String(modelData.id % 10 || modelData.id)   // dwm style: 1-9 per screen
             title: modelData.windows.length ? modelData.windows.length + (modelData.windows.length === 1 ? " window" : " windows") : "Empty"
             // With two screens, say which one: 1-9 repeat per screen.
             readonly property string monName: Hyprland.monitors.values.length > 1 ? (Hyprland.monitors.values.find((m) => m.id === modelData.monitor)?.name ?? "") : ""
-            meta: [modelData.id === win.activeWs ? "Now" : "", monName].filter((x) => x).join(" · ")
-            inverse: modelData.id === win.activeWs
-            ink: hot ? Theme.signal : Theme.ink
+            meta: monName
+            on: modelData.id === win.activeWs
+            fill: hot ? Theme.well : Theme.surface
 
             // Frames rise in one after another when the overview opens
             // (24 ms apart). Frames rebuilt later (a window moved) just appear.
@@ -305,7 +290,7 @@ Scope {
               width: win.frameW; height: win.frameH
               clip: true
               MouseArea { anchors.fill: parent; onClicked: win.goTo(frame.modelData.id) }
-              Box { anchors.fill: parent; visible: win.spot === frame.modelData.id; color: "transparent"; line: Theme.focusRing; stroke: Theme.signal }
+              Box { anchors.fill: parent; visible: win.spot === frame.modelData.id; color: "transparent"; line: Theme.focusRing; stroke: Theme.focus }
               DropArea { id: dropArea; anchors.fill: parent; keys: ["datum-window"]; readonly property int wsId: frame.modelData.id }
 
               Repeater {
@@ -335,14 +320,14 @@ Scope {
                   }
                   Box {
                     anchors.fill: parent; color: "transparent"
-                    line: shot.sel ? Theme.focusRing : Theme.hairline
-                    stroke: shot.sel ? Theme.signal : Theme.ink
+                    line: shot.sel ? Theme.focusRing : 0
+                    stroke: Theme.focus
                   }
                   // Class tab, as on the window decoration.
                   Box {
                     x: 0; y: 0
                     width: tab.width + 12; height: 24
-                    color: shot.sel ? Theme.ink : Theme.paper
+                    color: shot.sel ? Theme.ink : Theme.paperRaised
                     readonly property var app: Compositor.appOf(shot.t)
                     Row {
                       id: tab
@@ -398,8 +383,7 @@ Scope {
         readonly property bool sel: win.spot > 0 && win.spot === wsId
         width: 64; height: 40
         kind: "outline"; textSize: Theme.sizeHint
-        line: hot || sel ? Theme.focusRing : Theme.hairline
-        stroke: hot || sel ? Theme.signal : Theme.ink
+        line: hot || sel ? Theme.focusRing : 0
         DropArea { id: slotDrop; parent: slot; anchors.fill: parent; keys: ["datum-window"]; readonly property int wsId: slot.wsId }
       }
       Row {
@@ -413,7 +397,7 @@ Scope {
             id: one
             required property var modelData
             wsId: modelData.id
-            text: String(modelData.label).padStart(2, "0")
+            text: String(modelData.label)
             onClicked: win.goTo(modelData.id)
           }
         }
@@ -431,7 +415,7 @@ Scope {
           Drag.active: visible
           Drag.keys: ["datum-window"]
           Drag.hotSpot.x: width / 2; Drag.hotSpot.y: height / 2
-          Box { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.5); line: Theme.focusRing; stroke: Theme.signal }
+          Box { anchors.fill: parent; color: Qt.alpha(Theme.paperRaised, 0.5); line: Theme.focusRing; stroke: Theme.focus }
           Label { x: 6; y: 4; text: ghost.label; size: Theme.sizeCaption }
         }
       }

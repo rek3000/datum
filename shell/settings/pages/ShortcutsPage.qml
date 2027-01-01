@@ -95,7 +95,7 @@ Page {
                 .sort((a, b) => a.action.localeCompare(b.action));
   }
 
-  Section { name: "FIND"; note: root.binds.length + " BINDS · " + (root.conflicts.length ? root.conflicts.length + " CONFLICTS" : "NO CONFLICTS") }
+  Section { name: "Find"; note: root.binds.length + " shortcuts · " + (root.conflicts.length ? root.conflicts.length + " conflicts" : "No conflicts") }
   SettingRow {
     label: "Filter"
     hint: "Matches keys and actions, for example: super print."
@@ -127,7 +127,7 @@ Page {
     }
   }
 
-  Section { name: "BINDS"; note: root.filter ? root.shown.length + " SHOWN" : "" }
+  Section { name: "Shortcuts"; note: root.filter ? root.shown.length + " shown" : "" }
   Repeater {
     model: root.shown
     SettingRow {
@@ -144,10 +144,10 @@ Page {
           anchors.verticalCenter: parent.verticalCenter; spacing: 4; rightPadding: 8
           Repeater { model: br.modelData.combo.split(" + "); KeyCap { required property string modelData; text: modelData } }
         }
-        Button { visible: br.changed && !br.rec; text: "RESET"; onClicked: root.setKeys(br.modelData.desc, null) }
+        Button { visible: br.changed && !br.rec; text: "Reset"; onClicked: root.setKeys(br.modelData.desc, null) }
         Button {
           visible: br.modelData.datum
-          text: br.rec ? "ESC CANCELS" : "CHANGE"
+          text: br.rec ? "Esc cancels" : "Change"
           onClicked: { root.recording = br.rec ? "" : br.modelData.desc; if (root.recording) catcher.forceActiveFocus(); }
         }
       }

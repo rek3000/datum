@@ -36,7 +36,7 @@ Panel {
         visible: !strip.hero
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: strip.value < 0 ? "--" : strip.value; color: Theme.ink
-        font.family: Theme.dots; font.pixelSize: Theme.sizeReadout; font.weight: Font.Black
+        font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.features: { "tnum": 1 }
       }
     }
     Fader { width: parent.width; value: Math.max(0, strip.value); accent: false; onMoved: (v) => strip.moved(v) }
@@ -68,7 +68,7 @@ Panel {
     }
     Label {
       visible: Displays.monitors.some((m) => !m.disabled && !m.name.startsWith("eDP") && !Brightness.external[m.name]) && Brightness.ddcReady
-      text: "Some screens have no brightness control"; caps: false; tone: "muted"; size: Theme.sizeCaption
+      text: "Some screens have no brightness control"; tone: "muted"; size: Theme.sizeCaption
       bottomPadding: 8
     }
 
@@ -99,11 +99,11 @@ Panel {
       Text {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         text: Night.temperature + " K"; color: Theme.ink
-        font.family: Theme.mono; font.pixelSize: Theme.sizeLabel
+        font.family: Theme.sans; font.pixelSize: Theme.sizeLabel
         renderType: Text.NativeRendering
       }
     }
-    // Left is warm (2500 K), right is neutral (6500 K). Marker, the one red.
+    // Left is warm (2500 K), right is neutral (6500 K).
     Fader {
       width: parent.width
       mode: "marker"
@@ -111,7 +111,6 @@ Panel {
       onMoved: (v) => Night.temperature = Math.round((2500 + v * 40) / 100) * 100
     }
     Item { width: 1; height: 12 }
-    Rule { width: parent.width; faint: true }
     Item { width: 1; height: 10 }
     Button { width: parent.width; text: "Display settings ▸"; onClicked: { root.close(); Ui.openPanel("display"); } }
   }

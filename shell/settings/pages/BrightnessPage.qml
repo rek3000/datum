@@ -12,7 +12,7 @@ import "../../services"
 // never drives a screen itself.
 Page {
   id: root
-  stub: [["NIGHT", root.nightActive ? "ON" : "OFF"]]
+  stub: [["Night", root.nightActive ? "On" : "Off"]]
   hero: root.bri.laptop >= 0 ? heroC : null
   Component {
     id: heroC
@@ -102,7 +102,7 @@ Page {
     onNudged: (d) => { if (level >= 0) root.setBrightness(output, Math.max(0, Math.min(100, level + d * 5))); }
   }
 
-  Section { name: "SCREENS" }
+  Section { name: "Screens" }
   SettingRow { visible: root.bri.laptop < 0 && !root.outputs.length; label: "No screen reports its brightness" }
   SettingRow {
     visible: root.bri.laptop >= 0
@@ -121,7 +121,7 @@ Page {
     }
   }
 
-  Section { name: "NIGHT FILTER" }
+  Section { name: "Night filter" }
   SettingRow {
     label: "Night filter"
     hint: "Warms every screen."

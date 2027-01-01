@@ -6,7 +6,8 @@ import "../primitives"
 import "../services"
 import "../panels"
 
-// Ruled full-width bar: mark and workspaces | window title | status and clock.
+// The bar: mark and workspaces | window title | status and clock. It has the
+// color of the screen and no edge.
 Rectangle {
   id: root
   property bool showTray: false
@@ -15,7 +16,7 @@ Rectangle {
   implicitWidth: Theme.barWidth
   color: Theme.paper
 
-  component Sep: Rule { vertical: true; height: 14; faint: true; anchors.verticalCenter: parent?.verticalCenter }
+  component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
   component Readout: Item {
     id: ro
@@ -31,7 +32,8 @@ Rectangle {
     // As tall as the bar, so the screen edge is part of the target.
     implicitWidth: kv.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: roMouse; anchors.bottomMargin: Theme.hairline; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ro; color: Theme.well }
     Row {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
@@ -80,7 +82,7 @@ Rectangle {
     signal clicked()
     signal wheel(int steps)
     width: Theme.barWidth; height: figure ? 40 : 32
-    Rectangle { anchors.fill: parent; anchors.rightMargin: Theme.hairline; visible: vrMouse.containsMouse && root.opener !== vr; color: Theme.inkFaint }
+    Rectangle { anchors.fill: parent; anchors.margins: 3; visible: vrMouse.containsMouse || root.opener === vr; color: root.opener === vr ? Theme.well : Theme.inkFaint }
     Column {
       anchors.centerIn: parent
       spacing: 4
@@ -110,7 +112,8 @@ Rectangle {
     signal clicked()
     implicitWidth: rowIn.implicitWidth; implicitHeight: Theme.barHeight
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: ckMouse; anchors.bottomMargin: Theme.hairline; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ck; color: Theme.well }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
     MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
     BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }
@@ -145,6 +148,9 @@ Rectangle {
     enabled: root.showTray
     function onOpenPanel(name) { panelIpc.toggle(name); }
   }
+  // The desktop display with the time is in plain sight.
+  readonly property bool desk: Settings.clockWidget && !Ui.quiet && Screens.isPrimary(screen) && !!screen && Compositor.appsOn(Compositor.workspaceOn(screen)).length === 0
+
   // Quiet (Ui.quiet): everything but the mark, the workspace number and the
   // time fades out, slowly (4 s) when idle, at once for focus mode.
   property real chrome: Ui.quiet ? 0 : 1
@@ -157,21 +163,9 @@ Rectangle {
   BatteryPanel { id: batPanel }
   HistoryTip { id: tip }
 
-  // Open tab: the readout whose panel is open gets the panel's paper and two
-  // side rules, and the bar's edge under it is cut away, so readout and
-  // panel read as one shape (Panel.qml draws the matching gap).
+  // The open panel: its readout keeps a fill.
   readonly property var openPanel: [netPanel, briPanel, dispPanel, audioPanel, calPanel, batPanel].find((p) => p.visible && p.opener) ?? null
   readonly property Item opener: openPanel?.opener ?? null
-  readonly property rect tab: openPanel?.tabWin ?? Qt.rect(0, 0, 0, 0)
-  Item {
-    visible: root.opener !== null
-    x: root.tab.x; y: root.tab.y; width: root.tab.width; height: root.tab.height
-    Rectangle { anchors.fill: parent; color: Theme.paperRaised }
-    Rule { visible: !Theme.barLeft; vertical: true; height: parent.height }
-    Rule { visible: !Theme.barLeft; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
-    Rule { visible: Theme.barLeft; width: parent.width }
-    Rule { visible: Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width; end: true }
-  }
 
   // The windows have title tabs (`datum decoration tab`), so the bar does not
   // repeat the title. The command reloads the Hyprland config.
@@ -201,13 +195,13 @@ Rectangle {
       }
       Sep { opacity: root.chrome; visible: opacity > 0 }
       Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
-      // Quiet: the current workspace number alone, the one red on the bar.
+      // Quiet: the current workspace number alone.
       Cell {
         visible: root.chrome < 1
         opacity: 1 - root.chrome
         anchors.verticalCenter: parent.verticalCenter
-        kind: "active"; interactive: false
-        text: String(Compositor.workspaceOn(root.screen) % 10 || Compositor.workspaceOn(root.screen)).padStart(2, "0")
+        kind: "on"; interactive: false
+        text: String(Compositor.workspaceOn(root.screen) % 10 || Compositor.workspaceOn(root.screen))
       }
     }
 
@@ -243,7 +237,7 @@ Rectangle {
       Readout { id: net; key: "NET"; icon: Network.summary === "ETH" ? "eth" : Network.summary === "OFF" || Network.summary === "" ? "" : "wifi"; value: Network.summary; history: "net"; onClicked: netPanel.toggle(net) }
       Readout {
         id: vol; key: "VOL"; icon: Audio.muted ? "mute" : "vol"
-        value: Audio.muted ? "MUTE" : Audio.volume
+        value: Audio.muted ? "Mute" : Audio.volume
         onClicked: audioPanel.toggle(vol)
         onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
         say: root.volTip
@@ -261,16 +255,18 @@ Rectangle {
       }
       Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "charge" : "bat"; level: Power.percent / 100; figure: Power.discharging; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
       // Do not disturb is on: say so, so silence is never a surprise.
-      Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter; BarTip { say: root.dndTip } }
+      Label { visible: Notifs.quiet; text: "Silent"; strong: true; anchors.verticalCenter: parent.verticalCenter; BarTip { say: root.dndTip } }
       Sep {}
       }
-      Label { visible: Ui.focusMode; text: "FOCUS"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter; BarTip { say: "Focus mode · turn it off in the launcher" } }
+      Label { visible: Ui.focusMode; text: "Focus"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter; BarTip { say: "Focus mode · turn it off in the launcher" } }
       Clickable {
         id: clock
         onClicked: calPanel.toggle(clock)
-        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
-        Label { text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
-        Label { visible: Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter }
+        // The desktop shows the date and the time: here only the way to the calendar.
+        PixelIcon { visible: root.desk; name: "calendar"; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome }
+        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 && !root.desk; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
+        Label { visible: !root.desk; text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
+        Label { visible: !root.desk && Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter }
       }
     }
   }
@@ -290,7 +286,6 @@ Rectangle {
         MouseArea { id: vLogo; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); Ui.sessionOpen = !Ui.sessionOpen; } }
         BarTip { over: vLogo; say: root.logoTip; keys: root.logoKeys }
       }
-      Rule { x: 10; width: parent.width - 20; faint: true }
       Workspaces { anchors.horizontalCenter: parent.horizontalCenter; screen: root.screen; vertical: true; tips: !root.openPanel }
     }
     Column {
@@ -303,14 +298,12 @@ Rectangle {
         opacity: root.chrome
         visible: opacity > 0
         Tray { tips: !root.openPanel; visible: root.showTray; vertical: true; anchors.horizontalCenter: parent.horizontalCenter }
-        Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
         VReadout { visible: Media.recent; icon: Media.playing ? "pause" : "play"; say: root.songTip; onClicked: Media.toggle() }
         VReadout { id: vNet; key: "NET"; icon: net.icon; value: net.value; history: "net"; onClicked: netPanel.toggle(vNet) }
         VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s); say: root.volTip }
         VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => root.nudgeBrightness(s); figure: bri.figure; say: root.briTip }
         VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; level: bat.level; figure: bat.figure; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }
-        Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.horizontalCenter: parent.horizontalCenter; BarTip { say: root.dndTip } }
-        Rule { x: 10; width: parent.width - 20; faint: true }
+        Label { visible: Notifs.quiet; text: "Silent"; strong: true; anchors.horizontalCenter: parent.horizontalCenter; BarTip { say: root.dndTip } }
       }
       // Clock: hours over minutes, big, then the date.
       Item {
@@ -322,14 +315,14 @@ Rectangle {
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Time.time.split(":")[0]; color: Theme.ink
-            font.family: Theme.sans; font.weight: Theme.figureWeight; font.pixelSize: 26
+            font.family: Theme.sans; font.weight: Font.Medium; font.pixelSize: 24
             font.features: { "tnum": 1 }
             renderType: Text.NativeRendering
           }
           Text {
             anchors.horizontalCenter: parent.horizontalCenter
             text: Time.time.split(":")[1]; color: Theme.ink
-            font.family: Theme.sans; font.weight: Theme.figureWeight; font.pixelSize: 26
+            font.family: Theme.sans; font.weight: Font.Medium; font.pixelSize: 24
             font.features: { "tnum": 1 }
             renderType: Text.NativeRendering
           }
@@ -338,17 +331,5 @@ Rectangle {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: calPanel.toggle(vClock) }
       }
     }
-  }
-
-  Rule { visible: !Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width }
-  Rule { visible: Theme.barLeft; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
-  // The bar's edge is open under the tab (inside its two side rules).
-  Rectangle {
-    visible: root.opener !== null
-    x: Theme.barLeft ? root.width - Theme.hairline : root.tab.x + Theme.hairline
-    y: Theme.barLeft ? root.tab.y + Theme.hairline : root.height - Theme.hairline
-    width: Theme.barLeft ? Theme.hairline : root.tab.width - 2 * Theme.hairline
-    height: Theme.barLeft ? root.tab.height - 2 * Theme.hairline : Theme.hairline
-    color: Theme.paperRaised
   }
 }

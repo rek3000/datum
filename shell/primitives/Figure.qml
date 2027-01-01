@@ -1,8 +1,8 @@
 import QtQuick
 import "../theme"
 
-// Hero figure: a caption over one large thin number, unit after it.
-// The caption carries the channel color (OP-1 style); the number stays ink
+// Hero figure: a caption over one large number in dots, unit after it.
+// The caption carries the channel color of its kind of value; the number stays ink
 // unless it is in a critical state, when it turns signal.
 //   Figure { caption: "Charge"; value: "84"; unit: "%"; channel: Theme.store }
 Column {
@@ -13,9 +13,9 @@ Column {
   property color channel: Theme.ink
   property bool critical: false
   property int size: Theme.sizeFigure
-  spacing: -Math.round(size * 0.08)
+  spacing: 0
 
-  Label { visible: root.caption !== ""; text: root.caption; color: root.channel; size: Theme.sizeLabel }
+  Label { visible: root.caption !== ""; text: root.caption; color: root.channel; size: Theme.sizeHint; font.weight: Font.Medium }
   Row {
     spacing: 4
     Digits {
@@ -23,14 +23,14 @@ Column {
       text: root.value
       distance: Math.round(root.size / 8)
       color: root.critical ? Theme.signal : Theme.ink
-      font.family: Theme.sans; font.weight: Theme.figureWeight
-      font.pixelSize: root.size; font.letterSpacing: -root.size * 0.03
-      font.features: { "tnum": 1 }
+      glow: !root.critical
+      font.family: Theme.dots; font.weight: Font.Black
+      font.pixelSize: root.size; font.letterSpacing: -root.size * 0.02
     }
     Label {
       visible: root.unit !== ""
       anchors.baseline: num.baseline
-      text: root.unit; tone: "muted"; caps: false
+      text: root.unit; tone: "muted"; size: Math.round(root.size * 0.36)
     }
   }
 }

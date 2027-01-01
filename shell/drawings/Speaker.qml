@@ -15,7 +15,7 @@ Item {
   Shape {
     anchors.fill: parent; preferredRendererType: Shape.CurveRenderer
     ShapePath {
-      strokeColor: Theme.ink; strokeWidth: 1; fillColor: "transparent"
+      strokeColor: Theme.ink; strokeWidth: 2; fillColor: "transparent"
       startX: 2; startY: root.cy - 7
       PathLine { x: 10; y: root.cy - 7 } PathLine { x: 22; y: root.cy - 17 }
       PathLine { x: 22; y: root.cy + 17 } PathLine { x: 10; y: root.cy + 7 }
@@ -23,7 +23,7 @@ Item {
       PathMove { x: 10; y: root.cy - 7 } PathLine { x: 10; y: root.cy + 7 }
     }
     ShapePath {
-      strokeColor: root.muted ? Theme.inkMuted : Theme.link; strokeWidth: 1; fillColor: "transparent"
+      strokeColor: root.muted ? Theme.inkMuted : Theme.link; strokeWidth: 2; fillColor: "transparent"
       PathAngleArc { centerX: 22; centerY: root.cy; radiusX: root.arcs >= 1 ? 9 : 0; radiusY: radiusX; startAngle: -45; sweepAngle: 90 }
       PathMove { x: 22 + (root.arcs >= 2 ? 17 : 0) * 0.707; y: root.cy - (root.arcs >= 2 ? 17 : 0) * 0.707 }
       PathAngleArc { centerX: 22; centerY: root.cy; radiusX: root.arcs >= 2 ? 17 : 0; radiusY: radiusX; startAngle: -45; sweepAngle: 90 }

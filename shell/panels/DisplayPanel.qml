@@ -47,12 +47,12 @@ Panel {
       visible: Displays.pendingConfirm
       width: parent.width; height: Theme.controlM
       color: Theme.signal
-      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Reverts in " + Displays.countdown + " s"; caps: false; tone: "onSignal" }
+      Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "Reverts in " + Displays.countdown + " s"; tone: "onSignal" }
       Row {
         anchors.right: parent.right; anchors.rightMargin: 6; anchors.verticalCenter: parent.verticalCenter
         spacing: 6
-        Button { height: 24; hitPad: 2; text: "REVERT"; kind: "active"; line: Theme.hairline; stroke: Theme.onSignal; onClicked: Displays.revert() }
-        Button { height: 24; hitPad: 2; text: "KEEP"; primary: true; onClicked: Displays.keep() }
+        Button { height: 24; hitPad: 2; text: "Revert"; onClicked: Displays.revert() }
+        Button { height: 24; hitPad: 2; text: "Keep"; primary: true; onClicked: Displays.keep() }
       }
     }
     Item { visible: Displays.pendingConfirm; width: 1; height: 10 }
@@ -80,7 +80,7 @@ Panel {
         readonly property var places: Displays.places(Displays.monitors, modelData.name)
         function set(fields, anchor) { Displays.change(modelData.name, fields, anchor); }
 
-        Rule { visible: mon.index > 0; width: parent.width; faint: true }
+        Rule { visible: mon.index > 0; width: parent.width; }
         Item {
           width: parent.width; height: 28
           Label { id: nameLabel; anchors.verticalCenter: parent.verticalCenter; text: mon.modelData.name; strong: true }
@@ -89,7 +89,7 @@ Panel {
           Label {
             x: nameLabel.width + 28; anchors.verticalCenter: parent.verticalCenter
             width: parent.width - x - 56; elide: Text.ElideRight
-            text: (mon.modelData.make + " " + mon.modelData.model).trim(); tone: "muted"; caps: false; size: Theme.sizeCaption
+            text: (mon.modelData.make + " " + mon.modelData.model).trim(); tone: "muted"; size: Theme.sizeCaption
             Tip { text: parent.truncated ? parent.text : "" }
           }
           Toggle {
@@ -126,8 +126,8 @@ Panel {
         Item {
           visible: !mon.modelData.disabled && mon.modelData.mirror !== ""
           width: parent.width; height: 28
-          Label { anchors.verticalCenter: parent.verticalCenter; caps: false; tone: "muted"; text: "Mirrors " + mon.modelData.mirror }
-          Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 24; hitPad: 2; text: "STOP"; onClicked: mon.set({ mirror: "" }) }
+          Label { anchors.verticalCenter: parent.verticalCenter; tone: "muted"; text: "Mirrors " + mon.modelData.mirror }
+          Button { anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; height: 24; hitPad: 2; text: "Stop"; onClicked: mon.set({ mirror: "" }) }
         }
       }
     }

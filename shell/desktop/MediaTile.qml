@@ -2,11 +2,9 @@ import QtQuick
 import "../theme"
 import "../primitives"
 import "../services"
-import "../drawings"
 
-// 002 NOW PLAYING as a ticket: the stub shows position, length and volume.
-// The barcode is the output level over the last 6 s. Hidden with no
-// player.
+// Now playing: title, artist, the output level of the last seconds as lit
+// bars, where the song is, and the controls. Hidden with no player.
 Tile {
   id: root
   visible: Media.present
@@ -14,58 +12,48 @@ Tile {
   onLiveChanged: Media.active = live
   Component.onCompleted: Media.active = live
   Component.onDestruction: Media.active = false
-  index: "002"; title: "Now playing"
-  stub: [["Time", Media.fmt(Media.position) + " / " + Media.fmt(Media.length)], ["Volume", Audio.muted ? "Muted" : Audio.volume + " %"]]
-  // The turntable on the left turns while playing; the arm tracks position.
-  Turntable {
-    id: deck
-    visible: root.body.width > 360         // no room for it at large scales
-    width: 150; height: 124
-    progress: Media.length > 0 ? Media.position / Media.length : 0
-    playing: Media.playing
-    angle: Theme.still ? 0 : Media.ticks * 7.5 % 360   // one turn in 4 s
-  }
-  Column {
-    x: deck.visible ? deck.width + 20 : 0
-    width: parent.width - x
-    Text {
-      width: parent.width; elide: Text.ElideRight
-      Tip { text: parent.truncated ? parent.text : "" }
-      text: Media.title; color: Theme.ink
-      font.family: Theme.sans; font.pixelSize: 28; font.weight: Font.Medium; font.letterSpacing: -0.5
+  pad: 20
+
+  Item {
+    width: parent.width; height: 68
+    component Line: Text {
+      elide: Text.ElideRight; textFormat: Text.PlainText
+      font.family: Theme.sans
       renderType: Text.NativeRendering
-    }
-    Text {
-      width: parent.width; elide: Text.ElideRight
       Tip { text: parent.truncated ? parent.text : "" }
-      text: Media.artist; color: Theme.inkMuted
-      font.family: Theme.sans; font.pixelSize: Theme.sizeBody
-      topPadding: 4; bottomPadding: 14
-      renderType: Text.NativeRendering
     }
+    Line { id: name; width: Math.min(implicitWidth, buttons.x - 24 - (by.text ? 80 : 0)); text: Media.title; color: Theme.ink; font.pixelSize: 19; font.weight: Font.Medium }
+    Line { id: by; x: name.width + 12; anchors.baseline: name.baseline; width: Math.max(0, Math.min(implicitWidth, buttons.x - 24 - x)); text: Media.artist; color: Theme.inkMuted; font.pixelSize: Theme.sizeHint }
+    // Blocks of 4 px: the height moves in whole blocks, as on a level display.
     Item {
       id: code
-      width: parent.width; height: 40
-      readonly property real step: (width - 3) / Math.max(1, Media.levels.length - 1)
+      y: 30; width: buttons.x - 24; height: 16
+      readonly property int shown: Math.min(Media.levels.length, Math.floor(width / 6))
       Repeater {
-        model: Media.levels.length
+        model: code.shown
         Rectangle {
           required property int index
-          x: Math.round(index * code.step)
-          width: index % 4 === 0 ? 3 : 1
-          height: Math.max(2, 40 * (0.08 + 0.92 * Media.levels[index]))
-          y: code.height - height
-          color: Theme.link
+          x: index * 6; width: 4
+          height: 4 * Math.max(1, Math.round(4 * Media.levels[Media.levels.length - code.shown + index]))
+          anchors.verticalCenter: parent.verticalCenter
+          color: height > 4 ? Theme.link : Theme.track
         }
       }
     }
-    Item { width: 1; height: 10 }
-    Item {
-      width: parent.width; height: Theme.controlM
-      component Btn: Cell { height: Theme.controlM; kind: "outline" }
-      Btn { text: "Prev"; onClicked: Media.previous() }
-      Btn { anchors.horizontalCenter: parent.horizontalCenter; text: Media.playing ? "❚❚ Pause" : "▶ Play"; onClicked: Media.toggle() }
-      Btn { anchors.right: parent.right; text: "Next"; onClicked: Media.next() }
+    Meter { y: 52; width: buttons.x - 24; height: 4; divisions: 1; visible: Media.length > 0; value: 100 * Media.position / Math.max(1, Media.length); tint: Theme.link }
+    Label { y: 58; text: Media.length > 0 ? Media.fmt(Media.position) + " / " + Media.fmt(Media.length) : ""; tone: "muted"; size: Theme.sizeCaption }
+    Row {
+      id: buttons
+      anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
+      spacing: 6
+      component Btn: Cell {
+        property string icon
+        width: 44; height: 40; kind: "outline"
+        PixelIcon { name: parent?.parent?.icon ?? ""; color: parent?.parent?.textColor ?? Theme.ink }
+      }
+      Btn { icon: "prev"; tip: "Previous"; onClicked: Media.previous() }
+      Btn { icon: Media.playing ? "pause" : "play"; width: 56; kind: "inverse"; tip: Media.playing ? "Pause" : "Play"; onClicked: Media.toggle() }
+      Btn { icon: "next"; tip: "Next"; onClicked: Media.next() }
     }
   }
 }

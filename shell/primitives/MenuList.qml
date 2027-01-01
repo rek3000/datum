@@ -5,13 +5,12 @@ import "../theme"
 // model: array of { label, right } objects, or "-" for a separator.
 // tip: a hover tip beside the row.
 // key instead of right draws a shortcut as a key cap.
-// Selection is a snap (no slide), with a ▶ cursor.
+// Selection is a snap (no slide), with a lit bar on the left.
 FocusScope {
   id: root
   property var model: []
   property int currentIndex: 0
   property int textSize: Theme.sizeLabel
-  property bool cursor: true
   property int signalIndex: -1          // this row is drawn in signal red when selected (armed)
   signal activated(int index)
 
@@ -47,32 +46,28 @@ FocusScope {
         height: sep ? 9 : Math.max(Theme.controlM, root.textSize + 13)
 
         Tip { side: true; over: rowHit; text: row.modelData.tip ?? "" }
-        Rule { visible: row.sep; faint: true; width: parent.width; anchors.verticalCenter: parent.verticalCenter }
+        Rule { visible: row.sep; width: parent.width; anchors.verticalCenter: parent.verticalCenter }
 
         Rectangle {
           visible: !row.sep
           anchors.fill: parent
-          color: row.on ? (row.index === root.signalIndex ? Theme.signal : Theme.ink) : "transparent"
+          color: row.on ? (hot ? Theme.signal : Theme.well) : "transparent"
+          readonly property bool hot: row.index === root.signalIndex
+          Lit { side: true; visible: row.on && !parent.hot }
           Label {
-            x: 0; width: 20; height: parent.height
-            horizontalAlignment: Text.AlignHCenter
-            text: row.on && root.cursor ? "▶" : ""
-            tone: "paper"; size: Theme.sizeCaption
-          }
-          Label {
-            x: 20; height: parent.height
+            x: 16; height: parent.height
             text: row.sep ? "" : (row.modelData.label ?? row.modelData)
-            tone: row.on ? "paper" : "ink"; size: root.textSize
+            tone: row.on && parent.hot ? "onSignal" : "ink"; size: root.textSize
           }
           Label {
             anchors.right: parent.right; anchors.rightMargin: 8; height: parent.height
             text: row.sep ? "" : (row.modelData.right ?? "")
-            tone: row.on ? "paper" : "muted"; opacity: row.on ? 0.7 : 1; size: root.textSize
+            tone: row.on && parent.hot ? "onSignal" : "muted"; size: root.textSize
           }
           Loader {
             active: !row.sep && !!row.modelData.key
             anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-            sourceComponent: KeyCap { text: row.modelData.key; ink: row.on ? Theme.paper : Theme.inkMuted }
+            sourceComponent: KeyCap { text: row.modelData.key; ink: row.on ? Theme.ink : Theme.inkMuted }
           }
           MouseArea {
             id: rowHit

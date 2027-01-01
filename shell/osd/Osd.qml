@@ -8,7 +8,7 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Volume and brightness OSD: tick ruler variant, lower center of the focused
+// Volume and brightness OSD: lower center of the focused
 // monitor. Volume shows on any change of the default output; brightness shows
 // when the key binds call `qs -c datum ipc call osd brightness`.
 Scope {
@@ -88,11 +88,11 @@ Scope {
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
       }
-      // Power profile: three cells, the current one filled.
+      // Power profile: three cells, the current one lit.
       Box {
         visible: root.kind === "profile"
         width: 352; height: 104
-        color: Theme.paperRaised
+        color: Theme.paperRaised; line: Theme.hairline
         opacity: root.shown ? 1 : 0
         Behavior on opacity { Ease { duration: root.shown ? Theme.durFast : Theme.durClose } }
         Label { x: Theme.gapM; y: 12; text: "Power profile"; color: Theme.compute }
@@ -107,7 +107,7 @@ Scope {
               width: (352 - 2 * Theme.gapM - 8) / 3; height: 40
               interactive: false
               text: modelData.label
-              kind: PowerProfiles.profile === modelData.value ? "inverse" : "outline"
+              kind: PowerProfiles.profile === modelData.value ? "on" : "empty"
             }
           }
         }

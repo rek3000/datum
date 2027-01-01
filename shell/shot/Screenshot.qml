@@ -224,11 +224,10 @@ Scope {
         Rectangle { x: 0; y: sel.y; width: sel.x; height: sel.h; color: Qt.alpha(Theme.paper, 0.55) }
         Rectangle { x: sel.x + sel.w; y: sel.y; width: parent.width - sel.x - sel.w; height: sel.h; color: Qt.alpha(Theme.paper, 0.55) }
         Box {
-          x: sel.x - 1; y: sel.y - 1; width: sel.w + 2; height: sel.h + 2
+          x: sel.x - 2; y: sel.y - 2; width: sel.w + 4; height: sel.h + 4
           visible: sel.w > 0
-          color: "transparent"; stroke: Theme.signal
+          color: "transparent"; line: 2; stroke: Theme.ink
         }
-        Ticks { visible: sel.w > 24; x: sel.x - 5; y: sel.y - 5; width: sel.w + 10; height: sel.h + 10; color: Theme.ink }
         // Size readout, pixel units, under the selection.
         Rectangle {
           visible: sel.w > 0
@@ -262,7 +261,7 @@ Scope {
           anchors.horizontalCenter: parent.horizontalCenter
           y: parent.height * 0.08
           width: bar.implicitWidth + 24; height: bar.implicitHeight + 24
-          color: Theme.paperRaised
+          color: Theme.paperRaised; line: Theme.hairline
           Column {
             id: bar
             anchors.centerIn: parent
@@ -270,13 +269,13 @@ Scope {
             Row {
               visible: root.mode === "pick" && !win.aim
               spacing: 4
-              Cell { key: "Drag"; text: "REGION"; kind: "inverse"; height: Theme.controlM; interactive: false }
-              Cell { key: "W"; text: "WINDOW"; tip: "The window you used last"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("window") }
-              Cell { key: "U"; text: "UNDER POINTER"; tip: root.delay > 0 ? "The window under the pointer when the time is up" : "Click any window to take it"; kind: "outline"; height: Theme.controlM; onClicked: root.delay > 0 ? win.pick("cursor") : win.aim = true }
-              Cell { key: "S"; text: "SCREEN"; tip: "This whole screen"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("screen") }
-              Cell { key: "A"; text: "ALL"; tip: "All screens in one picture"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("all") }
+              Cell { key: "Drag"; text: "Region"; kind: "inverse"; height: Theme.controlM; interactive: false }
+              Cell { key: "W"; text: "Window"; tip: "The window you used last"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("window") }
+              Cell { key: "U"; text: "Under pointer"; tip: root.delay > 0 ? "The window under the pointer when the time is up" : "Click any window to take it"; kind: "outline"; height: Theme.controlM; onClicked: root.delay > 0 ? win.pick("cursor") : win.aim = true }
+              Cell { key: "S"; text: "Screen"; tip: "This whole screen"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("screen") }
+              Cell { key: "A"; text: "All"; tip: "All screens in one picture"; kind: "outline"; height: Theme.controlM; onClicked: win.pick("all") }
               Item { width: 12; height: 1 }
-              Cell { key: "D"; text: "DELAY " + root.delay + " S"; tip: "Wait before the picture · click to change"; kind: root.delay > 0 ? "inverse" : "outline"; height: Theme.controlM
+              Cell { key: "D"; text: "Delay " + root.delay + " s"; tip: "Wait before the picture · click to change"; kind: root.delay > 0 ? "inverse" : "outline"; height: Theme.controlM
                      onClicked: root.delay = [0, 3, 5, 10][([0, 3, 5, 10].indexOf(root.delay) + 1) % 4] }
             }
             KeyLegend { anchors.horizontalCenter: parent.horizontalCenter; pairs: win.aim ? [["Choose a window", "Click"], ["Cancel", "Esc", () => root.quit()]]
@@ -300,7 +299,7 @@ Scope {
       mask: Region {}                  // clicks go through
       implicitWidth: wait.implicitWidth + 2 * Theme.gapM; implicitHeight: Theme.controlL
       color: Theme.paperRaised
-      Box { anchors.fill: parent; color: "transparent" }
+      Box { anchors.fill: parent; color: "transparent"; line: Theme.hairline }
       Label { id: wait; anchors.centerIn: parent; text: "Screenshot in " + root.left + " s" }
     }
   }
@@ -336,7 +335,7 @@ Scope {
         id: card
         anchors.centerIn: parent
         width: 760; height: head.height + body.height
-        color: Theme.paperRaised
+        color: Theme.paperRaised; line: Theme.hairline
         focus: true
         Keys.onEscapePressed: root.act("discard")
         Keys.onPressed: (e) => {
@@ -349,18 +348,17 @@ Scope {
         Item {
           id: head
           width: parent.width; height: 36
-          Label { x: Theme.gapM; height: parent.height; text: "Screenshot / " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
+          Label { x: Theme.gapM; height: parent.height; text: "Screenshot  ·  " + prev.sourceSize.width + " × " + prev.sourceSize.height; size: Theme.sizeCaption; strong: true }
           Label { anchors.right: parent.right; anchors.rightMargin: Theme.gapM; height: parent.height; text: "Copied to clipboard"; tone: "muted"; size: Theme.sizeCaption }
-          Rule { anchors.bottom: parent.bottom; width: parent.width }
         }
         Item {
           id: body
           y: head.height; width: parent.width; height: 320
-          // Preview, fitted, inside open corner ticks.
+          // Preview, fitted, on a dark field.
           Item {
             id: pv
             x: 16; y: 16; width: 460; height: parent.height - 32
-            Ticks { anchors.fill: parent }
+            Rectangle { anchors.fill: parent; color: Theme.track }
             Image {
               id: prev
               anchors.fill: parent; anchors.margins: 10
@@ -369,7 +367,6 @@ Scope {
               cache: false; asynchronous: true; smooth: true
             }
           }
-          Rule { x: pv.x + pv.width + 16; vertical: true; height: parent.height; faint: true }
           MenuList {
             id: menu
             x: pv.x + pv.width + 32; y: 16

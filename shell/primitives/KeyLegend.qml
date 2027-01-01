@@ -38,7 +38,7 @@ Row {
               required property int index
               text: modelData
               down: hint.whole ? all.pressed : one.pressed
-              fill: (hint.whole ? all.containsMouse : one.containsMouse) ? Theme.inkFaint : "transparent"
+              hot: hint.whole ? all.containsMouse : one.containsMouse
               MouseArea {
                 id: one
                 enabled: hint.run !== null && !hint.whole
@@ -52,7 +52,7 @@ Row {
         }
         Label {
           height: 20
-          text: hint.modelData[0]; caps: false
+          text: hint.modelData[0]
           tone: all.containsMouse ? "ink" : "muted"
         }
       }

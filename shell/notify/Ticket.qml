@@ -4,20 +4,18 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// Notification ticket. Header: log number, app, time, close. Body: the
-// app's image (avatar, cover) when it sends one, summary, body. Extra
-// actions sit in a row below; the default action has no button, because
-// clicking the ticket runs it. A click also brings the app's window
-// forward, so a chat message opens the chat instead of only marking the
-// workspace. The ink line along the bottom is the time left; hovering
-// holds it. Critical tickets have a red header and stay until closed.
+// One notification: a picture or an icon, what happened, when, and the app.
+// Extra actions are buttons under it. The default action has no button, because
+// a click on the card runs it. A click also brings the app's window forward, so
+// a chat message opens the chat instead of only marking the workspace. The line
+// along the bottom is the time left. Hovering holds it. A critical one has a
+// red icon and stays until it is closed.
 Box {
   id: root
-  over: true
+  over: true; line: Theme.hairline
   required property var modelData
   readonly property bool critical: modelData.urgency === NotificationUrgency.Critical
   property string shownAt: ""         // fixed when the ticket appears
-  property int no: 0                  // log number, fixed when the ticket appears
   readonly property var defaultAction: modelData.actions.find((a) => a.identifier === "default") ?? null
   readonly property var extraActions: modelData.actions.filter((a) => a.identifier !== "default")
   readonly property int timeout: modelData.expireTimeout > 0 ? modelData.expireTimeout : 6000
@@ -29,7 +27,7 @@ Box {
   // Rise in under the bar: the panel motion (fade plus 8 px slide down).
   opacity: 0
   transform: Translate { id: rise; y: -Theme.slideOpen }
-  Component.onCompleted: { no = modelData.transient ? 0 : Notifs.seq; shownAt = Time.time; inAnim.start(); }
+  Component.onCompleted: { shownAt = Time.time; inAnim.start(); }
   ParallelAnimation {
     id: inAnim
     Ease { target: root; property: "opacity"; to: 1 }
@@ -70,106 +68,77 @@ Box {
   Column {
     id: col
     width: parent.width
+    topPadding: 14; bottomPadding: 16
+    spacing: 12
 
-    // Header: 014  DISCORD .............. 13:18  ×
-    Rectangle {
-      id: head
-      width: parent.width; height: 28
-      color: root.critical ? Theme.signal : "transparent"
-      Label {
-        x: Theme.gapM; height: parent.height; width: at.x - x - 8; elide: Text.ElideRight
-        text: (root.no > 0 ? String(root.no).padStart(3, "0") + "  " : "") + (root.modelData.appName || "Notification")
-        tone: root.critical ? "onSignal" : "ink"; size: Theme.sizeCaption
-      }
-      Label {
-        id: at
-        anchors.right: close.left; anchors.rightMargin: 6; height: parent.height
-        text: root.shownAt; tone: root.critical ? "onSignal" : "muted"; size: Theme.sizeCaption
-      }
-      Rectangle {
-        id: close
-        anchors.right: parent.right; width: 28; height: parent.height
-        color: closeHov.hovered ? (root.critical ? Theme.paper : Theme.ink) : "transparent"
-        PixelIcon {
-          anchors.centerIn: parent; name: "cross"
-          color: closeHov.hovered ? (root.critical ? Theme.signal : Theme.paper) : (root.critical ? Theme.paper : Theme.inkMuted)
-        }
-        MouseArea { id: closeHov; readonly property bool hovered: containsMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.modelData.dismiss() }
-      }
-      Rule { anchors.bottom: parent.bottom; width: parent.width }
-    }
-
-    // Body: image left when sent, text right.
     Item {
-      width: parent.width
-      height: Math.ceil(Math.max(body.implicitHeight, pic.visible ? pic.height : 0)) + 24
-      Box {
+      width: parent.width; height: Math.ceil(Math.max(body.implicitHeight, 36))
+      // The app's picture (avatar, cover), or a sign.
+      Rectangle {
         id: pic
         readonly property string src: { const i = root.modelData.image || ""; return i.startsWith("/") ? "file://" + i : i; }
-        visible: src !== "" && img.status !== Image.Error
-        x: Theme.gapM; y: 12; width: 44; height: 44
-        color: "transparent"; stroke: Theme.inkFaint
+        readonly property bool shown: src !== "" && img.status !== Image.Error
+        x: Theme.gapM; y: 1; width: 36; height: 36
+        color: root.critical ? Theme.signal : Theme.well
+        Glow { visible: root.critical && name !== ""; tint: Theme.signal }
+        PixelIcon { visible: !pic.shown; anchors.centerIn: parent; name: root.critical ? "warn" : "bell"; color: root.critical ? Theme.onSignal : Theme.ink }
         Image {
           id: img
-          anchors.fill: parent; anchors.margins: Theme.hairline
+          visible: pic.shown
+          anchors.fill: parent
           source: pic.src; fillMode: Image.PreserveAspectCrop
-          sourceSize: Qt.size(88, 88); asynchronous: true; smooth: true
+          sourceSize: Qt.size(72, 72); asynchronous: true; smooth: true
         }
       }
       Column {
         id: body
-        x: pic.visible ? pic.x + pic.width + 12 : Theme.gapM
-        y: 12; width: parent.width - x - Theme.gapM; spacing: 4
+        x: pic.x + pic.width + 12
+        width: parent.width - x - Theme.gapM; spacing: 3
         Text {
-          width: parent.width; text: root.modelData.summary
-          color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.Medium
+          width: parent.width - 24; text: root.modelData.summary
+          color: Theme.ink; font.family: Theme.sans; font.pixelSize: Theme.sizeBody; font.weight: Font.DemiBold
           wrapMode: Text.Wrap; maximumLineCount: 2; elide: Text.ElideRight; textFormat: Text.PlainText
+          renderType: Text.NativeRendering
         }
         Text {
           visible: text !== ""; width: parent.width; text: root.modelData.body
           color: Theme.inkMuted; font.family: Theme.sans; font.pixelSize: Theme.sizeHint
           wrapMode: Text.Wrap; maximumLineCount: 4; elide: Text.ElideRight; textFormat: Text.PlainText
-          lineHeight: 1.15
+          lineHeight: 1.1; renderType: Text.NativeRendering
         }
+        Label {
+          width: parent.width; elide: Text.ElideRight; topPadding: 2
+          text: [root.modelData.appName, root.shownAt].filter((t) => t).join("  ·  "); tone: "muted"; size: Theme.sizeCaption
+        }
+      }
+      Cell {
+        anchors.right: parent.right; anchors.rightMargin: 8; y: -6
+        width: 28; height: 28
+        PixelIcon { name: "cross"; color: Theme.inkMuted }
+        onClicked: root.modelData.dismiss()
       }
     }
 
-    // Extra actions: one cell each, split by hairlines.
-    Rule { visible: root.extraActions.length > 0; width: parent.width }
-    Row {
+    Flow {
       visible: root.extraActions.length > 0
-      width: parent.width
+      x: body.x; width: body.width; spacing: 8
       Repeater {
         model: root.extraActions
-        Rectangle {
-          id: act
+        Button {
           required property var modelData
-          required property int index
-          width: col.width / root.extraActions.length; height: Theme.controlM
-          color: actHov.pressed ? Theme.ink : actHov.hovered ? Theme.inkFaint : "transparent"
-          Rule { visible: act.index > 0; vertical: true; height: parent.height }
-          Label {
-            anchors.centerIn: parent; width: parent.width - 16; horizontalAlignment: Text.AlignHCenter
-            elide: Text.ElideRight; text: act.modelData.text
-            tone: actHov.pressed ? "paper" : "ink"; size: Theme.sizeCaption
-          }
-          MouseArea {
-            id: actHov; readonly property bool hovered: containsMouse
-            anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor
-            onClicked: { const n = root.modelData; act.modelData.invoke(); if (n && !n.resident) n.dismiss(); }
-          }
+          text: modelData.text
+          width: Math.min(implicitWidth, body.width)
+          onClicked: { const n = root.modelData; modelData.invoke(); if (n && !n.resident) n.dismiss(); }
         }
       }
     }
   }
 
-  // Time left: ink line on the bottom edge.
+  // Time left.
   Rectangle {
     visible: !root.critical
-    anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.hairline; x: Theme.hairline
-    width: (parent.width - 2 * Theme.hairline) * root.remain; height: 2
-    color: Theme.ink; opacity: root.held ? 0.4 : 1
+    anchors.bottom: parent.bottom
+    width: parent.width * root.remain; height: 2
+    color: Theme.inkMuted
   }
-  // Critical: hazard stripes down the left edge, under the red header.
-  Stripes { visible: root.critical; x: 1; y: head.height; width: 6; height: root.height - head.height - 1; band: 3 }
 }

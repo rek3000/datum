@@ -1,140 +1,64 @@
 import QtQuick
 import "../theme"
-import "../primitives"
 import "../services"
 
-// Appearance preview: the desktop drawn small (1/7 of a 1920 x 1080
-// screen), following the settings as they change: mode (the whole window
-// follows it), typeface, bar side, grid, workspace numeral and tiles.
-// A schematic, not a capture: tiles are boxes with their real layout.
+// Small live picture of the desktop: bar, now playing and the display along
+// the bottom, as they are set on this page.
 Rectangle {
   id: root
   readonly property real k: 0.14
   readonly property bool side: Theme.barSide === "left"
-  readonly property real barH: side ? 0 : Math.round(40 * k)
-  readonly property real barW: side ? Math.round(56 * k) : 0
-  readonly property real margin: Math.round(48 * k)
-  readonly property real gutter: Math.round(24 * k)
-  readonly property real x0: barW + margin
-  readonly property real y0: barH + Math.round(40 * k)
-  readonly property real colW: Math.round(Math.min(640, (1920 - (56 * side + 48) - 48 - 24) * 0.42) * k)
+  readonly property real bar: Math.round((side ? 56 : 40) * k)
+  readonly property real margin: 5
   width: Math.round(1920 * k); height: Math.round(1080 * k)
   color: Theme.paper
   clip: true
-  // The screen's edge, over the bar.
-  Box { z: 10; anchors.fill: parent; color: "transparent" }
 
-  // Grid crosses every 96 px.
-  Canvas {
-    id: crosses
-    anchors.fill: parent
-    visible: Settings.value("desktop.grid")
-    property color tone: Theme.inkMuted
-    onToneChanged: requestPaint()
-    Component.onCompleted: requestPaint()
-    Connections { target: root; function onSideChanged() { crosses.requestPaint(); } }
-    onPaint: {
-      const c = getContext("2d"); c.reset();
-      c.fillStyle = tone;
-      for (let x = root.x0; x < width; x += 96 * root.k)
-        for (let y = root.y0; y < height; y += 96 * root.k) { c.fillRect(Math.round(x) - 1, Math.round(y), 3, 1); c.fillRect(Math.round(x), Math.round(y) - 1, 1, 3); }
-    }
+  Grid {
+    x: root.side ? 2 : 6; y: root.side ? 6 : 2
+    columns: root.side ? 1 : 9; spacing: 4
+    Repeater { model: 9; Rectangle { required property int index; width: 3; height: 3; color: index === 0 ? Theme.ink : Theme.inkMuted } }
   }
+  Rectangle { visible: !root.side; anchors.right: parent.right; anchors.rightMargin: 6; y: 2; width: 26; height: 3; color: Theme.ink }
 
-  // Bar: a strip on top, or a column on the left.
-  Rectangle {
-    width: root.side ? root.barW : root.width; height: root.side ? root.height : root.barH
-    color: Theme.paper
-    Rule { visible: !root.side; anchors.bottom: parent.bottom; width: parent.width; end: true }
-    Rule { visible: root.side; anchors.right: parent.right; vertical: true; height: parent.height; end: true }
-    // Workspace blocks: the first is the current one (ink).
-    Grid {
-      x: root.side ? 2 : 22; y: root.side ? 22 : 2
-      columns: root.side ? 1 : 5; spacing: 2
-      Repeater { model: 3; Rectangle { width: root.side ? root.barW - 4 : 6; height: root.side ? 8 : root.barH - 4; color: index === 0 ? Theme.ink : Theme.inkFaint } }
-    }
-    // Read-outs and clock, as a line of ink.
-    Rectangle {
-      visible: !root.side
-      anchors.right: parent.right; anchors.rightMargin: 4; anchors.verticalCenter: parent.verticalCenter
-      width: 40; height: 2; color: Theme.ink
-    }
-  }
-
-  // A tile frame: ink border and a header strip with a short title line,
-  // like Tile.qml (33 px header at full size).
-  component Frame: Box {
-    color: Theme.paper
-    readonly property real head: Math.round(33 * root.k)
-    Rule { x: 3; y: Math.round(parent.head / 2); width: 22 }
-    Rule { y: parent.head; width: parent.width }
-  }
-
-  // Workspace numeral, right of the tiles: same size rule as NumeralTile.
-  Frame {
-    id: num
-    visible: Settings.numeral
-    x: root.x0 + root.colW + root.gutter; y: root.y0
-    width: root.width - x - root.margin; height: root.height - y - root.margin
-    Item {
-      id: area
-      y: num.head + 1; width: parent.width; height: parent.height - num.head - 2
-      clip: true
-      Text {
-        readonly property real px: Math.min(area.height * 0.72, area.width * 0.78)
-        text: "01"; color: Theme.ink
-        font.family: Theme.display; font.weight: Font.Medium
-        font.pixelSize: px; font.letterSpacing: -px * 0.06
-        x: -px * 0.03; y: area.height - height * 0.86
-      }
-    }
-  }
-
-  // Tiles at their real sizes (scaled): the clock tile is 202 px, plus
-  // 110 for System and 88 for Sun path; Now playing is 205 px and shows
-  // only while something plays.
   Column {
-    x: root.x0; y: root.y0; spacing: root.gutter
-    Frame {
-      id: clock
-      visible: Settings.clockWidget
-      width: root.colW; height: Math.round((202 + (Settings.systemWidget ? 110 : 0) + (Settings.sunWidget ? 88 : 0)) * root.k)
+    x: (root.side ? root.bar : 0) + root.margin
+    width: parent.width - x - root.margin
+    anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
+    spacing: 2
+    Rectangle {
+      visible: Settings.mediaWidget
+      width: parent.width * 0.42; height: 15; color: Theme.surface
+      Rectangle { x: 4; y: 4; width: 36; height: 2; color: Theme.ink }
+      Rectangle { x: 4; y: 9; width: 50; height: 2; color: Theme.link }
+    }
+    Rectangle {
+      visible: Settings.clockWidget || Settings.systemWidget
+      width: parent.width; height: 46; color: Theme.surface
       Text {
-        x: 4; y: clock.head + 3
+        id: time
+        visible: Settings.clockWidget
+        x: 5; y: 2
         text: Time.time; color: Theme.ink
-        font.family: Theme.display; font.weight: Theme.figureWeight; font.pixelSize: 150 * root.k; font.letterSpacing: -1
+        font.family: Theme.dots; font.weight: Font.Black; font.pixelSize: 26
+        renderType: Text.NativeRendering
       }
+      Rectangle { visible: time.visible && Settings.sunWidget; x: 6; y: 37; width: time.width - 4; height: 2; color: Theme.ink }
       Row {
         visible: Settings.systemWidget
-        x: 4; y: clock.head + Math.round(200 * root.k)
-        spacing: Math.round(28 * root.k)
+        x: time.visible ? time.width + 18 : 6; y: 8; spacing: 8
+        readonly property real each: (parent.width - x - 6 - 3 * spacing) / 4
         Repeater {
           model: [Theme.compute, Theme.store, Theme.store, Theme.compute]
           Column {
             required property color modelData
-            spacing: 3
-            Rule { width: 6; color: modelData }
-            Rectangle { width: 10; height: 6; color: Theme.inkMuted }
-            Rule { width: Math.round(126 * root.k); color: modelData }
+            width: parent.each; spacing: 4
+            Rectangle { width: 12; height: 2; color: modelData }
+            Rectangle { width: 16; height: 8; color: Theme.ink }
+            Rectangle { width: parent.width; height: 5; color: modelData }
           }
         }
       }
-      Item {
-        visible: Settings.sunWidget
-        x: 4; width: parent.width - 8; height: 14
-        y: parent.height - height - 4
-        Rule { anchors.bottom: parent.bottom; width: parent.width; color: Theme.inkMuted; end: true }
-        Rectangle { x: parent.width * 0.62; y: 2; width: 4; height: 4; radius: 2; color: Theme.ink }
-      }
-    }
-    Frame {
-      id: media
-      visible: Settings.mediaWidget
-      width: root.colW; height: Math.round(205 * root.k)
-      Box { x: Math.round(16 * root.k); y: media.head + 3; width: Math.round(150 * root.k); height: Math.round(124 * root.k); color: "transparent" }
-      Rectangle { x: Math.round(187 * root.k); y: media.head + 5; width: 24; height: 3; color: Theme.ink }
-      Rectangle { x: Math.round(187 * root.k); y: media.height - 9; width: Math.round(285 * root.k); height: 2; color: Theme.link }
-      Rule { x: Math.round(490 * root.k); y: 1; vertical: true; height: parent.height - 2; color: Theme.inkMuted }
     }
   }
 }

@@ -1,8 +1,8 @@
 import QtQuick
 import "../theme"
 
-// TickScale you can set: click or drag to a value, wheel nudges by 5.
-TickScale {
+// Meter you can set: click or drag to a value, wheel nudges by 5.
+Meter {
   id: root
   signal moved(real value)
   property real maximum: 100

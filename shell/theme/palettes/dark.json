@@ -1,14 +1,17 @@
 {
   "name": "dark",
-  "paper": "#111111",
-  "paperRaised": "#1A1A1A",
-  "ink": "#E9E7E2",
-  "inkMutedAlpha": 0.70,
-  "inkFaintAlpha": 0.14,
+  "paper": "#040506",
+  "surface": "#0D0F11",
+  "paperRaised": "#1A1E22",
+  "well": "#2A3036",
+  "track": "#24292E",
+  "ink": "#F1F6F8",
+  "inkMutedAlpha": 0.66,
+  "inkFaintAlpha": 0.12,
   "signal": "#FF4B2B",
-  "signalText": "#FF4B2B",
-  "onSignal": "#111111",
-  "compute": "#7C97FF",
-  "store": "#4CCF88",
-  "link": "#B68CFF"
+  "signalText": "#FF6A4D",
+  "onSignal": "#140300",
+  "compute": "#7FA0FF",
+  "store": "#4FE39A",
+  "link": "#BE95FF"
 }

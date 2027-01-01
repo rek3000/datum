@@ -16,7 +16,7 @@ Page {
   // so the budget sits at its middle tick.
   readonly property int budget: 100
   readonly property int mb: root.info.anon ? Math.round(parseInt(root.info.anon) / 1024) : -1
-  stub: [["RSS", root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…"], ["RENDERER", root.info.backend === "software" ? "SOFTWARE" : root.info.rss ? "GPU" : "…"], ["CPU", root.info.cpu ? root.info.cpu + " %" : "…"]]
+  stub: [["RSS", root.info.rss ? Math.round(parseInt(root.info.rss) / 1024) + " MB" : "…"], ["Renderer", root.info.backend === "software" ? "Software" : root.info.rss ? "GPU" : "…"], ["CPU", root.info.cpu ? root.info.cpu + " %" : "…"]]
   hero: mb >= 0 ? heroC : null
   Component {
     id: heroC
@@ -24,7 +24,7 @@ Page {
       width: parent?.width ?? 0
       spacing: 6
       Figure { caption: "Shell private memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute }
-      TickScale { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: Theme.compute }
+      Meter { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: Theme.compute }
     }
   }
 
@@ -62,7 +62,7 @@ Page {
     return short + " · " + pci.replace(/^0000:/, "") + (pci === renderPci ? " · renders" : "");
   })
 
-  Section { name: "UPDATES" }
+  Section { name: "Updates" }
   SettingRow {
     label: "DATUM"
     hint: {
@@ -73,13 +73,13 @@ Page {
     Row {
       spacing: 8
       Button {
-        text: Updates.checking ? "CHECKING" : "CHECK"; interactive: !Updates.checking && !Updates.updating
+        text: Updates.checking ? "Checking" : "Check"; interactive: !Updates.checking && !Updates.updating
         opacity: interactive ? 1 : 0.45
         onClicked: Updates.check()
       }
       Button {
         visible: Updates.available
-        text: Updates.updating ? "UPDATING" : "UPDATE"; primary: true; interactive: !Updates.updating
+        text: Updates.updating ? "Updating" : "Update"; primary: true; interactive: !Updates.updating
         opacity: interactive ? 1 : 0.45
         onClicked: Updates.update()
       }
@@ -97,7 +97,7 @@ Page {
     Toggle { checked: Settings.value("updates.check"); onToggled: (c) => Settings.set("updates.check", c) }
   }
 
-  Section { name: "SYSTEM" }
+  Section { name: "System" }
   SettingRow { label: "Hyprland"; value: root.info.hypr ?? "…" }
   SettingRow { label: "Quickshell"; value: root.info.qs ?? "…" }
   SettingRow { label: "Kernel"; value: root.info.kernel ?? "…" }
@@ -108,7 +108,7 @@ Page {
     value: root.gpuRows.join("\n") || "…"
   }
 
-  Section { name: "FILES" }
+  Section { name: "Files" }
   Repeater {
     model: root.files
     SettingRow { required property var modelData; label: modelData.title; value: modelData.writes }

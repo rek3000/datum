@@ -7,7 +7,7 @@ import "../theme"
 import "../primitives"
 import "../services"
 
-// First run: five short steps in the terminal-menu style. Each choice applies
+// First run: five short steps. Each choice applies
 // at once, so the screen behind is the preview. Opens once (settings.json
 // tour.done), never over a fullscreen window, and waits until there is none.
 // `qs -c datum ipc call tour open` or `:tour` in the launcher replays it.
@@ -44,8 +44,8 @@ Scope {
                                                   run: () => Quickshell.execDetached(["datum", "mode", m]) })).concat(next);
     case 2: return [["geist", "Geist"], ["sometype", "Sometype Mono"]].map((f) => ({ label: f[1], right: Theme.lookFace === f[0] ? "In use" : "",
                                                   run: () => Settings.set("look.face", f[0]) })).concat(next);
-    case 3: return [["desktop.clock", "Time"], ["desktop.sun", "Sun path"], ["desktop.system", "System"],
-                    ["desktop.media", "Now playing"], ["desktop.numeral", "Workspace numeral"]]
+    case 3: return [["desktop.clock", "Time"], ["desktop.sun", "Daylight"], ["desktop.system", "System"],
+                    ["desktop.media", "Now playing"]]
                     .map((t) => ({ label: t[1], right: on(Settings.value(t[0])), run: () => Settings.set(t[0], !Settings.value(t[0])) })).concat(next);
     default: return [{ label: "Finish", right: "↵", run: () => finish() }];
     }
@@ -76,7 +76,7 @@ Scope {
         anchors.centerIn: parent
         width: 520
         height: col.implicitHeight + 2 * Theme.gapM
-        color: Theme.paperRaised
+        color: Theme.paperRaised; line: Theme.hairline
         opacity: 0
         transform: Translate { id: rise; y: Theme.slideOpen }
         Component.onCompleted: openAnim.start()
@@ -92,21 +92,20 @@ Scope {
           width: parent.width - 2 * Theme.gapM
           spacing: 14
 
-          // FIRST RUN ......... 02 / 05, then a step track (filled up to now).
+          // The step, then a track that is lit up to now.
           Item {
             width: parent.width; height: 18
-            Label { text: "First run / " + root.steps[root.step]; size: Theme.sizeCaption }
-            Label { anchors.right: parent.right; text: String(root.step + 1).padStart(2, "0") + " / " + String(root.steps.length).padStart(2, "0"); size: Theme.sizeCaption; tone: "muted" }
+            Label { text: "First run"; tone: "muted" }
+            Label { anchors.right: parent.right; text: (root.step + 1) + " of " + root.steps.length; tone: "muted" }
           }
           Row {
             width: parent.width; spacing: 4
             Repeater {
               model: root.steps.length
-              Box {
+              Rectangle {
                 required property int index
                 width: (col.width - 4 * (root.steps.length - 1)) / root.steps.length; height: 4
-                color: index <= root.step ? Theme.ink : "transparent"
-                line: index <= root.step ? 0 : Theme.hairline; stroke: Theme.inkFaint
+                color: index <= root.step ? Theme.ink : Theme.track
                 Behavior on color { ColorAnimation { duration: Theme.durDefault } }
               }
             }
@@ -115,7 +114,7 @@ Scope {
           Text {
             text: root.copy[root.step][0]
             color: Theme.ink
-            font.family: root.step === 2 ? Theme.display : Theme.sans
+            font.family: Theme.sans
             font.pixelSize: Theme.sizePage; font.weight: Font.Medium
             renderType: Text.NativeRendering
           }
@@ -133,7 +132,7 @@ Scope {
             visible: root.step === 2
             text: Time.time
             color: Theme.ink
-            font.family: Theme.display; font.pixelSize: 72; font.weight: Font.Medium
+            font.family: Theme.sans; font.pixelSize: 72; font.weight: Font.Medium
             font.features: { "tnum": 1 }
             renderType: Text.NativeRendering
           }
@@ -155,7 +154,6 @@ Scope {
             }
           }
 
-          Rule { width: parent.width }
           MenuList {
             id: menu
             width: parent.width
@@ -171,7 +169,6 @@ Scope {
             }
             Connections { target: root; function onStepChanged() { menu.currentIndex = 0; } }
           }
-          Rule { width: parent.width; faint: true }
           KeyLegend { pairs: [["Select", ["▲", "▼"], (i) => menu.step(i ? 1 : -1)], ["Choose", "↵", () => root.rows[menu.currentIndex]?.run()], ["Step", ["◀", "▶"], (i) => root.go(i ? 1 : -1)], ["Skip", "Esc", () => root.finish()]] }
         }
       }

@@ -68,9 +68,9 @@ Item {
 
   Box {
     width: parent.width; height: root.rowH
-    color: mouse.pressed ? Theme.ink : mouse.containsMouse && !root.open ? Theme.inkFaint : "transparent"
-    line: root.open ? Theme.focusRing : Theme.hairline
-    stroke: root.open ? Theme.signal : Theme.ink
+    color: Qt.tint(Theme.well, Qt.alpha(Theme.ink, mouse.pressed ? 0.3 : mouse.containsMouse && !root.open ? 0.12 : 0))
+    line: root.open ? Theme.focusRing : 0
+    stroke: Theme.focus
     Tip { over: mouse; text: value.truncated && !root.open ? value.text : "" }
     Text {
       id: value
@@ -78,9 +78,9 @@ Item {
       text: root.text
       elide: Text.ElideRight
       font.family: Theme.sans; font.pixelSize: Theme.sizeBody
-      color: mouse.pressed ? Theme.paper : Theme.ink; renderType: Text.NativeRendering
+      color: Theme.ink; renderType: Text.NativeRendering
     }
-    Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: Theme.sizeCaption; tone: mouse.pressed ? "paper" : root.open ? "signal" : "ink" }
+    Label { anchors.right: parent.right; anchors.rightMargin: 10; anchors.verticalCenter: parent.verticalCenter; text: root.open ? "▲" : "▼"; size: Theme.sizeCaption; tone: "muted" }
     MouseArea { id: mouse; anchors.fill: parent; hoverEnabled: true; enabled: root.options.length > 0; cursorShape: Qt.PointingHandCursor; onPressed: Tips.dismiss(); onClicked: root.open = !root.open }
   }
 
@@ -89,8 +89,8 @@ Item {
     parent: root.open && !root.inline && Popup.layer ? Popup.layer : root
     visible: root.open
     z: 2
-    color: Theme.paper
-    line: Theme.focusRing; stroke: Theme.signal
+    color: Theme.paperRaised
+    line: Theme.focusRing; stroke: Theme.focus
     ListView {
       id: list
       anchors.fill: parent; anchors.margins: 2; anchors.rightMargin: bar.needed ? 12 : 2
@@ -104,7 +104,7 @@ Item {
         readonly property bool hot: index === root.hot
         width: list.width; height: root.rowH
         color: hot ? Theme.inkFaint : "transparent"
-        Rectangle { visible: parent.cur; width: 3; height: parent.height; color: Theme.signal }
+        Lit { side: true; visible: parent.cur }
         Tip { side: true; over: rowHit; text: name.truncated ? name.text : "" }
         Text {
           id: name

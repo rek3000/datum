@@ -9,6 +9,7 @@ import "../services"
 // Pure view plus keyboard handling; Launcher.qml owns the window.
 Box {
   id: root
+  line: Theme.hairline
   signal close()
   property alias text: input.text
   // Re-evaluates when apps load, file results arrive, or a setting changes.
@@ -165,7 +166,6 @@ Box {
         tone: "muted"; size: Theme.sizeCaption
       }
     }
-    Rule { width: parent.width; weight: Theme.sectionRule }
 
     // Mode tabs. The cap is the prefix that switches from the keyboard.
     Item {
@@ -180,19 +180,18 @@ Box {
             required property var modelData
             height: Theme.controlM
             implicitWidth: tab.implicitWidth + 20
-            kind: root.mode === modelData[0] ? "inverse" : "occupied"
+            kind: root.mode === modelData[0] ? "on" : "occupied"
             onClicked: root.setMode(modelData[1])
             Row {
               id: tab
               spacing: 7
               KeyCap { visible: text !== ""; text: modeCell.modelData[1]; ink: modeCell.textColor }
-              Label { height: 20; text: modeCell.modelData[0]; caps: false; color: modeCell.textColor }
+              Label { height: 20; text: modeCell.modelData[0]; color: modeCell.textColor }
             }
           }
         }
       }
     }
-    Rule { width: parent.width; faint: true }
     Item { width: 1; height: 8 }
 
     // Results: 8 rows visible. The view moves in whole rows only: the wheel
@@ -219,11 +218,12 @@ Box {
           readonly property bool head: modelData.kind === "head"
           readonly property bool on: index === root.current && root.selectable(index)
           readonly property bool armed: on && !!modelData.armed
-          readonly property color textOn: armed ? Theme.onSignal : Theme.paper
+          readonly property color textOn: armed ? Theme.onSignal : Theme.ink
           readonly property bool app: modelData.kind === "app"
           readonly property bool mono: ["cmd", "cmdterm", "clip", "calc"].includes(modelData.kind)
           width: list.width; height: root.rowH
-          color: armed ? Theme.signal : on ? Theme.ink : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
+          color: armed ? Theme.signal : on ? Theme.well : hover.containsMouse && !head && modelData.kind !== "hint" ? Theme.inkFaint : "transparent"
+          Lit { side: true; visible: row.on && !row.armed }
           Label {
             visible: row.head
             x: 12; anchors.bottom: parent.bottom; anchors.bottomMargin: 7
@@ -257,8 +257,8 @@ Box {
             // File paths keep their tail ("…/datum/shell"), which is the useful part.
             width: Math.min(implicitWidth, parent.width * 0.45)
             elide: row.modelData.kind === "file" ? Text.ElideLeft : Text.ElideRight
-            caps: false
-            color: row.on ? row.textOn : Theme.inkMuted; opacity: row.on && !row.armed ? 0.7 : 1
+
+            color: row.armed ? row.textOn : Theme.inkMuted
           }
           KeyCap {
             id: enter
@@ -279,7 +279,7 @@ Box {
         Label {
           visible: root.results.length === 0
           height: root.rowH; x: 12
-          text: "No matches"; tone: "muted"; size: Theme.sizeBody; caps: false
+          text: "No matches"; tone: "muted"; size: Theme.sizeBody
         }
       }
 
@@ -305,13 +305,13 @@ Box {
         visible: parent.scrollable
         anchors { right: parent.right; top: parent.top; bottom: parent.bottom }
         width: 8
-        Rectangle { anchors.fill: parent; color: Theme.inkFaint }
+        Rectangle { anchors.fill: parent; color: Theme.track }
         Rectangle {
           id: thumb
           width: parent.width
           height: Math.max(24, track.height * root.visibleRows / Math.max(1, root.results.length))
           y: (track.height - height) * root.firstRow / Math.max(1, root.results.length - root.visibleRows)
-          color: Theme.ink
+          color: Theme.inkMuted
         }
         MouseArea {
           id: drag
@@ -339,7 +339,7 @@ Box {
       onClipChanged: Clipboard.preview(clip)
       visible: clip !== null
       x: 22; width: parent.width - 44; height: visible ? 172 : 0
-      Ticks { x: 0; y: 12; width: parent.width; height: 160 }
+      Rectangle { y: 12; width: parent.width; height: 160; color: Theme.track }
       Image {
         id: shotPrev
         visible: preview.image
@@ -359,7 +359,6 @@ Box {
       }
     }
     Item { width: 1; height: 10 }
-    Rule { width: parent.width; faint: true }
     Item {
       width: parent.width; height: Theme.controlL
       KeyLegend {

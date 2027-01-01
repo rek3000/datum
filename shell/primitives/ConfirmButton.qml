@@ -5,10 +5,10 @@ import "../theme"
 // "CONFIRM"), a second click within 3 s runs it.
 Cell {
   id: root
-  property string label: "FORGET"
+  property string label: "Forget"
   property bool armed: false
   signal confirmed()
-  text: armed ? "CONFIRM" : label
+  text: armed ? "Confirm" : label
   implicitHeight: Theme.controlM
   implicitWidth: Math.max(72, lineWidth + 24)
   kind: armed ? "active" : "outline"

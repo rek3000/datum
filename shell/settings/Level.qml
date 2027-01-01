@@ -12,7 +12,7 @@ Row {
   property string unit: ""        // small caps after the number: "%", "K"
   property string mode: "fill"
   property bool accent: false     // colored fill: the selected output, the night marker
-  property color tint: Theme.signal   // Theme.link for volume (data channel)
+  property color tint: Theme.ink      // Theme.link for volume (data channel)
   property bool muted: false
   property int faderWidth: 240
   signal moved(real value)
@@ -34,7 +34,7 @@ Row {
       id: num
       text: root.text
       color: root.muted ? Theme.inkMuted : Theme.ink
-      font.family: Theme.mono; font.pixelSize: Theme.sizeRow; font.weight: Font.Medium
+      font.family: Theme.sans; font.features: { "tnum": 1 }; font.pixelSize: Theme.sizeRow; font.weight: Font.Medium
       renderType: Text.NativeRendering
     }
   }
