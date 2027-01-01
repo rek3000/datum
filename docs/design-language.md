@@ -82,8 +82,8 @@ consistent.
 
 ## Icons
 
-- Prefer words to icons in the bar. `NET`, `VOL` and `BAT` are easier to read
-  than glyphs at 13 px.
+- The bar shows a thing once and without words: an icon, and a number only when it
+  matters now. Hover and the panel show the rest.
 - DATUM's own icons are 1-bit glyphs, 12 by 12 pixels, in ink.
 - Tray and app icons keep their own colors, because apps own them.
 

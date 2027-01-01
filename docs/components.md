@@ -12,13 +12,15 @@ Appearance). It has a `paper` background and a 1 px `ink` rule on its inner edge
 | Zone | Content |
 |---|---|
 | Left | Mark (opens the session menu), workspace cells |
-| Center | Title of the active window |
+| Center | Title of the active window, if the windows have no title tabs |
 | Right | Tray icons, status read-outs, date and time |
 
 - Data: `Quickshell.Hyprland` (workspaces, active window),
   `Quickshell.Services.UPower`, `Quickshell.Services.Pipewire` and `nmcli`.
 - A click on a read-out opens its panel next to it.
-- The wheel on `VOL` changes the volume. The wheel on the workspaces changes the
+- Network, volume, brightness and battery are icons. Hover shows the value. The
+  battery icon shows how full it is, and its number shows while it discharges.
+- The wheel on the volume icon changes the volume. The wheel on the workspaces changes the
   workspace.
 - Each screen has its own bar. Only the primary screen shows the tray.
 

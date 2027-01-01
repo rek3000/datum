@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 import "../theme"
 import "../primitives"
@@ -20,6 +21,8 @@ Rectangle {
     id: ro
     property string key; property string value
     property string icon: ""          // pixel icon name; replaces the key text
+    property real level: 1            // how full the battery icon is
+    property bool figure: icon === "" // show the value beside the icon
     property string valueTone: "ink"
     property string history: ""       // "net" | "battery": hover shows recent values
     property string say: ""           // hover tip
@@ -33,11 +36,11 @@ Rectangle {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
       spacing: 6
-      PixelIcon { visible: ro.icon !== ""; name: ro.icon; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
+      PixelIcon { visible: ro.icon !== ""; name: ro.icon; level: ro.level; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
       // Only the digits that change move (Digits); the Label lends its font.
       Label { id: roFont; visible: false; tone: ro.valueTone; size: Theme.sizeHint }
-      Digits { text: ro.value; font: roFont.font; color: roFont.color; anchors.verticalCenter: parent.verticalCenter }
+      Digits { visible: ro.figure; text: ro.value; font: roFont.font; color: roFont.color; anchors.verticalCenter: parent.verticalCenter }
     }
     MouseArea {
       id: roMouse
@@ -55,9 +58,12 @@ Rectangle {
   component BarTip: Tip { property string say: ""; bar: true; text: root.openPanel ? "" : say }
   readonly property string logoTip: "Lock, log out, power"
   readonly property var logoKeys: Binds.keys("DATUM session menu", "SUPER + Escape")
-  readonly property string volTip: (Audio.muted ? "Volume, muted" : "Volume") + " · scroll to change"
+  readonly property string volTip: (Audio.muted ? "Volume, muted" : "Volume " + Audio.volume) + " · scroll to change"
   readonly property string briTip: Brightness.primaryValue < 0 ? "This screen has no brightness control"
-                                 : (Night.active ? "Brightness, night light on" : "Brightness") + " · scroll to change"
+                                 : "Brightness " + Brightness.primaryValue + (Night.active ? ", night light on" : "") + " · scroll to change"
+  // The wheel has no pop-up for brightness, so the number shows for a moment.
+  Timer { id: briFigure; interval: 1500 }
+  function nudgeBrightness(steps) { Brightness.nudgePrimary(5 * steps); briFigure.restart(); }
   readonly property string dndTip: "Notifications are silent" + ({ "Focus": ": focus mode", "Screen sharing": " while you share the screen",
     "Screens mirrored": " while screens are mirrored", "Fullscreen": " in fullscreen", "Schedule": ": on schedule" }[Notifs.autoReason] ?? "")
   // The same readout stacked for the left bar: icon (or key) over value.
@@ -65,20 +71,22 @@ Rectangle {
     id: vr
     property string key; property string value
     property string icon: ""
+    property real level: 1
+    property bool figure: icon === ""
     property string valueTone: "ink"
     property string history: ""
     property string say: ""           // hover tip
     signal clicked()
     signal wheel(int steps)
-    width: Theme.barWidth; height: 40
+    width: Theme.barWidth; height: figure ? 40 : 32
     Rectangle { anchors.fill: parent; anchors.rightMargin: Theme.hairline; visible: vrMouse.containsMouse && root.opener !== vr; color: Theme.inkFaint }
     Column {
       anchors.centerIn: parent
       spacing: 4
-      PixelIcon { visible: vr.icon !== ""; name: vr.icon; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
+      PixelIcon { visible: vr.icon !== ""; name: vr.icon; level: vr.level; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: vr.icon === ""; text: vr.key; tone: "muted"; size: Theme.sizeCaption; anchors.horizontalCenter: parent.horizontalCenter }
       Label { id: vrFont; visible: false; tone: vr.valueTone; size: Theme.sizeHint }
-      Digits { text: vr.value; font: vrFont.font; color: vrFont.color; anchors.horizontalCenter: parent.horizontalCenter }
+      Digits { visible: vr.figure; text: vr.value; font: vrFont.font; color: vrFont.color; anchors.horizontalCenter: parent.horizontalCenter }
     }
     MouseArea {
       id: vrMouse
@@ -164,6 +172,18 @@ Rectangle {
     Rule { visible: Theme.barLeft; anchors.bottom: parent.bottom; width: parent.width; end: true }
   }
 
+  // The windows have title tabs (`datum decoration tab`), so the bar does not
+  // repeat the title. The command reloads the Hyprland config.
+  property bool tabs: false
+  FileView {
+    id: decoration
+    path: (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum/decoration"
+    printErrors: false
+    onLoaded: root.tabs = text().trim() === "tab"
+    onLoadFailed: root.tabs = false
+  }
+  Connections { target: Compositor; function onConfigReloaded() { decoration.reload(); } }
+
   // ---- top strip ----
   Item {
     anchors.fill: parent
@@ -177,7 +197,6 @@ Rectangle {
         say: root.logoTip; sayKeys: root.logoKeys
         onClicked: Ui.sessionOpen = !Ui.sessionOpen
         Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
-        Label { text: "DATUM"; strong: true; size: Theme.sizeHint; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
       }
       Sep { opacity: root.chrome; visible: opacity > 0 }
       Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
@@ -195,7 +214,7 @@ Rectangle {
     Text {
       readonly property real room: 2 * (Math.min(root.width / 2 - leftRow.x - leftRow.width, rightRow.x - root.width / 2) - Theme.gapL)
       anchors.centerIn: parent
-      visible: text !== "" && opacity > 0 && room > 120
+      visible: !root.tabs && text !== "" && opacity > 0 && room > 120
       opacity: root.chrome
       text: Compositor.activeTitle
       BarTip { say: parent.truncated ? parent.text : "" }
@@ -226,16 +245,18 @@ Rectangle {
         onWheel: (s) => Audio.nudge(Audio.sink, 5 * s)
         say: root.volTip
       }
-      // Battery value turns signal red when low and not charging.
+      // The icon is enough most of the time: hover shows the value. The battery
+      // number shows while it discharges, and turns signal red when low.
       // Brightness of the primary screen (DDC/CI or backlight).
       Readout {
         id: bri; key: Night.active ? "NIGHT" : "BRI"; icon: Night.active ? "moon" : "sun"
         value: Brightness.primaryValue >= 0 ? Brightness.primaryValue : "--"
         onClicked: briPanel.toggle(bri)
-        onWheel: (s) => Brightness.nudgePrimary(5 * s)
+        onWheel: (s) => root.nudgeBrightness(s)
+        figure: icon === "" || briFigure.running
         say: root.briTip
       }
-      Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "" : "bat"; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
+      Readout { id: bat; visible: Power.present; key: Power.charging ? "CHG" : "BAT"; icon: Power.charging ? "charge" : "bat"; level: Power.percent / 100; figure: Power.discharging; value: Power.percent; valueTone: Power.low ? "signal" : "ink"; history: "battery"; onClicked: batPanel.toggle(bat) }
       // Do not disturb is on: say so, so silence is never a surprise.
       Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.verticalCenter: parent.verticalCenter; BarTip { say: root.dndTip } }
       Sep {}
@@ -282,8 +303,8 @@ Rectangle {
         Rule { visible: root.showTray; x: 10; width: parent.width - 20; faint: true }
         VReadout { id: vNet; key: "NET"; icon: net.icon; value: net.value; history: "net"; onClicked: netPanel.toggle(vNet) }
         VReadout { id: vVol; key: "VOL"; icon: vol.icon; value: vol.value; onClicked: audioPanel.toggle(vVol); onWheel: (s) => Audio.nudge(Audio.sink, 5 * s); say: root.volTip }
-        VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => Brightness.nudgePrimary(5 * s); say: root.briTip }
-        VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }
+        VReadout { id: vBri; key: bri.key; icon: bri.icon; value: bri.value; onClicked: briPanel.toggle(vBri); onWheel: (s) => root.nudgeBrightness(s); figure: bri.figure; say: root.briTip }
+        VReadout { id: vBat; visible: Power.present; key: bat.key; icon: bat.icon; level: bat.level; figure: bat.figure; value: bat.value; valueTone: bat.valueTone; history: "battery"; onClicked: batPanel.toggle(vBat) }
         Label { visible: Notifs.quiet; text: "DND"; strong: true; anchors.horizontalCenter: parent.horizontalCenter; BarTip { say: root.dndTip } }
         Rule { x: 10; width: parent.width - 20; faint: true }
       }

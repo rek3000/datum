@@ -7,6 +7,10 @@ the section of a new version.
 
 - The bar shows which apps are on each workspace: their icons are beside the
   number. They replace the short line.
+- A calmer bar: network, volume and brightness are icons, and hover shows the
+  value. The battery icon shows how full it is, with the number only while it
+  discharges. The word DATUM beside the logo is gone, and so is the window title
+  when the windows have title tabs.
 
 ## 0.1.15
 

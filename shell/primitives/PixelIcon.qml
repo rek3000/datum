@@ -11,6 +11,7 @@ Canvas {
   property string name: ""
   property int px: 1
   property color color: Theme.ink
+  property real level: 1                // "bat": how full, 0 to 1
   readonly property real k: QsWindow.window?.devicePixelRatio ?? 1
   readonly property int dot: Math.max(1, Math.round(px * k * 4 / 3))      // screen pixels
   readonly property real u: dot / k
@@ -19,6 +20,7 @@ Canvas {
   renderStrategy: Canvas.Cooperative
   onNameChanged: requestPaint()
   onColorChanged: requestPaint()
+  onLevelChanged: requestPaint()
   onUChanged: requestPaint()
   onPaint: {
     const ctx = getContext("2d");
@@ -26,8 +28,9 @@ Canvas {
     const g = Icons.icons[root.name];
     if (!g) return;
     ctx.fillStyle = root.color;
+    const empty = root.name === "bat" ? 2 + Math.max(1, Math.round(6 * root.level)) : 12;   // first empty column
     for (let y = 0; y < g.length; y++)
       for (let x = 0; x < g[y].length; x++)
-        if (g[y][x] === "#") ctx.fillRect(x * root.u, y * root.u, root.u, root.u);
+        if (g[y][x] === "#" && !(x >= empty && x < 8 && y > 3 && y < 8)) ctx.fillRect(x * root.u, y * root.u, root.u, root.u);
   }
 }

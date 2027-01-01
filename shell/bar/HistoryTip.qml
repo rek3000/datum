@@ -28,7 +28,7 @@ PopupWindow {
 
   readonly property var series: kind === "net" ? History.netRx.map((v, i) => v + (History.netTx[i] ?? 0)) : History.battery
   readonly property real peak: Math.max(1, ...series)
-  readonly property string title: kind === "net" ? "Net / last 2 min" : "Battery / last 6 h"
+  readonly property string title: kind === "net" ? ({ "ETH": "Ethernet", "WI-FI": "Wi-Fi" }[Network.summary] ?? "Offline") + " / last 2 min" : "Battery " + Power.percent + " % / last 6 h"
   readonly property var facts: kind === "net"
     ? [["Down", History.rate(History.netRx[History.netRx.length - 1] ?? 0)], ["Up", History.rate(History.netTx[History.netTx.length - 1] ?? 0)], ["Peak", History.rate(peak)]]
     : [["Low", Math.round(Math.min(...series.filter((v) => v >= 0), Power.percent)) + " %"], ["High", Math.round(Math.max(...series, Power.percent)) + " %"], ["6 h ago", series[0] >= 0 ? Math.round(series[0]) + " %" : "--"]]
