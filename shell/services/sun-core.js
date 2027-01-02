@@ -1,6 +1,5 @@
 .pragma library
-// Sunrise, sunset and sun position (NOAA's simple solar formula), pure
-// functions.
+// Sunrise and sunset math (NOAA's simple solar formula), pure functions.
 
 function parseZone(text) {
   const p = String(text ?? "").trim().split(" ");
@@ -32,31 +31,4 @@ function event(date, rising, lat, lon) {
   return ((utc - date.getTimezoneOffset()) % 1440 + 1440) % 1440;
 }
 
-// Where the sun is now: elevation above the horizon and azimuth from north,
-// clockwise, both in degrees. Elevation below 0 is night.
-function position(date, lat, lon) {
-  const rad = Math.PI / 180, deg = 180 / Math.PI;
-  const { decl, eqt } = solar(date);
-  const utc = date.getUTCHours() * 60 + date.getUTCMinutes() + date.getUTCSeconds() / 60;
-  const tst = ((utc + eqt + 4 * lon) % 1440 + 1440) % 1440;    // true solar time
-  let ha = tst / 4 - 180;                                      // hour angle, degrees
-  if (ha < -180) ha += 360;
-  const phi = lat * rad, d = decl, h = ha * rad;
-  const elev = Math.asin(Math.sin(phi) * Math.sin(d) + Math.cos(phi) * Math.cos(d) * Math.cos(h)) * deg;
-  const south = Math.atan2(Math.sin(h), Math.cos(h) * Math.sin(phi) - Math.tan(d) * Math.cos(phi)) * deg;
-  return { elev, azim: ((south + 180) % 360 + 360) % 360 };
-}
-
 function hm(m) { return m < 0 ? "--" : String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0"); }
-
-// Compass name of an azimuth: 16 points, so "SSE".
-function heading(deg) {
-  const names = ["N", "NNE", "NE", "ENE", "E", "ESE", "SE", "SSE", "S", "SSW", "SW", "WSW", "W", "WNW", "NW", "NNW"];
-  return names[((Math.round(deg / 22.5) % 16) + 16) % 16];
-}
-
-// "10.82°N 106.63°E", for a station read-out.
-function coords(lat, lon) {
-  const f = (v, a, b) => Math.abs(v).toFixed(2) + "°" + (v < 0 ? b : a);
-  return f(lat, "N", "S") + " " + f(lon, "E", "W");
-}

@@ -103,9 +103,6 @@ Micro-caps lines come from `Micro`: mono, upper case, 1.1 letter spacing, at
 live value. They are the small print of a station sheet, so they carry a
 reading and never a slogan:
 
-- the desktop station plate (`StationPlate`), top left past the bar: the place
-  and its coordinates, the sun's bearing and height (lit dot while the sun is
-  up), the time zone and the uptime;
 - each panel title, as a callout at the top of the card with a leader rule to
   the right edge;
 - the lock screen frame, whose corner marks sit at the four corners of the

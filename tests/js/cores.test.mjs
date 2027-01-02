@@ -11,7 +11,7 @@ const Geo = (() => {
 })();
 const Sun = (() => {
   const src = readFileSync(join(here, "../../shell/services/sun-core.js"), "utf8").replace(/^\s*\.pragma\s+\w+\s*$/m, "");
-  return new Function(src + "; return {parseZone,event,hm,position,heading,coords};")();
+  return new Function(src + "; return {parseZone,event,hm};")();
 })();
 const Rules = (() => {
   const src = readFileSync(join(here, "../../shell/services/notif-rules.js"), "utf8").replace(/^\s*\.pragma\s+\w+\s*$/m, "");
@@ -105,36 +105,6 @@ test("sun math", () => {
   assert.equal(Sun.event(date, true, 89, 0), -1);
   assert.equal(Sun.hm(-1), "--");
   assert.equal(Sun.hm(65), "01:05");
-});
-
-test("sun position", () => {
-  const utc = (h, m = 0) => new Date(Date.UTC(2026, 5, 21, h, m));
-  // The equator at June noon: the sun is 90 - declination up, due north.
-  const noon = Sun.position(utc(12), 0, 0);
-  assert.ok(Math.abs(noon.elev - 66.5) < 1, `elevation ${noon.elev}`);
-  assert.ok(noon.azim < 5 || noon.azim > 355, `azimuth ${noon.azim}`);
-  // Morning is east, afternoon is west, and the afternoon is a little higher.
-  const morning = Sun.position(utc(9), 0, 0), evening = Sun.position(utc(15), 0, 0);
-  assert.ok(morning.azim > 45 && morning.azim < 90, `morning ${morning.azim}`);
-  assert.ok(evening.azim > 270 && evening.azim < 315, `evening ${evening.azim}`);
-  assert.ok(morning.elev > 30 && morning.elev < 60);
-  // London at June noon: high, and due south.
-  const london = Sun.position(utc(12), 51.5, -0.12);
-  assert.ok(Math.abs(london.elev - 62) < 1.5, `london ${london.elev}`);
-  assert.ok(Math.abs(london.azim - 180) < 5, `london ${london.azim}`);
-  // Sydney in June: low, and north of the station.
-  const sydney = Sun.position(new Date(Date.UTC(2026, 5, 21, 2)), -33.9, 151.2);
-  assert.ok(sydney.elev > 25 && sydney.elev < 40, `sydney ${sydney.elev}`);
-  assert.ok(sydney.azim < 10 || sydney.azim > 350, `sydney ${sydney.azim}`);
-  // Night is below the horizon.
-  assert.ok(Sun.position(utc(0), 51.5, -0.12).elev < 0);
-  assert.equal(Sun.heading(0), "N");
-  assert.equal(Sun.heading(46), "NE");
-  assert.equal(Sun.heading(180), "S");
-  assert.equal(Sun.heading(269), "W");
-  assert.equal(Sun.heading(-10), "N");
-  assert.equal(Sun.coords(10.7513, 106.6667), "10.75°N 106.67°E");
-  assert.equal(Sun.coords(-33.9, -70.6), "33.90°S 70.60°W");
 });
 
 test("quiet rules and history", () => {
