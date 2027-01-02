@@ -1,6 +1,7 @@
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import QtQuick.Dialogs
 import "../../theme"
 import "../../primitives"
 import "../../services"
@@ -24,6 +25,13 @@ Page {
     stdout: StdioCollector { onStreamFinished: { const [all, mono] = text.split("\n\n").map((t) => t.split("\n").filter((f) => f && !f.startsWith("."))); root.fonts = all; root.monos = mono ?? []; } }
   }
   // Settings.set also writes the key, so the value for DATUM's own fonts stays "geist" or "sometype".
+  FileDialog {
+    id: wallpaperDialog
+    title: "Choose a wallpaper"
+    nameFilters: ["Pictures (*.jpg *.jpeg *.png *.webp *.avif *.bmp *.gif)"]
+    onAccepted: if (selectedFile) Settings.set("desktop.wallpaper", String(selectedFile).replace(/^file:\/\//, ""))
+  }
+
   readonly property var faceNames: ["Geist", "Sometype Mono"].concat(fonts.filter((f) => f !== "Geist" && f !== "Sometype Mono"))
   readonly property var monoNames: ["Same family as text"].concat(monos)
   function faceKey(n) { return n === "Geist" ? "geist" : n === "Sometype Mono" ? "sometype" : n; }
@@ -70,6 +78,16 @@ Page {
       onPicked: (v) => Settings.set("bar.side", v)
     }
   }
+  SettingRow {
+    visible: !Theme.barLeft
+    label: "Bar shape"
+    hint: "Strip: the color of the screen, with app icons. Ruler: 24 px of ticks. Pills: two floating pills over a clear screen, best with a wallpaper."
+    Choice {
+      options: [{ label: "Strip", value: "strip" }, { label: "Ruler", value: "ruler" }, { label: "Pills", value: "pills" }]
+      current: Theme.barShape
+      onPicked: (v) => Settings.set("bar.shape", v)
+    }
+  }
 
   SettingRow {
     label: "Reduce motion"
@@ -78,6 +96,22 @@ Page {
   }
 
   Section { name: "Desktop"; note: "Empty workspaces" }
+  SettingRow {
+    label: "Wallpaper"
+    hint: Settings.wallpaperMode ? "The widgets float on it. None is the dark glass of DATUM." : "A picture behind the empty desktop. The widgets then float on it."
+    value: Settings.wallpaperMode ? Settings.wallpaper.split("/").pop() : ""
+    Row {
+      spacing: 8
+      Button { text: Settings.wallpaperMode ? "Change" : "Choose"; onClicked: wallpaperDialog.open() }
+      Button { visible: Settings.wallpaperMode; text: "None"; onClicked: Settings.set("desktop.wallpaper", "") }
+    }
+  }
+  SettingRow {
+    visible: Settings.wallpaperMode
+    label: "Shade"
+    hint: "A dark band at the top and the bottom, so the bar and the widgets read on any picture."
+    Toggle { checked: Settings.scrim; onToggled: (c) => Settings.set("desktop.scrim", c) }
+  }
   SettingRow {
     label: "Time"
     Toggle { checked: Settings.clockWidget; onToggled: (c) => Settings.set("desktop.clock", c) }

@@ -34,13 +34,13 @@ Grid {
     Cell {
       id: cell
       required property var modelData
-      implicitWidth: 28
-      implicitHeight: 26
+      implicitWidth: vertical ? 28 : Theme.barRuler ? 24 : 28
+      implicitHeight: vertical || !Theme.barRuler ? 26 : 20
       tipBar: true; tip: root.tips && !trayMenu.visible ? cell.modelData.tooltipTitle || cell.modelData.title || cell.modelData.id : ""
       // Fixed-size box: Cell sizes its content box from childrenRect, so
       // children must not anchor to that box (binding loop).
       Item {
-        width: 18; height: 18
+        width: Theme.barRuler && !vertical ? 14 : 18; height: width
         // App icons keep their own colours (user choice: ink silhouettes
         // lost detail and read poorly at 18 px).
         // Not asynchronous: see the icon in LauncherPanel.qml.
@@ -52,7 +52,7 @@ Grid {
         }
         Rectangle {   // attention dot
           visible: cell.modelData.status === Status.NeedsAttention
-          x: 16; y: -3; width: 4; height: 4; color: Theme.signal
+          x: parent.width - 2; y: -3; width: 4; height: 4; color: Theme.signal
         }
       }
       onClicked: (m) => {

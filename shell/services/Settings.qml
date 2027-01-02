@@ -12,12 +12,14 @@ Singleton {
   readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum"
   readonly property var defaults: ({
     version: 1,
-    desktop: { clock: true, system: true, sun: true, media: true },
+    // wallpaper: a picture file, or "" for the dark glass. scrim: a dark band
+    // at the top and the bottom, so the bar and the widgets read on any picture.
+    desktop: { clock: true, system: true, sun: true, media: true, wallpaper: "", scrim: true },
     // face: text font, "geist" | "sometype" | an installed font. mono: font for
     // labels and numbers, "" follows face.
     // appColors: apps follow the mode (apps/).
     look: { face: "geist", mono: "", appColors: true, reduceMotion: false },
-    bar: { side: "top" },              // top | left
+    bar: { side: "top", shape: "strip" },   // side: top | left; shape (top only): strip | ruler | pills
     displays: { primary: "" },
     notifications: {
       auto: { fullscreen: true, sharing: true, mirror: true },
@@ -60,6 +62,9 @@ Singleton {
   readonly property bool systemWidget: value("desktop.system")
   readonly property bool sunWidget: value("desktop.sun")
   readonly property bool mediaWidget: value("desktop.media")
+  readonly property string wallpaper: value("desktop.wallpaper") || ""
+  readonly property bool scrim: value("desktop.scrim")
+  readonly property bool wallpaperMode: wallpaper !== ""
 
   FileView {
     id: file

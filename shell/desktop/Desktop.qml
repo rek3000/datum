@@ -18,7 +18,31 @@ PanelWindow {
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.layer: WlrLayer.Background
   WlrLayershell.namespace: "datum-desktop"
-  color: Theme.paper
+  color: Settings.wallpaperMode ? "transparent" : Theme.paper
+  // Wallpaper mode (desktop.wallpaper): the picture fills the screen, and the
+  // widgets float on rounded translucent tiles at the bottom right. A scrim
+  // (desktop.scrim) darkens the top and the bottom bands, so the bar, the
+  // pills and the widgets read on any picture. Windows cover it all.
+  Image {
+    visible: Settings.wallpaperMode
+    anchors.fill: parent
+    source: Settings.wallpaperMode ? Settings.wallpaper : ""
+    fillMode: Image.PreserveAspectCrop
+    asynchronous: true
+    sourceSize: Qt.size(root.width, root.height)
+  }
+  Rectangle {
+    visible: Settings.wallpaperMode && Settings.scrim
+    anchors { left: parent.left; right: parent.right; top: parent.top }
+    height: Math.max(Theme.barHeight + Theme.gapL, 96)
+    gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.scrim, 0.45) } GradientStop { position: 1; color: Qt.alpha(Theme.scrim, 0) } }
+  }
+  Rectangle {
+    visible: Settings.wallpaperMode && Settings.scrim
+    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+    height: Math.max(280, root.height * 0.3)
+    gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.scrim, 0) } GradientStop { position: 1; color: Qt.alpha(Theme.scrim, 0.5) } }
+  }
   // Poll stats while the desktop can be seen: on an empty workspace, and
   // behind translucent (blurred) windows too, so only a fullscreen window or
   // the lock screen pauses them.
@@ -37,6 +61,7 @@ PanelWindow {
 
   // Tiles exist on the primary screen only: Stats and Media are shared
   // singletons, and a hidden copy would switch their polling off.
+  readonly property bool wall: Settings.wallpaperMode
   Loader {
     id: tiles
     active: root.primary
@@ -58,9 +83,11 @@ PanelWindow {
       // Each part exists only while shown, so a hidden one holds no memory.
       // The land stands on the display, beside the song.
       Item {
-        readonly property bool land: Settings.sunWidget && Settings.clockWidget && root.height > 760
+        readonly property bool land: !root.wall && Settings.sunWidget && Settings.clockWidget && root.height > 760
         width: root.room; height: Math.max(player.active ? player.height + Theme.gapS : 0, sky.active ? sky.height : 0)
-        Loader { id: player; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.gapS; active: root.media; visible: active; sourceComponent: MediaTile { width: Math.min(640, root.room); live: root.clear } }
+        // Wallpaper mode: the widgets are right aligned, stacked from the bottom.
+        anchors.right: root.wall ? parent.right : undefined
+        Loader { id: player; anchors.bottom: parent.bottom; anchors.bottomMargin: Theme.gapS; active: root.media; visible: active; sourceComponent: MediaTile { width: Math.min(640, root.room); live: root.clear; floating: root.wall } }
         Loader {
           id: sky
           active: parent.land; visible: active
@@ -71,7 +98,8 @@ PanelWindow {
       Loader {
         id: clock
         active: Settings.clockWidget || Settings.systemWidget; visible: active
-        sourceComponent: ClockTile { width: Settings.systemWidget ? root.room : Math.min(root.room, 456); clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget; live: root.showing }
+        anchors.right: root.wall ? parent.right : undefined
+        sourceComponent: ClockTile { width: root.wall ? Math.min(root.room, Settings.systemWidget ? 880 : 456) : Settings.systemWidget ? root.room : Math.min(root.room, 456); clock: Settings.clockWidget; system: Settings.systemWidget; sun: Settings.sunWidget && !root.wall; live: root.showing; floating: root.wall }
       }
     }
   }

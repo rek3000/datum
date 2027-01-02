@@ -1,0 +1,46 @@
+/* v5 proposal: bar variants and the wallpaper mode. Tokens come from datum.css. */
+.st { position: relative; width: 1920px; height: 220px; overflow: hidden; zoom: .467; margin: 0 -2px -1px; }
+.st.wall { background: url(file:///home/rek/.jcode/scratch/work/mockups/png/v5/wp-a.jpg) center/cover; }
+.st.wall.b { background-image: url(file:///home/rek/.jcode/scratch/work/mockups/png/v5/wp-b.jpg); }
+.st::after { content: ""; position: absolute; left: 56px; right: 40px; top: 56px; height: 1px; background: rgba(255,255,255,.08); }
+.bar { position: absolute; left: 0; top: 0; right: 0; display: flex; align-items: center; font: 500 13px "Geist Mono"; letter-spacing: .02em; }
+.bar .sp { flex: 1; }
+.bar .w { display: inline-flex; align-items: center; gap: 3px; height: 100%; padding: 0 9px; color: rgba(241,246,248,.45); position: relative; }
+.bar .w.on { color: #F1F6F8; }
+.bar .w.on::after { content: ""; position: absolute; left: 9px; right: 9px; bottom: 0; height: 2px; background: #F1F6F8; }
+.bar .ti { display: inline-flex; gap: 14px; padding: 0 14px; }
+.bar .ti svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; }
+.bar .clk { display: inline-flex; gap: 8px; align-items: baseline; padding: 0 16px 0 4px; font-variant-numeric: tabular-nums; }
+.bar .clk em { font: 400 10px Geist; font-style: normal; color: rgba(241,246,248,.5); letter-spacing: 0; }
+.strip { height: 40px; background: #040506; }
+.st.wall .strip { background: rgba(4,5,6,.55); }
+.strip .w i { width: 6px; height: 6px; background: currentColor; display: inline-block; }
+.dots { height: 40px; background: #040506; }
+.st.wall .dots { background: rgba(4,5,6,.55); }
+.dots .w { font: 900 15px Doto; padding: 0 8px; }
+.dots .w.has::before { content: ""; width: 4px; height: 4px; background: currentColor; border-radius: 50%; margin-right: 5px; }
+.dots .clk.d { font: 900 18px Doto; letter-spacing: 0; }
+.ruler { height: 24px; background: #040506; font-size: 10px; }
+.st.wall .ruler { background: rgba(4,5,6,.55); }
+.ruler .w { padding: 0 7px; }
+.ruler .w i { width: 1px; height: 6px; background: currentColor; }
+.ruler .w b { display: none; }
+.ruler .w.on { background: #F1F6F8; color: #040506; }
+.ruler .w.on i { display: none; }
+.ruler .w.on b { display: inline; }
+.none { height: 0; background: none; }
+.none .pill { position: absolute; top: 12px; display: inline-flex; align-items: center; gap: 2px; height: 32px; padding: 0 6px; background: rgba(4,5,6,.72); border-radius: 16px; }
+.st.wall .none .pill { background: rgba(4,5,6,.62); backdrop-filter: blur(10px); }
+.none .pill.mid { left: 50%; transform: translateX(-50%); }
+.none .pill.right { right: 14px; gap: 12px; padding: 0 14px 0 8px; }
+.none .pill .w { height: 24px; padding: 0 7px; border-radius: 12px; }
+.none .pill .w.on { background: #F1F6F8; color: #040506; }
+.none .pill .w.on::after { display: none; }
+.none .pill .w.has::before { content: ""; width: 4px; height: 4px; background: currentColor; border-radius: 50%; margin-right: 4px; }
+.none .pill .ti { gap: 10px; padding: 0 6px; }
+/* strips page: the same bars at 1:1, for a fair look */
+body.strips { background: #333; }
+body.strips .st { zoom: 1; height: 120px; margin: 0 0 10px; }
+body.strips .bar { top: 0; }
+body.strips .none .pill { top: 10px; }
+body.strips .st::after { display: none; }

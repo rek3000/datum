@@ -57,7 +57,7 @@ Bluetooth), Control (Input, Shortcuts) and System (the rest).
 
 | Page | Contents | Writes |
 |---|---|---|
-| Appearance | Text font, label font. Light or dark, apps follow the mode, bar position, reduce motion. Desktop tiles | settings.json, mode |
+| Appearance | Text font, label font. Light or dark, apps follow the mode, bar position and shape, reduce motion. Desktop tiles, wallpaper and shade | settings.json, mode |
 | Displays | Layout by drag, mode, scale, rotation, VRR, primary screen, mirror. Draft, then APPLY and 15 s KEEP | monitors.lua, settings.json (primary) |
 | Brightness and night | Brightness per screen, night filter schedule and warmth | night.json, brightness.json (through shell IPC) |
 | Sound | Output and input devices, volume per app, alert sounds | PipeWire (live) |

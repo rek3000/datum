@@ -11,10 +11,13 @@ Tile {
   id: root
   visible: Media.present
   property bool live: true
+  property bool floating: false      // on a wallpaper: rounded, translucent
   onLiveChanged: Media.active = live
   Component.onCompleted: Media.active = live
   Component.onDestruction: Media.active = false
   pad: 20
+  fill: floating ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface
+  radius: floating ? Theme.roundTile : 0
 
   // The cairn of the song: the same song always has the same stones.
   Dots { pitch: 5.6; rows: Art.cairn(Media.title || "song", 12) }

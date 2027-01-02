@@ -13,28 +13,40 @@ Rectangle {
   width: Math.round(1920 * k); height: Math.round(1080 * k)
   color: Theme.paper
   clip: true
+  // Wallpaper mode: the picture, and the tiles float at the bottom right.
+  Image { visible: Settings.wallpaperMode; anchors.fill: parent; source: Settings.wallpaper; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+  readonly property bool wall: Settings.wallpaperMode
+  readonly property bool pills: Theme.barPills
+  readonly property bool ruler: Theme.barRuler
 
   Grid {
-    x: root.side ? 2 : 6; y: root.side ? 6 : 2
+    x: root.side ? 2 : root.pills ? 0 : 6; y: root.side ? 6 : 2
+    anchors.horizontalCenter: root.pills ? parent.horizontalCenter : undefined
+    spacing: root.pills ? 3 : 4
     columns: root.side ? 1 : 9; spacing: 4
     Repeater { model: 9; Rectangle { required property int index; width: 3; height: 3; color: index === 0 ? Theme.ink : Theme.inkMuted } }
   }
-  Rectangle { visible: !root.side; anchors.right: parent.right; anchors.rightMargin: 6; y: 2; width: 26; height: 3; color: Theme.ink }
+  Rectangle { visible: !root.side; anchors.right: parent.right; anchors.rightMargin: root.pills ? 4 : 6; y: 3; width: 26; height: 3; color: Theme.ink }
+  // The two pills of the pills bar, and the ruler band.
+  Rectangle { visible: root.pills; anchors.horizontalCenter: parent.horizontalCenter; y: 0; width: 48; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
+  Rectangle { visible: root.pills; anchors.right: parent.right; anchors.rightMargin: 2; y: 0; width: 34; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
+  Rectangle { visible: root.ruler; anchors { left: parent.left; right: parent.right; top: parent.top } height: 4; color: Theme.paper }
 
   Column {
     x: (root.side ? root.bar : 0) + root.margin
     width: parent.width - x - root.margin
+    anchors.right: root.wall ? parent.right : undefined
     anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
     spacing: 2
     Rectangle {
       visible: Settings.mediaWidget
-      width: parent.width * 0.42; height: 15; color: Theme.surface
+      width: parent.width * 0.42; height: 15; color: root.wall ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface; radius: root.wall ? 3 : 0
       Rectangle { x: 4; y: 4; width: 36; height: 2; color: Theme.ink }
       Rectangle { x: 4; y: 9; width: 50; height: 2; color: Theme.link }
     }
     Rectangle {
       visible: Settings.clockWidget || Settings.systemWidget
-      width: parent.width; height: 46; color: Theme.surface
+      width: root.wall ? parent.width * 0.6 : parent.width; height: 46; color: root.wall ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface; radius: root.wall ? 3 : 0
       Text {
         id: time
         visible: Settings.clockWidget

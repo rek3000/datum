@@ -154,7 +154,10 @@ Check a new surface at a scale of 100 %, 125 % and 150 %.
 - Base unit 8 px. Gaps 4, 8, 12, 16, 24, 48 (`gapXs`, `gapS`, `gapSm`, `gapM`,
   `gapL`, `gapXl`). Use 16 from the edge of a surface to its content.
 - The bar is a 40 px strip along the top (`barHeight`) or a 56 px column on the
-  left (`barWidth`, `bar.side: left`).
+  left (`barWidth`, `bar.side: left`). On top, `bar.shape` picks the strip, a 24 px
+  ruler (`barRuler`) or two pills on clear screen (`barPills`).
+- Round corners exist in wallpaper mode only: the floating tiles (`roundTile`)
+  and the two pills. Everywhere else corners are square.
   - The column has workspace blocks 50 px wide. Read-outs stack the icon over the
     value, and the clock is hours over minutes.
   - Panels open under a read-out in the strip, and beside it in the column.

@@ -16,6 +16,9 @@ Item {
   property var stub: []
   property int pad: Theme.gapM
   property color fill: Theme.surface
+  // Round corners, for a tile that floats on a wallpaper (Theme.roundTile).
+  // Square is the rule; this is the one exception.
+  property int radius: Theme.roundTile * 0
   default property alias content: body.data
   readonly property alias body: body
   readonly property int headHeight: lead || title || meta ? 36 : 0
@@ -26,7 +29,7 @@ Item {
   implicitWidth: 300
   implicitHeight: Math.max(headHeight + pad * 2 + body.childrenRect.height, stub.length ? stubCol.implicitHeight + 32 : 0)
 
-  Rectangle { anchors.fill: parent; color: root.fill }
+  Rectangle { anchors.fill: parent; color: root.fill; radius: root.radius }
 
   Item {
     visible: root.headHeight > 0

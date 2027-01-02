@@ -9,6 +9,14 @@ are Quickshell modules unless the text says otherwise. Sizes and colors are in
 The bar is a 40 px strip along the top, or a 56 px column on the left (Settings >
 Appearance). It has the color of the screen and no edge.
 
+The top bar has three shapes (`bar.shape`):
+
+| Shape | Look |
+|---|---|
+| Strip | 40 px, the color of the screen. Workspace cells with app icons. |
+| Ruler | 24 px. The number of each workspace and a dot per app; the current one is a lit block. No title. |
+| Pills | 40 px of clear screen. Two rounded pills: the mark and the workspaces in the middle, tray and time at the right. Made for a wallpaper. |
+
 | Zone | Content |
 |---|---|
 | Left | Mark (opens the session menu), workspace cells |
@@ -25,6 +33,14 @@ Appearance). It has the color of the screen and no edge.
 - The wheel on the volume icon changes the volume. The wheel on the workspaces changes the
   workspace.
 - Each screen has its own bar. Only the primary screen shows the tray.
+
+### Wallpaper mode
+
+`desktop.wallpaper` is a picture file, or empty for the dark glass of DATUM. With a
+picture, the desktop layer draws it over the whole screen, and the widgets (time,
+system, now playing) float on rounded tiles at the bottom right. The land picture
+and the sun line hide. `desktop.scrim` adds a dark band at the top and the bottom,
+so the bar and the widgets read on any picture.
 
 ## 2. Tray
 
