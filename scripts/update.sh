@@ -41,7 +41,7 @@ save() {
       '{current: $current, latest: $latest, notes: $notes, checked: $checked, state: $state, message: $message}' >"$state/update.json.tmp"
   else
     # First install: jq is not there yet. The object is fixed, so write it by hand.
-    esc() { sed 's/[\\"]/\\&/g; s/[\t]/ /g' <<<"$1"; }
+    esc() { sed 's/[\\"]/\\&/g; s/[\t]/ /g' <<<"$1" | tr '\n' ' '; }
     printf '{"current":"%s","latest":"%s","notes":"%s","checked":%s,"state":"%s","message":"%s"}\n' \
       "$(esc "$current")" "$(esc "${latest:-$current}")" "$(esc "$notes" | tr '\n' ' ')" "${checked:-0}" "$(esc "$1")" "$(esc "$2")" >"$state/update.json.tmp"
   fi

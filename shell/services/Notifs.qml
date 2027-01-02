@@ -4,6 +4,7 @@ import Quickshell
 import Quickshell.Services.Notifications
 import Quickshell.Io
 import Quickshell.Services.UPower
+import "notif-rules.js" as Rules
 
 // Notification server (org.freedesktop.Notifications). Only one owner per
 // session: plasmashell in Plasma, this shell in Hyprland.
@@ -18,18 +19,14 @@ Singleton {
   // a fullscreen window is focused, the screen is shared, or screens mirror.
   // Each rule can be turned off in Settings > Notifications, and a daily
   // schedule can turn do not disturb on (settings.json notifications.*).
-  readonly property string autoReason: Quiet.focusMode ? "Focus"
-                                     : Compositor.screencasting && Settings.value("notifications.auto.sharing") ? "Screen sharing"
-                                     : Compositor.mirrored && Settings.value("notifications.auto.mirror") ? "Screens mirrored"
-                                     : Compositor.fullscreenFocused && Settings.value("notifications.auto.fullscreen") ? "Fullscreen"
-                                     : inSchedule ? "Schedule" : ""
-  readonly property bool inSchedule: {
-    if (!Settings.value("notifications.schedule.on")) return false;
-    const n = Time.now, m = n.getHours() * 60 + n.getMinutes();
-    const t = (s) => { const p = String(s).split(":"); return parseInt(p[0]) * 60 + parseInt(p[1] || 0); };
-    const f = t(Settings.value("notifications.schedule.from")), e = t(Settings.value("notifications.schedule.to"));
-    return f <= e ? (m >= f && m < e) : (m >= f || m < e);
-  }
+  readonly property string autoReason: Rules.reason({
+    focus: Quiet.focusMode, schedule: inSchedule,
+    sharing: Compositor.screencasting, autoSharing: Settings.value("notifications.auto.sharing"),
+    mirrored: Compositor.mirrored, autoMirror: Settings.value("notifications.auto.mirror"),
+    fullscreen: Compositor.fullscreenFocused, autoFullscreen: Settings.value("notifications.auto.fullscreen"),
+  })
+  readonly property bool inSchedule: !!Settings.value("notifications.schedule.on")
+    && Rules.inSchedule(Time.now, Settings.value("notifications.schedule.from"), Settings.value("notifications.schedule.to"))
   readonly property bool quiet: dnd || autoReason !== ""
   // The day's log, newest first: notifications plus system events (power,
   // network, profile, do not disturb). Each entry has a running number for
@@ -43,8 +40,7 @@ Singleton {
   function record(app, summary) {
     if (!started) return;
     root.seq += 1;
-    root.history = [{ no: root.seq, app, summary, body: "", time: new Date(), critical: false, system: true }]
-      .concat(root.history).slice(0, root.historyMax);
+    root.history = Rules.push(root.history, { no: root.seq, app, summary, body: "", time: new Date(), critical: false, system: true }, root.historyMax);
   }
   onDndChanged: record("System", dnd ? "Do not disturb on" : "Do not disturb off")
   Connections {
@@ -75,9 +71,9 @@ Singleton {
     function dnd(state: string): void { root.dnd = state === "toggle" ? !root.dnd : state === "on"; }
     function clear(): void { root.clearHistory(); }
     // App names seen in history, for Settings > Notifications.
-    function apps(): string { return JSON.stringify([...new Set(root.history.filter((h) => !h.system).map((h) => h.app))]); }
+    function apps(): string { return JSON.stringify(Rules.appsOf(root.history)); }
     // The log as text, newest first: "014 22:41 Power  On battery".
-    function log(): string { return root.history.map((h) => String(h.no).padStart(3, "0") + " " + Qt.formatTime(h.time, "HH:mm") + " " + h.app + "  " + h.summary).join("\n"); }
+    function log(): string { return Rules.logText(root.history, (t) => Qt.formatTime(t, "HH:mm")); }
   }
 
   NotificationServer {
@@ -90,8 +86,8 @@ Singleton {
       // A temporary one pops up, but does not go in the log.
       if (!n.transient) {
         const no = root.seq += 1;
-        root.history = [{ no, app: n.appName || "Notification", desktop: n.desktopEntry || "", summary: n.summary || "", body: n.body || "",
-                          time: new Date(), critical, system: false }].concat(root.history).slice(0, root.historyMax);
+        root.history = Rules.push(root.history, { no, app: n.appName || "Notification", desktop: n.desktopEntry || "", summary: n.summary || "",
+                          body: n.body || "", time: new Date(), critical, system: false }, root.historyMax);
         // An app can change its notification later (a download, a chat).
         const update = () => root.history = root.history.map((h) => h.no === no ? Object.assign({}, h, { summary: n.summary || "", body: n.body || "", time: new Date() }) : h);
         n.summaryChanged.connect(update); n.bodyChanged.connect(update);

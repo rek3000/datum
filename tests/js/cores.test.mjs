@@ -13,6 +13,10 @@ const Sun = (() => {
   const src = readFileSync(join(here, "../../shell/services/sun-core.js"), "utf8").replace(/^\s*\.pragma\s+\w+\s*$/m, "");
   return new Function(src + "; return {parseZone,event,hm};")();
 })();
+const Rules = (() => {
+  const src = readFileSync(join(here, "../../shell/services/notif-rules.js"), "utf8").replace(/^\s*\.pragma\s+\w+\s*$/m, "");
+  return new Function(src + "; return {minutes,inSchedule,reason,push,appsOf,logText};")();
+})();
 const Bar = (() => {
   const src = readFileSync(join(here, "../../shell/theme/bar-style.js"), "utf8").replace(/^\s*\.pragma\s+\w+\s*$/m, "");
   return new Function(src + "; return {barStyle};")();
@@ -101,6 +105,27 @@ test("sun math", () => {
   assert.equal(Sun.event(date, true, 89, 0), -1);
   assert.equal(Sun.hm(-1), "--");
   assert.equal(Sun.hm(65), "01:05");
+});
+
+test("quiet rules and history", () => {
+  assert.equal(Rules.minutes("22:30"), 1350);
+  assert.equal(Number.isNaN(Rules.minutes("nope")), true);
+  const at = (h, m = 0) => new Date(2027, 0, 1, h, m);
+  assert.equal(Rules.inSchedule(at(23), "22:00", "07:00"), true);
+  assert.equal(Rules.inSchedule(at(6, 59), "22:00", "07:00"), true);
+  assert.equal(Rules.inSchedule(at(7), "22:00", "07:00"), false);
+  assert.equal(Rules.inSchedule(at(12), "13:00", "14:00"), false);
+  assert.equal(Rules.inSchedule(at(12), undefined, "14:00"), false);
+  const off = { sharing: true, mirrored: true, fullscreen: true, autoSharing: false, autoMirror: false, autoFullscreen: false };
+  assert.equal(Rules.reason({ ...off, focus: true }), "Focus");
+  assert.equal(Rules.reason(off), "");
+  assert.equal(Rules.reason({ ...off, autoFullscreen: true }), "Fullscreen");
+  assert.equal(Rules.reason({ ...off, autoMirror: true }), "Screens mirrored");
+  assert.equal(Rules.reason({ ...off, schedule: true }), "Schedule");
+  const list = Rules.push([{ no: 2 }, { no: 1 }], { no: 3 }, 2);
+  assert.deepEqual(list.map((h) => h.no), [3, 2]);
+  assert.deepEqual(Rules.appsOf([{ app: "A" }, { app: "B", system: true }, { app: "A" }]), ["A"]);
+  assert.equal(Rules.logText([{ no: 7, app: "Power", summary: "On battery", time: 0 }], () => "22:41"), "007 22:41 Power  On battery");
 });
 
 test("bar style", () => {
