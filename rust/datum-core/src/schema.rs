@@ -229,9 +229,10 @@ pub fn validate(path: &str, v: &Value) -> Result<Value, String> {
     check(&k.kind, v).map_err(|e| format!("{path} {e}"))
 }
 
-/// Defaults as one nested object.
+/// Defaults as one nested object, with the format version at the top.
 pub fn defaults() -> Value {
     let mut root = Map::new();
+    root.insert("version".into(), json!(VERSION));
     for k in keys() {
         set_at(&mut root, k.path, k.default);
     }
@@ -483,6 +484,7 @@ mod tests {
             assert!(validate(k.path, &k.default).is_ok(), "{} default is invalid", k.path);
         }
         assert!(invariants(&defaults()).is_ok());
+        assert_eq!(defaults()["version"], json!(VERSION));
     }
 
     #[test]

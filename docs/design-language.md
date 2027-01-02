@@ -44,8 +44,10 @@ Sizes are in [design-system.md](design-system.md#3-type).
 - The bar is 40 px high at the top, or 56 px wide on the left. Panel and card
   padding is 16 px.
 - Groups are kept apart by space and fill, not by lines.
-- All corners are square: windows, panels, tiles and controls. Sharp corners
-  are part of the identity.
+- All corners are square: windows, panels, tiles and controls. The one
+  exception is the floating modifier: the floating bar's two pills and the
+  wallpaper tiles on a picture (`Tile { floating: true }`) are round. Sharp
+  corners are part of the identity everywhere else.
 
 ## Icons
 
@@ -131,4 +133,5 @@ These small things make DATUM easy to recognize:
 - The display along the bottom of the desktop, with the time in lit dots.
 - Segments that light up to the value, on every surface.
 - The lit bar at the current workspace, tab, choice or row.
-- Square corners everywhere.
+- Square corners everywhere, except the floating bar pills and the tiles on
+  a wallpaper.

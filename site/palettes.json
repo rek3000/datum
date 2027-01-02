@@ -1,0 +1,42 @@
+{
+  "dark": {
+    "borderActive": "#7D8A92",
+    "borderInactive": "#F1F6F81A",
+    "compute": "#7FA0FF",
+    "ink": "#F1F6F8",
+    "inkFaintAlpha": 0.12,
+    "inkMutedAlpha": 0.66,
+    "link": "#BE95FF",
+    "name": "dark",
+    "paper": "#040506",
+    "paperRaised": "#1A1E22",
+    "seam": "#F1F6F812",
+    "signal": "#FF4B2B",
+    "signalInk": "#140300",
+    "signalText": "#FF6A4D",
+    "store": "#4FE39A",
+    "surface": "#0D0F11",
+    "track": "#24292E",
+    "well": "#2A3036"
+  },
+  "light": {
+    "borderActive": "#4F5B61",
+    "borderInactive": "#1016191A",
+    "compute": "#2347C4",
+    "ink": "#101619",
+    "inkFaintAlpha": 0.1,
+    "inkMutedAlpha": 0.74,
+    "link": "#6730C0",
+    "name": "light",
+    "paper": "#CFD5D7",
+    "paperRaised": "#EEF2F2",
+    "seam": "#10161912",
+    "signal": "#D62C15",
+    "signalInk": "#FFFFFF",
+    "signalText": "#B3240F",
+    "store": "#0A6F40",
+    "surface": "#E2E7E8",
+    "track": "#C6CED0",
+    "well": "#D3DADC"
+  }
+}

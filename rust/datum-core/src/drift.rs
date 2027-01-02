@@ -106,6 +106,15 @@ pub fn expected(root: &Path) -> Vec<Drift> {
             });
         }
     }
+    // The palette checker page reads the current palettes at run time, so the
+    // browser build never carries a second copy of the colors.
+    if let Ok(text) = serde_json::to_string_pretty(&palettes) {
+        out.push(Drift {
+            file: root.join("site/palettes.json"),
+            expected: (text + "\n").into_bytes(),
+            note: "generated from shell/theme/palettes by datumctl drift --fix".into(),
+        });
+    }
     out.push(Drift {
         file: root.join("shell/theme/settings-schema.js"),
         expected: schema::js().into_bytes(),

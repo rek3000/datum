@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Palette check: DATUM</title>
+<meta name="description" content="Check a DATUM color palette or settings file in the browser, with the same Rust rules the tools use.">
+<link rel="canonical" href="https://datum.ratbase.workers.dev/palette-check.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Palette check: DATUM">
+<meta property="og:description" content="Check a DATUM color palette or settings file in the browser.">
+<meta property="og:url" content="https://datum.ratbase.workers.dev/palette-check.html">
+<meta name="color-scheme" content="light dark">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/datum.css">
+<script src="/datum.js"></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="bar">
+  <a class="brand" href="/" aria-label="DATUM, home">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><path d="M0 0h7v7H0zM9 9h7v7H9z" fill="currentColor"/><path d="M9.5.5h6v6h-6zM.5 9.5h6v6h-6z" fill="none" stroke="currentColor"/></svg>
+    DATUM
+  </a>
+  <nav aria-label="Main">
+    <a href="/">Home</a>
+    <a href="https://github.com/rek3000/datum">GitHub</a>
+  </nav>
+  <button class="mode" type="button" id="mode" hidden>Dark mode</button>
+</header>
+
+<main id="main">
+  <header class="page-head">
+    <h1>Palette check</h1>
+    <p>Paste a palette or a settings file. The browser runs the same Rust code as <code>datumctl palette check</code> and <code>datumctl settings validate</code>, compiled to WebAssembly.</p>
+  </header>
+
+  <section class="check" aria-labelledby="palette-head">
+    <h2 id="palette-head">Color palette</h2>
+    <p>Start from a palette that is in the repo, change the values you want, then check. Every color token is required and must be <code>#RRGGBB</code> or <code>#RRGGBBAA</code>. The contrast table uses the WCAG formula, the same one as <code>docs/design-system.md</code>.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="load-light">Load light</button>
+      <button class="btn" type="button" id="load-dark">Load dark</button>
+      <button class="btn main" type="button" id="check-palette">Check palette</button>
+    </div>
+    <label class="check-label" for="palette">Palette JSON</label>
+    <textarea id="palette" class="code-box" rows="20" spellcheck="false" autocomplete="off"></textarea>
+    <div id="palette-result" class="result" role="status" aria-live="polite"></div>
+  </section>
+
+  <section class="check" aria-labelledby="settings-head">
+    <h2 id="settings-head">Settings</h2>
+    <p>Check a <code>settings.json</code> before you copy it in. Unknown keys and values outside their range are listed. Missing keys are fine: defaults fill them in.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="load-defaults">Load defaults</button>
+      <button class="btn main" type="button" id="check-settings">Check settings</button>
+    </div>
+    <label class="check-label" for="settings">Settings JSON</label>
+    <textarea id="settings" class="code-box" rows="14" spellcheck="false" autocomplete="off"></textarea>
+    <div id="settings-result" class="result" role="status" aria-live="polite"></div>
+  </section>
+</main>
+
+<footer>
+  <p>MIT license. The rules come from <code>rust/datum-core</code>.</p>
+  <p><a href="/">Home</a> <a href="https://github.com/rek3000/datum">Source</a></p>
+</footer>
+
+<script type="module" src="/palette-check.js"></script>
+</body>
+</html>

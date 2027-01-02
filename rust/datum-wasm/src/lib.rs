@@ -43,18 +43,6 @@ fn input(ptr: *const u8, len: usize) -> Vec<u8> {
     unsafe { std::slice::from_raw_parts(ptr, len).to_vec() }
 }
 
-fn tail(ptr: *const u8, len: usize) -> (Value, usize) {
-    let text = String::from_utf8_lossy(&input(ptr, len)).to_string();
-    let (body, name) = match text.split_once('\n') {
-        Some((n, b)) => (b.to_string(), Some(n.to_string())),
-        None => (text.clone(), None),
-    };
-    let v: Value = serde_json::from_str(&body).unwrap_or(Value::Null);
-    let name_pos = name.as_ref().map(|n| n.len() + 1).unwrap_or(0);
-    let _ = name_pos;
-    (v, 0)
-}
-
 /// `{name}\n{palette json}` -> {"ok": bool, "errors": [..]}. The name is
 /// optional; without it any name is accepted.
 #[unsafe(no_mangle)]

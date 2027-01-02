@@ -34,6 +34,7 @@ lint:
 test: rust
 	$(CARGO) test --quiet --manifest-path $(RUST)/Cargo.toml
 	$(NODE) $(REPO)/tests/js/schema.test.mjs
+	$(NODE) $(REPO)/tests/js/wasm.test.mjs
 	bash $(REPO)/tests/logic.sh
 
 check: test lint
@@ -46,6 +47,7 @@ wasm: rust
 	$(CARGO) build --release --manifest-path $(RUST)/Cargo.toml -p datum-wasm --target wasm32-unknown-unknown
 	mkdir -p $(REPO)/site/wasm
 	cp $(RUST)/target/wasm32-unknown-unknown/release/datum_wasm.wasm $(REPO)/site/wasm/datum_core.wasm
+	$(DATUMCTL) drift --fix >/dev/null
 	ls -l $(REPO)/site/wasm/datum_core.wasm
 
 install: rust
