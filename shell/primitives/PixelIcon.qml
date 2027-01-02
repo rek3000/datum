@@ -9,7 +9,7 @@ import "icons.js" as Icons
 Canvas {
   id: root
   property string name: ""
-  property int px: 1                   // drawing pixels; 1 = 16 screen px at 100 %
+  property real px: 1                  // drawing pixels; 1 = 16 screen px at 100 %, 1.5 = 24
   property color color: Theme.ink
   property real level: 1                // "bat": how full, 0 to 1
   readonly property real k: QsWindow.window?.devicePixelRatio ?? 1

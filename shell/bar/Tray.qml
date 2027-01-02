@@ -40,14 +40,14 @@ Grid {
       // Fixed-size box: Cell sizes its content box from childrenRect, so
       // children must not anchor to that box (binding loop).
       Item {
-        width: 18; height: 18
+        width: 20; height: 20
         // App icons keep their own colours (user choice: ink silhouettes
         // lost detail and read poorly at 18 px).
         // Not asynchronous: see the icon in LauncherPanel.qml.
         IconImage {
           anchors.fill: parent
           source: cell.modelData.icon
-          implicitSize: 18
+          implicitSize: 20
           mipmap: true
         }
         Rectangle {   // attention dot

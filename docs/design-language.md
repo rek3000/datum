@@ -104,15 +104,23 @@ of square dots, like the time. `shell/drawings/art.js` draws all of them.
 - **A cairn** is a stack of stones made from a name. Each song has its own, and so
   has each app that sends a notification without a picture. The same name
   always gives the same stones.
-- **The mark** is DATUM's own sign: a map pin with the datum point in its
-  head, the marker a survey map and a game map both use. It is in Settings >
-  About and in every scene.
+- **The mark** is DATUM's own sign: a four-point waypoint sparkle, the mark a
+  survey map and a game map both use. It is at the left end of the bar, in
+  Settings > About and in every scene.
 - **Scenes** show the mark in a state: solid for Lock, muted under the moon for
   Suspend, with a person who leaves for Log out, a new sun for Reboot, muted for
   Shut down.
 
 The height of the sun and the way of the moon are simplified. Do not read
 exact times from the picture.
+
+### The login screen
+
+`greet/datum-greet.py` is the picture on the login TTY before the greeter: the
+mark, the clock in dots, the date, then the hills with the real sun or moon.
+Any key stops it and starts tuigreet. `scripts/login.sh install` copies it to
+`/usr/local/bin/datum-greet` and points greetd at it (keeping the original as
+`/etc/greetd/config.toml.bak`); `scripts/login.sh preview` prints one frame.
 
 ## Sound
 

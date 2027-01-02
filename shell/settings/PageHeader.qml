@@ -21,29 +21,35 @@ Item {
     x: 4; y: 8
     spacing: 6
     width: parent.width - (side.visible ? side.width + 32 : 0) - 4
-    Text {
-      text: root.title
-      font.family: Theme.sans; font.pixelSize: Theme.sizePage; font.weight: Font.Medium; font.letterSpacing: -0.6
-      color: Theme.ink; renderType: Text.NativeRendering
-    }
-    Text {
-      visible: root.summary !== ""
-      width: Math.min(parent.width, 560)
-      text: root.summary
-      wrapMode: Text.WordWrap
-      font.family: Theme.sans; font.pixelSize: Theme.sizeRow
-      color: Theme.inkMuted; renderType: Text.NativeRendering
-    }
-    Row {
-      visible: root.stub.length > 0
-      spacing: 28
-      Repeater {
-        model: root.stub
-        Column {
-          required property var modelData
-          spacing: 2
-          Label { text: modelData[0]; tone: "muted"; size: Theme.sizeCaption }
-          Label { text: modelData[1]; strong: true; size: Theme.sizeBody }
+    // The words and the numbers, beside the drawing.
+    Column {
+      id: head
+      spacing: 6
+      width: parent.width
+      Text {
+        text: root.title
+        font.family: Theme.sans; font.pixelSize: Theme.sizePage; font.weight: Font.Medium; font.letterSpacing: -0.6
+        color: Theme.ink; renderType: Text.NativeRendering
+      }
+      Text {
+        visible: root.summary !== ""
+        width: Math.min(parent.width, 560)
+        text: root.summary
+        wrapMode: Text.WordWrap
+        font.family: Theme.sans; font.pixelSize: Theme.sizeRow
+        color: Theme.inkMuted; renderType: Text.NativeRendering
+      }
+      Row {
+        visible: root.stub.length > 0
+        spacing: 28
+        Repeater {
+          model: root.stub
+          Column {
+            required property var modelData
+            spacing: 2
+            Label { text: modelData[0]; tone: "muted"; size: Theme.sizeCaption }
+            Label { text: modelData[1]; strong: true; size: Theme.sizeBody }
+          }
         }
       }
     }
@@ -52,7 +58,7 @@ Item {
   Loader {
     id: side
     anchors.right: parent.right; anchors.rightMargin: 4
-    anchors.verticalCenter: parent.verticalCenter
+    anchors.verticalCenter: head.verticalCenter
     sourceComponent: root.aside; active: root.aside !== null
   }
   Rule { y: parent.height - height; width: parent.width; x: 0 }

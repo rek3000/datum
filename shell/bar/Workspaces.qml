@@ -38,9 +38,9 @@ Item {
   component AppIcon: Item {
     property var of: null
     property color ink: Theme.ink
-    width: 16; height: 16
+    width: 18; height: 18
     // Not asynchronous: see the icon in LauncherPanel.qml.
-    IconImage { anchors.fill: parent; visible: source != ""; source: parent.of?.icon ?? ""; implicitSize: 16; mipmap: true }
+    IconImage { anchors.fill: parent; visible: source != ""; source: parent.of?.icon ?? ""; implicitSize: 18; mipmap: true }
     Box {
       anchors.fill: parent; visible: !parent.of?.icon
       color: Theme.well

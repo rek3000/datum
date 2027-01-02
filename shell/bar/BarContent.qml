@@ -54,7 +54,7 @@ Rectangle {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
       spacing: 7
-      PixelIcon { visible: ro.icon !== ""; name: ro.icon; level: ro.level; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
+      PixelIcon { visible: ro.icon !== ""; name: ro.icon; level: ro.level; px: 1.5; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
       // Only the digits that change move (Digits); the Label lends its font.
       Label { id: roFont; visible: false; tone: ro.valueTone; size: Theme.sizeHint }
@@ -102,7 +102,7 @@ Rectangle {
     Column {
       anchors.centerIn: parent
       spacing: 4
-      PixelIcon { visible: vr.icon !== ""; name: vr.icon; level: vr.level; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
+      PixelIcon { visible: vr.icon !== ""; name: vr.icon; level: vr.level; px: 1.5; anchors.horizontalCenter: parent.horizontalCenter; color: vr.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: vr.icon === ""; text: vr.key; tone: "muted"; size: Theme.sizeCaption; anchors.horizontalCenter: parent.horizontalCenter }
       Label { id: vrFont; visible: false; tone: vr.valueTone; size: Theme.sizeHint }
       Digits { visible: vr.figure; text: vr.value; font: vrFont.font; color: vrFont.color; anchors.horizontalCenter: parent.horizontalCenter }
@@ -228,7 +228,7 @@ Rectangle {
       Clickable {
         say: root.logoTip; sayKeys: root.logoKeys
         onClicked: Ui.sessionOpen = !Ui.sessionOpen
-        Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
+        PixelIcon { name: "datum"; px: 1.5; anchors.verticalCenter: parent.verticalCenter }
       }
       Sep { opacity: root.chrome; visible: opacity > 0 && !Theme.barStyle.floating }
       Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
@@ -321,7 +321,7 @@ Rectangle {
       spacing: 12
       Item {
         width: parent.width; height: 20
-        Mark { anchors.centerIn: parent; size: 8 }
+        PixelIcon { name: "datum"; px: 1.5; anchors.centerIn: parent }
         MouseArea { id: vLogo; anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); Ui.sessionOpen = !Ui.sessionOpen; } }
         BarTip { over: vLogo; say: root.logoTip; keys: root.logoKeys }
       }
@@ -348,7 +348,7 @@ Rectangle {
       Item {
         id: vClock
         width: parent.width; height: root.desk ? 32 : clockCol.height
-        PixelIcon { visible: root.desk; name: "calendar"; anchors.centerIn: parent }
+        PixelIcon { visible: root.desk; name: "calendar"; px: 1.5; anchors.centerIn: parent }
         Column {
           id: clockCol
           visible: !root.desk
