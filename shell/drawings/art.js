@@ -57,19 +57,16 @@ const station = [
 ];
 const walker = [".#.", ".#.", "###", ".#.", "#.#", "#.#"];
 
-// DATUM's mark: a waypoint diamond with the datum point in the middle. One
-// simple shape, the marker a survey map and a game map both use.
+// DATUM's mark: a map pin with the datum point inside. The marker a survey
+// map and a game map both use, one simple shape that reads at any size.
 const mark = [
-  ".....#.....",
-  "....#.#....",
-  "...#...#...",
-  "..#.....#..",
-  ".#..###..#.",
-  "#...###...#",
-  ".#..###..#.",
-  "..#.....#..",
-  "...#...#...",
-  "....#.#....",
+  "....###....",
+  "...#####...",
+  "..##...##..",
+  "..#..#..#..",
+  "..##...##..",
+  "...#####...",
+  "....###....",
   ".....#.....",
 ];
 

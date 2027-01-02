@@ -13,9 +13,37 @@ Rectangle {
 
   readonly property int m: Math.round(width * 0.04)
 
+  // The desktop picture, when Settings sets one (the wallpaper mode). The
+  // scrim keeps the time and the password row readable over it.
+  Image {
+    visible: Settings.wallpaperMode
+    anchors.fill: parent
+    source: Settings.wallpaperMode ? Settings.wallpaper : ""
+    fillMode: Image.PreserveAspectCrop
+    asynchronous: true
+    sourceSize: Qt.size(root.width, root.height)
+  }
+  Rectangle {
+    visible: Settings.wallpaperMode && Settings.scrim
+    anchors.fill: parent
+    color: Qt.alpha(Theme.scrim, 0.35)
+  }
+  Rectangle {
+    visible: Settings.wallpaperMode && Settings.scrim
+    anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+    height: Math.max(420, root.height * 0.5)
+    gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.scrim, 0) } GradientStop { position: 1; color: Qt.alpha(Theme.scrim, 0.6) } }
+  }
+  Rectangle {
+    visible: Settings.wallpaperMode && Settings.scrim
+    anchors { left: parent.left; right: parent.right; top: parent.top }
+    height: Math.max(220, root.height * 0.22)
+    gradient: Gradient { GradientStop { position: 0; color: Qt.alpha(Theme.scrim, 0.6) } GradientStop { position: 1; color: Qt.alpha(Theme.scrim, 0) } }
+  }
+
   // The station, on the line under the time.
   Land {
-    visible: room > 300
+    visible: room > 300 && !Settings.wallpaperMode
     anchors.right: parent.right
     anchors.bottom: time.bottom; anchors.bottomMargin: Math.round(root.height * 0.06)
     pitch: Math.max(6, Math.round(root.width / 240))
