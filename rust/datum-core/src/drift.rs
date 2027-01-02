@@ -105,6 +105,19 @@ pub fn expected(root: &Path) -> Vec<Drift> {
             });
         }
     }
+    if let Ok(s) = generate::contrast_md(&palettes["light"], &palettes["dark"]) {
+        let doc = root.join("docs/design-system.md");
+        if let Some(f) = read(&doc)
+            && let Ok(text) = String::from_utf8(f)
+            && let Ok(next) = generate::replace_between(&text, generate::DOC_BEGIN, generate::DOC_END, &s, "docs/design-system.md")
+        {
+            out.push(Drift {
+                file: doc,
+                expected: next.into_bytes(),
+                note: "contrast table of docs/design-system.md".into(),
+            });
+        }
+    }
     // The browser checker reads the palettes at run time; no second copy.
     if let Ok(text) = serde_json::to_string_pretty(&palettes) {
         out.push(Drift {

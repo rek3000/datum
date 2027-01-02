@@ -44,6 +44,8 @@ PanelWindow {
   readonly property bool clear: showing && !Compositor.tiledOn(modelData)
 
   readonly property int margin: Theme.gapL
+  // Height of the widget band: the OSD sits above it (through Layout).
+  readonly property int band: tiles.shown && tiles.item ? Math.round(tiles.item.clockHeight + 2 * margin) : 0
   readonly property int left: Theme.barInset + margin    // past a left bar
   readonly property real room: width - left - margin
 
@@ -63,17 +65,8 @@ PanelWindow {
     sourceComponent: DesktopTiles {
       windowHeight: root.height
       live: root.showing; clear: root.clear; floating: root.wall
-
-      onClockHeightChanged: root.publishBand()
-      Component.onCompleted: root.publishBand()
-      Component.onDestruction: Layout.desktopBand = 0
     }
-    onShownChanged: root.publishBand()
-    onStatusChanged: root.publishBand()
   }
-
-
-  function publishBand() {
-    Layout.desktopBand = tiles.shown && tiles.item ? Math.round(tiles.item.clockHeight + 2 * margin) : 0;
-  }
+  Component.onCompleted: if (root.primary) Layout.desktop = root
+  Component.onDestruction: if (Layout.desktop === root) Layout.desktop = null
 }
