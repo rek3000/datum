@@ -21,7 +21,7 @@ Rectangle {
   Rule { visible: !root.fl && !Theme.barStyle.left; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
   Rule { visible: !root.fl && Theme.barStyle.left; vertical: true; anchors { top: parent.top; bottom: parent.bottom; right: parent.right } }
 
-  component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
+  component Sep: Rule { height: 14; vertical: true; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
   component Readout: Item {
     id: ro
@@ -37,12 +37,17 @@ Rectangle {
     // As tall as the bar, so the screen edge is part of the target.
     implicitWidth: kv.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: root.opener === ro; color: Theme.well }
+    // Hover: a lit underline, not a filled slab. Open: the underline stays.
+    Rule {
+      anchors { left: parent.left; right: parent.right; bottom: roMouse.bottom }
+      anchors.leftMargin: 2; anchors.rightMargin: 2; anchors.bottomMargin: root.fl ? 3 : 6
+      weight: 2; color: Theme.ink; visible: root.opener === ro
+    }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 6 : 7; anchors.bottomMargin: root.fl ? 7 : 8; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
     Row {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
-      spacing: 6
+      spacing: 7
       PixelIcon { visible: ro.icon !== ""; name: ro.icon; level: ro.level; anchors.verticalCenter: parent.verticalCenter; color: ro.valueTone === "signal" ? Theme.signal : Theme.ink }
       Label { visible: ro.icon === ""; text: ro.key; tone: "muted"; size: Theme.sizeHint }
       // Only the digits that change move (Digits); the Label lends its font.
@@ -117,8 +122,12 @@ Rectangle {
     signal clicked()
     implicitWidth: rowIn.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: root.opener === ck; color: Theme.well }
+    Rule {
+      anchors { left: parent.left; right: parent.right; bottom: ckMouse.bottom }
+      anchors.leftMargin: 2; anchors.rightMargin: 2; anchors.bottomMargin: root.fl ? 3 : 6
+      weight: 2; color: Theme.ink; visible: root.opener === ck
+    }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 6 : 7; anchors.bottomMargin: root.fl ? 7 : 8; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
     MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
     BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }
@@ -244,7 +253,7 @@ Rectangle {
       anchors { right: parent.right; rightMargin: root.fl ? 12 : Theme.gapM; verticalCenter: parent.verticalCenter }
       spacing: Theme.barStyle.spacing
       Row {
-      spacing: 14
+      spacing: 12
       anchors.verticalCenter: parent.verticalCenter
       opacity: root.chrome
       visible: opacity > 0
@@ -280,9 +289,9 @@ Rectangle {
       Clickable {
         id: clock
         onClicked: calPanel.toggle(clock)
-        Row { spacing: 8; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0
+        Row { spacing: 7; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0
           Label { text: Time.day; tone: "muted"; size: Theme.sizeHint }
-          Label { text: Time.date; size: Theme.sizeHint }
+          Label { text: Time.date; tone: "muted"; size: Theme.sizeHint }
           Label { text: Time.time; strong: true; size: Theme.sizeBody }
           Label { visible: Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption }
         }

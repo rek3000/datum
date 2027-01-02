@@ -9,13 +9,17 @@ import "icons.js" as Icons
 Canvas {
   id: root
   property string name: ""
-  property int px: 1
+  property int px: 1                   // drawing pixels; 1 = 16 screen px at 100 %
   property color color: Theme.ink
   property real level: 1                // "bat": how full, 0 to 1
   readonly property real k: QsWindow.window?.devicePixelRatio ?? 1
   readonly property int dot: Math.max(1, Math.round(px * k * 4 / 3))      // screen pixels
   readonly property real u: dot / k
-  width: Math.ceil(12 * u); height: width
+  // A 12-cell drawing inside a 14-cell box: one empty cell of air on every
+  // side, so small icons keep their shape next to text.
+  readonly property real pad: u
+  readonly property int cells: 14
+  width: Math.ceil(14 * u); height: width
   smooth: false
   renderStrategy: Canvas.Cooperative
   onNameChanged: requestPaint()
@@ -31,6 +35,6 @@ Canvas {
     const empty = root.name === "bat" ? 2 + Math.max(1, Math.round(6 * root.level)) : 12;   // first empty column
     for (let y = 0; y < g.length; y++)
       for (let x = 0; x < g[y].length; x++)
-        if (g[y][x] === "#" && !(x >= empty && x < 8 && y > 3 && y < 8)) ctx.fillRect(x * root.u, y * root.u, root.u, root.u);
+        if (g[y][x] === "#" && !(x >= empty && x < 8 && y > 3 && y < 8)) ctx.fillRect(root.pad + x * root.u, root.pad + y * root.u, root.u, root.u);
   }
 }
