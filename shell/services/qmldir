@@ -23,3 +23,5 @@ singleton History 1.0 History.qml
 singleton Sounds 1.0 Sounds.qml
 singleton Sun 1.0 Sun.qml
 singleton Updates 1.0 Updates.qml
+singleton Quiet 1.0 Quiet.qml
+singleton Layout 1.0 Layout.qml

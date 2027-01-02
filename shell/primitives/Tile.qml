@@ -15,10 +15,12 @@ Item {
   property bool on: false
   property var stub: []
   property int pad: Theme.gapM
-  property color fill: Theme.surface
-  // Round corners, for a tile that floats on a wallpaper (Theme.roundTile).
-  // Square is the rule; this is the one exception.
-  property int radius: Theme.roundTile * 0
+  // floating: a tile that sits on a wallpaper: rounded corners (Theme.roundTile)
+  // and the translucent Theme.glass fill. Square corners are the rule; this is
+  // the one exception, and it belongs to floating, not to the wallpaper.
+  property bool floating: false
+  property color fill: floating ? Theme.glass : Theme.surface
+  readonly property int radius: floating ? Theme.roundTile : 0
   default property alias content: body.data
   readonly property alias body: body
   readonly property int headHeight: lead || title || meta ? 36 : 0

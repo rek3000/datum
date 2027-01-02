@@ -70,7 +70,7 @@ Scope {
       anchors.bottom: true
       // Above the desktop display while it shows there; otherwise lower center.
       readonly property bool onPrimary: Screens.isPrimary(screen)
-      margins.bottom: Math.max(Math.round((screen?.height ?? 1080) * 0.12), onPrimary ? Ui.desktopBand + Theme.gapS : 0)
+      margins.bottom: Math.max(Math.round((screen?.height ?? 1080) * 0.12), onPrimary ? Layout.desktopBand + Theme.gapS : 0)
       exclusionMode: ExclusionMode.Ignore
       WlrLayershell.layer: WlrLayer.Overlay
       WlrLayershell.namespace: "datum-osd"

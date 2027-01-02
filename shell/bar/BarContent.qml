@@ -150,12 +150,12 @@ Rectangle {
     function onOpenPanel(name) { panelIpc.toggle(name); }
   }
   // The desktop display with the time is in plain sight.
-  readonly property bool desk: Settings.clockWidget && !Ui.quiet && Screens.isPrimary(screen) && !!screen && Compositor.appsOn(Compositor.workspaceOn(screen)).length === 0
+  readonly property bool desk: Settings.clockWidget && !Quiet.quiet && Screens.isPrimary(screen) && !!screen && Compositor.appsOn(Compositor.workspaceOn(screen)).length === 0
 
-  // Quiet (Ui.quiet): everything but the mark, the workspace number and the
+  // Quiet (Quiet.quiet): everything but the mark, the workspace number and the
   // time fades out, slowly (4 s) when idle, at once for focus mode.
-  property real chrome: Ui.quiet ? 0 : 1
-  Behavior on chrome { Ease { duration: Ui.focusMode || !Ui.quiet ? Theme.durDefault : Theme.durDim } }
+  property real chrome: Quiet.quiet ? 0 : 1
+  Behavior on chrome { Ease { duration: Quiet.focusMode || !Quiet.quiet ? Theme.durDefault : Theme.durDim } }
   NetworkPanel { id: netPanel }
   BrightnessPanel { id: briPanel }
   DisplayPanel { id: dispPanel }
@@ -191,7 +191,7 @@ Rectangle {
     component Pill: Rectangle {
       property Item around
       visible: Theme.barStyle.floating
-      color: Qt.alpha(Theme.paperRaised, 0.82)
+      color: Theme.glass
       radius: height / 2
       x: around.x - 8; width: around.width + 16
       anchors { verticalCenter: around.verticalCenter }
@@ -275,7 +275,7 @@ Rectangle {
       Label { visible: Notifs.quiet; text: "Silent"; strong: true; anchors.verticalCenter: parent.verticalCenter; BarTip { say: root.dndTip } }
       Sep {}
       }
-      Label { visible: Ui.focusMode; text: "Focus"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter; BarTip { say: "Focus mode · turn it off in the launcher" } }
+      Label { visible: Quiet.focusMode; text: "Focus"; tone: "muted"; anchors.verticalCenter: parent.verticalCenter; BarTip { say: "Focus mode · turn it off in the launcher" } }
       Clickable {
         id: clock
         onClicked: calPanel.toggle(clock)

@@ -1,71 +1,48 @@
 import QtQuick
+import Quickshell
 import "../theme"
 import "../services"
+import "../bar"
+import "../desktop"
 
-// Small live picture of the desktop: bar, now playing and the display along
-// the bottom, as they are set on this page.
+// Small live picture of the desktop: the real bar and the real desktop
+// widgets, scaled. Nothing is redrawn by hand, so the preview cannot drift
+// from the surfaces it describes. Clicks stay here (an overlay eats them) so
+// the bar in the picture does not open panels inside the Settings window.
 Rectangle {
   id: root
   readonly property real k: 0.14
-  readonly property bool side: Theme.barStyle.left
-  readonly property real bar: Math.round((side ? 56 : 40) * k)
-  readonly property real margin: 5
+  readonly property bool wall: Settings.wallpaperMode
+  readonly property bool sideBar: Theme.barStyle.left
   width: Math.round(1920 * k); height: Math.round(1080 * k)
   color: Theme.paper
   clip: true
-  // Wallpaper mode: the picture, and the tiles float at the bottom right.
-  Image { visible: Settings.wallpaperMode; anchors.fill: parent; source: Settings.wallpaper; fillMode: Image.PreserveAspectCrop; asynchronous: true }
-  readonly property bool wall: Settings.wallpaperMode
-  readonly property bool pills: Theme.barStyle.floating
 
-  Grid {
-    y: root.side ? 6 : 2
-    anchors { left: root.pills ? undefined : parent.left; leftMargin: root.side ? 2 : 6; horizontalCenter: root.pills ? parent.horizontalCenter : undefined }
-    columns: root.side ? 1 : 9; spacing: 4
-    Repeater { model: 9; Rectangle { required property int index; width: 3; height: 3; color: index === 0 ? Theme.ink : Theme.inkMuted } }
+  Image { visible: root.wall; anchors.fill: parent; source: Settings.wallpaper; fillMode: Image.PreserveAspectCrop; asynchronous: true }
+
+  // The bar at full size, scaled down. Its own side and shape decide the rest.
+  Item {
+    id: barBox
+    width: root.sideBar ? Theme.barWidth : 1920
+    height: root.sideBar ? 1080 : 40
+    transform: Scale { xScale: root.k; yScale: root.k }
+    BarContent { anchors.fill: parent }
   }
-  Rectangle { visible: !root.side; anchors.right: parent.right; anchors.rightMargin: root.pills ? 4 : 6; y: 3; width: 26; height: 3; color: Theme.ink }
-  // The two pills of the floating bar.
-  Rectangle { visible: root.pills; anchors.horizontalCenter: parent.horizontalCenter; y: 0; width: 48; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
-  Rectangle { visible: root.pills; anchors.right: parent.right; anchors.rightMargin: 2; y: 0; width: 34; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
 
-  Column {
-    anchors { left: parent.left; right: parent.right; leftMargin: (root.side ? root.bar : 0) + root.margin; rightMargin: root.margin }
-    anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
-    spacing: 2
-    Rectangle {
-      visible: Settings.mediaWidget
-      width: parent.width * 0.42; height: 15; color: root.wall ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface; radius: root.wall ? 3 : 0
-      Rectangle { x: 4; y: 4; width: 36; height: 2; color: Theme.ink }
-      Rectangle { x: 4; y: 9; width: 50; height: 2; color: Theme.link }
-    }
-    Rectangle {
-      visible: Settings.clockWidget || Settings.systemWidget
-      width: root.wall ? parent.width * 0.6 : parent.width; height: 46; color: root.wall ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface; radius: root.wall ? 3 : 0
-      Text {
-        id: time
-        visible: Settings.clockWidget
-        x: 5; y: 2
-        text: Time.time; color: Theme.ink
-        font.family: Theme.dots; font.weight: Font.Black; font.pixelSize: 26
-        renderType: Text.NativeRendering
-      }
-      Rectangle { visible: time.visible && Settings.sunWidget; x: 6; y: 37; width: time.width - 4; height: 2; color: Theme.ink }
-      Row {
-        visible: Settings.systemWidget
-        x: time.visible ? time.width + 18 : 6; y: 8; spacing: 8
-        readonly property real each: (parent.width - x - 6 - 3 * spacing) / 4
-        Repeater {
-          model: [Theme.compute, Theme.store, Theme.store, Theme.compute]
-          Column {
-            required property color modelData
-            width: parent.each; spacing: 4
-            Rectangle { width: 12; height: 2; color: modelData }
-            Rectangle { width: 16; height: 8; color: Theme.ink }
-            Rectangle { width: parent.width; height: 5; color: modelData }
-          }
-        }
-      }
+  // The desktop widgets at full size, at the bottom, scaled down.
+  Item {
+    id: deskBox
+    width: 1920; height: 420
+    anchors.bottom: parent.bottom
+    transform: Scale { xScale: root.k; yScale: root.k; origin.y: 420 }
+    DesktopTiles {
+      x: root.sideBar ? Theme.barWidth + Theme.gapL : Theme.gapL
+      width: 1920 - x - Theme.gapL
+      anchors.bottom: parent.bottom
+      live: false; clear: false; floating: root.wall; windowHeight: 1080
     }
   }
+
+  // Clicks and wheel stay on the picture, not on the real controls inside it.
+  MouseArea { anchors.fill: parent; hoverEnabled: true; onWheel: (w) => w.accepted = true; onClicked: (m) => m.accepted = true }
 }

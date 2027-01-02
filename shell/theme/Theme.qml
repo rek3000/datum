@@ -54,8 +54,15 @@ Singleton {
   readonly property color track: t.track ?? "#C6CED0"          // the unlit part of a meter
   readonly property color ink: t.ink ?? "#101619"
   readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.74)
+  // Qt reads an 8-digit hex color as #AARRGGBB; palette files use CSS order
+  // (#RRGGBBAA), so alpha tokens go through here.
+  function css(s, fallback) {
+    if (!s) return fallback
+    if (s.length === 9) return Qt.rgba(parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255, parseInt(s.slice(7, 9), 16) / 255)
+    return s
+  }
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.10)   // hover
-  readonly property color seam: t.seam ?? Qt.alpha(ink, 0.07)  // between rows of a list
+  readonly property color seam: css(t.seam, Qt.alpha(ink, 0.07))  // between rows of a list
   readonly property color edge: Qt.tint(paperRaised, Qt.alpha(ink, 0.09))    // around a floating thing
   readonly property color focus: ink                           // keyboard focus
   readonly property color signal: t.signal ?? "#D62C15"     // fills and lines
@@ -130,6 +137,8 @@ Singleton {
   // Wallpaper mode: the widgets float on rounded tiles, the floating bar rounds
   // its two pills, and a scrim (a black gradient) darkens the top and bottom.
   readonly property int roundTile: 14
+  // The fill of a floating thing on a wallpaper (tiles, floating-bar pills).
+  readonly property color glass: Qt.alpha(paperRaised, 0.86)
   readonly property color scrim: "#000000"
 
   // Motion (see docs/design-language.md)

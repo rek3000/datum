@@ -14,15 +14,11 @@ Tile {
   property bool clock: true
   property bool system: true
   property bool sun: true
-  // floating: on a wallpaper, a rounded translucent tile.
-  property bool floating: false
   readonly property bool polling: live && system
   onPollingChanged: Stats.active = polling
   Component.onCompleted: Stats.active = polling
   Component.onDestruction: Stats.active = false
   pad: Theme.gapL
-  fill: floating ? Qt.alpha(Theme.paperRaised, 0.86) : Theme.surface
-  radius: floating ? Theme.roundTile : 0
   readonly property bool wide: !clock || !system || width >= 1080
   readonly property real gap: 36
   readonly property int nowMin: Time.now.getHours() * 60 + Time.now.getMinutes()

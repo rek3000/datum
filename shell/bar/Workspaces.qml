@@ -14,12 +14,10 @@ Item {
   property var screen: null
   property bool vertical: false
   property bool tips: true
-  // compact: 20 px cells with the number and one dot per app, no icons. For
-  property bool compact: false
   readonly property var list: Compositor.workspacesOn(screen).map((w) => Object.assign(w, { apps: Compositor.appsOn(w.id) }))
   // Places for icons on each workspace. Fewer when many apps are open, so that
   // the strip stays clear of the title and the read-outs.
-  readonly property int most: compact ? 0 : vertical ? 2 : [4, 3, 2].find((n) => list.reduce((sum, w) => sum + Math.min(n, w.apps.length), 0) <= 12) ?? 1
+  readonly property int most: vertical ? 2 : [4, 3, 2].find((n) => list.reduce((sum, w) => sum + Math.min(n, w.apps.length), 0) <= 12) ?? 1
   implicitWidth: grid.width; implicitHeight: grid.height
 
   // The app that the pointer carries, and the workspace under it.
@@ -62,13 +60,12 @@ Item {
         readonly property var ws: root.list[index] ?? ({ id: 0, label: "", active: false, urgent: false, windows: false, apps: [] })
         readonly property bool target: root.carried !== null && root.over === cell
         // "+2" takes the place of an icon, so it is never "+1".
-        readonly property int shown: root.compact ? 0 : ws.apps.length <= root.most ? ws.apps.length : root.most - 1
-        implicitWidth: root.compact ? Math.max(22, items.width + 10) : root.vertical ? 50 : Math.max(30, items.width + 12)
-        implicitHeight: root.compact ? 18 : root.vertical ? 32 : 30
-        radius: root.compact ? height / 2 : 0
-        kind: ws.active ? (root.compact ? "inverse" : "on") : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
+        readonly property int shown: ws.apps.length <= root.most ? ws.apps.length : root.most - 1
+        implicitWidth: root.vertical ? 50 : Math.max(30, items.width + 12)
+        implicitHeight: root.vertical ? 32 : 30
+        kind: ws.active ? "on" : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
         line: target ? Theme.focusRing : 0
-        tipBar: true; litSide: root.vertical && !root.compact
+        tipBar: true; litSide: root.vertical
         tip: root.tips && !root.carried ? ws.apps.map((a) => a.windows.length > 1 ? a.name + " (" + a.windows.length + ")" : a.name).join(", ") : ""
         onClicked: Compositor.focusWorkspace(ws.id)
         onWheel: (w) => Compositor.cycleWorkspace(w.angleDelta.y < 0 ? 1 : -1)
@@ -79,17 +76,10 @@ Item {
           Label {
             anchors.verticalCenter: parent.verticalCenter
             text: root.vertical ? String(cell.ws.label) : String(cell.ws.label)
-            size: root.compact ? Theme.sizeLabel : root.vertical ? Theme.sizeRow : Theme.sizeHint
+            size: root.vertical ? Theme.sizeRow : Theme.sizeHint
             color: cell.textColor; strong: cell.ws.active
           }
-          Row {
-            visible: root.compact
-            spacing: 3
-            anchors.verticalCenter: parent.verticalCenter
-            Repeater { model: Math.min(3, cell.ws.apps.length); Rectangle { required property int index; width: 3; height: 3; radius: 2; color: cell.textColor; opacity: index === 2 && cell.ws.apps.length > 3 ? 0.5 : 1 } }
-          }
           Repeater {
-            visible: !root.compact
             model: cell.shown
             AppIcon {
               id: app
@@ -114,14 +104,13 @@ Item {
                   root.carry(root.carried, mapToItem(root, e.x, e.y));
                 }
                 onReleased: { if (held) root.drop(cell.ws.id); else if (app.of) Compositor.focusNext(app.of.windows); held = false; }
-                enabled: !root.compact
                 onCanceled: { held = false; root.carried = null; root.over = null; }
                 Component.onDestruction: if (held) { root.carried = null; root.over = null; }
               }
             }
           }
           Label {
-            visible: !root.compact && cell.ws.apps.length > cell.shown
+            visible: cell.ws.apps.length > cell.shown
             anchors.verticalCenter: parent.verticalCenter
             text: "+" + (cell.ws.apps.length - cell.shown); size: Theme.sizeCaption; color: cell.textColor
           }
