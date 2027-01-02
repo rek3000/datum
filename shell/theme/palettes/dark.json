@@ -16,5 +16,6 @@
   "link": "#BE95FF",
   "borderActive": "#7D8A92",
   "borderInactive": "#F1F6F81A",
+  "scrim": "#000000",
   "seam": "#F1F6F812"
 }

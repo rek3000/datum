@@ -5,7 +5,7 @@ use std::path::Path;
 pub const FILES: [&str; 2] = ["light", "dark"];
 
 /// Hex color tokens every palette must have.
-pub const COLORS: [&str; 15] = [
+pub const COLORS: [&str; 16] = [
     "paper",
     "surface",
     "paperRaised",
@@ -20,6 +20,7 @@ pub const COLORS: [&str; 15] = [
     "link",
     "borderActive",
     "borderInactive",
+    "scrim",
     "seam",
 ];
 

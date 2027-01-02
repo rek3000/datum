@@ -34,6 +34,7 @@ A value that is not a token is a bug, unless this file lists it as an exception.
 | `ink` | `#101619` | `#F1F6F8` | Text, and lit things without a color of their own |
 | `inkMuted` | ink at 74% | ink at 66% | Hints, captions, secondary values |
 | `inkFaint` | ink at 10% | ink at 12% | Hover tint. Never text |
+| `scrim` | `#000000` | `#000000` | The wallpaper scrim under the bar and above the bottom edge |
 | `seam` | ink at 7% | ink at 7% | The line between two rows of a list |
 | `edge` | ink at 9% | ink at 9% | The quiet edge of a floating thing |
 | `focus` | ink | ink | Keyboard focus |

@@ -26,7 +26,9 @@ Singleton {
     onFileChanged: reload()
   }
 
-  property var t: ({})
+  // blockLoading fills the file before bindings run; parse it here so the
+  // first color evaluation already has the palette.
+  property var t: { try { const s = themeFile.text(); return s ? JSON.parse(s) : ({}); } catch (e) { return ({}); } }
 
   FileView {
     id: themeFile
@@ -35,37 +37,43 @@ Singleton {
     watchChanges: true
     onFileChanged: reload()
     onLoaded: {
-      try { root.t = JSON.parse(text()); } catch (e) { console.warn("datum: bad palette", e); }
+      let o;
+      try { o = JSON.parse(text()); } catch (e) { console.error("datum: palette " + root.themeName + ": " + e); root.t = ({}); return; }
+      const need = ["paper", "surface", "paperRaised", "well", "track", "ink", "inkMutedAlpha", "inkFaintAlpha",
+        "seam", "scrim", "signal", "signalText", "signalInk", "compute", "store", "link"];
+      const miss = need.filter((k) => !(k in o));
+      if (miss.length) console.error("datum: palette " + root.themeName + " missing: " + miss.join(", "));
+      root.t = o;
     }
   }
 
   // Four layers, darkest first in dark mode: paper, surface, paperRaised, well.
-  readonly property color paper: t.paper ?? "#CFD5D7"
-  readonly property color surface: t.surface ?? "#E2E7E8"
-  readonly property color paperRaised: t.paperRaised ?? "#EEF2F2"
-  readonly property color well: t.well ?? "#D3DADC"
-  readonly property color track: t.track ?? "#C6CED0"          // the unlit part of a meter
-  readonly property color ink: t.ink ?? "#101619"
-  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.74)
+  // No fallbacks: a missing key is logged above and the validator catches it.
+  readonly property color paper: t.paper
+  readonly property color surface: t.surface
+  readonly property color paperRaised: t.paperRaised
+  readonly property color well: t.well
+  readonly property color track: t.track          // the unlit part of a meter
+  readonly property color ink: t.ink
+  readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha)
   // Qt reads an 8-digit hex color as #AARRGGBB; palette files use CSS order
   // (#RRGGBBAA), so alpha tokens go through here.
-  function css(s, fallback) {
-    if (!s) return fallback
-    if (s.length === 9) return Qt.rgba(parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255, parseInt(s.slice(7, 9), 16) / 255)
-    return s
+  function css(s) {
+    if (!s || s.length !== 9) return s
+    return Qt.rgba(parseInt(s.slice(1, 3), 16) / 255, parseInt(s.slice(3, 5), 16) / 255, parseInt(s.slice(5, 7), 16) / 255, parseInt(s.slice(7, 9), 16) / 255)
   }
-  readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.10)   // hover
-  readonly property color seam: css(t.seam, Qt.alpha(ink, 0.07))  // between rows of a list
+  readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha)   // hover
+  readonly property color seam: css(t.seam)  // between rows of a list
   readonly property color edge: Qt.tint(paperRaised, Qt.alpha(ink, 0.09))    // around a floating thing
   readonly property color focus: ink                           // keyboard focus
-  readonly property color signal: t.signal ?? "#D62C15"     // fills and lines
-  readonly property color signalText: t.signalText ?? "#B3240F"   // red words: 4.5:1 on paper
-  readonly property color signalInk: t.signalInk ?? "#FFFFFF"   // on a red fill. Not "onSignal": QML reads on... as a handler
+  readonly property color signal: t.signal     // fills and lines
+  readonly property color signalText: t.signalText   // red words: 4.5:1 on paper
+  readonly property color signalInk: t.signalInk   // on a red fill. Not "onSignal": QML reads on... as a handler
   // Data channels, for live data only: compute (CPU, power), store (memory,
   // disk, charge), link (network, audio, display).
-  readonly property color compute: t.compute ?? "#2347C4"
-  readonly property color store: t.store ?? "#0A6F40"
-  readonly property color link: t.link ?? "#6730C0"
+  readonly property color compute: t.compute
+  readonly property color store: t.store
+  readonly property color link: t.link
 
   // Type. look.face is "geist", "sometype" or an installed font; look.mono "" follows it.
   readonly property string sans: Look.face === "geist" ? "Geist" : Look.face === "sometype" ? "Sometype Mono" : Look.face
@@ -109,7 +117,7 @@ Singleton {
   readonly property int roundTile: 14
   // The fill of a floating thing on a wallpaper (tiles, floating-bar pills).
   readonly property color glass: Qt.alpha(paperRaised, 0.86)
-  readonly property color scrim: "#000000"
+  readonly property color scrim: t.scrim
 
   // Motion (see docs/design-language.md)
   // Reduce motion (look.reduceMotion): every change shows at once, nothing
