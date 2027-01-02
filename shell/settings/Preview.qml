@@ -20,9 +20,8 @@ Rectangle {
   readonly property bool ruler: Theme.barRuler
 
   Grid {
-    x: root.side ? 2 : root.pills ? 0 : 6; y: root.side ? 6 : 2
-    anchors.horizontalCenter: root.pills ? parent.horizontalCenter : undefined
-    spacing: root.pills ? 3 : 4
+    y: root.side ? 6 : 2
+    anchors { left: root.pills ? undefined : parent.left; leftMargin: root.side ? 2 : 6; horizontalCenter: root.pills ? parent.horizontalCenter : undefined }
     columns: root.side ? 1 : 9; spacing: 4
     Repeater { model: 9; Rectangle { required property int index; width: 3; height: 3; color: index === 0 ? Theme.ink : Theme.inkMuted } }
   }
@@ -33,9 +32,7 @@ Rectangle {
   Rectangle { visible: root.ruler; anchors { left: parent.left; right: parent.right; top: parent.top } height: 4; color: Theme.paper }
 
   Column {
-    x: (root.side ? root.bar : 0) + root.margin
-    width: parent.width - x - root.margin
-    anchors.right: root.wall ? parent.right : undefined
+    anchors { left: parent.left; right: parent.right; leftMargin: (root.side ? root.bar : 0) + root.margin; rightMargin: root.margin }
     anchors.bottom: parent.bottom; anchors.bottomMargin: root.margin
     spacing: 2
     Rectangle {
