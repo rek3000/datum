@@ -116,7 +116,7 @@ Page {
       required property string modelData
       readonly property var e: root.bri.external?.[modelData] ?? {}
       label: modelData
-      hint: e.soft ? "This screen ignores DDC/CI. Dimmed in software." : "Hardware brightness over DDC/CI, bus " + e.bus + "."
+      hint: e.soft ? "Software dimming (ignores DDC/CI)." : "DDC/CI, bus " + e.bus + "."
       Bright { output: modelData; level: e.value ?? -1 }
     }
   }
@@ -124,13 +124,13 @@ Page {
   Section { name: "Night filter" }
   SettingRow {
     label: "Night filter"
-    hint: "Warms every screen."
+    hint: ""
     value: !root.night.enabled && root.nightActive ? "On now by schedule" : ""
     Toggle { checked: root.night.enabled; onToggled: (c) => { root.setNight("enabled", c); Status.show("Night filter · " + (c ? "on" : "off"), () => root.setNight("enabled", !c)); } }
   }
   SettingRow {
     label: "Schedule"
-    hint: "On every day between the two times. Sunset and sunrise follow the sun at your place."
+    hint: "Sunset and sunrise follow your place."
     Toggle { checked: root.night.scheduled; onToggled: (c) => { root.setNight("scheduled", c); Status.show("Schedule · " + (c ? "on" : "off"), () => root.setNight("scheduled", !c)); } }
   }
   SettingRow {
@@ -147,7 +147,7 @@ Page {
   }
   SettingRow {
     label: "Warmth"
-    hint: "2500 K is warmest, 6500 K is neutral."
+    hint: "2500 K warm, 6500 K neutral."
     // Marker, red as in the bar's panel: left is warm, right is neutral.
     Level {
       mode: "marker"; accent: true

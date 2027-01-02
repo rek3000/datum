@@ -96,7 +96,7 @@ Page {
   }
   SettingRow {
     label: "Look for new versions"
-    hint: "Once a day, DATUM reads the version list on GitHub. It never installs by itself."
+    hint: "Checks GitHub once a day."
     Toggle { checked: Settings.value("updates.check"); onToggled: (c) => Settings.set("updates.check", c) }
   }
 

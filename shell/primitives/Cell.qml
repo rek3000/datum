@@ -35,6 +35,7 @@ Box {
   readonly property color light: Qt.alpha(Theme.ink, !interactive ? 0 : down ? 0.3 : hovered ? 0.12 : 0)
   color: kind === "active" ? Qt.tint(Theme.signal, light)
        : kind === "inverse" ? (down ? Qt.alpha(Theme.ink, 0.7) : hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
+       : kind === "on" ? Qt.tint(Theme.well, light)
        : kind === "outline" ? Qt.tint(Theme.well, light) : light
   stroke: Theme.focus
   Behavior on color { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }

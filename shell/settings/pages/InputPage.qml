@@ -109,12 +109,12 @@ Page {
   Section { name: "Keyboard" }
   SettingRow {
     label: "Repeat delay"
-    hint: "Wait before a held key repeats."
+    hint: ""
     Choice { options: root.opts([200, 250, 300, 400, 500, 600], root.delay, "ms"); current: root.delay; onPicked: (v) => root.setInput("repeatDelay", v) }
   }
   SettingRow {
     label: "Repeat rate"
-    hint: "Repeats per second."
+    hint: ""
     Choice { options: root.opts([20, 25, 30, 40, 50], root.rate, "/ s"); current: root.rate; onPicked: (v) => root.setInput("repeatRate", v) }
   }
   SettingRow {

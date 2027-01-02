@@ -20,7 +20,7 @@ ctl="$root/rust/target/release/datumctl"
 [ -x "$ctl" ] || { say "rig: build datumctl first (make rust)"; exit 1; }
 
 T=$(mktemp -d /tmp/datum-rig.XXXXXX)   # short: socket paths are limited
-C=$T/cfg; mkdir -p "$C/datum" "$T/run" "$T/state/datum" "$T/bin"
+C=$T/config; H=$T/hypr; mkdir -p "$C/datum" "$H" "$T/run" "$T/state/datum" "$T/bin"
 cat > "$C/datum/settings.json" <<JSON
 {"version":1,
  "look":{"face":"geist","mono":"","appColors":true,"reduceMotion":false},
@@ -31,14 +31,15 @@ cat > "$C/datum/settings.json" <<JSON
 JSON
 echo "${MODE:-dark}" > "$T/state/datum/mode"
 export XDG_CONFIG_HOME="$C" XDG_STATE_HOME="$T/state" XDG_RUNTIME_DIR="$T/run"
+"$ctl" look emit >/dev/null 2>&1 || true
 export PATH="$T/bin:$PATH" QT_QUICK_BACKEND=software DATUM_CLIP_DB="$T/state/datum/clipboard.db"
 >"$out/settings.log"
 ln -sf "$ctl" "$T/bin/datumctl"
 ln -sf "$root/bin/datum" "$T/bin/datum"
 
-ln -sfn "$root/hypr" "$C/datum"
+ln -sfn "$root/hypr" "$H/datum"
 cat > "$T/hyprland.lua" <<LUA
-package.path = "$C/?.lua;$C/?/init.lua;" .. package.path
+package.path = "$H/?.lua;$H/?/init.lua;" .. package.path
 hl.monitor({ output = "", mode = "1920x1080", position = "0x0", scale = 1 })
 hl.monitor({ output = "HD", mode = "1920x1080@60", position = "0x0", scale = 1 })
 require("datum.look")

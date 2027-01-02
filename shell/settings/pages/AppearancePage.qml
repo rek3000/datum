@@ -37,7 +37,7 @@ Page {
   Section { name: "Text" }
   SettingRow {
     label: "Text font"
-    hint: "All text. The time and large values are always in dots."
+    hint: ""
     Dropdown {
       textWidth: 240
       text: Theme.sans; options: root.faceNames; index: root.faceNames.indexOf(Theme.sans)
@@ -47,7 +47,7 @@ Page {
   }
   SettingRow {
     label: "Key font"
-    hint: "Keys, commands and code. Fixed-width fonts only."
+    hint: ""
     Dropdown {
       textWidth: 240
       text: Settings.value("look.mono") || root.monoNames[0]; options: root.monoNames
@@ -64,12 +64,12 @@ Page {
   }
   SettingRow {
     label: "Apps follow the mode"
-    hint: "Qt, KDE and libadwaita apps, browsers and Ghostty change with DATUM. Chrome needs a restart. Plasma keeps its own colors."
+    hint: "Qt, KDE, GTK and browsers."
     Toggle { checked: Settings.value("look.appColors"); onToggled: (c) => Settings.set("look.appColors", c) }
   }
   SettingRow {
     label: "Bar"
-    hint: "On top, or a column on the left with big workspace blocks."
+    hint: ""
     Choice {
       options: [{ label: "Top", value: "top" }, { label: "Left", value: "left" }]
       current: Settings.barSide
@@ -79,7 +79,7 @@ Page {
   SettingRow {
     visible: !Theme.barStyle.left
     label: "Bar shape"
-    hint: "Bar: the color of the screen. Floating: the screen stays clear, and the workspaces and the clock sit in two rounded pills. Best with a wallpaper."
+    hint: "Best with a wallpaper."
     Choice {
       options: [{ label: "Bar", value: "bar" }, { label: "Floating", value: "floating" }]
       current: Settings.barShape
@@ -89,14 +89,14 @@ Page {
 
   SettingRow {
     label: "Reduce motion"
-    hint: "Panels, windows and workspaces change at once. Nothing slides or spins."
+    hint: ""
     Toggle { checked: Settings.value("look.reduceMotion"); onToggled: (c) => Settings.set("look.reduceMotion", c) }
   }
 
   Section { name: "Desktop"; note: "Empty workspaces" }
   SettingRow {
     label: "Wallpaper"
-    hint: Settings.wallpaperMode ? "The widgets float on it. None is the dark glass of DATUM." : "A picture behind the empty desktop. The widgets then float on it."
+    hint: ""
     value: Settings.wallpaperMode ? Settings.wallpaper.split("/").pop() : ""
     Row {
       spacing: 8
@@ -107,7 +107,7 @@ Page {
   SettingRow {
     visible: Settings.wallpaperMode
     label: "Shade"
-    hint: "A dark band at the top and the bottom, so the bar and the widgets read on any picture."
+    hint: ""
     Toggle { checked: Settings.scrim; onToggled: (c) => Settings.set("desktop.scrim", c) }
   }
   SettingRow {
@@ -116,17 +116,17 @@ Page {
   }
   SettingRow {
     label: "System"
-    hint: "Processor, memory, disk and temperature."
+    hint: ""
     Toggle { checked: Settings.systemWidget; onToggled: (c) => Settings.set("desktop.system", c) }
   }
   SettingRow {
     label: "Daylight"
-    hint: "The station, with the sun and the moon of your place. Sunrise and sunset under the time."
+    hint: ""
     Toggle { checked: Settings.sunWidget; onToggled: (c) => Settings.set("desktop.sun", c) }
   }
   SettingRow {
     label: "Now playing"
-    hint: "Private and incognito players are never shown."
+    hint: "Hides private players."
     Toggle { checked: Settings.mediaWidget; onToggled: (c) => Settings.set("desktop.media", c) }
   }
 }

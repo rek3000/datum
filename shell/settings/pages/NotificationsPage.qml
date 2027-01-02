@@ -43,7 +43,7 @@ Page {
   Section { name: "Do not disturb" }
   SettingRow {
     label: "Do not disturb"
-    hint: "Only critical notifications pop up. The rest go to history."
+    hint: "Critical popups only; the rest go to history."
     Toggle { checked: root.st.dnd; onToggled: (c) => { root.ipc(["dnd", c ? "on" : "off"]); Status.show("Do not disturb · " + (c ? "on" : "off"), () => root.ipc(["dnd", c ? "off" : "on"])); } }
   }
   Section { name: "Turns on by itself"; note: root.st.auto ? "On now · " + root.st.auto : "" }
@@ -97,7 +97,7 @@ Page {
   Section { name: "History" }
   SettingRow {
     label: "History size"
-    hint: "Memory only. Cleared on restart."
+    hint: ""
     Choice { options: [20, 50, 100].map((v) => ({ label: String(v), value: v })); current: Settings.value("notifications.history"); onPicked: (v) => Settings.set("notifications.history", v) }
   }
   SettingRow {
@@ -108,7 +108,7 @@ Page {
   Section { name: "Test" }
   SettingRow {
     label: "Send a test"
-    hint: "Shows a real notification with a button. Click it to come back here."
+    hint: "Shows a test notification."
     Button {
       text: "Send"
       onClicked: Quickshell.execDetached(["notify-send", "-a", "DATUM Settings", "-h", "string:desktop-entry:org.quickshell", "-A", "default=Open", "-A", "ok=Looks good", "Test notification", "This is how notifications look. Hover to hold it, × to close."])

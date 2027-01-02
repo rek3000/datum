@@ -61,8 +61,8 @@ Item {
         readonly property bool target: root.carried !== null && root.over === cell
         // "+2" takes the place of an icon, so it is never "+1".
         readonly property int shown: ws.apps.length <= root.most ? ws.apps.length : root.most - 1
-        implicitWidth: root.vertical ? 50 : Math.max(30, items.width + 12)
-        implicitHeight: root.vertical ? 32 : 30
+        implicitWidth: root.vertical ? 50 : Math.max(Theme.barStyle.floating ? 28 : 30, items.width + 12)
+        implicitHeight: root.vertical ? 32 : Theme.barStyle.floating ? 26 : 28
         kind: ws.active ? "on" : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
         line: target ? Theme.focusRing : 0
         tipBar: true; litSide: root.vertical

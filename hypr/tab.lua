@@ -113,13 +113,14 @@ function M.register(name, match)
       -- Builds a fresh tab. rebuild() on a live element does not repaint a
       -- decoration, so a change replaces the whole element instead.
       local function build(text, cols, active, c)
+        -- A full-width title bar: the same width as the window, so stacked
+        -- windows line up and the border reads as one frame. The paint timer
+        -- repaints it when the window width changes.
+        local full_ = math.max(width(cols), w.size and w.size.x or 0)
         local box = ht.RectangleBuilder.begin()
           :color(ht.color(active and c.on or c.off))
-          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(cols), 1))
+          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, full_, 1))
           :commence()
-        -- A 1 px outline on three sides, in the window border's own colour, so
-        -- the tab and the window read as one shape. The top line is the lit
-        -- mark when focused; the bottom stays open onto the window's border.
         local function line(w_, h_, color, ...)
           local l = ht.RectangleBuilder.begin()
             :color(ht.color(color))
@@ -129,9 +130,23 @@ function M.register(name, match)
           for _, flag in ipairs({ ... }) do l:set_position_flag(flag, true) end
           box:add_child(l)
         end
-        line(width(cols), 1, active and c.ink or c.edgeOff, ht.HT_POSITION_FLAG_TOP)
-        line(1, M.HEIGHT - 1, active and c.edge or c.edgeOff, ht.HT_POSITION_FLAG_LEFT, ht.HT_POSITION_FLAG_BOTTOM)
-        line(1, M.HEIGHT - 1, active and c.edge or c.edgeOff, ht.HT_POSITION_FLAG_RIGHT, ht.HT_POSITION_FLAG_BOTTOM)
+        local edge = active and c.edge or c.edgeOff
+        local top = ht.RectangleBuilder.begin()
+          :color(ht.color(active and c.ink or c.edgeOff))
+          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, full_, 1))
+          :commence()
+        top:set_position_mode(ht.HT_POSITION_ABSOLUTE)
+        top:set_position_flag(ht.HT_POSITION_FLAG_TOP, true)
+        box:add_child(top)
+        line(1, M.HEIGHT - 1, edge, ht.HT_POSITION_FLAG_LEFT, ht.HT_POSITION_FLAG_BOTTOM)
+        line(1, M.HEIGHT - 1, edge, ht.HT_POSITION_FLAG_RIGHT, ht.HT_POSITION_FLAG_BOTTOM)
+        local bottom = ht.RectangleBuilder.begin()
+          :color(ht.color(edge))
+          :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, full_, 1))
+          :commence()
+        bottom:set_position_mode(ht.HT_POSITION_ABSOLUTE)
+        bottom:set_position_flag(ht.HT_POSITION_FLAG_BOTTOM, true)
+        box:add_child(bottom)
         local txt = ht.TextBuilder.begin()
           :text(text)
           :color(ht.color(active and c.ink or c.muted))
@@ -171,7 +186,7 @@ function M.register(name, match)
         local focused = hl.get_active_window()
         local text, cols = label(w)
         local active = focused ~= nil and focused == w
-        local key = text .. "|" .. tostring(active) .. "|" .. m .. "|" .. last_face
+        local key = text .. "|" .. tostring(active) .. "|" .. m .. "|" .. last_face .. "|" .. tostring(w.size and w.size.x or 0)
         if key == shown then return end
         shown = key
         deco.root:clear_children()

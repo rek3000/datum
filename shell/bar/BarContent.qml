@@ -15,6 +15,11 @@ Rectangle {
   implicitWidth: Theme.barWidth
 
   color: Theme.barStyle.floating ? "transparent" : Theme.paper
+  readonly property bool fl: Theme.barStyle.floating
+  readonly property int itemH: fl ? 32 : Theme.barHeight
+  // A quiet seam along the bar edge in the solid shape.
+  Rule { visible: !root.fl && !Theme.barStyle.left; anchors { left: parent.left; right: parent.right; bottom: parent.bottom } }
+  Rule { visible: !root.fl && Theme.barStyle.left; vertical: true; anchors { top: parent.top; bottom: parent.bottom; right: parent.right } }
 
   component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
@@ -30,10 +35,10 @@ Rectangle {
     signal clicked()
     signal wheel(int steps)
     // As tall as the bar, so the screen edge is part of the target.
-    implicitWidth: kv.implicitWidth; implicitHeight: Theme.barHeight
+    implicitWidth: kv.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ro; color: Qt.alpha(Theme.ink, 0.18) }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
+    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: root.opener === ro; color: Theme.well }
     Row {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
@@ -110,10 +115,10 @@ Rectangle {
     property string say: ""           // hover tip
     property var sayKeys: []
     signal clicked()
-    implicitWidth: rowIn.implicitWidth; implicitHeight: Theme.barHeight
+    implicitWidth: rowIn.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: 5; anchors.bottomMargin: 5; visible: root.opener === ck; color: Qt.alpha(Theme.ink, 0.18) }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
+    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 4 : 5; anchors.bottomMargin: root.fl ? 4 : 5; visible: root.opener === ck; color: Theme.well }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
     MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
     BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }
@@ -184,21 +189,21 @@ Rectangle {
     anchors.fill: parent
     visible: !Theme.barStyle.left
     // A sibling of the row: a pill inside a Row would make its width a loop.
-    component Pill: Rectangle {
+    component Pill: Item {
       property Item around
-      visible: Theme.barStyle.floating
-      color: Theme.glass
-      radius: height / 2
+      visible: root.fl
       x: around.x - 8; width: around.width + 16
       anchors { verticalCenter: around.verticalCenter }
-      height: around.height + 8
+      height: around.height
+      Rectangle { anchors.fill: parent; radius: height / 2; color: Theme.edge }
+      Rectangle { anchors.fill: parent; anchors.margins: 1; radius: height / 2; color: Theme.glass }
     }
     Pill { around: leftRow }
     Row {
       id: leftRow
-      property bool mid: Theme.barStyle.floating
-      anchors { left: mid ? undefined : parent.left; leftMargin: Theme.gapM; horizontalCenter: mid ? parent.horizontalCenter : undefined; verticalCenter: parent.verticalCenter }
-      spacing: Theme.barStyle.floating ? 4 : Theme.barStyle.spacing
+      property bool mid: root.fl
+      anchors { left: parent.left; leftMargin: mid ? 12 : Theme.gapM; verticalCenter: parent.verticalCenter }
+      spacing: mid ? 6 : Theme.barStyle.spacing
       // The mark opens the session menu.
       Clickable {
         say: root.logoTip; sayKeys: root.logoKeys
@@ -233,10 +238,10 @@ Rectangle {
       renderType: Text.NativeRendering
     }
 
-    Pill { around: rightRow; x: around.x - 8; width: around.width + 16 }
+    Pill { around: rightRow }
     Row {
       id: rightRow
-      anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
+      anchors { right: parent.right; rightMargin: root.fl ? 12 : Theme.gapM; verticalCenter: parent.verticalCenter }
       spacing: Theme.barStyle.spacing
       Row {
       spacing: 14
@@ -275,11 +280,12 @@ Rectangle {
       Clickable {
         id: clock
         onClicked: calPanel.toggle(clock)
-        // The desktop shows the date and the time: here only the way to the calendar.
-        PixelIcon { visible: root.desk; name: "calendar"; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome }
-        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 && !root.desk && Theme.barStyle.title; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
-        Label { visible: !root.desk; text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
-        Label { visible: !root.desk && Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter }
+        Row { spacing: 8; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0
+          Label { text: Time.day; tone: "muted"; size: Theme.sizeHint }
+          Label { text: Time.date; size: Theme.sizeHint }
+          Label { text: Time.time; strong: true; size: Theme.sizeBody }
+          Label { visible: Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption }
+        }
       }
     }
   }

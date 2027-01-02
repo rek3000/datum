@@ -41,12 +41,12 @@ Page {
   Section { name: "Clock" }
   SettingRow {
     label: "Clock"
-    hint: "Bar, desktop clock and lock screen."
+    hint: ""
     Choice { options: [{ label: "24 h", value: "24" }, { label: "12 h", value: "12" }]; current: Settings.value("time.clock"); onPicked: (v) => Settings.set("time.clock", v) }
   }
   SettingRow {
     label: "Date"
-    hint: "Date in the bar."
+    hint: ""
     Choice {
       options: ["dd.MM.yy", "yyyy-MM-dd", "MM/dd/yy"].map((f) => ({ label: Qt.formatDate(Time.now, f), value: f }))
       current: Settings.value("time.date"); onPicked: (v) => Settings.set("time.date", v)
@@ -60,14 +60,14 @@ Page {
   }
   SettingRow {
     label: "Week numbers"
-    hint: "ISO weeks down the left of the month."
+    hint: ""
     Toggle { checked: Settings.value("time.weekNumbers"); onToggled: (c) => Settings.set("time.weekNumbers", c) }
   }
 
   Section { name: "Time zone" }
   SettingRow {
     label: "Time zone"
-    hint: "Asks for your password. The shell restarts to follow."
+    hint: "Asks for your password; the shell restarts."
     say: root.zone
     Dropdown {
       textWidth: 240
@@ -81,7 +81,7 @@ Page {
   Section { name: "Place"; note: Sun.ready ? Sun.lat.toFixed(2) + ", " + Sun.lon.toFixed(2) : "" }
   SettingRow {
     label: "Place"
-    hint: "For the sun path, the calendar's daylight and the night filter at sunset. No location service: the time zone's city, or a place you set."
+    hint: "Used by the sun path and night filter. No location service."
     Choice {
       options: [{ label: "Time zone", value: "zone" }, { label: "By hand", value: "manual" }]
       current: Settings.value("place.mode")
@@ -103,7 +103,7 @@ Page {
   }
   SettingRow {
     label: "Latitude"
-    hint: "Degrees, north positive. Example: 10.78"
+    hint: "North positive. Example: 10.78"
     dim: Settings.value("place.mode") !== "manual"
     Field {
       fieldWidth: 120; mono: true
@@ -114,7 +114,7 @@ Page {
   }
   SettingRow {
     label: "Longitude"
-    hint: "Degrees, east positive. Example: 106.70"
+    hint: "East positive. Example: 106.70"
     dim: Settings.value("place.mode") !== "manual"
     Field {
       fieldWidth: 120; mono: true

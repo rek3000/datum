@@ -29,6 +29,9 @@ hl.config({
     },
   },
 
+  -- Focus moves to a window or workspace without dragging the pointer.
+  cursor = { no_warps = true, warp_on_change_workspace = 0 },
+
   decoration = {
     rounding = 0,
     shadow   = { enabled = false },

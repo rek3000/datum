@@ -287,7 +287,7 @@ Page {
   SettingRow {
     visible: root.on
     label: "Scale"
-    hint: "Larger makes text and windows bigger."
+    hint: ""
     Dropdown {
       function name(s) { const l = Displays.geo.logical(Object.assign({}, root.mon, { scale: s })); return Math.round(s * 100) + "%  (room for " + l.w + " × " + l.h + ")"; }
       options: root.mon ? root.scales.map((s) => name(s)) : []
@@ -310,7 +310,7 @@ Page {
   SettingRow {
     visible: root.on && root.places.length > 0
     label: "Position"
-    hint: "The same as dragging it."
+    hint: ""
     Dropdown {
       options: root.places.map((p) => p.text)
       index: Displays.geo.placeIndex(root.draft, root.selected)
@@ -323,14 +323,14 @@ Page {
   SettingRow {
     visible: root.on && root.shown.length > 1
     label: "Primary"
-    hint: "Desktop widgets, notifications and the tray show here."
+    hint: "Widgets, notifications and tray."
     value: root.primaryName === root.selected ? "This screen" : ""
     Button { visible: root.primaryName !== root.selected; text: "Make primary"; onClicked: root.setPrimary(root.selected) }
   }
   SettingRow {
     visible: !(root.mon?.disabled ?? true) && root.shown.some((m) => m.name !== root.selected)
     label: "Mirror"
-    hint: "Show another screen's picture on this one."
+    hint: "Duplicate another screen's picture."
     Choice {
       options: [{ label: "Off", value: "" }].concat(root.shown.filter((m) => m.name !== root.selected).map((m) => ({ label: m.name, value: m.name })))
       current: root.mon?.mirror ?? ""
@@ -340,7 +340,7 @@ Page {
   SettingRow {
     visible: root.on && (root.mon?.vrrCapable ?? false)
     label: "Variable refresh"
-    hint: "FreeSync. Lowers the refresh rate to match games and video."
+    hint: "FreeSync."
     Toggle { checked: root.mon?.vrrRule !== undefined ? root.mon.vrrRule > 0 : root.mon?.vrr ?? false; onToggled: (c) => root.edit(root.selected, { vrrRule: c ? 1 : 0 }, root.selected + " variable refresh " + (c ? "on" : "off")) }
   }
 

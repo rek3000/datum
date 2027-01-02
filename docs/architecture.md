@@ -122,28 +122,28 @@ datum/
 - Runtime state is in `~/.local/state/datum/`: mode, launcher counts, night
   filter, brightness, the kept monitor layout and the `hypr-*.lua` overrides.
 
-## Window decoration v3 (title tab)
+## Window decoration (title bar)
 
-The tab is off by default. `datum decoration tab` turns it on and
-`datum decoration border` turns it off. Both reload Hyprland. The tab needs a
+The title bar is off by default. `datum decoration tab` turns it on and
+`datum decoration border` turns it off. Both reload Hyprland. It needs a
 Hyprland build with `hl.decoration` and hyprtoolkit. Version 0.57.2 does not
 have them, and there the windows keep the plain border.
 
 - `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge. It is
-  24 px high with `reserved = true`, so tiled windows leave room for it.
-- The label is the window title, cut to 60 columns and to the window's width.
-  A window with no title shows its app class. The bar already shows the
-  workspace number, so the tab does not. Screenshots can hold private titles.
-- The focused window has a lighter tab with a 1 px lit line on top. Other windows
-  have a `surface` tab and muted text. A 1 px outline on the top, left and right
-  uses the window border's own colour (`borderActive` when focused,
-  `borderInactive` otherwise), so tab and window read as one shape. Colors follow
-  `~/.local/state/datum/mode`, which the tab reads once a second.
-- The tab has no bottom line: its foot stands on the window's top border. Windows
-  with a tab have square corners.
-- A press on the tab focuses the window and starts `deco:drag()`.
-- The compositor draws the tab in the same pass as the window, so the tab
-  cannot trail it. In a nested test, tab and window edge matched in all 60
+  24 px high and as wide as the window, with `reserved = true`, so tiled windows
+  leave room for it. Full-width bars line up when windows are tiled.
+- The label is the window title, centred, cut to 60 columns and to the window's
+  width. A window with no title shows its app class. The bar already shows the
+  workspace number. Screenshots can hold private titles.
+- The focused window has a lighter (`well`) bar with ink text and a 1 px ink
+  line on top. Other windows have a `surface` bar and muted text. A 1 px outline
+  in the window border colour (`borderActive` / `borderInactive`) joins the bar
+  to the window frame. Colours follow `~/.local/state/datum/mode`, which the bar
+  reads once a second.
+- The paint timer also repaints when the window width changes.
+- A press on the title bar focuses the window and starts `deco:drag()`.
+- The compositor draws the decoration in the same pass as the window, so it
+  cannot trail it. In a nested test, bar and window edge matched in all 60
   frames of an animated move (31 distinct positions).
 
 Facts about the toolkit:

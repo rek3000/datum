@@ -81,7 +81,7 @@ Page {
   Section { name: "Interface" }
   SettingRow {
     label: "Interface sounds"
-    hint: "A tick, a confirm and an error. Quiet during do not disturb."
+    hint: "Off during do not disturb."
     Toggle { checked: Settings.value("sound.ui"); onToggled: (c) => { Settings.set("sound.ui", c); if (c) Sounds.preview("confirm"); } }
   }
   SettingRow {

@@ -27,7 +27,7 @@ Item {
   readonly property bool hasControl: slot.visibleChildren.length > 0
   readonly property bool focusable: visible && !dim && hasControl
   width: parent?.width ?? 0
-  implicitHeight: Math.max(48, left.implicitHeight + 20, slot.childrenRect.height + 20)
+  implicitHeight: Math.max(44, left.implicitHeight + 16, slot.childrenRect.height + 16)
   z: focused ? 3 : hover.hovered ? 2 : 0
 
   HoverHandler { id: hover; onHoveredChanged: if (hovered) Status.row = root }

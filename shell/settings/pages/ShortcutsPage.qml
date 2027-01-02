@@ -98,7 +98,7 @@ Page {
   Section { name: "Find"; note: root.binds.length + " shortcuts · " + (root.conflicts.length ? root.conflicts.length + " conflicts" : "No conflicts") }
   SettingRow {
     label: "Filter"
-    hint: "Matches keys and actions, for example: super print."
+    hint: "Example: super print"
     Field { fieldWidth: 300; mono: true; onShownChanged: root.filter = shown }
   }
   SettingRow {

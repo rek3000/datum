@@ -23,20 +23,20 @@ FloatingWindow {
 
   // id, title, summary, file it writes, search keywords, phase, shell panel.
   readonly property var pages: [
-    { id: "appearance", group: "This computer", title: "Appearance", summary: "Fonts, mode and desktop tiles.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
-    { id: "displays", title: "Displays", summary: "Arrange screens, mode and scale. Changes wait for Apply.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
-    { id: "brightness", title: "Brightness and night", summary: "Screen brightness and the night filter.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
-    { id: "sound", title: "Sound", summary: "Devices, volume and apps.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
-    { id: "power", title: "Power", summary: "Idle timers, power profile, charge limit and battery warnings.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
-    { id: "network", group: "Connect", title: "Network", summary: "Wi-Fi, cable, tunnels and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
-    { id: "bluetooth", title: "Bluetooth", summary: "Pair, connect and forget devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
-    { id: "input", group: "Control", title: "Input", summary: "Pointer speed, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
-    { id: "shortcuts", title: "Shortcuts", summary: "Every key bind, with a conflict check.", keys: "keys binds keyboard shortcuts hotkeys" },
-    { id: "notifications", group: "System", title: "Notifications", summary: "Do not disturb, history and popups per app.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
-    { id: "apps", title: "Default apps", summary: "Apps that open links, files and mail.", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
-    { id: "startup", title: "Startup", summary: "Apps that start at login.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
-    { id: "time", title: "Time and place", summary: "Clock, calendar, time zone and the place for the sun.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
-    { id: "about", title: "About", summary: "Versions, updates, resources and files.", keys: "version updates upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
+    { id: "appearance", group: "This computer", title: "Appearance", icon: "sun", summary: "Theme, bar and desktop.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
+    { id: "displays", title: "Displays", icon: "screen", summary: "Screens and layout.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
+    { id: "brightness", title: "Brightness and night", icon: "moon", summary: "Brightness and night light.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
+    { id: "sound", title: "Sound", icon: "vol", summary: "Volume and sounds.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
+    { id: "power", title: "Power", icon: "power", summary: "Idle, profile and battery.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
+    { id: "network", group: "Connect", title: "Network", icon: "wifi", summary: "Wi-Fi and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
+    { id: "bluetooth", title: "Bluetooth", icon: "bt", summary: "Devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
+    { id: "input", group: "Control", title: "Input", icon: "mouse", summary: "Mouse, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
+    { id: "shortcuts", title: "Shortcuts", icon: "keys", summary: "Keys and bindings.", keys: "keys binds keyboard shortcuts hotkeys" },
+    { id: "notifications", group: "System", title: "Notifications", icon: "bell", summary: "Popups, history and do not disturb.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
+    { id: "apps", title: "Default apps", icon: "grid", summary: "Default apps.", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
+    { id: "startup", title: "Startup", icon: "play", summary: "Login apps.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
+    { id: "time", title: "Time and place", icon: "clock", summary: "Clock, calendar and place.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
+    { id: "about", title: "About", icon: "info", summary: "Version and updates.", keys: "version updates upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
@@ -231,13 +231,8 @@ FloatingWindow {
       id: side
       width: root.narrow ? 208 : 240; height: parent.height
       Rectangle { anchors.fill: parent; color: Theme.surface }
-      Row {
-        x: 16; y: 18; spacing: 10
-        Mark { anchors.verticalCenter: parent.verticalCenter }
-        Label { text: "Settings"; strong: true }
-      }
       Box {
-        x: 16; y: 48; width: parent.width - 32; height: Theme.controlM
+        x: 12; y: 14; width: parent.width - 24; height: Theme.controlM
         color: Theme.track
         line: search.activeFocus ? Theme.focusRing : 0; stroke: Theme.focus
         Label { x: 8; anchors.verticalCenter: parent.verticalCenter; text: "/"; tone: "muted" }
@@ -269,7 +264,7 @@ FloatingWindow {
       Flickable {
         id: list
         visible: root.query === ""
-        y: 93; width: parent.width - 1; height: parent.height - y
+        y: 58; width: parent.width - 1; height: parent.height - y
         contentHeight: pageList.height + 16
         clip: true; boundsBehavior: Flickable.StopAtBounds
         function show(r) { contentY = Math.max(0, Math.min(contentHeight - height, Math.max(r.y + r.height + 8 - height, Math.min(contentY, r.y - 8)))); }
@@ -287,18 +282,24 @@ FloatingWindow {
             width: parent.width
             Item {
               visible: !!item.modelData.group
-              width: parent.width; height: item.index === 0 ? 32 : 40
-              Label { x: 16; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted" }
+              width: parent.width; height: item.index === 0 ? 28 : 34
+              Label { x: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 6; text: item.modelData.group ? item.modelData.group : ""; size: Theme.sizeCaption; tone: "muted"; strong: true }
             }
             Rectangle {
               width: parent.width; height: Theme.controlM
               color: item.on ? Theme.well : hover.containsMouse ? Theme.inkFaint : "transparent"
               Lit { side: true; visible: item.on }
-              Text {
-                x: 16; height: parent.height; verticalAlignment: Text.AlignVCenter
-                text: item.modelData.title
-                font.family: Theme.sans; font.pixelSize: Theme.sizeBody
-                color: Theme.ink; renderType: Text.NativeRendering
+              Row {
+                x: 14; anchors.verticalCenter: parent.verticalCenter
+                spacing: 10
+                PixelIcon { name: item.modelData.icon ?? ""; anchors.verticalCenter: parent.verticalCenter; color: item.on ? Theme.ink : Theme.inkMuted }
+                Text {
+                  anchors.verticalCenter: parent.verticalCenter
+                  text: item.modelData.title
+                  font.family: Theme.sans; font.pixelSize: Theme.sizeBody
+                  color: item.on ? Theme.ink : Theme.inkMuted
+                  renderType: Text.NativeRendering
+                }
               }
               Rectangle {   // needs attention
                 visible: !!root.attention[item.modelData.id]
@@ -313,13 +314,13 @@ FloatingWindow {
       }
       Text {
         visible: root.query !== "" && !root.results.length
-        x: 16; y: 108; text: "No settings match"
+        x: 16; y: 74; text: "No settings match"
         font.family: Theme.sans; font.pixelSize: Theme.sizeBody; color: Theme.inkMuted; renderType: Text.NativeRendering
       }
       ListView {
         id: results
         visible: root.query !== ""
-        y: 93; width: parent.width - 1; height: parent.height - y
+        y: 58; width: parent.width - 1; height: parent.height - y
         clip: true; boundsBehavior: Flickable.StopAtBounds
         highlightMoveDuration: 0
         model: root.results
@@ -339,7 +340,7 @@ FloatingWindow {
           MouseArea { id: hitMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: root.open(hit.modelData.page, hit.modelData.anchor) }
         }
       }
-      ScrollBar { view: results.visible ? results : list; anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 97; bottom: parent.bottom; bottomMargin: 4 } }
+      ScrollBar { view: results.visible ? results : list; anchors { right: parent.right; rightMargin: 4; top: parent.top; topMargin: 62; bottom: parent.bottom; bottomMargin: 4 } }
     }
 
     // ---- page ----

@@ -41,7 +41,7 @@ Page {
   }
   SettingRow {
     label: "Add"
-    hint: "A command, for example: steam -silent."
+    hint: "For example: steam -silent"
     Row {
       spacing: 6
       Box {

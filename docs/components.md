@@ -7,20 +7,21 @@ are Quickshell modules unless the text says otherwise. Sizes and colors are in
 ## 1. Bar
 
 The bar is a 40 px strip along the top, or a 56 px column on the left (Settings >
-Appearance). It has the color of the screen and no edge.
+Appearance). In the solid shape it has the color of the screen and a 1 px seam
+on its inner edge.
 
 The top bar has two shapes (`bar.shape`):
 
 | Shape | Look |
 |---|---|
 | Bar | 40 px, the color of the screen. Workspace cells with app icons, the window title in the middle. |
-| Floating | 40 px of clear screen. Two rounded pills: the mark and the workspaces in the middle, tray and time at the right. No title. Made for a wallpaper. |
+| Floating | 40 px of clear screen. Two rounded pills, 32 px high with a 1 px edge: mark and workspaces at the left, tray, status and time at the right. No title. Made for a wallpaper. |
 
 | Zone | Content |
 |---|---|
 | Left | Mark (opens the session menu), workspace cells |
 | Center | Title of the active window, if the windows have no title tabs |
-| Right | Tray icons, status read-outs, date and time. When the desktop shows the time, a calendar icon takes its place |
+| Right | Tray icons, status read-outs, date and time |
 
 - Data: `Quickshell.Hyprland` (workspaces, active window),
   `Quickshell.Services.UPower`, `Quickshell.Services.Pipewire` and `nmcli`.
@@ -69,6 +70,8 @@ to 9, and its bar shows only those.
 | Super+G | Switch between the floating and the tiled windows, as in niri |
 | Alt+Tab | Focus the next window on this workspace, also a floating one, as in dwm |
 
+- Focus changes never move the pointer (`cursor.no_warps`): clicking a
+  workspace or a window leaves the mouse where it is.
 - Each screen has nine workspaces.
 - The bar shows all the workspaces, also the empty ones. Beside a number are the icons of the apps
   on that workspace, one for each app. An app without an icon shows its first
@@ -179,7 +182,7 @@ as sensitive. Plasma keeps its own history in Klipper.
 
 By default a window has only a Hyprland border, clear gray when
 active and almost none when not, with no shadow. `datum decoration tab` adds a
-tab with the window title. See
+title bar across the top of the window. See
 [architecture.md](architecture.md#window-decoration-v3-title-tab).
 
 DATUM does not use hyprbars. Group bars still have the Hyprland default look.

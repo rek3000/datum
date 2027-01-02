@@ -119,13 +119,13 @@ Page {
   }
 
   Section { name: "When idle" }
-  TimeRow { label: "Dim the screen"; key: "dim"; hint: "Video and calls stop these timers." }
+  TimeRow { label: "Dim the screen"; key: "dim"; hint: "" }
   TimeRow { label: "Lock"; key: "lock" }
   TimeRow { label: "Turn screens off"; key: "off" }
-  TimeRow { label: "Sleep"; key: "suspend"; base: [0, 900, 1800, 3600]; hint: "Closing the lid and the session menu still put the laptop to sleep." }
+  TimeRow { label: "Sleep"; key: "suspend"; base: [0, 900, 1800, 3600]; hint: "Lid and session menu sleep still work." }
   SettingRow {
     label: "When the lid closes"
-    hint: "Set by the system for both sessions. Needs an administrator."
+    hint: "System setting for both sessions."
     value: root.lid
   }
 
