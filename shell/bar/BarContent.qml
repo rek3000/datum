@@ -15,7 +15,7 @@ Rectangle {
   implicitHeight: Theme.barHeight
   implicitWidth: Theme.barWidth
   // The floating bar leaves the screen clear; the bar has the color of the screen.
-  color: Theme.barFloating ? "transparent" : Theme.paper
+  color: Theme.barStyle.floating ? "transparent" : Theme.paper
 
   component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
@@ -125,7 +125,7 @@ Rectangle {
     target: "panel"
     enabled: root.showTray
     function toggle(name: string): void {
-      const L = Theme.barLeft;
+      const L = Theme.barStyle.left;
       const p = ({ network: [netPanel, L ? vNet : net], audio: [audioPanel, L ? vVol : vol], calendar: [calPanel, L ? vClock : clock], brightness: [briPanel, L ? vBri : bri], display: [dispPanel, L ? vBri : bri], battery: [batPanel, L ? vBat : bat] })[name];
       if (p) p[0].toggle(p[1]);
     }
@@ -183,15 +183,14 @@ Rectangle {
   // ---- top bar and floating bar ----
   // Floating: no title, and the two rows sit in rounded translucent pills, the
   // workspaces centered. Same cells and icons as the bar.
-  readonly property bool small: Theme.barFloating
   Item {
     anchors.fill: parent
-    visible: !Theme.barLeft
+    visible: !Theme.barStyle.left
     // The pill behind a row. A sibling of the row, because a Row counts its
     // children: a pill inside it would make its own width a loop.
     component Pill: Rectangle {
       property Item around
-      visible: Theme.barFloating
+      visible: Theme.barStyle.floating
       color: Qt.alpha(Theme.paperRaised, 0.82)
       radius: height / 2
       x: around.x - 8; width: around.width + 16
@@ -201,16 +200,16 @@ Rectangle {
     Pill { around: leftRow }
     Row {
       id: leftRow
-      property bool mid: Theme.barFloating
+      property bool mid: Theme.barStyle.floating
       anchors { left: mid ? undefined : parent.left; leftMargin: Theme.gapM; horizontalCenter: mid ? parent.horizontalCenter : undefined; verticalCenter: parent.verticalCenter }
-      spacing: root.small ? 4 : 14
+      spacing: Theme.barStyle.floating ? 4 : Theme.barStyle.spacing
       // The mark opens the session menu.
       Clickable {
         say: root.logoTip; sayKeys: root.logoKeys
         onClicked: Ui.sessionOpen = !Ui.sessionOpen
         Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
       }
-      Sep { opacity: root.chrome; visible: opacity > 0 && !root.small }
+      Sep { opacity: root.chrome; visible: opacity > 0 && !Theme.barStyle.floating }
       Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
       // Quiet: the current workspace number alone.
       Cell {
@@ -226,7 +225,7 @@ Rectangle {
     Text {
       readonly property real room: 2 * (Math.min(root.width / 2 - leftRow.x - leftRow.width, rightRow.x - root.width / 2) - Theme.gapL)
       anchors.centerIn: parent
-      visible: !root.tabs && !root.small && text !== "" && opacity > 0 && room > 120
+      visible: !root.tabs && Theme.barStyle.title && text !== "" && opacity > 0 && room > 120
       opacity: root.chrome
       text: Compositor.activeTitle
       BarTip { say: parent.truncated ? parent.text : "" }
@@ -242,7 +241,7 @@ Rectangle {
     Row {
       id: rightRow
       anchors { right: parent.right; rightMargin: Theme.gapM; verticalCenter: parent.verticalCenter }
-      spacing: root.small ? 10 : 14
+      spacing: Theme.barStyle.spacing
       Row {
       spacing: 14
       anchors.verticalCenter: parent.verticalCenter
@@ -282,7 +281,7 @@ Rectangle {
         onClicked: calPanel.toggle(clock)
         // The desktop shows the date and the time: here only the way to the calendar.
         PixelIcon { visible: root.desk; name: "calendar"; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome }
-        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 && !root.desk && !root.small; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
+        Row { spacing: 6; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 && !root.desk && Theme.barStyle.title; Label { text: Time.day; tone: "muted"; size: Theme.sizeHint } Label { text: Time.date; size: Theme.sizeHint } }
         Label { visible: !root.desk; text: Time.time; strong: true; size: Theme.sizeBody; anchors.verticalCenter: parent.verticalCenter }
         Label { visible: !root.desk && Time.ampm !== ""; text: Time.ampm; tone: "muted"; size: Theme.sizeCaption; anchors.verticalCenter: parent.verticalCenter }
       }
@@ -292,7 +291,7 @@ Rectangle {
   // ---- left column ----
   Item {
     anchors.fill: parent
-    visible: Theme.barLeft
+    visible: Theme.barStyle.left
     Column {
       id: vTop
       width: parent.width

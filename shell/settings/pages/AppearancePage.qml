@@ -11,10 +11,8 @@ Page {
   id: root
   // The desktop drawn small; it follows every setting on this page.
   aside: Component { Preview {} }
-  function setMode(m) {
-    const dir = (Quickshell.env("XDG_STATE_HOME") || Quickshell.env("HOME") + "/.local/state") + "/datum";
-    Quickshell.execDetached(["sh", "-c", 'mkdir -p "$1" && printf "%s\\n" "$2" > "$1/mode"', "sh", dir, m]);
-  }
+  // `datum mode` writes the mode file and re-emits look.json/look.lua.
+  function setMode(m) { Quickshell.execDetached(["datum", "mode", m]); }
 
   // Installed fonts, for the two font rows.
   property var fonts: []        // from fc-list: Qt also lists each weight as a family
@@ -74,17 +72,17 @@ Page {
     hint: "On top, or a column on the left with big workspace blocks."
     Choice {
       options: [{ label: "Top", value: "top" }, { label: "Left", value: "left" }]
-      current: Theme.barSide
+      current: Settings.barSide
       onPicked: (v) => Settings.set("bar.side", v)
     }
   }
   SettingRow {
-    visible: !Theme.barLeft
+    visible: !Theme.barStyle.left
     label: "Bar shape"
     hint: "Bar: the color of the screen. Floating: the screen stays clear, and the workspaces and the clock sit in two rounded pills. Best with a wallpaper."
     Choice {
       options: [{ label: "Bar", value: "bar" }, { label: "Floating", value: "floating" }]
-      current: Theme.barShape
+      current: Settings.barShape
       onPicked: (v) => Settings.set("bar.shape", v)
     }
   }

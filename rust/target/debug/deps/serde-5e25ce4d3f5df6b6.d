@@ -1,0 +1,14 @@
+/home/rek/.jcode/scratch/work/rust/target/debug/deps/serde-5e25ce4d3f5df6b6.d: /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/rek/.jcode/scratch/work/rust/target/debug/build/serde-4e5b04508b3aaa94/out/private.rs
+
+/home/rek/.jcode/scratch/work/rust/target/debug/deps/libserde-5e25ce4d3f5df6b6.rlib: /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/rek/.jcode/scratch/work/rust/target/debug/build/serde-4e5b04508b3aaa94/out/private.rs
+
+/home/rek/.jcode/scratch/work/rust/target/debug/deps/libserde-5e25ce4d3f5df6b6.rmeta: /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs /home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs /home/rek/.jcode/scratch/work/rust/target/debug/build/serde-4e5b04508b3aaa94/out/private.rs
+
+/home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/lib.rs:
+/home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/integer128.rs:
+/home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/mod.rs:
+/home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/de.rs:
+/home/rek/.local/share/cargo/registry/src/index.crates.io-1949cf8c6b5b557f/serde-1.0.230/src/private/ser.rs:
+/home/rek/.jcode/scratch/work/rust/target/debug/build/serde-4e5b04508b3aaa94/out/private.rs:
+
+# env-dep:OUT_DIR=/home/rek/.jcode/scratch/work/rust/target/debug/build/serde-4e5b04508b3aaa94/out

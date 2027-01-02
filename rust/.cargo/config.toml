@@ -1,0 +1,3 @@
+# The website validator and the settings checker share one core crate.
+[alias]
+xt = "test --workspace"

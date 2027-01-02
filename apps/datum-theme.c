@@ -21,7 +21,7 @@
 #define NAME "org.freedesktop.impl.portal.desktop.datum"
 
 static const char *NS[2] = {"org.freedesktop.appearance", "org.gnome.desktop.interface"};
-static char mode_dir[4096], conf_dir[4096];
+static char mode_dir[4096];
 static const char *script;
 static int dark, on;                    // on: the setting "Apps follow the mode"
 
@@ -35,11 +35,19 @@ static size_t slurp(const char *dir, const char *name, char *buf, size_t n) {
   return r;
 }
 
+// look.json is written by `datumctl look emit` (the shell and the Settings
+// app trigger it): {"mode": "dark", ..., "appColors": true, ...}. This tool
+// never parses settings.json.
 static void load(void) {
   static char buf[65536];
-  slurp(mode_dir, "mode", buf, sizeof buf);
-  dark = !strncmp(buf, "dark", 4);
-  slurp(conf_dir, "settings.json", buf, sizeof buf);
+  slurp(mode_dir, "look.json", buf, sizeof buf);
+  const char *m = strstr(buf, "\"mode\"");
+  if (m) {
+    m = strchr(m, ':');
+    if (m) m++;
+    while (m && (*m == ' ' || *m == '\n' || *m == '\t')) m++;
+  }
+  dark = m && !strncmp(m, "\"dark\"", 6);
   const char *k = strstr(buf, "\"appColors\"");
   if (k) k += strlen("\"appColors\"");
   while (k && (*k == ':' || *k == ' ')) k++;
@@ -140,7 +148,6 @@ int main(int argc, char **argv) {
   if (argc != 2) { fprintf(stderr, "usage: datum-theme APPLY_SCRIPT\n"); return 2; }
   script = argv[1];
   dir(mode_dir, sizeof mode_dir, "XDG_STATE_HOME", ".local/state");
-  dir(conf_dir, sizeof conf_dir, "XDG_CONFIG_HOME", ".config");
 
   sd_bus *bus = 0;
   int r = sd_bus_open_user(&bus);
@@ -150,10 +157,10 @@ int main(int argc, char **argv) {
   if (r == -EEXIST) return 0;           // already running
   if (r < 0) { fprintf(stderr, "datum-theme: %s\n", strerror(-r)); return 1; }
 
-  // The files are replaced, not only written, so watch their folders.
+  // look.json is replaced, not only written, so watch its folder. It holds
+  // both the mode and appColors.
   int in = inotify_init1(IN_NONBLOCK | IN_CLOEXEC);
   inotify_add_watch(in, mode_dir, IN_CLOSE_WRITE | IN_MOVED_TO);
-  inotify_add_watch(in, conf_dir, IN_CLOSE_WRITE | IN_MOVED_TO);
   apply();
   announce(bus);
 

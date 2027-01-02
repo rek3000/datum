@@ -113,7 +113,7 @@ exact times from the picture.
 
 Interface sounds are off by default (Settings > Sound > Interface sounds). There
 are three. Each one is the same small wooden bar, struck with a soft mallet, so
-the sounds are low, short and quiet. `scripts/make-sounds.py` builds them into `shell/sounds/`.
+the sounds are low, short and quiet. `datumctl sounds` builds them into `shell/sounds/`.
 
 | Sound | When |
 |---|---|

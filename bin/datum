@@ -18,14 +18,16 @@ modefile="$state/mode"
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 
 usage() { sed -n '2,14s/^# \{0,1\}//p' "$0"; }
+# Tell Hyprland and datum-theme about the new mode (one small derived file).
+datum_look() { command -v datumctl >/dev/null 2>&1 && datumctl look emit >/dev/null 2>&1 || true; }
 
 case "${1:-}" in
   mode)
     cur=$(cat "$modefile" 2>/dev/null || echo light)
     case "${2:-}" in
       "") echo "$cur" ;;
-      light|dark) mkdir -p "$state"; echo "$2" > "$modefile" ;;
-      toggle) mkdir -p "$state"; [ "$cur" = dark ] && echo light > "$modefile" || echo dark > "$modefile" ;;
+      light|dark) mkdir -p "$state"; echo "$2" > "$modefile"; datum_look ;;
+      toggle) mkdir -p "$state"; [ "$cur" = dark ] && echo light > "$modefile" || echo dark > "$modefile"; datum_look ;;
       *) echo "datum: mode must be light, dark or toggle" >&2; exit 2 ;;
     esac ;;
   decoration)

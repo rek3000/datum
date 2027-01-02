@@ -1,17 +1,22 @@
--- DATUM look. Border colours follow the DATUM mode (shell/theme/palettes):
--- the active window has a clear gray edge, the other ones almost none.
-local BORDER = {
-  light = { active = "rgb(4F5B61)", inactive = "rgba(1016191A)" },
-  dark  = { active = "rgb(7D8A92)", inactive = "rgba(F1F6F81A)" },
-}
-local mode_file = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/mode"
-local function read_mode()
-  local f = io.open(mode_file, "r")
-  if not f then return "light" end
-  local m = f:read("l"); f:close()
-  return BORDER[m] and m or "light"
+-- DATUM look. Border colours and motion follow the DATUM mode and settings.
+-- `datumctl look emit` (run by Settings, `datum mode` and the shell at start)
+-- writes ~/.local/state/datum/look.lua from shell/theme/palettes and
+-- settings.json. No settings JSON is parsed here.
+local state_dir = (os.getenv("XDG_STATE_HOME") or (os.getenv("HOME") .. "/.local/state")) .. "/datum/"
+local look_file = state_dir .. "look.lua"
+
+local function read_look()
+  local ok, t = pcall(dofile, look_file)
+  if ok and type(t) == "table" then return t end
+  return nil
 end
-local border_mode = read_mode()
+
+local look = read_look() or {
+  mode = "light",
+  reduceMotion = false,
+  border = { active = "rgb(4F5B61)", inactive = "rgba(1016191A)" },
+}
+local border_mode = look.mode == "dark" and "dark" or "light"
 
 hl.config({
   general = {
@@ -19,8 +24,8 @@ hl.config({
     gaps_out    = 8,
     border_size = 1,
     col = {
-      active_border   = BORDER[border_mode].active,
-      inactive_border = BORDER[border_mode].inactive,
+      active_border   = look.border.active,
+      inactive_border = look.border.inactive,
     },
   },
 
@@ -34,26 +39,21 @@ hl.config({
   },
 })
 
--- Settings > Appearance > Reduce motion: windows and workspaces change at once.
-local settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
-local function read_still()
-  local f = io.open(settings_file, "r")
-  if not f then return false end
-  local text = f:read("a"); f:close()
-  return text:match('"reduceMotion"%s*:%s*(%a+)') == "true"
-end
-local still = read_still()
+-- Reduce motion: windows and workspaces change at once.
+local still = look.reduceMotion == true
 hl.config({ animations = { enabled = not still } })
 
--- `datum mode` and DATUM Settings write the mode file. Lua has no file watch,
--- so a timer reads both files once a second and applies a change.
+-- `datum mode` and DATUM Settings write look.lua. Lua has no file watch, so a
+-- timer reads it once a second and applies a change.
 require("datum.repeat_every")(1000, function()
-  local s = read_still()
-  if s ~= still then still = s; hl.config({ animations = { enabled = not s } }) end
-  local m = read_mode()
+  local t = read_look()
+  if not t then return end
+  local s = t.reduceMotion == true
+  if s ~= still then still = s; hl.config({ animations = { enabled = not still } }) end
+  local m = t.mode == "dark" and "dark" or "light"
   if m == border_mode then return end
   border_mode = m
-  hl.config({ general = { col = { active_border = BORDER[m].active, inactive_border = BORDER[m].inactive } } })
+  hl.config({ general = { col = { active_border = t.border.active, inactive_border = t.border.inactive } } })
 end)
 
 -- One motion token: a near-critically damped spring, matching the shell's

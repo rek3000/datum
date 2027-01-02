@@ -7,7 +7,7 @@ import "../services"
 Rectangle {
   id: root
   readonly property real k: 0.14
-  readonly property bool side: Theme.barSide === "left"
+  readonly property bool side: Theme.barStyle.left
   readonly property real bar: Math.round((side ? 56 : 40) * k)
   readonly property real margin: 5
   width: Math.round(1920 * k); height: Math.round(1080 * k)
@@ -16,7 +16,7 @@ Rectangle {
   // Wallpaper mode: the picture, and the tiles float at the bottom right.
   Image { visible: Settings.wallpaperMode; anchors.fill: parent; source: Settings.wallpaper; fillMode: Image.PreserveAspectCrop; asynchronous: true }
   readonly property bool wall: Settings.wallpaperMode
-  readonly property bool pills: Theme.barFloating
+  readonly property bool pills: Theme.barStyle.floating
 
   Grid {
     y: root.side ? 6 : 2

@@ -55,49 +55,28 @@ Singleton {
   readonly property color ink: t.ink ?? "#101619"
   readonly property color inkMuted: Qt.alpha(ink, t.inkMutedAlpha ?? 0.74)
   readonly property color inkFaint: Qt.alpha(ink, t.inkFaintAlpha ?? 0.10)   // hover
-  readonly property color seam: Qt.alpha(ink, 0.07)            // between rows of a list
+  readonly property color seam: t.seam ?? Qt.alpha(ink, 0.07)  // between rows of a list
   readonly property color edge: Qt.tint(paperRaised, Qt.alpha(ink, 0.09))    // around a floating thing
   readonly property color focus: ink                           // keyboard focus
-  readonly property color signal: t.signal ?? "#F2361D"     // fills and lines
-  readonly property color signalText: t.signalText ?? signal   // red words: 4.5:1 on paper
+  readonly property color signal: t.signal ?? "#D62C15"     // fills and lines
+  readonly property color signalText: t.signalText ?? "#B3240F"   // red words: 4.5:1 on paper
   readonly property color signalInk: t.signalInk ?? "#FFFFFF"   // on a red fill. Not "onSignal": QML reads on... as a handler
   // Data channels: one fixed color per kind of quantity, for lines, meters
   // and drawings that carry live data. Never for chrome or attention.
   //   compute  processor and power: CPU, watts, power profile
   //   store    things that fill: memory, disk, battery charge, energy
   //   link     things that flow: network, audio, Bluetooth, display links
-  readonly property color compute: t.compute ?? "#2B4FCC"
-  readonly property color store: t.store ?? "#0F7A45"
-  readonly property color link: t.link ?? "#7139C9"
+  readonly property color compute: t.compute ?? "#2347C4"
+  readonly property color store: t.store ?? "#0A6F40"
+  readonly property color link: t.link ?? "#6730C0"
 
   // Type
-  // Fonts for the whole shell, chosen on the Appearance page and read from
-  // settings.json here so Theme stays a leaf. look.face sets all text: "geist",
-  // "sometype" or the name of an installed font. look.mono sets keys and
-  // commands: "" follows look.face. Doto draws the clock and large values.
-  readonly property string sans: lookFace === "geist" ? "Geist" : lookFace === "sometype" ? "Sometype Mono" : lookFace
-  readonly property string mono: lookMono || (lookFace === "sometype" ? "Sometype Mono" : "Geist Mono")
+  // Fonts for the whole shell, chosen on the Appearance page. The values come
+  // from Settings (one reader, one schema): look.face is "geist", "sometype"
+  // or the name of an installed font; look.mono "" follows look.face.
+  readonly property string sans: Look.face === "geist" ? "Geist" : Look.face === "sometype" ? "Sometype Mono" : Look.face
+  readonly property string mono: Look.mono || (Look.face === "sometype" ? "Sometype Mono" : "Geist Mono")
   readonly property string dots: "Doto"
-  property string lookFace: "geist"
-  property string lookMono: ""
-  FileView {
-    path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum/settings.json"
-    blockLoading: true
-    watchChanges: true
-    printErrors: false
-    onFileChanged: reload()
-    onLoaded: {
-      try {
-        const d = JSON.parse(text());
-        root.lookFace = d?.look?.face || "geist";
-        root.lookMono = d?.look?.mono ?? "";
-        root.still = d?.look?.reduceMotion === true;
-        root.barSide = d?.bar?.side === "left" ? "left" : "top";
-        // Older files may say "strip": it is the plain bar now.
-        root.barShape = d?.bar?.shape === "floating" ? "floating" : "bar";
-      } catch (e) {}
-    }
-  }
   readonly property int sizeCaption: 12
   readonly property int sizeLabel: 13
   readonly property int sizeHint: 14      // sans: hints, secondary lines
@@ -116,17 +95,28 @@ Singleton {
   readonly property int gapM: 16
   readonly property int gapL: 24
   readonly property int gapXl: 48
-  // Bar: a 40 px strip along the top, or a 56 px column on the left with
-  // big workspace blocks (bar.side in settings.json, Appearance page).
-  property string barSide: "top"
-  readonly property bool barLeft: barSide === "left"
-  // Shape of the top bar (bar.shape): "bar" (40 px, the color of the screen) or
-  // "floating" (40 px of clear screen with two rounded pills). Both reserve
-  // the same height, so panels hang from the same edge.
-  property string barShape: "bar"
-  readonly property bool barFloating: !barLeft && barShape === "floating"
-  readonly property int barHeight: 40
-  readonly property int barWidth: 56
+  // Bar style: one record derived once from bar.side and bar.shape. Surfaces
+  // read its fields instead of re-deriving booleans from the settings.
+  //   side      "top" | "left"
+  //   left      the column on the left edge
+  //   floating  the top bar leaves the screen clear: two rounded pills
+  //   height    the space it reserves; panels hang from that edge
+  //   spacing   gap between items in a row
+  //   title     show the active window title in the middle
+  readonly property var barStyle: {
+    const side = Look.barSide;
+    const left = side === "left";
+    const floating = !left && Look.barShape === "floating";
+    return {
+      side: left ? "left" : "top", left, floating,
+      height: 40, width: 56,
+      spacing: floating ? 10 : 14,
+      title: !left && !floating,
+    };
+  }
+  readonly property bool barLeft: barStyle.left
+  readonly property int barHeight: barStyle.height
+  readonly property int barWidth: barStyle.width
   // Space the bar takes from the top and the left edge of a screen.
   readonly property int barTop: barLeft ? 0 : barHeight
   readonly property int barInset: barLeft ? barWidth : 0
@@ -145,7 +135,7 @@ Singleton {
   // Motion (see docs/design-language.md)
   // Reduce motion (look.reduceMotion): every change shows at once, nothing
   // slides or spins. The slow idle dim stays: it is a warning, and only fades.
-  property bool still: false
+  readonly property bool still: Look.reduceMotion
   readonly property real speed: still ? 0 : 1
   readonly property int durDefault: Math.round(220 * speed)
   readonly property int durClose: Math.round(140 * speed)

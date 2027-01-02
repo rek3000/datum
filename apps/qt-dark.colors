@@ -1,4 +1,4 @@
-# DATUM dark, for Qt and KDE apps. Written by apps/generate.py.
+# DATUM dark, for Qt and KDE apps. Written by datumctl generate.
 
 [Colors:Window][$i]
 BackgroundAlternate=26,30,34

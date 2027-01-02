@@ -13,5 +13,8 @@
   "signalInk": "#FFFFFF",
   "compute": "#2347C4",
   "store": "#0A6F40",
-  "link": "#6730C0"
+  "link": "#6730C0",
+  "borderActive": "#4F5B61",
+  "borderInactive": "#1016191A",
+  "seam": "#10161912"
 }

@@ -1,0 +1,12 @@
+[package]
+name = "datum-wasm"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+
+[lib]
+crate-type = ["cdylib"]
+
+[dependencies]
+datum-core = { path = "../datum-core" }
+serde_json = "1"

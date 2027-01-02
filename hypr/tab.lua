@@ -21,9 +21,9 @@ M.FONT = 9 -- hyprtoolkit absolute sizes are points: 9 pt = 12 px
 M.PAD = 8
 M.MAX = 60 -- longest label, in columns
 M.mode_file = state_dir() .. "mode" -- tests point this elsewhere
-M.settings_file = (os.getenv("XDG_CONFIG_HOME") or (os.getenv("HOME") .. "/.config")) .. "/datum/settings.json"
+M.look_file = state_dir() .. "look.lua"
 
--- Typeface follows look.face in settings.json, like the shell (Theme.qml).
+-- Typeface follows look.face, like the shell (Theme.qml).
 -- Advance at M.FONT (12 px): Sometype Mono 6.96. Geist is not fixed width: 7.2 is
 -- a safe width for most titles.
 local FACES = {
@@ -31,10 +31,8 @@ local FACES = {
   sometype = { family = "Sometype Mono", char = 6.96 },
 }
 local function face()
-  local f = io.open(M.settings_file, "r")
-  if not f then return "geist" end
-  local text = f:read("a"); f:close()
-  local v = text:match('"look"%s*:%s*{[^}]-"face"%s*:%s*"(%a+)"')
+  local ok, t = pcall(dofile, M.look_file)
+  local v = ok and type(t) == "table" and t.face or nil
   return FACES[v] and v or "geist"
 end
 

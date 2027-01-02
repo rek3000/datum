@@ -42,4 +42,4 @@ the mode and the setting, and does two things:
   `darklyrc` beside it keeps Dolphin's file list solid with the Darkly style.
 
 The colors come from `shell/theme/palettes`. After a palette change, run
-`python3 apps/generate.py`.
+`datumctl generate`.
