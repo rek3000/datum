@@ -15,7 +15,6 @@ Item {
   property bool vertical: false
   property bool tips: true
   // compact: 20 px cells with the number and one dot per app, no icons. For
-  // the ruler bar and the pills (Theme.barShape). Hover still lists the apps.
   property bool compact: false
   readonly property var list: Compositor.workspacesOn(screen).map((w) => Object.assign(w, { apps: Compositor.appsOn(w.id) }))
   // Places for icons on each workspace. Fewer when many apps are open, so that
@@ -66,7 +65,7 @@ Item {
         readonly property int shown: root.compact ? 0 : ws.apps.length <= root.most ? ws.apps.length : root.most - 1
         implicitWidth: root.compact ? Math.max(22, items.width + 10) : root.vertical ? 50 : Math.max(30, items.width + 12)
         implicitHeight: root.compact ? 18 : root.vertical ? 32 : 30
-        radius: root.compact && !Theme.barRuler ? height / 2 : 0
+        radius: root.compact ? height / 2 : 0
         kind: ws.active ? (root.compact ? "inverse" : "on") : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
         line: target ? Theme.focusRing : 0
         tipBar: true; litSide: root.vertical && !root.compact

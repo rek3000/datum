@@ -14,8 +14,8 @@ Rectangle {
   property var screen: null           // the bar's screen, for its own workspaces
   implicitHeight: Theme.barHeight
   implicitWidth: Theme.barWidth
-  // Pills float on the clear screen; the strip and the ruler have the color of the screen.
-  color: Theme.barPills ? "transparent" : Theme.paper
+  // The floating bar leaves the screen clear; the bar has the color of the screen.
+  color: Theme.barFloating ? "transparent" : Theme.paper
 
   component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
   // key/value readout. Clickable ones open their panel; wheel is optional.
@@ -180,10 +180,10 @@ Rectangle {
   }
   Connections { target: Compositor; function onConfigReloaded() { decoration.reload(); } }
 
-  // ---- top strip, ruler and pills ----
-  // Ruler and pills share the compact parts: no title, small cells. In pills,
-  // the two rows sit in rounded translucent boxes, the workspaces centered.
-  readonly property bool small: Theme.barRuler || Theme.barPills
+  // ---- top bar and floating bar ----
+  // Floating: no title, and the two rows sit in rounded translucent pills, the
+  // workspaces centered. Same cells and icons as the bar.
+  readonly property bool small: Theme.barFloating
   Item {
     anchors.fill: parent
     visible: !Theme.barLeft
@@ -191,7 +191,7 @@ Rectangle {
     // children: a pill inside it would make its own width a loop.
     component Pill: Rectangle {
       property Item around
-      visible: Theme.barPills
+      visible: Theme.barFloating
       color: Qt.alpha(Theme.paperRaised, 0.82)
       radius: height / 2
       x: around.x - 8; width: around.width + 16
@@ -201,7 +201,7 @@ Rectangle {
     Pill { around: leftRow }
     Row {
       id: leftRow
-      property bool mid: Theme.barPills
+      property bool mid: Theme.barFloating
       anchors { left: mid ? undefined : parent.left; leftMargin: Theme.gapM; horizontalCenter: mid ? parent.horizontalCenter : undefined; verticalCenter: parent.verticalCenter }
       spacing: root.small ? 4 : 14
       // The mark opens the session menu.
@@ -211,7 +211,7 @@ Rectangle {
         Mark { anchors.verticalCenter: parent.verticalCenter; size: 8 }
       }
       Sep { opacity: root.chrome; visible: opacity > 0 && !root.small }
-      Workspaces { compact: root.small; tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
+      Workspaces { tips: !root.openPanel; screen: root.screen; anchors.verticalCenter: parent.verticalCenter; opacity: root.chrome; visible: opacity > 0 }
       // Quiet: the current workspace number alone.
       Cell {
         visible: root.chrome < 1

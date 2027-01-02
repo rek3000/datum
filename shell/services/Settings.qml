@@ -19,7 +19,7 @@ Singleton {
     // labels and numbers, "" follows face.
     // appColors: apps follow the mode (apps/).
     look: { face: "geist", mono: "", appColors: true, reduceMotion: false },
-    bar: { side: "top", shape: "strip" },   // side: top | left; shape (top only): strip | ruler | pills
+    bar: { side: "top", shape: "bar" },    // side: top | left; shape (top only): bar | floating
     displays: { primary: "" },
     notifications: {
       auto: { fullscreen: true, sharing: true, mirror: true },

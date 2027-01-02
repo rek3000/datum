@@ -9,13 +9,12 @@ are Quickshell modules unless the text says otherwise. Sizes and colors are in
 The bar is a 40 px strip along the top, or a 56 px column on the left (Settings >
 Appearance). It has the color of the screen and no edge.
 
-The top bar has three shapes (`bar.shape`):
+The top bar has two shapes (`bar.shape`):
 
 | Shape | Look |
 |---|---|
-| Strip | 40 px, the color of the screen. Workspace cells with app icons. |
-| Ruler | 24 px. The number of each workspace and a dot per app; the current one is a lit block. No title. |
-| Pills | 40 px of clear screen. Two rounded pills: the mark and the workspaces in the middle, tray and time at the right. Made for a wallpaper. |
+| Bar | 40 px, the color of the screen. Workspace cells with app icons, the window title in the middle. |
+| Floating | 40 px of clear screen. Two rounded pills: the mark and the workspaces in the middle, tray and time at the right. No title. Made for a wallpaper. |
 
 | Zone | Content |
 |---|---|

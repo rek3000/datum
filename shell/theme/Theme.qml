@@ -93,7 +93,8 @@ Singleton {
         root.lookMono = d?.look?.mono ?? "";
         root.still = d?.look?.reduceMotion === true;
         root.barSide = d?.bar?.side === "left" ? "left" : "top";
-        root.barShape = ["ruler", "pills"].includes(d?.bar?.shape) ? d.bar.shape : "strip";
+        // Older files may say "strip": it is the plain bar now.
+        root.barShape = d?.bar?.shape === "floating" ? "floating" : "bar";
       } catch (e) {}
     }
   }
@@ -119,14 +120,12 @@ Singleton {
   // big workspace blocks (bar.side in settings.json, Appearance page).
   property string barSide: "top"
   readonly property bool barLeft: barSide === "left"
-  // Shape of the top bar (bar.shape): strip (40 px, the color of the screen),
-  // ruler (24 px of ticks, the current one full height) or pills (40 px of
-  // clear screen with two floating pills). All reserve the same height, so
-  // panels hang from the same edge.
-  property string barShape: "strip"
-  readonly property bool barRuler: !barLeft && barShape === "ruler"
-  readonly property bool barPills: !barLeft && barShape === "pills"
-  readonly property int barHeight: barRuler ? 24 : 40
+  // Shape of the top bar (bar.shape): "bar" (40 px, the color of the screen) or
+  // "floating" (40 px of clear screen with two rounded pills). Both reserve
+  // the same height, so panels hang from the same edge.
+  property string barShape: "bar"
+  readonly property bool barFloating: !barLeft && barShape === "floating"
+  readonly property int barHeight: 40
   readonly property int barWidth: 56
   // Space the bar takes from the top and the left edge of a screen.
   readonly property int barTop: barLeft ? 0 : barHeight
@@ -138,7 +137,7 @@ Singleton {
   readonly property int controlL: 40
   readonly property int hairline: 1
   readonly property int focusRing: 2      // keyboard focus, open dropdown, focused field
-  // Wallpaper mode: the widgets float on rounded tiles, the pills bar rounds
+  // Wallpaper mode: the widgets float on rounded tiles, the floating bar rounds
   // its two pills, and a scrim (a black gradient) darkens the top and bottom.
   readonly property int roundTile: 14
   readonly property color scrim: "#000000"

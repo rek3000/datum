@@ -16,8 +16,7 @@ Rectangle {
   // Wallpaper mode: the picture, and the tiles float at the bottom right.
   Image { visible: Settings.wallpaperMode; anchors.fill: parent; source: Settings.wallpaper; fillMode: Image.PreserveAspectCrop; asynchronous: true }
   readonly property bool wall: Settings.wallpaperMode
-  readonly property bool pills: Theme.barPills
-  readonly property bool ruler: Theme.barRuler
+  readonly property bool pills: Theme.barFloating
 
   Grid {
     y: root.side ? 6 : 2
@@ -26,10 +25,9 @@ Rectangle {
     Repeater { model: 9; Rectangle { required property int index; width: 3; height: 3; color: index === 0 ? Theme.ink : Theme.inkMuted } }
   }
   Rectangle { visible: !root.side; anchors.right: parent.right; anchors.rightMargin: root.pills ? 4 : 6; y: 3; width: 26; height: 3; color: Theme.ink }
-  // The two pills of the pills bar, and the ruler band.
+  // The two pills of the floating bar.
   Rectangle { visible: root.pills; anchors.horizontalCenter: parent.horizontalCenter; y: 0; width: 48; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
   Rectangle { visible: root.pills; anchors.right: parent.right; anchors.rightMargin: 2; y: 0; width: 34; height: 12; radius: 6; color: Qt.alpha(Theme.paperRaised, 0.85) }
-  Rectangle { visible: root.ruler; anchors { left: parent.left; right: parent.right; top: parent.top } height: 4; color: Theme.paper }
 
   Column {
     anchors { left: parent.left; right: parent.right; leftMargin: (root.side ? root.bar : 0) + root.margin; rightMargin: root.margin }

@@ -71,7 +71,7 @@ Page {
   }
   SettingRow {
     label: "Bar"
-    hint: "A strip along the top, or a column on the left with big workspace blocks."
+    hint: "On top, or a column on the left with big workspace blocks."
     Choice {
       options: [{ label: "Top", value: "top" }, { label: "Left", value: "left" }]
       current: Theme.barSide
@@ -81,9 +81,9 @@ Page {
   SettingRow {
     visible: !Theme.barLeft
     label: "Bar shape"
-    hint: "Strip: the color of the screen, with app icons. Ruler: 24 px of ticks. Pills: two floating pills over a clear screen, best with a wallpaper."
+    hint: "Bar: the color of the screen. Floating: the screen stays clear, and the workspaces and the clock sit in two rounded pills. Best with a wallpaper."
     Choice {
-      options: [{ label: "Strip", value: "strip" }, { label: "Ruler", value: "ruler" }, { label: "Pills", value: "pills" }]
+      options: [{ label: "Bar", value: "bar" }, { label: "Floating", value: "floating" }]
       current: Theme.barShape
       onPicked: (v) => Settings.set("bar.shape", v)
     }

@@ -34,13 +34,13 @@ Grid {
     Cell {
       id: cell
       required property var modelData
-      implicitWidth: vertical ? 28 : Theme.barRuler ? 24 : 28
-      implicitHeight: vertical || !Theme.barRuler ? 26 : 20
+      implicitWidth: 28
+      implicitHeight: 26
       tipBar: true; tip: root.tips && !trayMenu.visible ? cell.modelData.tooltipTitle || cell.modelData.title || cell.modelData.id : ""
       // Fixed-size box: Cell sizes its content box from childrenRect, so
       // children must not anchor to that box (binding loop).
       Item {
-        width: Theme.barRuler && !vertical ? 14 : 18; height: width
+        width: 18; height: 18
         // App icons keep their own colours (user choice: ink silhouettes
         // lost detail and read poorly at 18 px).
         // Not asynchronous: see the icon in LauncherPanel.qml.
