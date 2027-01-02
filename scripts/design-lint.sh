@@ -62,7 +62,7 @@ schema=$(grep -rnE 'Settings\.value' --include='*.qml' ./primitives)
 reads=$(grep -rnE '"/settings\.json"' --include='*.qml' . | grep -v '^\./services/Settings\.qml:')
 [ -n "$reads" ] && { report FAIL "only services/Settings.qml opens settings.json:"; echo "$reads"; fail=1; } || report PASS "one reader of settings.json"
 
-raw=$(grep -rnE 'border\.(width|color):|[^a-zA-Z]radius: *[0-9]' --include='*.qml' . | grep -vE '^\./(primitives/Toggle|drawings/Sun|drawings/SunArc)\.qml|height: ([0-9]+); radius:')
+raw=$(grep -rnE 'border\.(width|color):|[^a-zA-Z]radius: *[0-9]' --include='*.qml' . | grep -vE '^\./(primitives/Toggle|primitives/Cell|drawings/Sun|drawings/SunArc)\.qml|height: ([0-9]+); radius:')
 [ -n "$raw" ] && { report FAIL "raw borders or round corners (use Box and Rule):"; echo "$raw"; fail=1; } || report PASS "outlines use Box and Rule"
 
 # Red fills: Cell kind "active", Button accent: true, a signal-coloured fill.

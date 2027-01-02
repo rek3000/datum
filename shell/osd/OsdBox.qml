@@ -13,6 +13,7 @@ Box {
   property bool muted: false
   implicitWidth: 352; implicitHeight: 104
   color: Theme.paperRaised; line: Theme.hairline
+  Corners { anchors.fill: parent; anchors.margins: 4; pitch: 4; color: Theme.inkMuted; opacity: 0.75 }
 
   Figure {
     x: Theme.gapM; y: 8

@@ -60,6 +60,7 @@ Box {
   width: 640
   height: col.implicitHeight + 2
   color: Theme.paperRaised
+  Corners { anchors.fill: parent; anchors.margins: 4; pitch: 4; color: Theme.inkMuted; opacity: 0.75 }
 
   function reset() { input.text = ""; current = firstPick(); input.forceActiveFocus(); }
   function activate(i, alt) {

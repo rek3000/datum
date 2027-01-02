@@ -91,6 +91,13 @@ or the current one of several. Show one red fill at a time.
 Color never carries meaning alone. Every red state also has a word, a shape or a
 position.
 
+### Micrographics
+
+Every floating card (panels, OSD, launcher, Settings heroes) carries four
+corner marks drawn in dots: a module frame from the technical-sheet references.
+It is quiet (`inkMuted`) and marks the card as a DATUM instrument. Bar workspace
+digits use Doto, the dot-matrix face, so numbers read as lit displays.
+
 ### Lit things
 
 What is on, current or full is lit. What is off or empty is dark (`track`).

@@ -4,6 +4,7 @@ import Quickshell.Hyprland
 import "../theme"
 import "../primitives"
 import "../services"
+import "../drawings"
 
 // Card under a bar readout, a small step from the bar. The readout keeps a
 // fill while it is open (BarContent, `opener`). No header: the readout is the
@@ -95,6 +96,8 @@ PopupWindow {
     opacity: root.shown ? 1 : 0
     Behavior on opacity { Ease { duration: root.shown ? Theme.durDefault : Theme.durClose } }
 
+    // Corner marks: the DATUM module frame on every floating card.
+    Corners { anchors.fill: parent; anchors.margins: 4; pitch: 4; color: Theme.inkMuted; opacity: 0.75 }
     // A click beside the controls closes an open dropdown.
     MouseArea { anchors.fill: parent; enabled: !!Popup.current; onPressed: Popup.close() }
 

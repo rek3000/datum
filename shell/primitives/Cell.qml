@@ -20,6 +20,8 @@ Box {
   property var tipKeys: []
   property bool tipBar: false
   property int hitPad: 0                // extra clickable pixels around a small cell
+  // Round with a floating pill. Box itself keeps square corners.
+  property int round: 0
   default property alias content: inner.data
   signal clicked(var mouse)
   signal wheel(var wheel)
@@ -33,12 +35,13 @@ Box {
   implicitHeight: 20
   implicitWidth: Math.max(26, Math.ceil(text !== "" ? line.implicitWidth : inner.childrenRect.width) + 12)
   readonly property color light: Qt.alpha(Theme.ink, !interactive ? 0 : down ? 0.3 : hovered ? 0.12 : 0)
-  color: kind === "active" ? Qt.tint(Theme.signal, light)
+  property color tint: kind === "active" ? Qt.tint(Theme.signal, light)
        : kind === "inverse" ? (down ? Qt.alpha(Theme.ink, 0.7) : hovered && interactive ? Qt.alpha(Theme.ink, 0.85) : Theme.ink)
        : kind === "on" ? Qt.tint(Theme.well, light)
        : kind === "outline" ? Qt.tint(Theme.well, light) : light
+  color: round > 0 ? "transparent" : tint
+  Behavior on tint { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }
   stroke: Theme.focus
-  Behavior on color { enabled: !cell.down; ColorAnimation { duration: Theme.durClose } }
 
   Row {
     id: line
@@ -60,6 +63,7 @@ Box {
   }
   Item { id: inner; anchors.centerIn: parent; width: childrenRect.width; height: childrenRect.height }
 
+  Rectangle { anchors.fill: parent; radius: cell.round; color: cell.tint; visible: cell.round > 0 }
   Lit { parent: cell; side: cell.litSide; visible: cell.kind === "on" }
 
   Loader { active: cell.tip !== ""; sourceComponent: Tip { target: cell; over: mouse; text: cell.tip; keys: cell.tipKeys; bar: cell.tipBar } }

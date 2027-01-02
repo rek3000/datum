@@ -37,13 +37,19 @@ Rectangle {
     // As tall as the bar, so the screen edge is part of the target.
     implicitWidth: kv.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
-    // Hover: a lit underline, not a filled slab. Open: the underline stays.
+    // Hover: a tint that rounds like the pill in the floating shape, a flat
+    // band in the bar. Open: a 2 px ink underline.
+    Rectangle {
+      anchors.fill: roMouse; anchors.leftMargin: root.fl ? -1 : 0; anchors.rightMargin: root.fl ? -1 : 0
+      anchors.topMargin: root.fl ? 4 : 7; anchors.bottomMargin: root.fl ? 4 : 8
+      radius: root.fl ? height / 2 : 0
+      visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint
+    }
     Rule {
       anchors { left: parent.left; right: parent.right; bottom: roMouse.bottom }
       anchors.leftMargin: 2; anchors.rightMargin: 2; anchors.bottomMargin: root.fl ? 3 : 6
       weight: 2; color: Theme.ink; visible: root.opener === ro
     }
-    Rectangle { anchors.fill: roMouse; anchors.topMargin: root.fl ? 6 : 7; anchors.bottomMargin: root.fl ? 7 : 8; visible: roMouse.containsMouse && root.opener !== ro; color: Theme.inkFaint }
     Row {
       id: kv
       anchors.verticalCenter: parent.verticalCenter
@@ -122,12 +128,17 @@ Rectangle {
     signal clicked()
     implicitWidth: rowIn.implicitWidth; implicitHeight: root.itemH
     anchors.verticalCenter: parent?.verticalCenter
+    Rectangle {
+      anchors.fill: ckMouse; anchors.leftMargin: root.fl ? -1 : 0; anchors.rightMargin: root.fl ? -1 : 0
+      anchors.topMargin: root.fl ? 4 : 7; anchors.bottomMargin: root.fl ? 4 : 8
+      radius: root.fl ? height / 2 : 0
+      visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint
+    }
     Rule {
       anchors { left: parent.left; right: parent.right; bottom: ckMouse.bottom }
       anchors.leftMargin: 2; anchors.rightMargin: 2; anchors.bottomMargin: root.fl ? 3 : 6
       weight: 2; color: Theme.ink; visible: root.opener === ck
     }
-    Rectangle { anchors.fill: ckMouse; anchors.topMargin: root.fl ? 6 : 7; anchors.bottomMargin: root.fl ? 7 : 8; visible: ckMouse.containsMouse && root.opener !== ck; color: Theme.inkFaint }
     Row { id: rowIn; spacing: 14; anchors.verticalCenter: parent.verticalCenter }
     MouseArea { id: ckMouse; anchors.fill: parent; anchors.leftMargin: -7; anchors.rightMargin: -7; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: { Tips.dismiss(); ck.clicked(); } }
     BarTip { target: ck; over: ckMouse; say: ck.say; keys: ck.sayKeys }

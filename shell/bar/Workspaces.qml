@@ -63,6 +63,8 @@ Item {
         readonly property int shown: ws.apps.length <= root.most ? ws.apps.length : root.most - 1
         implicitWidth: root.vertical ? 50 : Math.max(Theme.barStyle.floating ? 28 : 30, items.width + 12)
         implicitHeight: root.vertical ? 32 : Theme.barStyle.floating ? 26 : 28
+        // In the floating shape the cell rounds with its pill.
+        round: Theme.barStyle.floating ? height / 2 : 0
         kind: ws.active ? "on" : ws.urgent ? "active" : ws.windows ? "occupied" : "empty"
         line: target ? Theme.focusRing : 0
         tipBar: true; litSide: root.vertical
@@ -75,8 +77,10 @@ Item {
           spacing: root.vertical ? 2 : 4
           Label {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.vertical ? String(cell.ws.label) : String(cell.ws.label)
-            size: root.vertical ? Theme.sizeRow : Theme.sizeHint
+            text: String(cell.ws.label)
+            size: Theme.sizeRow
+            font.family: root.vertical ? Theme.sans : Theme.dots
+            font.weight: Font.Black
             color: cell.textColor; strong: cell.ws.active
           }
           Repeater {
