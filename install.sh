@@ -155,7 +155,7 @@ link "$repo/bin/datum" "$HOME/.local/bin/datum"
 # datumctl writes settings under a lock, emits look.lua and builds the themes.
 if command -v cargo >/dev/null 2>&1; then
   say "building datumctl (release)"
-  (cd "$repo" && cargo build --release --quiet) || say "warning: cargo build failed; the shell keeps its JS fallback"
+  (cargo build --release --quiet --manifest-path "$repo/rust/Cargo.toml") || say "warning: cargo build failed; the shell keeps its JS fallback"
 fi
 datumctl="$repo/rust/target/release/datumctl"
 if [[ -x $datumctl ]]; then link "$datumctl" "$HOME/.local/bin/datumctl"; fi

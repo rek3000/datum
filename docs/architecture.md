@@ -130,15 +130,17 @@ Hyprland build with `hl.decoration` and hyprtoolkit. Version 0.57.2 does not
 have them, and there the windows keep the plain border.
 
 - `hypr/tab.lua` registers a hyprtoolkit decoration on the top edge. It is
-  18 px high with `reserved = true`, so tiled windows leave room for it.
+  24 px high with `reserved = true`, so tiled windows leave room for it.
 - The label is the window title, cut to 60 columns and to the window's width.
   A window with no title shows its app class. The bar already shows the
   workspace number, so the tab does not. Screenshots can hold private titles.
-- The focused window has a lighter tab with a lit line on top. Other windows have a
-  `surface` tab and muted text. Colors follow
+- The focused window has a lighter tab with a 1 px lit line on top. Other windows
+  have a `surface` tab and muted text. A 1 px outline on the top, left and right
+  uses the window border's own colour (`borderActive` when focused,
+  `borderInactive` otherwise), so tab and window read as one shape. Colors follow
   `~/.local/state/datum/mode`, which the tab reads once a second.
-- The tab has no bottom line, and windows with a tab have square corners. The
-  tab and the window border read as one shape.
+- The tab has no bottom line: its foot stands on the window's top border. Windows
+  with a tab have square corners.
 - A press on the tab focuses the window and starts `deco:drag()`.
 - The compositor draws the tab in the same pass as the window, so the tab
   cannot trail it. In a nested test, tab and window edge matched in all 60

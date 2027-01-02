@@ -38,8 +38,10 @@ end
 
 -- Colours mirror shell/theme/palettes/{light,dark}.json.
 local PALETTE = {
-  light = { ink = 0xFF101619, on = 0xFFEEF2F2, off = 0xFFE2E7E8, muted = 0xBD101619 },
-  dark  = { ink = 0xFFF1F6F8, on = 0xFF2A3036, off = 0xFF0D0F11, muted = 0xA8F1F6F8 },
+  light = { ink = 0xFF101619, on = 0xFFEEF2F2, off = 0xFFE2E7E8, muted = 0xBD101619,
+            edge = 0xFF4F5B61, edgeOff = 0x1A101619 },
+  dark  = { ink = 0xFFF1F6F8, on = 0xFF2A3036, off = 0xFF0D0F11, muted = 0xA8F1F6F8,
+            edge = 0xFF7D8A92, edgeOff = 0x1AF1F6F8 },
 }
 
 local function mode()
@@ -115,15 +117,21 @@ function M.register(name, match)
           :color(ht.color(active and c.on or c.off))
           :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_PERCENT, width(cols), 1))
           :commence()
-        if active then -- the lit line
+        -- A 1 px outline on three sides, in the window border's own colour, so
+        -- the tab and the window read as one shape. The top line is the lit
+        -- mark when focused; the bottom stays open onto the window's border.
+        local function line(w_, h_, color, ...)
           local l = ht.RectangleBuilder.begin()
-            :color(ht.color(c.ink))
-            :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, width(cols), 2))
+            :color(ht.color(color))
+            :size(ht.dynamic_size(ht.HT_SIZE_ABSOLUTE, ht.HT_SIZE_ABSOLUTE, w_, h_))
             :commence()
           l:set_position_mode(ht.HT_POSITION_ABSOLUTE)
-          l:set_position_flag(ht.HT_POSITION_FLAG_TOP, true)
+          for _, flag in ipairs({ ... }) do l:set_position_flag(flag, true) end
           box:add_child(l)
         end
+        line(width(cols), 1, active and c.ink or c.edgeOff, ht.HT_POSITION_FLAG_TOP)
+        line(1, M.HEIGHT - 1, active and c.edge or c.edgeOff, ht.HT_POSITION_FLAG_LEFT, ht.HT_POSITION_FLAG_BOTTOM)
+        line(1, M.HEIGHT - 1, active and c.edge or c.edgeOff, ht.HT_POSITION_FLAG_RIGHT, ht.HT_POSITION_FLAG_BOTTOM)
         local txt = ht.TextBuilder.begin()
           :text(text)
           :color(ht.color(active and c.ink or c.muted))
