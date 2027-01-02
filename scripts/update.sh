@@ -36,9 +36,15 @@ main() {
 say() { printf '%s\n' "$*"; }
 # save <state> <message>: idle, updating, done or failed
 save() {
-  command -v jq >/dev/null || return 0          # first install: no packages yet
-  jq -n --argjson checked "${checked:-0}" --arg current "$current" --arg latest "${latest:-$current}" --arg notes "$notes" --arg state "$1" --arg message "$2" \
-    '{current: $current, latest: $latest, notes: $notes, checked: $checked, state: $state, message: $message}' >"$state/update.json.tmp"
+  if command -v jq >/dev/null; then
+    jq -n --argjson checked "${checked:-0}" --arg current "$current" --arg latest "${latest:-$current}" --arg notes "$notes" --arg state "$1" --arg message "$2" \
+      '{current: $current, latest: $latest, notes: $notes, checked: $checked, state: $state, message: $message}' >"$state/update.json.tmp"
+  else
+    # First install: jq is not there yet. The object is fixed, so write it by hand.
+    esc() { sed 's/[\\"]/\\&/g; s/[\t]/ /g' <<<"$1"; }
+    printf '{"current":"%s","latest":"%s","notes":"%s","checked":%s,"state":"%s","message":"%s"}\n' \
+      "$(esc "$current")" "$(esc "${latest:-$current}")" "$(esc "$notes" | tr '\n' ' ')" "${checked:-0}" "$(esc "$1")" "$(esc "$2")" >"$state/update.json.tmp"
+  fi
   mv "$state/update.json.tmp" "$state/update.json"
 }
 fail() { save failed "$1"; say "error: $1" >&2; exit 1; }
@@ -77,6 +83,8 @@ move() {
 }
 
 shell_pid() { pgrep -f '^qs -c datum$' | head -1; }
+# One health probe, the `shell health` IPC call in shell/shell.qml.
+shell_healthy() { [ -n "$1" ] && [ "$(timeout 3 qs ipc --pid "$1" call shell health 2>/dev/null)" = ok ]; }
 config_ok() { ! command -v Hyprland >/dev/null || Hyprland --verify-config -c "$hypr" 2>&1 | grep -q '^config ok'; }
 # Hyprland's restart loop (hypr/run-shell.sh) starts the shell again.
 restart_shell() {
@@ -86,7 +94,7 @@ restart_shell() {
   pkill -f '^qs -c datum$' || true
   for _ in $(seq 20); do
     sleep 1; p=$(shell_pid)
-    if [ -n "$p" ] && timeout 3 qs ipc --pid "$p" call panel status >/dev/null 2>&1; then return 0; fi
+    if shell_healthy "$p"; then return 0; fi
   done
   return 1
 }

@@ -16,6 +16,7 @@ need=(
   wl-clipboard cliphist fd grim jq libnotify      # launcher, clipboard, screenshots
   xdg-utils pciutils procps-ng
   gcc make pkgconf wayland                        # builds ctm/ and apps/ at first start
+  rust                                            # builds datumctl (settings, look, generators)
   fontconfig
 )
 aur=(otf-geist otf-geist-mono)

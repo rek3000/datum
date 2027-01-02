@@ -10,6 +10,8 @@ set -euo pipefail
 
 repo="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
+state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
+manifest="$state/install.json"
 hypr="$cfg/hypr/hyprland.lua"
 begin="-- >>> datum >>>"
 end="-- <<< datum <<<"
@@ -79,9 +81,10 @@ apply_hypr() {
   else
     say "Hyprland not found, skipped config check"
   fi
-  local backup; backup="$hypr.bak-datum-$(date +%Y%m%d-%H%M%S)"
-  cp "$hypr" "$backup"
-  say "backup $backup"
+  # One backup, made before the first change and kept: it holds the file as it
+  # was before DATUM touched it.
+  local backup="$hypr.bak-datum"
+  if [[ ! -f $backup ]]; then cp "$hypr" "$backup"; say "backup $backup"; fi
   put "$new" "$hypr"
   say "updated $hypr"
   if [[ -n ${HYPRLAND_INSTANCE_SIGNATURE:-} ]]; then hyprctl reload >/dev/null 2>&1 || true; fi
@@ -112,6 +115,18 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 portal_line="org.freedesktop.impl.portal.Settings=datum;gtk"
 
 if [[ ${1:-} == --remove ]]; then
+  # The manifest knows what this install made. Remove those first; the checks
+  # below stay as a fallback for an install that predates the manifest.
+  if [[ -s $manifest ]] && command -v jq >/dev/null; then
+    while IFS= read -r p; do
+      [[ -n $p ]] || continue
+      if [[ -L $p && $(readlink -f "$p") == "$repo"/* ]]; then rm -f "$p"; say "removed $p"; fi
+    done < <(jq -r '.links[]? // empty' "$manifest" 2>/dev/null)
+    while IFS= read -r p; do
+      [[ -n $p ]] || continue
+      if [[ -f $p ]] && grep -qF "$repo" "$p"; then rm -f "$p"; say "removed $p"; fi
+    done < <(jq -r '.files[]? // empty' "$manifest" 2>/dev/null)
+  fi
   strip_block | stock_monitor_on >"$new"
   apply_hypr
   if [[ -f $portals ]]; then grep -vxF "$portal_line" "$portals" >"$tmp" || true; put "$tmp" "$portals" || true; fi
@@ -125,9 +140,12 @@ if [[ ${1:-} == --remove ]]; then
   unlink_if_ours "$cfg/hypr/datum"
   unlink_if_ours "$cfg/quickshell/datum"
   unlink_if_ours "$HOME/.local/bin/datum"
+  unlink_if_ours "$HOME/.local/bin/datumctl"
   unlink_if_ours "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum"
   entry="${XDG_DATA_HOME:-$HOME/.local/share}/applications/datum-settings.desktop"
   grep -q "install.sh" "$entry" 2>/dev/null && rm -f "$entry"
+  rm -f "$manifest"
+  [[ -f $hypr.bak-datum ]] && say "kept your backup $hypr.bak-datum; delete it when you no longer need it"
   say "DATUM removed. Log out of Hyprland to apply."
   exit 0
 fi
@@ -136,6 +154,14 @@ link "$repo/hypr" "$cfg/hypr/datum"
 link "$repo/shell" "$cfg/quickshell/datum"
 mkdir -p "$HOME/.local/bin"
 link "$repo/bin/datum" "$HOME/.local/bin/datum"
+# Rust tools: datumctl writes settings under a lock, emits look.lua and builds
+# the generated themes. Without it the shell falls back to its JS writer.
+if command -v cargo >/dev/null 2>&1; then
+  say "building datumctl (release)"
+  (cd "$repo" && cargo build --release --quiet) || say "warning: cargo build failed; the shell keeps its JS fallback"
+fi
+datumctl="$repo/rust/target/release/datumctl"
+if [[ -x $datumctl ]]; then link "$datumctl" "$HOME/.local/bin/datumctl"; fi
 # Display face for big numerals (OFL). A user font dir, so Plasma is untouched.
 link "$repo/fonts" "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum"
 fc-cache -f "${XDG_DATA_HOME:-$HOME/.local/share}/fonts/datum" >/dev/null 2>&1 || true
@@ -202,4 +228,31 @@ if not ok then hl.notification.create({ text = "DATUM failed to load: " .. tostr
 $end
 LUA
 apply_hypr
+
+# Record what this install made, so `--remove`, `datum doctor` and the tests
+# work from facts instead of guessing by grep.
+json_str() { printf '"%s"' "$(sed 's/\\/\\\\/g; s/"/\\"/g' <<<"$1")"; }
+json_list() { # json_list <item>...
+  local sep=""; printf '['
+  for v in "$@"; do printf '%s' "$sep"; json_str "$v"; sep=", "; done
+  printf ']'
+}
+state_data="${XDG_DATA_HOME:-$HOME/.local/share}"
+links=("$cfg/hypr/datum" "$cfg/quickshell/datum" "$HOME/.local/bin/datum" "$cfg/ghostty/themes/datum-light" "$cfg/ghostty/themes/datum-dark" "$state_data/xdg-desktop-portal/portals/datum.portal" "$state_data/fonts/datum")
+[[ -x $datumctl && -L $HOME/.local/bin/datumctl ]] && links+=("$HOME/.local/bin/datumctl") || true
+files=("$state_data/applications/datum-settings.desktop" "$state_data/dbus-1/services/org.freedesktop.impl.portal.desktop.datum.service")
+edits=("$hypr" "$portals" "$profile")
+mkdir -p "$state"
+{
+  printf '{\n  "version": 1,\n  "repo": %s,\n  "datum": %s,\n  "commit": %s,\n  "at": %s,\n' \
+    "$(json_str "$repo")" "$(json_str "$(cat "$repo/shell/VERSION" 2>/dev/null || echo unknown)")" \
+    "$(json_str "$(git -C "$repo" rev-parse --short HEAD 2>/dev/null || echo unknown)")" \
+    "$(json_str "$(date -u +%Y-%m-%dT%H:%M:%SZ)")"
+  printf '  "links": %s,\n' "$(json_list "${links[@]}")"
+  printf '  "files": %s,\n' "$(json_list "${files[@]}")"
+  printf '  "edits": %s\n}\n' "$(json_list "${edits[@]}")"
+} >"$manifest.tmp"
+mv "$manifest.tmp" "$manifest"
+say "wrote $manifest"
+
 say "Done. Pick Hyprland at the login screen. Super+Ctrl+Shift+Escape logs out (with a confirm)."

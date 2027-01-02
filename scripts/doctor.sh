@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # DATUM doctor: checks that DATUM has what it needs, and, when Plasma is
 # installed, that the Plasma and Hyprland sessions do not break each other. Safe to run in either session. Read-only.
+#   scripts/doctor.sh          the running session
+#   scripts/doctor.sh --repo   the checkout only: scripts, Lua, make check, drift
 # Exit code: 0 if no FAIL, 1 otherwise.
 
 set -u
@@ -9,6 +11,43 @@ pass() { printf '  PASS  %s\n' "$1"; }
 warn() { printf '  WARN  %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; fails=$((fails + 1)); }
 section() { printf '\n%s\n' "$1"; }
+
+# Repo mode: static checks on the checkout, no display or session needed.
+repo_mode() {
+  local repo; repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
+  printf 'DATUM DOCTOR / REPO %s\n' "$repo"
+  section 'SCRIPTS'
+  local bad=0 f
+  while IFS= read -r f; do
+    bash -n "$f" 2>/dev/null || { fail "${f#$repo/} does not parse"; bad=1; }
+  done < <(find "$repo" \( -path "$repo/.git" -o -path "$repo/rust/target" \) -prune -o -name '*.sh' -print)
+  [ $bad = 0 ] && pass "every shell script parses"
+  section 'LUA'
+  if command -v luac >/dev/null; then
+    bad=0
+    for f in "$repo"/hypr/*.lua; do
+      luac -p "$f" 2>/dev/null || { fail "$(basename "$f") does not parse"; bad=1; }
+    done
+    [ $bad = 0 ] && pass "every Hyprland Lua file parses"
+  else warn "no luac; skipped Lua syntax"; fi
+  section 'CHECKS'
+  if command -v make >/dev/null && command -v cargo >/dev/null; then
+    local out
+    if out=$(make -C "$repo" check 2>&1); then pass "make check passes (lint, schema, drift, tests)"
+    else fail "make check failed"; printf '%s\n' "$out" | tail -15; fi
+  else fail "make or cargo missing; cannot run make check"; fi
+  if [ -s "$repo/site/wasm/datum_core.wasm" ]; then pass "browser checker build present"
+  else warn "site/wasm/datum_core.wasm missing (run make wasm)"; fi
+  printf '\n%s\n' "$( [ $fails -eq 0 ] && echo 'RESULT: OK' || echo "RESULT: $fails FAIL" )"
+  return $(( fails > 0 ))
+}
+
+case "${1:-}" in
+  --repo) repo_mode; exit $? ;;
+  -h|--help) sed -n '2,6s/^# \{0,1\}//p' "$0"; exit 0 ;;
+  '') ;;
+  *) printf 'usage: doctor.sh [--repo]\n' >&2; exit 2 ;;
+esac
 
 cfg=${XDG_CONFIG_HOME:-$HOME/.config}
 data=${XDG_DATA_HOME:-$HOME/.local/share}
@@ -35,6 +74,7 @@ need cliphist "clipboard history"
 need fd "file search"
 need grim "screenshots"
 need jq "window screenshots"
+need datumctl "settings writer, look emitter and generators (run make rust)"
 need notify-send "notices from DATUM"
 need brightnessctl "laptop brightness"
 need make "night filter build"
@@ -161,6 +201,15 @@ section 'DATUM'
 cfg="${XDG_CONFIG_HOME:-$HOME/.config}"
 if [ -L "$cfg/hypr/datum" ] && [ -L "$cfg/quickshell/datum" ]; then pass "modules linked into hypr/ and quickshell/"
 else warn "not installed (run install.sh)"; fi
+manifest="${XDG_STATE_HOME:-$HOME/.local/state}/datum/install.json"
+if [ -s "$manifest" ] && command -v jq >/dev/null; then
+  pass "installed from $(jq -r '.repo // "?"' "$manifest") at $(jq -r '.commit // "?"' "$manifest") (DATUM $(jq -r '.datum // "?"' "$manifest"))"
+  stale=0
+  while IFS= read -r p; do
+    [ -n "$p" ] && [ ! -e "$p" ] && { warn "manifest path is gone: $p"; stale=1; }
+  done < <(jq -r '(.links[]?, .files[]?) // empty' "$manifest" 2>/dev/null)
+  [ $stale = 0 ] && pass "every path in the install manifest exists"
+fi
 if command -v Hyprland >/dev/null && [ -f "$cfg/hypr/hyprland.lua" ]; then
   Hyprland --verify-config -c "$cfg/hypr/hyprland.lua" 2>&1 | grep -q '^config ok' \
     && pass "hyprland.lua passes --verify-config" || fail "hyprland.lua has errors (Hyprland --verify-config)"

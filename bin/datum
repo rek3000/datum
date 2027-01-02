@@ -8,6 +8,7 @@
 #   datum lock               lock now
 #   datum version            print the version
 #   datum update [--check]   install the newest version, or only look for it
+#   datum doctor [--repo]    check the running session, or the checkout only
 #   datum settings [page]    open DATUM Settings (pages: appearance, displays,
 #                            brightness, sound, network, bluetooth, input,
 #                            notifications, power, shortcuts, apps, startup, about)
@@ -17,7 +18,7 @@ state="${XDG_STATE_HOME:-$HOME/.local/state}/datum"
 modefile="$state/mode"
 repo=$(dirname "$(dirname "$(readlink -f "$0")")")
 
-usage() { sed -n '2,14s/^# \{0,1\}//p' "$0"; }
+usage() { sed -n '2,15s/^# \{0,1\}//p' "$0"; }
 # Tell Hyprland and datum-theme about the new mode (one small derived file).
 datum_look() { command -v datumctl >/dev/null 2>&1 && datumctl look emit >/dev/null 2>&1 || true; }
 
@@ -40,6 +41,7 @@ case "${1:-}" in
     esac ;;
   version|--version) cat "$repo/shell/VERSION" ;;
   update) shift; exec "$repo/scripts/update.sh" "$@" ;;
+  doctor) shift; exec "$repo/scripts/doctor.sh" "$@" ;;
   session) exec qs -c datum ipc call session toggle ;;
   lock) exec qs -c datum ipc call lock lock ;;
   settings)

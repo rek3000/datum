@@ -102,8 +102,8 @@ the same steps yourself:
 ```sh
 git clone https://github.com/rek3000/datum.git
 cd datum
-./scripts/deps-arch.sh   # install the packages that are missing
-./install.sh             # link the files and add one block to hyprland.lua
+./scripts/deps-arch.sh   # install the packages that are missing (includes rust)
+./install.sh             # link the files, build datumctl, add one block to hyprland.lua
 ./scripts/doctor.sh      # check tools, fonts and config
 ```
 
@@ -147,6 +147,11 @@ partial updates.
   one block.
 - It adds links in `~/.config`, `~/.local/bin` and `~/.local/share/fonts`, and a
   launcher entry for DATUM Settings.
+- It builds the Rust tools (`cargo build --release`) and links `~/.local/bin/datumctl`.
+- It writes `~/.local/state/datum/install.json` with every link and generated
+  file it made, so `install.sh --remove` and `scripts/doctor.sh` work from a
+  manifest instead of guessing. `scripts/doctor.sh --repo` checks a checkout
+  without a display.
 
 If DATUM and `hyprland.lua` bind the same key, the DATUM bind replaces the other
 one. You can change DATUM keys in Settings > Shortcuts.

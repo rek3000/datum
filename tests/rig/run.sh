@@ -79,6 +79,9 @@ sleep 6
 P=$(pgrep -f "qs -p $root/shell/shell.qml" | tail -1)
 if [ -z "$P" ]; then bad "shell did not start"; fi
 if [ -n "$P" ]; then
+  # One health probe, the same one `datum update` waits for.
+  h=$(qs ipc --pid "$P" call shell health 2>/dev/null || true)
+  [ "$h" = "ok" ] || bad "shell health did not answer (got '$h')"
   q() { qs ipc --pid "$P" call "$@" >/dev/null 2>&1 || true; }
   for s in "${surfaces[@]}"; do
     case $s in

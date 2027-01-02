@@ -1,6 +1,7 @@
 //@ pragma UseQApplication
 import QtQuick
 import Quickshell
+import Quickshell.Io
 import "theme"
 import "services"
 import "bar"
@@ -30,6 +31,13 @@ ShellRoot {
   readonly property bool clipboardReady: galleryMode || Clipboard.maxItems > 0
 
   Component.onCompleted: if (!galleryMode) { Updates.daily = true; Displays.tidy = true; }
+
+  // One health endpoint: `datum update` and the rig use it instead of a panel
+  // or lock method, so renaming those cannot break the update check.
+  IpcHandler {
+    target: "shell"
+    function health(): string { return "ok"; }
+  }
 
   Variants {
     model: root.galleryMode ? [] : Quickshell.screens

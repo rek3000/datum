@@ -1,0 +1,23 @@
+name: check
+
+on:
+  push:
+    branches: [main, lit]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Check the repository
+        run: make check
+      - name: Build the browser checker
+        run: |
+          rustup target add wasm32-unknown-unknown
+          make wasm
+          node tests/js/wasm.test.mjs

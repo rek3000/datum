@@ -36,6 +36,7 @@ test: rust
 	$(NODE) $(REPO)/tests/js/schema.test.mjs
 	$(NODE) $(REPO)/tests/js/wasm.test.mjs
 	bash $(REPO)/tests/logic.sh
+	bash $(REPO)/tests/install.sh
 
 check: test lint
 	$(DATUMCTL) schema js --check
