@@ -4,6 +4,7 @@ import Quickshell.Io
 import "../../theme"
 import "../../primitives"
 import "../../services"
+import "../../drawings"
 import ".."
 
 // Wi-Fi list with join and forget, wired and tunnel devices, and VPNs.
@@ -19,9 +20,14 @@ Page {
   Component {
     id: heroC
     Item {
-      width: parent?.width ?? 0; height: dn.height
-      Figure { id: dn; caption: "Down"; value: root.split(root.down).v; unit: root.split(root.down).u; channel: Theme.link }
-      Figure { x: 200; caption: "Up"; value: root.split(root.up).v; unit: root.split(root.up).u; channel: Theme.link }
+      width: parent?.width ?? 0; height: frame.height
+      Item {
+        id: frame
+        width: Math.min(parent.width, dn.width + up.width + 56); height: dn.height + 20
+        Corners { anchors.fill: parent; anchors.margins: -6; pitch: 5; color: Theme.inkMuted }
+        Figure { id: dn; x: 14; y: 10; caption: "Down"; value: root.split(root.down).v; unit: root.split(root.down).u; channel: Theme.link }
+        Figure { id: up; x: dn.width + 42; y: 10; caption: "Up"; value: root.split(root.up).v; unit: root.split(root.up).u; channel: Theme.link }
+      }
     }
   }
   property var nets: []          // [{ ssid, signal, security, inUse }]

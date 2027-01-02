@@ -23,11 +23,21 @@ Page {
   hero: mb >= 0 ? heroC : null
   Component {
     id: heroC
-    Column {
-      width: parent?.width ?? 0
-      spacing: 6
-      Figure { caption: "Shell private memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute }
-      Meter { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: Theme.compute }
+    Item {
+      width: parent?.width ?? 0; height: frame.height
+      Item {
+        id: frame
+        width: Math.min(parent.width, 560); height: col.height + 20
+        Corners { anchors.fill: parent; anchors.margins: -6; pitch: 5; color: Theme.inkMuted }
+        Column {
+          id: col
+          x: 14; y: 10
+          width: parent.width - 28
+          spacing: 6
+          Figure { caption: "Shell private memory"; value: root.mb; unit: "MB / " + root.budget; channel: Theme.compute }
+          Meter { width: Math.min(parent.width, 520); value: Math.min(100, root.mb / (root.budget * 2) * 100); tint: Theme.compute }
+        }
+      }
     }
   }
 

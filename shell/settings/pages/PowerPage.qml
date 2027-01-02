@@ -17,13 +17,18 @@ Page {
   Component {
     id: heroC
     Item {
-      width: parent?.width ?? 0; height: fig.height
-      Figure { id: fig; caption: "Charge"; value: root.charge; unit: "%"; channel: Theme.store; critical: root.charge <= Settings.value("power.low") && root.battery.includes("DISCHARGING") }
-      BatteryCell {
-        anchors.right: parent.right; anchors.bottom: parent.bottom; anchors.bottomMargin: 6
-        width: Math.min(300, parent.width - fig.width - 40); height: 40
-        level: root.charge
-        low: root.charge <= Settings.value("power.low")
+      width: parent?.width ?? 0; height: frame.height
+      Item {
+        id: frame
+        width: Math.min(parent.width, fig.width + 348); height: fig.height + 20
+        Corners { anchors.fill: parent; anchors.margins: -6; pitch: 5; color: Theme.inkMuted }
+        Figure { id: fig; x: 14; caption: "Charge"; value: root.charge; unit: "%"; channel: Theme.store; critical: root.charge <= Settings.value("power.low") && root.battery.includes("DISCHARGING") }
+        BatteryCell {
+          anchors.right: parent.right; anchors.rightMargin: 14; anchors.bottom: parent.bottom; anchors.bottomMargin: 10
+          width: Math.min(300, parent.width - fig.width - 68); height: 40
+          level: root.charge
+          low: root.charge <= Settings.value("power.low")
+        }
       }
     }
   }
