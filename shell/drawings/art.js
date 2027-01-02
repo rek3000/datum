@@ -57,6 +57,22 @@ const station = [
 ];
 const walker = [".#.", ".#.", "###", ".#.", "#.#", "#.#"];
 
+// DATUM's mark: a waypoint diamond with the datum point in the middle. One
+// simple shape, the marker a survey map and a game map both use.
+const mark = [
+  ".....#.....",
+  "....#.#....",
+  "...#...#...",
+  "..#.....#..",
+  ".#..###..#.",
+  "#...###...#",
+  ".#..###..#.",
+  "..#.....#..",
+  "...#...#...",
+  "....#.#....",
+  ".....#.....",
+];
+
 // A stack of stones that belongs to one name: the same name gives the same stack.
 function cairn(name, size) {
   const g = blank(size, size), rnd = random(name);
@@ -97,17 +113,20 @@ function land(w, h, day, sky, night, moonPhase, song) {
   return rows(g);
 }
 
-// Small scenes, 26 x 18.
+// The mark, 11 x 11, for About and the launcher.
+function icon() { return mark.slice(); }
+
+// Small scenes, 26 x 18: the mark in a state.
 function scene(name) {
   const g = blank(26, 18), y = 16, day = { b: "#", w: "_", d: "o" };
   for (let x = 0; x < 26; x++) put(g, x, 17, "o");
-  if (name === "lock") stamp(g, station, 4, y, { b: "#", w: "_", d: "#" });
-  else if (name === "suspend") { moon(g, 22, 3, 3, 0.15); cut(g, station, 0, y, { b: "o", w: "#", d: "o" }); }
-  else if (name === "logout") { stamp(g, station, 0, y, { b: "#", w: "_", d: "_" }); stamp(g, walker, 22, y); }
-  else if (name === "reboot") { disc(g, 21, 8, 4, () => "o"); cut(g, station, 0, y, day); }
-  else if (name === "poweroff") stamp(g, station, 4, y, { b: "o", w: "_", d: "o", "#": "o" });
-  else if (name === "quiet") { stamp(g, station, 0, y, { b: "o", w: "#", d: "o" }); stamp(g, cairn("datum", 7), 19, y); }
-  else if (name === "about") { stamp(g, station, 0, y, day); stamp(g, cairn("datum", 7), 19, y); }
+  if (name === "lock") stamp(g, mark, 5, y);
+  else if (name === "suspend") { moon(g, 22, 3, 3, 0.15); stamp(g, mark, 5, y, { "#": "o" }); }
+  else if (name === "logout") { stamp(g, mark, 5, y); stamp(g, walker, 22, y); }
+  else if (name === "reboot") { disc(g, 21, 8, 4, () => "o"); stamp(g, mark, 5, y, day); }
+  else if (name === "poweroff") stamp(g, mark, 5, y, { "#": "o" });
+  else if (name === "quiet") { stamp(g, mark, 5, y, { "#": "o" }); stamp(g, cairn("datum", 7), 19, y); }
+  else if (name === "about") { stamp(g, mark, 5, y); stamp(g, cairn("datum", 7), 19, y); }
   else if (name === "empty") { for (let x = 1; x < 15; x += 3) put(g, x, 16, "-"); stamp(g, walker, 16, y); }
   return rows(g);
 }

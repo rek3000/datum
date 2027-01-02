@@ -104,9 +104,12 @@ of square dots, like the time. `shell/drawings/art.js` draws all of them.
 - **A cairn** is a stack of stones made from a name. Each song has its own, and so
   has each app that sends a notification without a picture. The same name
   always gives the same stones.
-- **Scenes** show the station in a state: closed for Lock, lit under the moon for
-  Suspend, a person who leaves for Log out, a new sun for Reboot, dark for Shut
-  down.
+- **The mark** is DATUM's own sign: a waypoint diamond with the datum point at
+  its middle, the marker a survey map and a game map both use. It is in
+  Settings > About and in every scene.
+- **Scenes** show the mark in a state: solid for Lock, muted under the moon for
+  Suspend, with a person who leaves for Log out, a new sun for Reboot, muted for
+  Shut down.
 
 The height of the sun and the way of the moon are simplified. Do not read
 exact times from the picture.
