@@ -35,6 +35,7 @@ test: rust
 	$(CARGO) test --quiet --manifest-path $(RUST)/Cargo.toml
 	$(NODE) $(REPO)/tests/js/schema.test.mjs
 	$(NODE) $(REPO)/tests/js/wasm.test.mjs
+	$(NODE) $(REPO)/tests/js/cores.test.mjs
 	bash $(REPO)/tests/logic.sh
 	bash $(REPO)/tests/install.sh
 

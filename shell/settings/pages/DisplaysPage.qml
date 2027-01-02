@@ -21,9 +21,9 @@ Page {
   readonly property string primaryName: primary || (Screens.primary?.name ?? "")
 
   readonly property var mon: draft.find((m) => m.name === selected) ?? null
-  readonly property var shown: draft.filter((m) => Displays.isOn(m))
-  readonly property var parked: draft.filter((m) => !Displays.isOn(m))
-  readonly property bool on: Displays.isOn(mon)
+  readonly property var shown: draft.filter((m) => Displays.geo.isOn(m))
+  readonly property var parked: draft.filter((m) => !Displays.geo.isOn(m))
+  readonly property bool on: Displays.geo.isOn(mon)
   function numberOf(name) { return draft.findIndex((m) => m.name === name) + 1; }
   function find_(name) { return draft.find((m) => m.name === name) ?? null; }
 
@@ -38,9 +38,9 @@ Page {
     if (!gone.length && !fresh.length) return;
     const next = live.map((l) => Object.assign({}, find_(l.name) ?? l));
     const left = edits.filter((e) => live.some((l) => l.name === e.name));
-    if (!left.length || !next.some((m) => Displays.isOn(m))) { reset(); Status.show("The screens changed, so your edits were dropped"); return; }
-    for (const m of next) if (m.mirror && !next.some((t) => t.name === m.mirror && Displays.isOn(t))) m.mirror = "";
-    draft = Displays.repair(next, "", fresh[0]?.name ?? "");
+    if (!left.length || !next.some((m) => Displays.geo.isOn(m))) { reset(); Status.show("The screens changed, so your edits were dropped"); return; }
+    for (const m of next) if (m.mirror && !next.some((t) => t.name === m.mirror && Displays.geo.isOn(t))) m.mirror = "";
+    draft = Displays.geo.repair(next, "", fresh[0]?.name ?? "");
     edits = left;
     if (!find_(primary)) primary = "";
     pickSelected();
@@ -50,11 +50,11 @@ Page {
 
   function edit(name, fields, what, anchor) {
     if (Displays.pendingConfirm) { Status.show("Keep or revert the last change first"); return; }
-    const next = Displays.edited(draft, name, fields, anchor);
+    const next = Displays.geo.edited(draft, name, fields, anchor);
     if (!next) { Status.show("One screen must stay on"); return; }
     draft = next;
     // Back at the live layout: nothing is left to apply.
-    if (Displays.same(next)) { edits = edits.filter((e) => e.key === "primary"); return; }
+    if (Displays.geo.same(next, Displays.monitors)) { edits = edits.filter((e) => e.key === "primary"); return; }
     const key = name + Object.keys(fields).join();
     edits = edits.filter((e) => e.key !== key).concat([{ key, name, what }]);
   }
@@ -66,7 +66,7 @@ Page {
     const w = edits.filter((e) => e.key !== "primary").map((e) => e.what).join(", ");
     if (primary) Settings.set("displays.primary", primary);
     if (w) {
-      const safe = Displays.safe(draft), before = Displays.monitors.map((m) => Object.assign({}, m));
+      const safe = Displays.geo.safe(draft, Displays.monitors), before = Displays.monitors.map((m) => Object.assign({}, m));
       if (!Displays.apply(draft, w)) return;
       if (safe) Status.show("Layout saved", () => Displays.apply(before, "Layout"));
     }
@@ -97,7 +97,7 @@ Page {
     // Bounding box of all screens, fitted with a margin.
     readonly property var box: {
       let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-      for (const m of root.shown) { const r = Displays.rect(m); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
+      for (const m of root.shown) { const r = Displays.geo.rect(m); x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y); x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h); }
       return x1 < x0 ? { x: 0, y: 0, w: 1920, h: 1080 } : { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
     }
     readonly property real k: Math.min((width - 140) / box.w, (height - 80) / box.h)
@@ -124,11 +124,11 @@ Page {
         id: tile
         required property int index
         readonly property var m: root.draft[index] ?? null
-        readonly property var r: m ? Displays.rect(m) : { x: 0, y: 0, w: 0, h: 0 }
+        readonly property var r: m ? Displays.geo.rect(m) : { x: 0, y: 0, w: 0, h: 0 }
         readonly property bool sel: m?.name === root.selected
         property real dx: 0
         property real dy: 0
-        visible: Displays.isOn(m)
+        visible: Displays.geo.isOn(m)
         z: mouse.dragging ? 2 : sel ? 1 : 0
         // Whole pixels, or a hairline border can vanish.
         x: Math.round(grid.ox + r.x * grid.k + dx); y: Math.round(grid.oy + r.y * grid.k + dy)
@@ -161,7 +161,7 @@ Page {
           function land() {
             const want = { x: tile.r.x + tile.dx / grid.k, y: tile.r.y + tile.dy / grid.k };
             const others = root.shown.filter((o) => o.name !== tile.m.name);
-            return Object.assign({ w: tile.r.w, h: tile.r.h }, Displays.snap(tile.m, want, others, 10 / grid.k));
+            return Object.assign({ w: tile.r.w, h: tile.r.h }, Displays.geo.snap(tile.m, want, others, 10 / grid.k));
           }
           function end() { dragging = false; tile.dx = 0; tile.dy = 0; grid.target = null; }
           onPressed: (e) => { root.selected = tile.m.name; from = mapToItem(grid, e.x, e.y); }
@@ -241,17 +241,17 @@ Page {
   }
 
   // ---- settings of the selected screen ----
-  readonly property var resolutions: mon ? Displays.resolutions(mon) : []
-  readonly property var rates: mon ? Displays.rates(mon, mon.width, mon.height) : []
-  readonly property var scales: mon ? Displays.scales(mon) : []
-  readonly property var native_: Displays.parseMode(mon?.modes?.[0])
-  readonly property var places: Displays.places(draft, selected)
+  readonly property var resolutions: mon ? Displays.geo.resolutions(mon) : []
+  readonly property var rates: mon ? Displays.geo.rates(mon, mon.width, mon.height) : []
+  readonly property var scales: mon ? Displays.geo.scales(mon) : []
+  readonly property var native_: Displays.geo.parseMode(mon?.modes?.[0])
+  readonly property var places: Displays.geo.places(draft, selected)
   function setResolution(p) {
-    if (p) edit(selected, Displays.sized(mon, p), selected + " " + p.w + "×" + p.h);
+    if (p) edit(selected, Displays.geo.sized(mon, p), selected + " " + p.w + "×" + p.h);
   }
-  function setRate(r) { if (r !== undefined) edit(selected, { refresh: r }, selected + " " + Displays.rateText(r)); }
+  function setRate(r) { if (r !== undefined) edit(selected, { refresh: r }, selected + " " + Displays.geo.rateText(r)); }
   function setScale(s) { if (s !== undefined) edit(selected, { scale: s }, selected + " scale " + Math.round(s * 100) + "%"); }
-  function setPlace(p) { if (p) edit(selected, Displays.beside(draft, selected, p.other, p.side), selected + " " + p.side + (p.side === "left" || p.side === "right" ? " of " : " ") + p.other, p.other); }
+  function setPlace(p) { if (p) edit(selected, Displays.geo.beside(draft, selected, p.other, p.side), selected + " " + p.side + (p.side === "left" || p.side === "right" ? " of " : " ") + p.other, p.other); }
 
   SettingRow {
     visible: root.draft.length > 1
@@ -276,9 +276,9 @@ Page {
     visible: !(root.mon?.disabled ?? true)
     label: "Refresh rate"
     Dropdown {
-      options: root.rates.map((r) => Displays.rateText(r))
-      index: root.rates.indexOf(Displays.nearest(root.rates, root.mon?.refresh ?? 0))
-      text: options[index] ?? (root.mon ? Displays.rateText(root.mon.refresh) : "")
+      options: root.rates.map((r) => Displays.geo.rateText(r))
+      index: root.rates.indexOf(Displays.geo.nearest(root.rates, root.mon?.refresh ?? 0))
+      text: options[index] ?? (root.mon ? Displays.geo.rateText(root.mon.refresh) : "")
       textWidth: 240
       onPicked: (i) => root.setRate(root.rates[i])
       onStep: (d) => { const i = Math.max(0, Math.min(options.length - 1, index + d)); if (i !== index) root.setRate(root.rates[i]); }
@@ -289,9 +289,9 @@ Page {
     label: "Scale"
     hint: "Larger makes text and windows bigger."
     Dropdown {
-      function name(s) { const l = Displays.logical(Object.assign({}, root.mon, { scale: s })); return Math.round(s * 100) + "%  (room for " + l.w + " × " + l.h + ")"; }
+      function name(s) { const l = Displays.geo.logical(Object.assign({}, root.mon, { scale: s })); return Math.round(s * 100) + "%  (room for " + l.w + " × " + l.h + ")"; }
       options: root.mon ? root.scales.map((s) => name(s)) : []
-      index: root.scales.findIndex((s) => Displays.sameScale(s, root.mon?.scale ?? 0))
+      index: root.scales.findIndex((s) => Displays.geo.sameScale(s, root.mon?.scale ?? 0))
       text: options[index] ?? (root.mon ? name(root.mon.scale) : "")
       textWidth: 240
       onPicked: (i) => root.setScale(root.scales[i])
@@ -313,7 +313,7 @@ Page {
     hint: "The same as dragging it."
     Dropdown {
       options: root.places.map((p) => p.text)
-      index: Displays.placeIndex(root.draft, root.selected)
+      index: Displays.geo.placeIndex(root.draft, root.selected)
       text: options[index] ?? ""
       textWidth: 240
       onPicked: (i) => root.setPlace(root.places[i])

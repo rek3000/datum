@@ -2,6 +2,7 @@ pragma Singleton
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "bar-style.js" as BarStyle
 
 // Design tokens. Components read colors, type, spacing and motion only from here.
 // Colors come from theme/palettes/<name>.json so app theme generators share one source.
@@ -89,17 +90,7 @@ Singleton {
   readonly property int gapL: 24
   readonly property int gapXl: 48
   // Bar layout from bar.side and bar.shape: side, left, floating, height, spacing, title.
-  readonly property var barStyle: {
-    const side = Look.barSide;
-    const left = side === "left";
-    const floating = !left && Look.barShape === "floating";
-    return {
-      side: left ? "left" : "top", left, floating,
-      height: 40, width: 56,
-      spacing: floating ? 10 : 14,
-      title: !left && !floating,
-    };
-  }
+  readonly property var barStyle: BarStyle.barStyle(Look.barSide, Look.barShape)
   readonly property bool barLeft: barStyle.left
   readonly property int barHeight: barStyle.height
   readonly property int barWidth: barStyle.width

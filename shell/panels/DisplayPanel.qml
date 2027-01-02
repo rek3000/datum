@@ -23,8 +23,8 @@ Panel {
 
   // One screen shows its settings at a time, so the card fits a small screen.
   property string picked: ""
-  readonly property string openName: (Displays.monitors.find((m) => m.name === picked && Displays.isOn(m)) ?? Displays.monitors.find((m) => m.name === Screens.primary?.name && Displays.isOn(m)) ?? Displays.monitors.find((m) => Displays.isOn(m)))?.name ?? ""
-  readonly property int onCount: Displays.monitors.filter((m) => Displays.isOn(m)).length
+  readonly property string openName: (Displays.monitors.find((m) => m.name === picked && Displays.geo.isOn(m)) ?? Displays.monitors.find((m) => m.name === Screens.primary?.name && Displays.geo.isOn(m)) ?? Displays.monitors.find((m) => Displays.geo.isOn(m)))?.name ?? ""
+  readonly property int onCount: Displays.monitors.filter((m) => Displays.geo.isOn(m)).length
 
   // Label on the left, dropdown on the right.
   component Pick: Item {
@@ -72,12 +72,12 @@ Panel {
         width: parent.width
         spacing: 6
         bottomPadding: open ? 12 : 6
-        readonly property bool on: Displays.isOn(modelData)
+        readonly property bool on: Displays.geo.isOn(modelData)
         readonly property bool open: modelData.name === root.openName
-        readonly property var sizes: Displays.resolutions(modelData)
-        readonly property var rates: Displays.rates(modelData, modelData.width, modelData.height)
-        readonly property var scales: Displays.scales(modelData)
-        readonly property var places: Displays.places(Displays.monitors, modelData.name)
+        readonly property var sizes: Displays.geo.resolutions(modelData)
+        readonly property var rates: Displays.geo.rates(modelData, modelData.width, modelData.height)
+        readonly property var scales: Displays.geo.scales(modelData)
+        readonly property var places: Displays.geo.places(Displays.monitors, modelData.name)
         function set(fields, anchor) { Displays.change(modelData.name, fields, anchor); }
 
         Rule { visible: mon.index > 0; width: parent.width; }
@@ -103,25 +103,25 @@ Panel {
           visible: mon.on && mon.open; label: "Resolution"
           options: mon.sizes.map((p) => p.w + " × " + p.h)
           index: mon.sizes.findIndex((p) => p.w === mon.modelData.width && p.h === mon.modelData.height)
-          onPicked: (i) => mon.set(Displays.sized(mon.modelData, mon.sizes[i]))
+          onPicked: (i) => mon.set(Displays.geo.sized(mon.modelData, mon.sizes[i]))
         }
         Pick {
           visible: mon.on && mon.open; label: "Refresh rate"
-          options: mon.rates.map((r) => Displays.rateText(r))
-          index: mon.rates.indexOf(Displays.nearest(mon.rates, mon.modelData.refresh))
+          options: mon.rates.map((r) => Displays.geo.rateText(r))
+          index: mon.rates.indexOf(Displays.geo.nearest(mon.rates, mon.modelData.refresh))
           onPicked: (i) => mon.set({ refresh: mon.rates[i] })
         }
         Pick {
           visible: mon.on && mon.open; label: "Scale"
           options: mon.scales.map((s) => Math.round(s * 100) + "%")
-          index: mon.scales.findIndex((s) => Displays.sameScale(s, mon.modelData.scale))
+          index: mon.scales.findIndex((s) => Displays.geo.sameScale(s, mon.modelData.scale))
           onPicked: (i) => mon.set({ scale: mon.scales[i] })
         }
         Pick {
           visible: mon.on && mon.open && mon.places.length > 0; label: "Position"
           options: mon.places.map((p) => p.text)
-          index: Displays.placeIndex(Displays.monitors, mon.modelData.name)
-          onPicked: (i) => { const p = mon.places[i]; mon.set(Displays.beside(Displays.monitors, mon.modelData.name, p.other, p.side), p.other); }
+          index: Displays.geo.placeIndex(Displays.monitors, mon.modelData.name)
+          onPicked: (i) => { const p = mon.places[i]; mon.set(Displays.geo.beside(Displays.monitors, mon.modelData.name, p.other, p.side), p.other); }
         }
         Item {
           visible: !mon.modelData.disabled && mon.modelData.mirror !== ""
