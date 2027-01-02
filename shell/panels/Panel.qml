@@ -15,7 +15,7 @@ import "../drawings"
 // right after a click on the bar.
 PopupWindow {
   id: root
-  property string title: ""             // for IPC and tests; not drawn
+  property string title: ""             // drawn as the micro callout on the card
   property string right: ""             // unused, kept for old panels
   // The readout this panel hangs from, while open.
   property Item opener: null
@@ -87,8 +87,9 @@ PopupWindow {
   Box {
     id: card
     width: root.panelWidth
-    height: Math.ceil(body.childrenRect.height) + 2 * pad + legendBox.height
+    height: Math.ceil(body.childrenRect.height) + 2 * pad + legendBox.height + headHeight
     readonly property int pad: Theme.gapM
+    readonly property int headHeight: root.title !== "" ? 22 : 0
     color: Theme.paperRaised; line: Theme.hairline
     focus: true
     Keys.onPressed: (e) => root.handleKey(e)
@@ -101,9 +102,19 @@ PopupWindow {
     // A click beside the controls closes an open dropdown.
     MouseArea { anchors.fill: parent; enabled: !!Popup.current; onPressed: Popup.close() }
 
+    // The module callout: what this card is, in micro-caps, with a leader to
+    // the right edge of the card.
+    Item {
+      visible: root.title !== ""
+      x: card.pad; y: card.pad
+      width: parent.width - 2 * card.pad; height: 14
+      Micro { id: name; text: root.title; tone: "ink"; dot: true; tint: Theme.inkMuted }
+      Rule { anchors.verticalCenter: parent.verticalCenter; x: name.width + 10; width: Math.max(0, parent.width - x) }
+    }
+
     Item {
       id: body
-      x: card.pad; y: card.pad
+      x: card.pad; y: card.pad + card.headHeight
       width: parent.width - 2 * card.pad
     }
     // Key hints: the panel's two most useful keys always show; ? (or a

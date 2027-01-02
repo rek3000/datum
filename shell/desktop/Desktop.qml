@@ -69,4 +69,15 @@ PanelWindow {
   }
   Component.onCompleted: if (root.primary) Layout.desktop = root
   Component.onDestruction: if (Layout.desktop === root) Layout.desktop = null
+
+  // The station plate, top left past the bar: the place, its coordinates and
+  // where the sun is, in micro-caps. A tiled window covers it.
+  Loader {
+    active: root.primary
+    x: root.left; y: Theme.barTop + Theme.gapM
+    visible: !Compositor.tiledOn(root.modelData)
+    opacity: Quiet.quiet ? 0.12 : 1
+    Behavior on opacity { Ease { duration: Quiet.quiet ? Theme.durDim : Theme.durDefault } }
+    sourceComponent: StationPlate { floating: root.wall }
+  }
 }

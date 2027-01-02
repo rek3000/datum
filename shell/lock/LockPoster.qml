@@ -35,6 +35,10 @@ Rectangle {
       font.pixelSize: Math.round(Math.min(root.height * 0.36, root.width * 0.24)); font.letterSpacing: -3
     }
   }
+  // The station frame: corner marks at the four corners of the screen, the
+  // same module frame the cards carry.
+  // Outside the content, near the screen edge: a sheet border, not a card.
+  Corners { anchors.fill: parent; anchors.margins: Math.round(root.m * 0.4); pitch: 9; color: Theme.inkMuted; opacity: 0.5 }
   Row {
     x: root.m; y: root.m
     spacing: 40

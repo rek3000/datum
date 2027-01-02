@@ -2,7 +2,7 @@
 # Nested headless Hyprland with this checkout's shell. Needs a Wayland
 # session, qs, grim and jq; skips where they are missing.
 #   OUT=/path MODE=dark SHAPE=bar WALL=/path/pic tests/rig/run.sh [surface ...]
-# Surfaces: desktop launcher session osd overview notifications panel-audio
+# Surfaces: desktop launcher session lock osd overview notifications panel-audio
 #   panel-battery panel-calendar panel-brightness panel-display panel-network
 #   settings-appearance settings-about settings-sound
 set -uo pipefail
@@ -89,6 +89,7 @@ if [ -n "$P" ]; then
           timeout 5 notify-send -a Example "Backup finished" "All files are copied." >/dev/null 2>&1 || true
         sleep 1; timeout 6 grim -o HD "$out/notifications.png" ;;
       panel-*) q panel close; sleep .3; q panel toggle "${s#panel-}"; sleep 1.2; timeout 6 grim -o HD "$out/$s.png"; q panel close ;;
+      lock) q lock lock; sleep 1.5; timeout 6 grim -o HD "$out/lock.png" ;;
       settings-*)
         DATUM_SETTINGS_PAGE=${s#settings-} setsid -f qs -p "$root/shell/settings.qml" >"$out/settings.log" 2>&1
         sleep 3.5

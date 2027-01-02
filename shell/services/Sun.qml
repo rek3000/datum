@@ -39,4 +39,11 @@ Singleton {
   readonly property int rise: { Time.date; lat; lon; return Math.round(event(new Date(), true)); }
   readonly property int set: { Time.date; lat; lon; return Math.round(event(new Date(), false)); }
   function hm(m) { return SunCore.hm(m); }
+  // Where the sun is now: elevation and azimuth in degrees, and the compass
+  // name of that azimuth. Reckoned once a minute (Time.now).
+  readonly property var at: { Time.now; return ready ? SunCore.position(new Date(), lat, lon) : null; }
+  readonly property real elev: at ? at.elev : NaN
+  readonly property real azim: at ? at.azim : NaN
+  readonly property string dir: at ? SunCore.heading(at.azim) : "--"
+  readonly property string coord: ready ? SunCore.coords(lat, lon) : ""
 }

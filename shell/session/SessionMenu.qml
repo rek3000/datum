@@ -87,6 +87,7 @@ Scope {
         width: 772
         height: col.implicitHeight + 2
         color: Theme.paperRaised; line: Theme.hairline
+        Corners { anchors.fill: parent; anchors.margins: 4; pitch: 4; color: Theme.inkMuted; opacity: 0.75 }
         MouseArea { anchors.fill: parent }   // swallow clicks inside
         // Open: fade plus 8 px rise.
         opacity: 0
