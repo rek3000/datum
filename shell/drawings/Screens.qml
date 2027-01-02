@@ -11,6 +11,7 @@ import "../primitives"
 Item {
   id: root
   property var monitors: []          // Displays.monitors
+  property string selected: ""       // outline the screen whose settings are open
   implicitHeight: 150
 
   function logical(m) {
@@ -49,6 +50,7 @@ Item {
       x: Math.round(r.x); y: Math.round(r.y); width: Math.round(r.w); height: Math.round(r.h)      // whole, so the corners meet
 
       Rectangle { anchors.fill: parent; color: scr.off ? Theme.track : Qt.tint(Theme.well, Theme.inkFaint) }
+      Box { anchors.fill: parent; visible: scr.modelData.m.name === root.selected; color: "transparent"; line: Theme.focusRing; stroke: Theme.focus }
       Column {
         anchors.centerIn: parent
         Label { anchors.horizontalCenter: parent.horizontalCenter; text: scr.modelData.m.name; strong: true; size: Theme.sizeCaption; tone: scr.off ? "muted" : "ink" }

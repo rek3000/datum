@@ -26,17 +26,17 @@ FloatingWindow {
     { id: "appearance", group: "This computer", title: "Appearance", icon: "sun", summary: "Theme, bar and desktop.", writes: "~/.config/datum/settings.json", keys: "theme mode light dark numeral widgets clock media system desktop look" },
     { id: "displays", title: "Displays", icon: "screen", summary: "Screens and layout.", writes: "~/.local/state/datum/monitors.lua", keys: "monitor screen resolution refresh scale rotation mirror primary vrr layout" },
     { id: "brightness", title: "Brightness and night", icon: "moon", summary: "Brightness and night light.", writes: "~/.local/state/datum/night.json", keys: "backlight ddc dim night light warm temperature schedule" },
-    { id: "sound", title: "Sound", icon: "vol", summary: "Volume and sounds.", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
+    { id: "sound", title: "Sound", icon: "vol", summary: "", writes: "PipeWire, live", keys: "audio volume speaker microphone output input pipewire mute" },
     { id: "power", title: "Power", icon: "power", summary: "Idle, profile and battery.", writes: "~/.config/datum/settings.json", keys: "idle lock suspend dim battery lid profile sleep" },
     { id: "network", group: "Connect", title: "Network", icon: "wifi", summary: "Wi-Fi and VPN.", writes: "NetworkManager", keys: "wifi wireless ethernet vpn password" },
-    { id: "bluetooth", title: "Bluetooth", icon: "bt", summary: "Devices.", writes: "BlueZ", keys: "bluetooth pair headphones" },
+    { id: "bluetooth", title: "Bluetooth", icon: "bt", summary: "", writes: "BlueZ", keys: "bluetooth pair headphones" },
     { id: "input", group: "Control", title: "Input", icon: "mouse", summary: "Mouse, touchpad and keyboard.", writes: "~/.local/state/datum/hypr-input.lua", keys: "mouse touchpad pointer speed acceleration tap scroll keyboard repeat layout fcitx" },
-    { id: "shortcuts", title: "Shortcuts", icon: "keys", summary: "Keys and bindings.", keys: "keys binds keyboard shortcuts hotkeys" },
+    { id: "shortcuts", title: "Shortcuts", icon: "keys", summary: "", keys: "keys binds keyboard shortcuts hotkeys" },
     { id: "notifications", group: "System", title: "Notifications", icon: "bell", summary: "Popups, history and do not disturb.", writes: "~/.config/datum/settings.json", keys: "dnd do not disturb popups history quiet" },
-    { id: "apps", title: "Default apps", icon: "grid", summary: "Default apps.", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
-    { id: "startup", title: "Startup", icon: "play", summary: "Login apps.", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
+    { id: "apps", title: "Default apps", icon: "grid", summary: "", writes: "~/.config/mimeapps.list", keys: "browser mime default open with" },
+    { id: "startup", title: "Startup", icon: "play", summary: "", writes: "~/.local/state/datum/hypr-startup.lua", keys: "autostart login startup" },
     { id: "time", title: "Time and place", icon: "clock", summary: "Clock, calendar and place.", writes: "~/.config/datum/settings.json", keys: "clock 12 24 hour date format week start monday sunday week numbers time zone timezone location place latitude longitude sun sunrise sunset" },
-    { id: "about", title: "About", icon: "info", summary: "Version and updates.", keys: "version updates upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
+    { id: "about", title: "About", icon: "info", summary: "", keys: "version updates upgrade hyprland quickshell kernel gpu memory ram rss shell files about" },
   ]
 
   // Search index: pages plus individual rows (label jumps to that row).
@@ -290,14 +290,16 @@ FloatingWindow {
               color: item.on ? Theme.well : hover.containsMouse ? Theme.inkFaint : "transparent"
               Lit { side: true; visible: item.on }
               Row {
+                readonly property bool lit: item.on || hover.containsMouse
                 x: 14; anchors.verticalCenter: parent.verticalCenter
                 spacing: 10
-                PixelIcon { name: item.modelData.icon ?? ""; anchors.verticalCenter: parent.verticalCenter; color: item.on ? Theme.ink : Theme.inkMuted }
+                PixelIcon { name: item.modelData.icon ?? ""; anchors.verticalCenter: parent.verticalCenter; color: parent.lit ? Theme.ink : Theme.inkMuted }
                 Text {
                   anchors.verticalCenter: parent.verticalCenter
                   text: item.modelData.title
                   font.family: Theme.sans; font.pixelSize: Theme.sizeBody
-                  color: item.on ? Theme.ink : Theme.inkMuted
+                  font.weight: item.on ? Font.Medium : Font.Normal
+                  color: parent.lit ? Theme.ink : Theme.inkMuted
                   renderType: Text.NativeRendering
                 }
               }

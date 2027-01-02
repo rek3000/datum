@@ -58,7 +58,7 @@ Panel {
     Item { visible: Displays.pendingConfirm; width: 1; height: 10 }
 
     // The layout as drawn hardware, to scale.
-    Screens { width: parent.width; height: 150; monitors: Displays.monitors }
+    Screens { width: parent.width; height: 150; monitors: Displays.monitors; selected: root.openName }
     Item { width: 1; height: 10 }
     Rule { width: parent.width }
     Item { width: 1; height: 10 }

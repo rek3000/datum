@@ -182,7 +182,7 @@ as sensitive. Plasma keeps its own history in Klipper.
 
 By default a window has only a Hyprland border, clear gray when
 active and almost none when not, with no shadow. `datum decoration tab` adds a
-title bar across the top of the window. See
+tab with the window title. See
 [architecture.md](architecture.md#window-decoration-v3-title-tab).
 
 DATUM does not use hyprbars. Group bars still have the Hyprland default look.
