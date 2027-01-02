@@ -10,6 +10,8 @@
 #   5. Outlines and lines are Box and Rule: Qt's own border is uneven at 125 %.
 #      (Circles may use it.) Corners are square.
 #   6. Red fills are counted per file; more than one needs a review note.
+#   7. Primitives take plain properties, not Settings.value; only
+#      services/Settings.qml opens settings.json.
 cd "$(dirname "$0")/../shell" || exit 2
 fail=0
 report() { printf '%s  %s\n' "$1" "$2"; }
@@ -54,12 +56,18 @@ ring=$(grep -rnE 'activeFocus \? [0-9]' --include='*.qml' .)
 faint=$(elements faint)
 [ -n "$faint" ] && { report FAIL "text in inkFaint (use inkMuted):"; echo "$faint"; fail=1; } || report PASS "no text in inkFaint"
 
+schema=$(grep -rnE 'Settings\.value' --include='*.qml' ./primitives)
+[ -n "$schema" ] && { report FAIL "primitives read Settings directly (pass properties):"; echo "$schema"; fail=1; } || report PASS "primitives take plain properties"
+
+reads=$(grep -rnE '"/settings\.json"' --include='*.qml' . | grep -v '^\./services/Settings\.qml:')
+[ -n "$reads" ] && { report FAIL "only services/Settings.qml opens settings.json:"; echo "$reads"; fail=1; } || report PASS "one reader of settings.json"
+
 raw=$(grep -rnE 'border\.(width|color):|[^a-zA-Z]radius: *[0-9]' --include='*.qml' . | grep -vE '^\./(primitives/Toggle|drawings/Sun|drawings/SunArc)\.qml|height: ([0-9]+); radius:')
 [ -n "$raw" ] && { report FAIL "raw borders or round corners (use Box and Rule):"; echo "$raw"; fail=1; } || report PASS "outlines use Box and Rule"
 
-# Red fills: Cell kind "active", Button accent: true, Fader/Level accent: true.
-grep -rlE 'kind: "active"|accent: true|color: Theme.signal' --include='*.qml' . | while read -r f; do
-  n=$(grep -cE 'kind: "active"|accent: true' "$f")
+# Red fills: Cell kind "active", Button accent: true, a signal-coloured fill.
+grep -rlE 'kind: "active"|accent: true|color: Theme\.signal' --include='*.qml' . | while read -r f; do
+  n=$(grep -cE 'kind: "active"|accent: true|color: Theme\.signal' "$f")
   [ "$n" -gt 1 ] && report NOTE "$f has $n red fills or accents: check one per surface"
 done
 exit $fail

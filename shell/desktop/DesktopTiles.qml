@@ -4,28 +4,21 @@ import "../primitives"
 import "../services"
 import "../drawings"
 
-// The desktop widgets: the land picture and the now playing card above the
-// display along the bottom (ClockTile). Used by Desktop.qml on the real
-// desktop and, scaled, by the settings Preview, so the two cannot drift.
+// Desktop widgets, shared by Desktop.qml and the settings Preview.
 Column {
   id: root
-  // Poll the stats and move (live:true), or hold still (live:false).
   property bool live: true
   // Motion (the level bars) needs a clear view: a tiled window stops it.
   property bool clear: true
-  // On a wallpaper: rounded translucent tiles, no land, right aligned.
   property bool floating: false
   // The screen height, for the "no room for both" rule.
   property int windowHeight: 1080
   readonly property bool media: Settings.mediaWidget && Media.present && (windowHeight > 760 || width >= 1080)
-  // How tall the display is; the OSD sits above it.
   readonly property real clockHeight: clock.height
 
-  // The land stands on the display, beside the song.
   Item {
     readonly property bool land: !root.floating && Settings.sunWidget && Settings.clockWidget && root.windowHeight > 760
     width: root.width; height: Math.max(player.active ? player.height + Theme.gapS : 0, sky.active ? sky.height : 0)
-    // Wallpaper mode: the widgets are right aligned, stacked from the bottom.
     anchors.right: root.floating ? parent.right : undefined
     Loader {
       id: player

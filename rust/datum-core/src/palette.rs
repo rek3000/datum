@@ -1,6 +1,4 @@
-//! Palette files: validation and derived values. A palette is the one place
-//! where a mode's colors live; `Theme`, the generators and the website all
-//! read from here.
+//! Palette files: validation and derived values.
 use serde_json::{Value, json};
 use std::path::Path;
 

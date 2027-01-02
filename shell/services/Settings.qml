@@ -4,16 +4,8 @@ import Quickshell
 import Quickshell.Io
 import "../theme/settings-schema.js" as Schema
 
-// DATUM look and behavior settings, shared by the shell and the Settings app.
-// File: ~/.config/datum/settings.json. Its schema (keys, defaults, types,
-// ranges) lives in rust/datum-core/src/schema.rs and is generated into
-// settings-schema.js by `datumctl schema js`.
-//
-// Reads: value(key) always returns a valid value (a bad stored value falls
-// back to the default). Writes: set(key, v) checks the value against the
-// schema, updates the local copy at once, and asks datumctl to write the file
-// under a lock (read, merge one key, rename). So two processes writing at the
-// same time cannot lose each other's keys, and the file is never half written.
+// Settings of the shell and the Settings app. value() always returns a valid
+// value; set() validates and lets datumctl write one key under a lock.
 Singleton {
   id: root
   readonly property string dir: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum"
@@ -107,9 +99,8 @@ Singleton {
     blockLoading: true
     watchChanges: true
     printErrors: false
-    // datumctl writes by rename, which can drop a file watch. The timer below
-    // re-reads the small file once a second; a change is applied only when
-    // the text differs, so nothing churns.
+    // datumctl writes by rename, which can drop a file watch.
+    // The timer re-reads once a second; the text check stops churn.
     onFileChanged: reload()
     onLoaded: {
       let doc;

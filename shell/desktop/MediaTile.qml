@@ -5,8 +5,7 @@ import "../services"
 import "../drawings"
 import "../drawings/art.js" as Art
 
-// Now playing: title, artist, the output level of the last seconds as lit
-// bars, where the song is, and the controls. Hidden with no player.
+// Now playing: title, artist, level bars, progress and controls.
 Tile {
   id: root
   visible: Media.present
@@ -16,7 +15,7 @@ Tile {
   Component.onDestruction: Media.active = false
   pad: 20
 
-  // The cairn of the song: the same song always has the same stones.
+
   Dots { pitch: 5.6; rows: Art.cairn(Media.title || "song", 12) }
   Item {
     x: 88; width: parent.width - x; height: 68
@@ -28,7 +27,7 @@ Tile {
     }
     Line { id: name; width: Math.min(implicitWidth, buttons.x - 24 - (by.text ? 80 : 0)); text: Media.title; color: Theme.ink; font.pixelSize: 19; font.weight: Font.Medium }
     Line { id: by; x: name.width + 12; anchors.baseline: name.baseline; width: Math.max(0, Math.min(implicitWidth, buttons.x - 24 - x)); text: Media.artist; color: Theme.inkMuted; font.pixelSize: Theme.sizeHint }
-    // Blocks of 4 px: the height moves in whole blocks, as on a level display.
+
     Item {
       id: code
       y: 30; width: buttons.x - 24; height: 16

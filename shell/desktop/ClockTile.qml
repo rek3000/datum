@@ -4,10 +4,7 @@ import "../primitives"
 import "../drawings"
 import "../services"
 
-// The display along the bottom of the desktop: the date, the time in lit dots
-// and the daylight on the left, four system values on the right. Each value
-// has its own drawing. On a narrow screen the values go under the time.
-// The values are read only while live.
+// The desktop display: date, time, daylight, and four system values.
 Tile {
   id: root
   property bool live: true
@@ -38,7 +35,7 @@ Tile {
         Label { text: Qt.formatDateTime(Time.now, "dddd d MMMM"); size: Theme.sizeRow; tone: "muted" }
         Label { anchors.right: parent.right; visible: Time.ampm !== ""; text: Time.ampm; size: Theme.sizeRow; tone: "muted" }
       }
-      // Each new minute moves only the digits that change.
+
       Digits {
         x: -6
         text: Time.time
@@ -47,7 +44,7 @@ Tile {
         font.family: Theme.dots; font.weight: Font.Black
         font.pixelSize: 148; font.letterSpacing: -2
       }
-      // Daylight. The land above shows where the sun is (Land.qml).
+
       Item {
         visible: root.sun && Sun.ready && Sun.rise >= 0
         width: parent.width; height: 18
@@ -87,7 +84,7 @@ Tile {
         name: "Disk"; value: Stats.disk; channel: Theme.store
         Meter { width: parent.width; height: 22; value: Stats.disk; tint: Theme.store }
       }
-      // 20 to 120 °C, with a line at the limit.
+
       Fact {
         visible: Stats.tempPath !== ""
         name: "Temperature"; value: Stats.temp; unit: "°C"; channel: Theme.compute

@@ -1,11 +1,8 @@
-//! Generated artifacts from the palettes: Qt/KDE color files, Ghostty themes,
-//! and the palette blocks of the website and the mockups. `datumctl drift`
-//! checks the committed files against these functions.
+//! Generated artifacts from the palettes: Qt/KDE colors, Ghostty themes and the CSS palette blocks.
 use crate::palette;
 use serde_json::Value;
 
-// Terminal colors 1-6 and 9-14, readable on each paper. The other ones come
-// from the palette. Same table as the old apps/generate.py.
+// Terminal colors 1-6 and 9-14, readable on each paper; the rest come from the palette.
 const ANSI_LIGHT: [&str; 12] = [
     "#AE220E", "#0A6239", "#6F4800", "#2347C4", "#6730C0", "#085A69", "#951B0A", "#08522F", "#5C3B00", "#1C3AA3",
     "#54269E", "#064A57",

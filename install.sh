@@ -81,8 +81,7 @@ apply_hypr() {
   else
     say "Hyprland not found, skipped config check"
   fi
-  # One backup, made before the first change and kept: it holds the file as it
-  # was before DATUM touched it.
+  # One backup of the pre-DATUM file; later runs do not replace it.
   local backup="$hypr.bak-datum"
   if [[ ! -f $backup ]]; then cp "$hypr" "$backup"; say "backup $backup"; fi
   put "$new" "$hypr"
@@ -115,8 +114,7 @@ data="${XDG_DATA_HOME:-$HOME/.local/share}"
 portal_line="org.freedesktop.impl.portal.Settings=datum;gtk"
 
 if [[ ${1:-} == --remove ]]; then
-  # The manifest knows what this install made. Remove those first; the checks
-  # below stay as a fallback for an install that predates the manifest.
+  # Remove from the manifest when it exists; the checks below are the fallback.
   if [[ -s $manifest ]] && command -v jq >/dev/null; then
     while IFS= read -r p; do
       [[ -n $p ]] || continue
@@ -154,8 +152,7 @@ link "$repo/hypr" "$cfg/hypr/datum"
 link "$repo/shell" "$cfg/quickshell/datum"
 mkdir -p "$HOME/.local/bin"
 link "$repo/bin/datum" "$HOME/.local/bin/datum"
-# Rust tools: datumctl writes settings under a lock, emits look.lua and builds
-# the generated themes. Without it the shell falls back to its JS writer.
+# datumctl writes settings under a lock, emits look.lua and builds the themes.
 if command -v cargo >/dev/null 2>&1; then
   say "building datumctl (release)"
   (cd "$repo" && cargo build --release --quiet) || say "warning: cargo build failed; the shell keeps its JS fallback"
@@ -229,8 +226,7 @@ $end
 LUA
 apply_hypr
 
-# Record what this install made, so `--remove`, `datum doctor` and the tests
-# work from facts instead of guessing by grep.
+# What this install made, for --remove, datum doctor and the tests.
 json_str() { printf '"%s"' "$(sed 's/\\/\\\\/g; s/"/\\"/g' <<<"$1")"; }
 json_list() { # json_list <item>...
   local sep=""; printf '['

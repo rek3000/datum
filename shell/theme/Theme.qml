@@ -12,10 +12,7 @@ Singleton {
   // state file below; the shell follows the file.
   // forceMode overrides the file (snapshot mode renders both).
   property string forceMode: ""
-  // The software renderer cuts the top row of glyphs at fractional scales. A
-  // transparent Sunken style (styleColor "transparent") keeps it, at the same
-  // weight. Outline keeps it too, but makes text bolder. The Overview draws on
-  // the GPU and does not need this.
+  // The software renderer clips the top row of glyphs at fractional scales.
   readonly property int textStyle: Quickshell.env("QT_QUICK_BACKEND") === "software" ? Text.Sunken : Text.Normal
   readonly property string themeName: forceMode || (modeFile.text().trim() === "dark" ? "dark" : "light")
 
@@ -41,12 +38,7 @@ Singleton {
     }
   }
 
-  // Color
-  // Four layers, darkest first in dark mode: the screen (paper), what lies on
-  // it (surface: desktop displays, settings groups, windows), what floats
-  // (paperRaised: panels, menus, notifications), and controls (well). Layers
-  // differ in fill. Nothing has an outline but floating things, which get one
-  // quiet edge, because an app's own color can be under them.
+  // Four layers, darkest first in dark mode: paper, surface, paperRaised, well.
   readonly property color paper: t.paper ?? "#CFD5D7"
   readonly property color surface: t.surface ?? "#E2E7E8"
   readonly property color paperRaised: t.paperRaised ?? "#EEF2F2"
@@ -68,19 +60,13 @@ Singleton {
   readonly property color signal: t.signal ?? "#D62C15"     // fills and lines
   readonly property color signalText: t.signalText ?? "#B3240F"   // red words: 4.5:1 on paper
   readonly property color signalInk: t.signalInk ?? "#FFFFFF"   // on a red fill. Not "onSignal": QML reads on... as a handler
-  // Data channels: one fixed color per kind of quantity, for lines, meters
-  // and drawings that carry live data. Never for chrome or attention.
-  //   compute  processor and power: CPU, watts, power profile
-  //   store    things that fill: memory, disk, battery charge, energy
-  //   link     things that flow: network, audio, Bluetooth, display links
+  // Data channels, for live data only: compute (CPU, power), store (memory,
+  // disk, charge), link (network, audio, display).
   readonly property color compute: t.compute ?? "#2347C4"
   readonly property color store: t.store ?? "#0A6F40"
   readonly property color link: t.link ?? "#6730C0"
 
-  // Type
-  // Fonts for the whole shell, chosen on the Appearance page. The values come
-  // from Settings (one reader, one schema): look.face is "geist", "sometype"
-  // or the name of an installed font; look.mono "" follows look.face.
+  // Type. look.face is "geist", "sometype" or an installed font; look.mono "" follows it.
   readonly property string sans: Look.face === "geist" ? "Geist" : Look.face === "sometype" ? "Sometype Mono" : Look.face
   readonly property string mono: Look.mono || (Look.face === "sometype" ? "Sometype Mono" : "Geist Mono")
   readonly property string dots: "Doto"
@@ -102,14 +88,7 @@ Singleton {
   readonly property int gapM: 16
   readonly property int gapL: 24
   readonly property int gapXl: 48
-  // Bar style: one record derived once from bar.side and bar.shape. Surfaces
-  // read its fields instead of re-deriving booleans from the settings.
-  //   side      "top" | "left"
-  //   left      the column on the left edge
-  //   floating  the top bar leaves the screen clear: two rounded pills
-  //   height    the space it reserves; panels hang from that edge
-  //   spacing   gap between items in a row
-  //   title     show the active window title in the middle
+  // Bar layout from bar.side and bar.shape: side, left, floating, height, spacing, title.
   readonly property var barStyle: {
     const side = Look.barSide;
     const left = side === "left";

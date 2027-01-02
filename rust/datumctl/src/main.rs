@@ -1,13 +1,4 @@
-//! datumctl: the tool that owns the settings file, the generated artifacts and
-//! the drift checks. The shell calls it for writes; CI calls it for checks.
-//!
-//!   datumctl schema js [--check]
-//!   datumctl settings get KEY | set KEY JSON | validate [--file F] | normalise [--file F]
-//!   datumctl look emit
-//!   datumctl palette check | contrast | css
-//!   datumctl generate [--check]
-//!   datumctl drift [--fix]
-//!   datumctl sounds [--out DIR]
+//! datumctl: the settings file, generated artifacts and drift checks.
 use datum_core::{drift, generate, look, palette, schema, sounds};
 use serde_json::Value;
 use std::io::Write;

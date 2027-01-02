@@ -1,7 +1,5 @@
 #!/usr/bin/env bash
-# Behaviour tests for the Rust tools that do not need a display: locked writes,
-# validation, invariants, the derived look files and the palette rules.
-# Run by `make test`.
+# Behaviour tests for the Rust tools; no display needed.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 ctl="$root/rust/target/release/datumctl"

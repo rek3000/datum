@@ -4,9 +4,7 @@ import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
 
-// Quiet state: after a minute idle, or in focus mode, the bar keeps only the
-// mark, the workspace number and the time, and the desktop tiles fade.
-// Visual only; nothing sleeps. Owned here, apart from the surface flags in Ui.
+// Focus mode: the bar keeps the mark, workspace number and time; nothing sleeps.
 Singleton {
   id: root
   property bool focusMode: false

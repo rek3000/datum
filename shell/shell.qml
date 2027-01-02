@@ -32,8 +32,7 @@ ShellRoot {
 
   Component.onCompleted: if (!galleryMode) { Updates.daily = true; Displays.tidy = true; }
 
-  // One health endpoint: `datum update` and the rig use it instead of a panel
-  // or lock method, so renaming those cannot break the update check.
+  // One health endpoint; `datum update` and the rig wait for it.
   IpcHandler {
     target: "shell"
     function health(): string { return "ok"; }

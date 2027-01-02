@@ -1,5 +1,4 @@
 //! Drift checks: every generated or mirrored file must match its source.
-//! `datumctl drift` prints the list; `datumctl drift --fix` rewrites the files.
 use crate::{generate, palette, schema, sounds};
 use serde_json::Value;
 use std::path::{Path, PathBuf};
@@ -106,8 +105,7 @@ pub fn expected(root: &Path) -> Vec<Drift> {
             });
         }
     }
-    // The palette checker page reads the current palettes at run time, so the
-    // browser build never carries a second copy of the colors.
+    // The browser checker reads the palettes at run time; no second copy.
     if let Ok(text) = serde_json::to_string_pretty(&palettes) {
         out.push(Drift {
             file: root.join("site/palettes.json"),

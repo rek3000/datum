@@ -1,6 +1,4 @@
-//! The settings schema: one table that owns every key's default, type and
-//! range. `Settings.qml` imports the generated copy of this table; the
-//! Settings app, `datumctl` and the website validator all run the same rules.
+//! The settings schema: every key's default, type and range.
 use serde_json::{Map, Value, json};
 
 #[derive(Clone, Debug)]
@@ -24,9 +22,7 @@ pub struct Key {
 
 pub const VERSION: u64 = 1;
 
-const TIME_RE: bool = true; // times "HH:MM" are checked by `is_time`
-
-/// Every key. Paths are dotted. `version` is the file format, not a setting.
+/// Every key; paths are dotted.
 pub fn keys() -> Vec<Key> {
     let mut k = Vec::new();
     let mut add = |path: &'static str, default: Value, kind: K| k.push(Key { path, default, kind });
@@ -86,7 +82,7 @@ pub fn keys() -> Vec<Key> {
         json!({"tap": true, "natural": false, "dwt": true}),
         K::Obj(&[("tap", K::Bool), ("natural", K::Bool), ("dwt", K::Bool)]),
     );
-    // One entry per physical pointer: {"speed": 0, "profile": "adaptive"}.
+    // One entry per physical pointer.
     add(
         "input.devices",
         json!({}),
@@ -119,8 +115,7 @@ fn is_time(s: &str) -> bool {
         && (b[3] - b'0') * 10 + (b[4] - b'0') < 60
 }
 
-/// Check one value against its kind. Returns the accepted value (numbers may
-/// be normalised to integers) or the reason it was refused.
+/// Check one value against its kind; numbers may be normalised.
 pub fn check(kind: &K, v: &Value) -> Result<Value, String> {
     match kind {
         K::Bool => match v {
@@ -144,7 +139,7 @@ pub fn check(kind: &K, v: &Value) -> Result<Value, String> {
             _ => Err("must be a number".into()),
         },
         K::Str => match v {
-            Value::String(s) => Ok(v.clone()),
+            Value::String(_) => Ok(v.clone()),
             _ => Err("must be text".into()),
         },
         K::Enum(values) => match v {
@@ -263,8 +258,7 @@ pub fn set_at(root: &mut Map<String, Value>, path: &str, v: Value) {
     cur.insert(parts[parts.len() - 1].to_string(), v);
 }
 
-/// Fill every missing key from the defaults and drop nothing. Stored values
-/// that are invalid are replaced by the default (the file is the user's).
+/// Fill every missing key from the defaults; invalid stored values fall back.
 pub fn normalise(doc: &Value) -> Value {
     let mut out = defaults();
     let mut drop = Vec::new();
@@ -279,8 +273,7 @@ pub fn normalise(doc: &Value) -> Value {
     out
 }
 
-/// Migrate an older file to the current version. No-op at version 1; the
-/// hook exists so a future format change has one place to land.
+/// Migrate an older file to the current version; a no-op at version 1.
 pub fn migrate(doc: Value) -> Value {
     let mut doc = doc;
     if let Some(o) = doc.as_object_mut() {
@@ -292,7 +285,7 @@ pub fn migrate(doc: Value) -> Value {
     doc
 }
 
-/// The key table as the JavaScript the shell imports (shell/theme/settings-schema.js).
+/// The key table as the JavaScript the shell imports.
 pub fn js() -> String {
     let mut rows = Vec::new();
     for k in keys() {

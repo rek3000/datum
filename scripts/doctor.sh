@@ -12,7 +12,7 @@ warn() { printf '  WARN  %s\n' "$1"; }
 fail() { printf '  FAIL  %s\n' "$1"; fails=$((fails + 1)); }
 section() { printf '\n%s\n' "$1"; }
 
-# Repo mode: static checks on the checkout, no display or session needed.
+# Repo mode: static checks on the checkout, no display needed.
 repo_mode() {
   local repo; repo=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
   printf 'DATUM DOCTOR / REPO %s\n' "$repo"

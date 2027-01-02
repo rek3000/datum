@@ -1,6 +1,4 @@
-//! `look.json`: the narrow derived file that Hyprland (Lua) and `datum-theme`
-//! (C) read. The shell and the Settings app read `settings.json` through the
-//! schema; nobody else parses settings JSON anymore.
+//! `look.json` and `look.lua`: the narrow derived file Hyprland and datum-theme read.
 use crate::palette;
 use serde_json::{Value, json};
 

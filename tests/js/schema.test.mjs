@@ -1,5 +1,4 @@
-// Schema tests for the generated shell/theme/settings-schema.js.
-// `make test` runs this with node. No QML, no display.
+// Schema tests for shell/theme/settings-schema.js; no QML, no display.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";

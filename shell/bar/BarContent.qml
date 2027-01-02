@@ -6,15 +6,14 @@ import "../primitives"
 import "../services"
 import "../panels"
 
-// The bar: mark and workspaces | window title | status and clock. It has the
-// color of the screen and no edge.
+// The bar: mark and workspaces | window title | status and clock.
 Rectangle {
   id: root
   property bool showTray: false
   property var screen: null           // the bar's screen, for its own workspaces
   implicitHeight: Theme.barHeight
   implicitWidth: Theme.barWidth
-  // The floating bar leaves the screen clear; the bar has the color of the screen.
+
   color: Theme.barStyle.floating ? "transparent" : Theme.paper
 
   component Sep: Item { width: 2; height: 14; anchors.verticalCenter: parent?.verticalCenter }
@@ -149,11 +148,10 @@ Rectangle {
     enabled: root.showTray
     function onOpenPanel(name) { panelIpc.toggle(name); }
   }
-  // The desktop display with the time is in plain sight.
+
   readonly property bool desk: Settings.clockWidget && !Quiet.quiet && Screens.isPrimary(screen) && !!screen && Compositor.appsOn(Compositor.workspaceOn(screen)).length === 0
 
-  // Quiet (Quiet.quiet): everything but the mark, the workspace number and the
-  // time fades out, slowly (4 s) when idle, at once for focus mode.
+  // Quiet: only the mark, workspace number and time stay.
   property real chrome: Quiet.quiet ? 0 : 1
   Behavior on chrome { Ease { duration: Quiet.focusMode || !Quiet.quiet ? Theme.durDefault : Theme.durDim } }
   NetworkPanel { id: netPanel }
@@ -164,7 +162,7 @@ Rectangle {
   BatteryPanel { id: batPanel }
   HistoryTip { id: tip }
 
-  // The open panel: its readout keeps a fill.
+
   readonly property var openPanel: [netPanel, briPanel, dispPanel, audioPanel, calPanel, batPanel].find((p) => p.visible && p.opener) ?? null
   readonly property Item opener: openPanel?.opener ?? null
 
@@ -181,13 +179,11 @@ Rectangle {
   Connections { target: Compositor; function onConfigReloaded() { decoration.reload(); } }
 
   // ---- top bar and floating bar ----
-  // Floating: no title, and the two rows sit in rounded translucent pills, the
-  // workspaces centered. Same cells and icons as the bar.
+  // Floating: two rounded translucent pills, same cells and icons.
   Item {
     anchors.fill: parent
     visible: !Theme.barStyle.left
-    // The pill behind a row. A sibling of the row, because a Row counts its
-    // children: a pill inside it would make its own width a loop.
+    // A sibling of the row: a pill inside a Row would make its width a loop.
     component Pill: Rectangle {
       property Item around
       visible: Theme.barStyle.floating

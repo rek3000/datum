@@ -1,5 +1,4 @@
-// Palette check page. Loads site/wasm/datum_core.wasm (rust/datum-wasm) and
-// calls the same palette and schema checks as datumctl. No dependencies.
+// Palette check page: the same checks as datumctl, from site/wasm/datum_core.wasm.
 const encoder = new TextEncoder();
 const decoder = new TextDecoder();
 

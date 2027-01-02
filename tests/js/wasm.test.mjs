@@ -1,5 +1,4 @@
-// Tests for the browser build: site/wasm/datum_core.wasm, built from
-// rust/datum-wasm. `make test` runs this with node after `make wasm`.
+// The browser build (rust/datum-wasm) against the current palettes.
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { dirname, join } from "node:path";

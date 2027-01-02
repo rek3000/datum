@@ -1,5 +1,4 @@
 //! Interface sounds: one small wooden bar, struck with a soft mallet.
-//! Rebuild them with `datumctl sounds`. The output is committed in shell/sounds.
 use std::f64::consts::PI;
 
 const RATE: u32 = 48_000;
@@ -17,7 +16,7 @@ fn bar(pitch: f64, start: f64, level: f64, ring: f64) -> impl Fn(f64) -> f64 {
     }
 }
 
-fn save(name: &str, length: f64, strikes: &[Box<dyn Fn(f64) -> f64>]) -> Vec<u8> {
+fn save(length: f64, strikes: &[Box<dyn Fn(f64) -> f64>]) -> Vec<u8> {
     let n = (RATE as f64 * length) as usize;
     let fade = (RATE as f64 * 0.02) as usize;
     let dry: Vec<f64> = (0..n).map(|i| strikes.iter().map(|s| s(i as f64 / RATE as f64)).sum()).collect();
@@ -56,16 +55,13 @@ fn wav(data: Vec<u8>) -> Vec<u8> {
     out
 }
 
-/// The three files, by name.
 pub fn files() -> Vec<(&'static str, Vec<u8>)> {
-    let tick = save("tick", 0.16, &[Box::new(bar(392.0, 0.0, 0.13, 0.022))]);
+    let tick = save(0.16, &[Box::new(bar(392.0, 0.0, 0.13, 0.022))]);
     let confirm = save(
-        "confirm",
         0.55,
         &[Box::new(bar(392.0, 0.0, 0.17, 0.07)), Box::new(bar(587.3, 0.1, 0.17, 0.11))],
     );
     let error = save(
-        "error",
         0.6,
         &[
             Box::new(bar(293.7, 0.0, 0.24, 0.08)),

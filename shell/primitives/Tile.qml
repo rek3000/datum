@@ -15,16 +15,13 @@ Item {
   property bool on: false
   property var stub: []
   property int pad: Theme.gapM
-  // floating: a tile that sits on a wallpaper: rounded corners (Theme.roundTile)
-  // and the translucent Theme.glass fill. Square corners are the rule; this is
-  // the one exception, and it belongs to floating, not to the wallpaper.
+  // Rounded and glass on a wallpaper; the one exception to square corners.
   property bool floating: false
   property color fill: floating ? Theme.glass : Theme.surface
   readonly property int radius: floating ? Theme.roundTile : 0
   default property alias content: body.data
   readonly property alias body: body
   readonly property int headHeight: lead || title || meta ? 36 : 0
-  // Two columns of pairs past two, so the stub stays short.
   readonly property int stubCols: stub.length > 2 ? 2 : 1
   readonly property int stubWidth: stub.length ? stubCols * 136 + 16 : 0
 

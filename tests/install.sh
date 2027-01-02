@@ -1,6 +1,5 @@
 #!/usr/bin/env bash
-# installer tests in a throwaway HOME: install, install again, remove.
-# Run by `make test`. Needs the repo's Rust tools built (make rust).
+# installer round trip in a throwaway HOME: install, install again, remove.
 set -euo pipefail
 root=$(cd "$(dirname "$0")/.." && pwd)
 T=$(mktemp -d)
@@ -42,7 +41,7 @@ after=$(sha1sum "$XDG_CONFIG_HOME/hypr/hyprland.lua" "$HOME/.zprofile")
 if ! "$root/install.sh" --remove >"$T/rm.log" 2>&1; then cat "$T/rm.log"; bad "remove runs"; fi
 cmp -s "$T/orig.lua" "$XDG_CONFIG_HOME/hypr/hyprland.lua" && ok "remove restores hyprland.lua" \
   || bad "hyprland.lua not restored"
-# fontconfig rewrites its own cache links in XDG_CACHE_HOME; ignore those.
+# fontconfig writes its own cache links into XDG_CACHE_HOME.
 left=$(find "$T" -path "$XDG_CACHE_HOME" -prune -o -type l -print)
 [ -z "$left" ] && ok "remove leaves no links" || { bad "links left after remove"; printf '%s\n' "$left"; }
 [ ! -e "$manifest" ] && ok "remove drops the manifest" || bad "manifest left after remove"

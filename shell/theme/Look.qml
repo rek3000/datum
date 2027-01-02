@@ -4,11 +4,7 @@ import Quickshell
 import Quickshell.Io
 import "settings-schema.js" as Schema
 
-// The look values that Theme needs (font, motion, bar shape). One derived
-// reader of settings.json through the same generated schema the Settings app
-// uses; Theme stays a leaf (tokens only) and no longer parses settings.
-// A small poll covers the rename datumctl writes by (the file watch alone can
-// drop when a file is replaced).
+// Look values (font, motion, bar shape) read from settings.json through the generated schema.
 Singleton {
   id: root
   readonly property string path: (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/datum/settings.json"
